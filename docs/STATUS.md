@@ -23,7 +23,7 @@ Last change: 25 December 2026, about 21:00 UTC, by the coordinator.
 2. Bring in the atoms, the temple and the Strip when each is ready, and check their joins.
 3. Render the blossom, church and ending clips again after their repairs.
 4. Show the owner four finished 4K stills, then clips with sound.
-5. The final film, after a yes of the owner. It is planned at about 176 machine hours at 4K, an estimate, and needs the answer of GitHub Support first.
+5. The final film, after a yes of the owner. It is planned at about 202 machine hours at 4K, an estimate that already holds the measured times of the opening, and needs the answer of GitHub Support first.
 
 ## Known faults across scenes
 - The light dips shortly between 41.5 and 41.8 s, where the city meets the church. The church should start a little brighter.

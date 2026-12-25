@@ -27,6 +27,7 @@ Newest first within each part. One row each: what happened, why, what helps.
 | --- | --- | --- |
 | A run stopped before the first picture: "key" and "email" in tables of colors | Color numbers spelled them by chance, and the check looked for the kind of a table beyond its head | Fixed on 25 December 2026. Look at the actual match before changing a check, and test that a real key is still found |
 | A test failed on GitHub and never at home | It depended on the timing of a few seconds | Tests wait for an event, not for a clock |
+| A repaired test went on failing in other pull requests | The repair lay in one large open pull request | Bring a repair that concerns everyone to `main` at once, in a small pull request of its own |
 | One stopped data step made 18 jobs fail | They all need that data | Read the first failure only. The others follow from it |
 | Results could not be stored for a while | GitHub allows a limited number of calls an hour | The kit packs several frames in one file and waits when it is told to |
 | Commands through GitHub's GraphQL were refused from a cloud session | The connection allows only the REST part | Use `gh api repos/OWNER/REPOSITORY/...` |
