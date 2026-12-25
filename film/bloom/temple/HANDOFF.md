@@ -30,3 +30,15 @@ Two photographs from opposite corners were solved together: both camera places a
 - The cherry tree and its lawn stand where the real street bends north, because the lens path needs them there. So the street runs on straight behind the tree. One apartment block and a few houses under the lens path are left out.
 - The garden bed plants, shrubs and lamps follow the photographs in kind, not one by one. There are no cars, signs or numbers on houses.
 - No sea. With the real elevation it is hidden behind ridges 6 to 8 km away until the cloud has closed, and in the morning the sun stands behind a lens that looks west, so there would be no glitter.
+
+## Measured, looked at, not checked
+- Measured: 4K final on 4 cores, frame 408 456 s and frame 456 388 s, before grass, leaves and more trees were added. New times are being measured. Peak memory 6.7 GB in frames of 960x540, not measured at 4K yet.
+- Looked at beside photographs by the builder: 408, 372, 456, 492 and the cloud frames 508 to 528. The lens is fully in cloud from frame 528 (22.0 s).
+- Consecutive frames 400 to 409 at 960x540: house steady, slight movement in far leaves. 505 to 514 were rendered, only a few of them looked at.
+- Not done: the five final stills with the newest code, the independent review.
+
+## Open points
+- This session cannot send messages to the coordinator. State and questions stand here.
+- The brief asks for a coast, sea and glitter. They are left out, for the reason above. Say so if an invented coast is wanted anyway.
+- Still weak: tree trunks and ground go soft at 100 percent, far buildings share a few wall tones, the reservoir of the map west of the house is drawn as grass because it is covered.
+- The other cherries still come from `bloom.py` (FAR_TREES, moved to the verge). The newer tree of the blossom builder is not used yet.
