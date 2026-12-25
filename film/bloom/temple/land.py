@@ -53,7 +53,7 @@ def window(names, det, hole=(.14, .86, .30, .86)):
     return np.array(T, float), np.array(F), np.array(M)
 def city(col, r):
     """Every mapped building within reach of the lens. Near ones have openings, sashes, rails, stair heads and roofs; far ones keep their outline, their height and rows of windows."""
-    names = ['wall', 'pane', 'frame', 'rail', 'roof', 'tile', 'brick', 'metal', 'far']; near, mid = Mesh(names), Mesh(names); W2, W1 = [window(names, 2, q) for q in ((.14, .86, .30, .86), (.06, .94, .10, .90), (.30, .70, .40, .84))], window(names, 1); n = [0, 0, 0]
+    names = ['wall', 'pane', 'frame', 'rail', 'roof', 'tile', 'brick', 'metal', 'far']; near, mid = Mesh(names), Mesh(names); W2, W1 = [window(names, 2, q) for q in ((.14, .86, .30, .86), (.06, .94, .10, .90), (.30, .70, .40, .84), (0., 1., .36, .93))], window(names, 1); n = [0, 0, 0]
     tones = [np.array(q) for q in ((.40, .38, .345), (.45, .44, .42), (.34, .325, .31), (.38, .325, .265), (.29, .29, .30), (.47, .45, .405), (.25, .195, .16), (.31, .34, .36))]
     for h, kind, P in CITY['buildings']:
         P = np.array(P); m = P.mean(0); ext = np.ptp(P, axis=0).max(); h = min(h, 19.) if kind == 3 and h > 40 and ext > 80 else h; d = np.linalg.norm(m - [40, 0])
@@ -66,17 +66,21 @@ def city(col, r):
         for p, e, l in zip(P, E, L):
             if l < 1.2 or det == 0: nb = max(1, round(l / 3.2)) if l > 4 else 0; A.add([(*p, z - 6), (*(p + e), z - 6), (*(p + e), z + H), (*p, z + H)], [(0, 1, 2, 3)], 'far', c, [(0, -6 / fh), (nb, -6 / fh), (nb, nf), (0, nf)] if nb else [(0, 0)] * 4); continue
             bay = 3.5 if kind == 1 else r.uniform(2.6, 3.6); nb = max(1, int(round(l / bay))); u = e / nb; blank = r.random(nb) < (.18 if kind == 2 else .08); base = np.array([.165, .112, .088]) if kind == 1 else c; gable = kind == 1 and l < 13.5; sort = np.where(np.arange(nb) % 3 == 1, 1, np.where((np.arange(nb) % 3 == 2) & (nb > 3), 2, 0)) if kind == 1 else np.full(nb, r.integers(3) if r.random() < .6 else 0)
+            plain = kind == 1 and det == 2 and d > 60
+            if plain: # as such blocks have it: long sides with living rooms behind one band of balcony glass, short sides mostly plain wall
+                if l > 13.5: sort = np.where((np.arange(nb) % 4 == 3) & (nb > 4), 2, 3); blank = blank & (sort == 2)
+                else: blank = np.arange(nb) != (nb > 3) if nb > 1 else blank; sort = np.full(nb, 2)
             A.add([(*p, z - 6), (*(p + e), z - 6), (*(p + e), z), (*p, z)], [(0, 1, 2, 3)], 'brick' if kind == 1 else 'wall', base)
             for k in range(nf):
                 cb = base if kind == 1 and k < 3 else c
                 for b_ in range(nb):
-                    cc = cb * r.uniform(.97, 1.03) * (np.array([.66, .60, .60]) if gable and k > 2 and b_ in (0, nb - 1) else 1.) * (np.array([.72, .67, .70]) if kind == 1 and k > 2 and sort[b_] == 2 else 1.); o = np.array([*(p + u * b_), z + k * fh])
+                    cc = cb * r.uniform(.97, 1.03) * (np.array([.86, .82, .76]) if plain and k > 2 and sort[b_] == 2 else 1. if plain else (np.array([.66, .60, .60]) if gable and k > 2 and b_ in (0, nb - 1) else 1.) * (np.array([.72, .67, .70]) if kind == 1 and k > 2 and sort[b_] == 2 else 1.)); o = np.array([*(p + u * b_), z + k * fh])
                     if blank[b_]: A.add([o, o + [*u, 0], o + [*u, fh], o + [0, 0, fh]], [(0, 1, 2, 3)], 'wall', cc); continue
                     O2.append(o); U2.append([*u, 0]); C2.append(cc); K.append(sort[b_] if det == 2 else 0)
                 if det == 1: A.add([(*p, z + k * fh), (*(p + e), z + k * fh), (*(p + e), z + (k + 1) * fh), (*p, z + (k + 1) * fh)], [(0, 1, 2, 3)], 'wall', cb)
         if O2:
             O2, U2, C2, K = map(np.array, (O2, U2, C2, K))
-            for s in range(3): q = K == s; T, F, M = W2[s] if det == 2 else W1; stamp(A, T, F, M, C2[q], O2[q], U2[q], 1., np.full(q.sum(), fh))
+            for s in range(4): q = K == s; T, F, M = W2[s] if det == 2 else W1; stamp(A, T, F, M, C2[q], O2[q], U2[q], 1., np.full(q.sum(), fh))
         k = len(P); zt = z + H
         def flat(z1, mm, cc, Pp=P): A.add(np.c_[Pp, np.full(k, z1)], tri(Pp), mm, cc)
         if kind == 2 and k <= 7 and r.random() < .5: # hipped roof with an overhang
