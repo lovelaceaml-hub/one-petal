@@ -70,6 +70,11 @@ if __name__=='__main__':
         y,x=max(s[0].start-3,0),max(s[1].start-3,0); sl2=(slice(y,min(s[0].stop+3,H)),slice(x,min(s[1].stop+3,W))); k=(L[sl2]==r).astype('u1'); k=cv2.morphologyEx(k,cv2.MORPH_CLOSE,np.ones((3,3),'u1')); grow=(cv2.dilate(k,np.ones((5,5),'u1'))>0)&(fl[sl2]>med[r]+.2); kk=(k>0)|grow
         curved=((dev>1.2 and a>60) or (sl>.13 and a>70 and dev>.7)) if med[r]<24 else (dev>9 and sl>.25 and a>400); kk=kk.astype('u1'); nb=(cv2.dilate(k,np.ones((5,5),'u1'))>0)&(k==0); low=fl[sl2][nb]; low=low[low<med[r]-.3]; base=0. if not len(low) else (0. if np.mean(low<2.2)>.02 else max(float(np.percentile(low,3))-1.,0.))
         tol=.75 if a>60 else .5
+        if curved and med[r]<24:                         # flat in truth, only trees and gaps at the edge bent the scan: straight walls and one level
+            zz=g[s][L[s]==r]; q0,q2=np.percentile(zz,(25,75))
+            if q2-q0<.7 and (np.abs(zz-med[r])<.8).mean()>.72:
+                curved=False; e=lambda w: cv2.getStructuringElement(cv2.MORPH_RECT,(int(w/m)|1,)*2); o=cv2.morphologyEx(cv2.copyMakeBorder(kk,12,12,12,12,cv2.BORDER_CONSTANT),cv2.MORPH_CLOSE,e(3.5)); o=cv2.morphologyEx(o,cv2.MORPH_OPEN,e(4.))[12:-12,12:-12]
+                if o.sum()>.8*kk.sum(): kk=o; tol=1.5
         for p in rings(kk,x0+x*m,y1-y*m,m,tol,True):
             c=p.representative_point(); R,T=earcut(p); 
             if not len(T): continue

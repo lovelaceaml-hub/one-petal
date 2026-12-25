@@ -33,7 +33,7 @@ LOOK = [(6399, -2327, CREAM, 0, 4.2, 3.2, (.5, .5, .5), .34, WW, .75, 1.), (6669
  (5652, -3900, (.27, .29, .32), 2, 4.4, 3.1, (.42, .50, .60), .33, WN, .0, .3), (5833, -3861, (.27, .29, .32), 2, 4.4, 3.1, (.42, .50, .60), .33, WN, .0, .3), (6339, -4014, (.24, .27, .32), 1, 3.4, 3.2, (.36, .46, .60), .30, WC, .0, .4),
  (5553, -4193, (.31, .32, .34), 1, 3.4, 3.3, (.46, .52, .56), .34, WN, .0, .35), (5610, -4080, (.31, .32, .34), 1, 3.4, 3.3, (.46, .52, .56), .34, WN, .0, .35), (5470, -4090, (.32, .32, .33), 1, 3.2, 3.2, (.44, .48, .52), .3, WN, .0, .3),
  (5813, -4305, (.29, .31, .34), 1, 3.2, 3.6, (.40, .47, .55), .26, WC, .0, .5), (5808, -4169, (.34, .30, .16), 1, 3.6, 3.2, (.56, .54, .38), .28, WN, .0, .2), (5751, -4169, (.34, .30, .16), 1, 3.6, 3.2, (.56, .54, .38), .28, WN, .0, .2),
- (6260, -4723, (.36, .46, .40), 3, 3.9, 2.95, (.30, .42, .38), .07, (.22, 1., .46), .52, .3), (6273, -4165, WHITE, 0, 3.8, 3., (.5, .5, .5), .34, WN, .5, .6), (6509, -4158, WHITE, 1, 3.6, 3.1, (.44, .52, .56), .3, WN, .25, .5), (6507, -4234, WHITE, 1, 3.6, 3.1, (.44, .52, .56), .3, WN, .25, .5), (6493, -4317, WHITE, 1, 3.6, 3.1, (.44, .52, .56), .3, WN, .25, .5),
+ (6260, -4723, (.40, .46, .42), 3, 3.9, 2.95, (.30, .42, .38), .20, WN, .42, .3), (6273, -4165, WHITE, 0, 3.8, 3., (.5, .5, .5), .34, WN, .5, .6), (6509, -4158, WHITE, 1, 3.6, 3.1, (.44, .52, .56), .3, WN, .25, .5), (6507, -4234, WHITE, 1, 3.6, 3.1, (.44, .52, .56), .3, WN, .25, .5), (6493, -4317, WHITE, 1, 3.6, 3.1, (.44, .52, .56), .3, WN, .25, .5),
  (6290, -2600, CREAM, 3, 4.2, 3.1, (.5, .5, .5), .33, WW, .85, 1.1), (6171, -2350, ROSE, 0, 4., 2.9, (.5, .5, .5), .34, WW, .6, 1.), (6060, -2830, WHITE, 0, 3.9, 2.9, (.5, .5, .5), .34, (.26, .42, 1.), .55, .8), (6060, -3090, WHITE, 0, 3.9, 2.9, (.5, .5, .5), .34, (1., .42, .40), .45, 1.),
  (5579, -3149, WHITE, 3, 4.6, 3.2, (.46, .5, .5), .34, WN, .9, 1.3), (5718, -3305, WHITE, 3, 4.6, 3.2, (.46, .5, .5), .34, WN, .9, 1.3), (5574, -3294, WHITE, 3, 4.6, 3.2, (.46, .5, .5), .34, WN, .9, 1.3), (5705, -3073, WHITE, 0, 4.2, 3., (.46, .5, .5), .34, WN, .7, 1.), (5606, -3535, CREAM, 0, 4.4, 3.2, (.5, .5, .5), .34, WW, .85, 1.2), (5538, -3776, CREAM, 0, 4.4, 3.2, (.5, .5, .5), .34, WW, .85, 1.2),
  (6157, -3607, CREAM, 3, 4.2, 2.95, (.5, .5, .5), .35, WW, .9, 1.4), (6088, -3872, SAND, 0, 3.9, 2.9, (.5, .5, .5), .34, (.62, .34, 1.), .5, .9), (5655, -4467, WHITE, 3, 4.1, 2.9, (.5, .5, .5), .34, WN, .85, 1.1), (5700, -4790, (.40, .22, .15), 3, 3.6, 3.1, (.5, .5, .5), .33, WW, .55, 1.1), (5760, -4870, (.30, .33, .36), 3, 3.6, 3.1, (.5, .5, .5), .33, WN, .55, 1.1),
@@ -83,8 +83,11 @@ def weld(d):
     side = np.where((np.abs(nz) > .2) | (d['M'] == 7) | (d['M'] == 2), 0, 1+np.floor((np.degrees(np.arctan2(ny, nx))+22.5) % 360/45).astype('i4').clip(0, 7)); T = (c[:, 0]*128+c[:, 1])*16+side; o = np.argsort(T, kind='stable'); V = d['V'].reshape(-1, 4, 3)[o].reshape(-1, 3); T = T[o]; r = dict(M=d['M'][o].astype('u1'), UV=d['UV'][o], A=d['A'][o], C=np.round(np.clip(d['C'][o], 0, 1)*255).astype('u1')); d.clear(); F, m = _weld(np.round(V*100).astype('i4'), V, T); F = F.reshape(-1, 4); k = np.r_[0, np.nonzero(np.diff(T))[0]+1, len(T)]
     v = np.r_[[F[i].min() for i in k[:-1]], m]; return dict(r, V=V[:m].copy(), F=F, tiles=np.c_[k[:-1], k[1:], v[:-1], v[1:], T[k[:-1]] % 16])
 def P3(p, z): return np.concatenate([p, z[..., None]], -1)
+def cells(L, bw):
+    """Where the painted windows of each wall begin and end: whole windows only, and other rooms on every wall."""
+    n = np.round(L/bw); o = (np.arange(len(L)) % 89)*139.4; return o, o+np.where(n > 0, n, .1)*bw
 def walls_flat(S, p0, p1, zb, zt, mat, a, col, z0=None):
-    L = np.hypot(*(p1-p0).T); V = np.stack([P3(p0, zb), P3(p1, zb), P3(p1, zt), P3(p0, zt)], 1); z0 = zb if z0 is None else z0; o = np.zeros(len(L)); uv = np.stack([np.c_[o, zb-z0], np.c_[L, zb-z0], np.c_[L, zt-z0], np.c_[o, zt-z0]], 1); S.quads(V, mat, uv, a, col)
+    L = np.hypot(*(p1-p0).T); V = np.stack([P3(p0, zb), P3(p1, zb), P3(p1, zt), P3(p0, zt)], 1); z0 = zb if z0 is None else z0; o = np.zeros(len(L)); m = np.broadcast_to(np.asarray(mat), L.shape); (o, L) = cells(L, np.where(m == 6, 4.1, 3.4)) if m.min() >= 5 and m.max() <= 6 else (o, L); uv = np.stack([np.c_[o, zb-z0], np.c_[L, zb-z0], np.c_[L, zt-z0], np.c_[o, zt-z0]], 1); S.quads(V, mat, uv, a, col)
 def fronts(S, K, p0, p1, zb, zt, lk, bid, zg, deep=True):
     """A wall with real windows: every room has its opening, the depth of the wall, a pane, and a balcony where the building has them."""
     _, _, wc, kind, bw, fh, _, lit, wcol, wash, crown = lk; wash = washed(wcol, wash); L = float(np.hypot(*(p1-p0))); H = zt-zb
@@ -97,16 +100,16 @@ def fronts(S, K, p0, p1, zb, zt, lk, bid, zg, deep=True):
     q = lambda uu, zz, d=0.: P3(o+u*uu+n*d, z+zz); rnd = np.random.default_rng((int(bid)*7919+int(abs(p0[0]*13+p0[1]*7))) % 2**31).random(N); A = np.c_[np.full(N, bid), z-zg, np.full(N, wash), np.full(N, 0.)]
     uvw = lambda *c: np.stack([np.c_[b*w+x, z-zg+y] for x, y in c], 1)
     J = [(ua, za), (ub, za), (ub, zc), (ua, zc)]
-    if kind in (0, 3) and lk[9] >= .45 and nf > 9:
-        for zc_ in (zb+3*fh, top-4*fh):
-            p0_, p1_ = p0+n*.55, p1+n*.55; cc = np.array(wc)*1.1; one = lambda v: np.array([float(v)])
-            walls_flat(S, p0_[None], p1_[None], one(zc_-.35), one(zc_+.1), 0, (bid, zc_-zg, wash, 0.), cc, one(zg)); walls_flat(S, p0_[None], p1_[None], one(zc_+.1), one(zc_+.34), 0, (bid, zc_-zg, wash, .75), cc, one(zg)); S.quads(np.stack([P3(p0_[None], one(zc_+.34)), P3(p1_[None], one(zc_+.34)), P3(p1[None], one(zc_+.34)), P3(p0[None], one(zc_+.34))], 1), 0, np.zeros((1, 4, 2)), (bid, 3., wash, 0.), cc)
+    if kind in (0, 3) and lk[9] >= .45 and nf > 9 and L > 5:                # ledges without light of their own, at the same height all round the house, their ends meeting at the corners
+        one = lambda v: np.array([float(v)]); e = u*.3
+        for zc_ in ((zg+math.floor(11/fh)*fh,) if zb < zg+4 else ())+(top-3*fh,):
+            p0_, p1_ = p0+n*.3-e, p1+n*.3+e; cc = np.array(wc)*1.05; walls_flat(S, p0_[None], p1_[None], one(zc_-.2), one(zc_+.2), 0, (bid, zc_-zg, wash, 0.), cc, one(zg)); S.quads(np.stack([P3(p0_[None], one(zc_+.2)), P3(p1_[None], one(zc_+.2)), P3(p1[None], one(zc_+.2)), P3(p0[None], one(zc_+.2))], 1), 0, np.zeros((1, 4, 2)), (bid, 40., wash, 0.), cc)
     # the wall between the openings: one band over each row of windows, one pier between two windows
     F_ = np.arange(nf); zf = zb+F_*fh; a4 = np.c_[np.full(nf, bid), zf-zg, np.full(nf, wash), np.zeros(nf)]; e0, e1 = np.broadcast_to(p0, (nf, 2)), np.broadcast_to(p1, (nf, 2)); lo = np.where(F_ == 0, zf, zf-fh+zc); K.add('band', e0, e1, lo, zf+za, np.full(nf, zg), a4, rep(wc, nf)); K.add('band', p0[None], p1[None], np.array([top-fh+zc]), np.array([top]), np.array([zg]), a4[-1:], rep(wc, 1))
     pb, pf = np.meshgrid(np.arange(nb_+1), F_); pb, pf = pb.ravel(), pf.ravel(); x0 = np.where(pb == 0, 0, (pb-1)*w+ub); x1 = np.where(pb == nb_, L, pb*w+ua); zp = zb+pf*fh; n_ = len(pb); K.add('band', p0+np.outer(x0, u), p0+np.outer(x1, u), zp+za, zp+zc, np.full(n_, zg), np.c_[np.full(n_, bid), zp-zg, np.full(n_, wash), np.zeros(n_)], rep(wc, n_))
     for k in (() if not deep and kind != 3 else (0, 2) if kind == 1 or not deep else (0, 1, 2, 3)):      # past 520 m the depth of a window is less than two pixels
         k2 = (k+1) % 4; S.quads(np.stack([q(*J[k]), q(*J[k2]), q(*J[k2], -r), q(*J[k], -r)], 1), 0, uvw(J[k], J[k2], J[k2], J[k]), A, np.array(wc)*.8)
-    ag = np.c_[rnd, np.full(N, lit), np.full(N, w), np.full(N, fh)]; S.quads(np.stack([q(*c, -r) for c in J], 1), 1, np.array([[c[0]/w, c[1]/fh] for c in J], 'f4')[None], ag, lk[6])
+    ag = np.c_[rnd, np.full(N, lit+(lk[9] > .2)), np.full(N, w), np.full(N, fh)]; S.quads(np.stack([q(*c, -r) for c in J], 1), 1, np.array([[c[0]/w, c[1]/fh] for c in J], 'f4')[None], ag, lk[6])
     if kind == 2:                                       # balcony: slab and glass rail
         d = 1.35; a0, a1 = w*.03, w*.97
         c = lambda uu, zz, dd: q(uu, zz, dd); sl = .17; G = np.array(wc)*1.1+.05
@@ -119,6 +122,14 @@ def blocks(S, PP):
     K = Pile(); full = lambda n, x: np.full(n, float(x))
     B = dict(np.load(DATA+'blocks.npz')); v = B['v']/20.; ro, pr, to, tt = B['ro'], B['pr'], B['to'], B['t']; zi = {int(k): j for j, k in enumerate(B['zi'])}; zoff = np.r_[0, np.cumsum(B['zs'].prod(1))]; spots = []; edges = []; deck = []
     H, BA, Gd, src, kind, bidd = B['h'], B['base'], B['g'], B['src'], B['kind'], B['bid']; first = ro[pr[:-1]]; cen = np.array([v[ro[pr[i]]:ro[pr[i]+1]].mean(0) for i in range(len(H))]); D = dist_path(cen, PP); g0 = np.where(np.isfinite(Gd), Gd, ground(*cen.T))
+    zs = {}
+    for i in np.nonzero(kind)[0]:                       # measured roofs
+        j = zi[i]; Z = (B['z'][zoff[j]:zoff[j+1]]/20.).reshape(B['zs'][j]).astype('f4')
+        if H[i] < 24:
+            q = np.percentile(Z, (25, 50, 75))
+            if q[2]-q[0] < .7 and (np.abs(Z-q[1]) < .8).mean() > .72: kind[i] = 0; H[i] = q[1]; continue      # flat in truth: only trees and gaps at its edge bent the scan. It gets a straight outline
+            o = cv2.morphologyEx(Z, cv2.MORPH_OPEN, np.ones((9, 9), 'u1'), borderType=cv2.BORDER_REPLICATE); Z = np.where(Z-o > 4, o, Z)      # masts, trees and the rest of a bell tower that was cut away
+        zs[i] = Z
     top = {}
     for i in np.argsort(-H): top.setdefault(int(bidd[i]), i)
     for i in range(len(H)):
@@ -127,11 +138,11 @@ def blocks(S, PP):
         area = .5*abs(np.dot(R[0][:, 0], np.roll(R[0][:, 1], 1))-np.dot(R[0][:, 1], np.roll(R[0][:, 0], 1))); home = bool(B['home'][i]); near = D[i] < 2600; close = D[i] < 1500; bridge = b < 0 and h < 22
         lk = look(c[0], c[1], h, abs(b)); tall = h > 24 and zt-zb > 7 and not bridge; low = np.array([(.46, .38, .29), (.52, .46, .38), (.38, .31, .25), (.50, .48, .45), (.42, .30, .23)][rnd.integers(5)])*rnd.uniform(.75, 1.1)
         if kind[i]:                                      # sloped or curved roof: the measured surface, cut to the outline
-            j = zi[i]; hh, ww = B['zs'][j]; Z = (B['z'][zoff[j]:zoff[j+1]]/20.).reshape(hh, ww).astype('f4'); ox, oy = B['zo'][j]; Z = cv2.medianBlur(Z, 5) if min(Z.shape) > 5 else Z; Z = cv2.bilateralFilter(Z, 9, .9, 3.5) if h < 24 else Z; st = max(1, int(math.ceil(math.sqrt(hh*ww/(5000 if D[i] < 420 else 1600 if D[i] < 1500 else 400))))); Z = Z[::st, ::st]; gy, gx = np.mgrid[0:Z.shape[0], 0:Z.shape[1]]; X = ox+gx*st; Y = oy+gy*st; m = np.zeros(Z.shape, 'u1'); q = lambda r: np.round((r-[ox, oy])/st*16).astype(np.int32); cv2.fillPoly(m, [q(r) for r in R], 1, shift=4)
+            j = zi[i]; hh, ww = B['zs'][j]; Z = zs[i]; ox, oy = B['zo'][j]; Z = cv2.medianBlur(Z, 5) if min(Z.shape) > 5 else Z; Z = cv2.bilateralFilter(Z, 9, .9, 3.5) if h < 24 else Z; st = max(1, int(math.ceil(math.sqrt(hh*ww/(5000 if D[i] < 420 else 1600 if D[i] < 1500 else 400))))); Z = Z[::st, ::st]; gy, gx = np.mgrid[0:Z.shape[0], 0:Z.shape[1]]; X = ox+gx*st; Y = oy+gy*st; m = np.zeros(Z.shape, 'u1'); q = lambda r: np.round((r-[ox, oy])/st*16).astype(np.int32); cv2.fillPoly(m, [q(r) for r in R], 1, shift=4)
             zz = g+Z; dr = drop(X, Y); W = to_plan(np.c_[X.ravel(), Y.ravel()]).reshape(X.shape+(2,)); Q = P3(W, zz-dr); k = m[:-1, :-1]&m[1:, 1:]&m[1:, :-1]&m[:-1, 1:]; jj, ii = np.nonzero(k)
             if len(jj): V = np.stack([Q[jj, ii], Q[jj, ii+1], Q[jj+1, ii+1], Q[jj+1, ii]], 1); S.quads(V, 4 if h > 24 else 3, V[..., :2], (seed, h, washed(lk[8], lk[9]), lk[10]), low)
             e = [(a_, b_) for r in R for a_, b_ in zip(r, np.roll(r, -1, 0))]; p0 = np.array([a_ for a_, _ in e]); p1 = np.array([b_ for _, b_ in e]); f = lambda p: g+bil(Z, ox-.5*st, oy+(Z.shape[0]-.5)*st, st, st, p[:, 0], 2*oy+(Z.shape[0]-1)*st-p[:, 1])[0]
-            z0, z1 = f(p0), f(p1); d0 = drop(*p0.T); L = np.hypot(*(p1-p0).T); a0, a1 = to_plan(p0), to_plan(p1); zlow = np.where(bridge, np.minimum(z0, z1)-1.6, zb); V = np.stack([P3(a0, zlow-d0), P3(a1, zlow-d0), P3(a1, z1-d0), P3(a0, z0-d0)], 1); o = np.zeros(len(L)); uv = np.stack([np.c_[o, zlow-g], np.c_[L, zlow-g], np.c_[L, z1-g], np.c_[o, z0-g]], 1); S.quads(V, 6 if h > 24 and not bridge else 5, uv, (seed, 0. if bridge else (lk[7] if h > 24 else (.35 if home or h < 11 else .8)), washed(lk[8], lk[9]), h), lk[2] if h > 24 else low); continue
+            z0, z1 = f(p0), f(p1); d0 = drop(*p0.T); L = np.hypot(*(p1-p0).T); a0, a1 = to_plan(p0), to_plan(p1); zlow = np.where(bridge, np.minimum(z0, z1)-1.6, zb); V = np.stack([P3(a0, zlow-d0), P3(a1, zlow-d0), P3(a1, z1-d0), P3(a0, z0-d0)], 1); o = np.zeros(len(L)); o, L = cells(L, 4.1 if h > 24 and not bridge else 3.4); uv = np.stack([np.c_[o, zlow-g], np.c_[L, zlow-g], np.c_[L, z1-g], np.c_[o, z0-g]], 1); S.quads(V, 6 if h > 24 and not bridge else 5, uv, (seed, 0. if bridge else (lk[7] if h > 24 else (.35 if home or h < 11 else .8)), washed(lk[8], lk[9]), h), lk[2] if h > 24 else low); continue
         if tall: lk = (*lk[:10], lk[10]*(rnd.random() < .6 if H[i] > .93*H[top[b]] else 0.))
         dz = drop(*c); par = .95 if area > 90 and not bridge else 0.; RP = [to_plan(r) for r in R]; zt_ = zt+par
         if bridge: zb = zt-1.8
