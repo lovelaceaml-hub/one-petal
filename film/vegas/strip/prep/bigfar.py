@@ -1,3 +1,4 @@
+# larger buildings outside the two fine areas: true outline, one height
 import numpy as np,pickle,shapely,time; from common import *; from outline import regular,earcut
 t=time.time(); B=pickle.load(open(S+'bld.pkl','rb')); g=B['g']; A=shapely.area(g); c=shapely.centroid(g); X,Y=shapely.get_x(c),shapely.get_y(c); hs=np.array([num(a) for a in B['height']]); HS=np.load(S+'houses.npy')[:,8].astype(int); used=np.zeros(len(g),bool); used[HS]=1
 inb=((X>4300)&(X<7700)&(Y>-6600)&(Y<800))|((X>-900)&(X<4300)&(Y>-1400)&(Y<800)); k=np.nonzero(~used&~inb&(A>120)&(X>-15000)&(X<11000)&(Y>-9000)&(Y<16000)&((A>400)|((X>-9000)&(Y<8000))))[0]; print(len(k)); h=np.load(S+'lid1m_h.npy',mmap_mode='r'); G=np.load(S+'ground2.npy',mmap_mode='r'); out=[]

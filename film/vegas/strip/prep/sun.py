@@ -1,3 +1,4 @@
+# where the photograph has shadows
 import numpy as np,numba as nb,cv2,math; from common import *
 @nb.njit(parallel=True,fastmath=True)
 def shadow(h,az,el,m,far):

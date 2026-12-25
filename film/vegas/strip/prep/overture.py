@@ -1,3 +1,4 @@
+# buildings, roads, water and lamps from Overture Maps, one kind for each call
 import os; WORK=os.environ.get('ONE_PETAL_WORK','work')+'/'
 import duckdb,sys,os
 D=WORK

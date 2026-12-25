@@ -77,4 +77,4 @@ if __name__=='__main__':
     t=time.time(); name=sys.argv[1]; D=prepare(name); print('ready',time.time()-t,flush=True); L,g,mask=regions(D); u,c=np.unique(L,return_counts=True); print('regions',len(u),(c*D['m']**2>400).sum(),time.time()-t,flush=True)
     np.savez(S+name+'_r.npz',L=L,g=g,fp=D['fp'],nd=(D['nd']*100).astype('i1'),mask=mask,v=D['v'],box=[D[k] for k in ('x0','y0','x1','y1','m')])
     if name=='strip':
-        m=D['m']; i,j=int((5300-4300)/m),int((800+3300)/m); c=L[j:j+2400,i:i+2400]; r=np.random.default_rng(1).integers(40,255,(L.max()+1,3)).astype('u1'); r[0]=0; cv2.imwrite('p.png',cv2.resize(r[c],(1600,1600),interpolation=cv2.INTER_AREA)); 
+        m=D['m']; i,j=int((5300-4300)/m),int((800+3300)/m); c=L[j:j+2400,i:i+2400]; r=np.random.default_rng(1).integers(40,255,(L.max()+1,3)).astype('u1'); r[0]=0; cv2.imwrite(S+'look_levels_p.png',cv2.resize(r[c],(1600,1600),interpolation=cv2.INTER_AREA)); 

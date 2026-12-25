@@ -1,3 +1,4 @@
+# air photograph with infrared, 0.6 m, from the public NAIP archive
 import os; WORK=os.environ.get('ONE_PETAL_WORK','work')+'/'
 import json,urllib.request,math,sys,numpy as np,rasterio
 from rasterio.warp import reproject,Resampling

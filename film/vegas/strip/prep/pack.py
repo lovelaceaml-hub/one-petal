@@ -1,3 +1,4 @@
+# puts the results into data/, small enough for Git
 import numpy as np,cv2,pickle,shapely,time; from common import *
 O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','data',''); t=time.time(); a=np.load(S+'alb06.npy',mmap_mode='r'); m=.6
 def cut(x0,y0,x1,y1): return np.asarray(a[int(round((3500-y1)/m)):int(round((3500-y0)/m)),int(round((x0+3500)/m)):int(round((x1+3500)/m))])[...,::-1]

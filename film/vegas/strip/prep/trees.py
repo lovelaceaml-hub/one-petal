@@ -1,3 +1,4 @@
+# single trees: height, crown, palm or not, from lidar and infrared
 import numpy as np,cv2,time; from common import *; from scipy.spatial import cKDTree; import pickle,shapely; from levels import raster
 t=time.time(); h=np.nan_to_num(np.load(S+'lid1m_h.npy').astype('f4')); H,W=h.shape; n=np.load(S+'naip06.npy',mmap_mode='r')
 r=cv2.resize(np.asarray(n[0]),(W,H),interpolation=cv2.INTER_AREA).astype('f4'); i=cv2.resize(np.asarray(n[3]),(W,H),interpolation=cv2.INTER_AREA).astype('f4'); nd=(i-r)/(i+r+8); v=np.load(S+'lid1m_v.npy')

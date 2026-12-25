@@ -88,4 +88,4 @@ if __name__=='__main__':
         im=np.zeros((1600,1600,3),'u1'); f=lambda R:(((R-[5300,-3300])*[1,-1])/1200*1600*16).astype(np.int32)
         for q in sorted(out,key=lambda q:q['h']):
             k=int(min(60+q['h']*1.2,255)); cv2.fillPoly(im,[f(r) for r in q['R']],(k,k,90 if q['kind']==0 else 255),shift=4,lineType=cv2.LINE_AA); cv2.polylines(im,[f(r) for r in q['R']],True,(0,0,0),1,cv2.LINE_AA,4)
-        cv2.imwrite('p.png',im)
+        cv2.imwrite(S+'look_outline_p.png',im)

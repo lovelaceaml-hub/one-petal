@@ -31,4 +31,4 @@ if __name__=='__main__':
     out=np.lib.format.open_memmap(S+'alb06.npy','w+','u1',(H,W,3)); T=[(j,min(j+1750,H),i,min(i+2646,W)) for j in range(0,H,1750) for i in range(0,W,2646)]
     with ProcessPoolExecutor(5) as ex:
         for a,y in ex.map(tile,T): out[a[0]:a[1],a[2]:a[3]]=y
-    print('done',time.time()-t); c=lambda x,y,w: np.hstack([out[int((3500-y)/m)-w:int((3500-y)/m)+w,int((x+3500)/m)-w:int((x+3500)/m)+w][...,::-1]]); cv2.imwrite('n1.png',np.hstack([cv2.resize(c(5950,-3500,580),(900,900)),cv2.resize(c(2500,-600,400),(900,900))]))
+    print('done',time.time()-t); c=lambda x,y,w: np.hstack([out[int((3500-y)/m)-w:int((3500-y)/m)+w,int((x+3500)/m)-w:int((x+3500)/m)+w][...,::-1]]); cv2.imwrite(S+'look_ground_n1.png',np.hstack([cv2.resize(c(5950,-3500,580),(900,900)),cv2.resize(c(2500,-600,400),(900,900))]))

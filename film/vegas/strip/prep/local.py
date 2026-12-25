@@ -1,4 +1,5 @@
-import duckdb,numpy as np,pickle,time,sys; sys.path.insert(0,'.'); from common import *
+# everything from the map in metres round the church
+import duckdb,numpy as np,pickle,time,sys; from common import *
 import shapely
 c=duckdb.connect(); c.execute('LOAD spatial'); t=time.time()
 def loc(g): return shapely.transform(g,lambda p:np.c_[(p[:,0]-lo0)*kx,(p[:,1]-la0)*ky])
