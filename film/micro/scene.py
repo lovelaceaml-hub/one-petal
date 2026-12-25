@@ -51,7 +51,7 @@ class Matter:
             A = np.c_[X, [R_ISO[e] * grow for e in el]].astype(np.float32); A[:, 0] %= per if per else 1e9; s.g[k] = -1
             if not per: A[:, 0] = X[:, 0]
             if k == 'CELL':                            # hydrogen bonds hold neighbouring chains together: the density there closes the gaps to shallow grooves
-                x = np.arange(0, 1.037, .1298); mid = [((q - (n - 1) / 2 + .5) * .82, (r - 2.5) * .39) for r, n in enumerate((2, 3, 4, 4, 3, 2)) for q in range(n - 1)]; A = np.r_[A, np.array([(a, y, z, .135) for y, z in mid for a in x], np.float32)]
+                x = np.arange(0, 1.037, .1298); mid = [((q - (n - 1) / 2 + .5) * .82, (r - 2.5) * .39) for r, n in enumerate((2, 3, 4, 4, 3, 2)) for q in range(n - 1)] + [((q - (n - 1) / 2) * .80, (r - 2.5) * .37) for r, n in enumerate((2, 3, 4, 4, 3, 2)) for q in range(n)]; A = np.r_[A, np.array([(a, y, z, .285) for y, z in mid for a in x], np.float32)]
             A = np.ascontiguousarray(A); s.g[k] = s.lib.micro_grid(A.ctypes.data, len(A), F(vx), F(.052 if per else ATOL), F(per), s.nt)
         return s.g[k]
 
