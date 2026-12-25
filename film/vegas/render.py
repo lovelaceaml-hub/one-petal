@@ -23,7 +23,7 @@ todo = [] if a.plates and not a.out else [f for f in range(F0, F1, a.step) if a.
 SPP = a.spp or dict(draft=10, final=72 if W < 2500 else 32)[a.quality]; HSPP = a.spp or dict(draft=16, final=36)[a.quality]
 fl = [f for f in todo if f < J1]; tmp = os.path.join(a.out, '.flight_%d' % os.getpid())
 def run(fs, out):
-    st = a.step if len(fs) > 1 else 1; q = [sys.executable, os.path.join(HERE, 'flight.py'), '--start', str(fs[0]), '--end', str(fs[-1]+1), '--step', str(st), '--size', a.size, '--out', out, '--threads', str(NT)]; subprocess.check_call(q+(['--force'] if a.force else []))
+    st = a.step if len(fs) > 1 else 1; q = [sys.executable, os.path.join(HERE, 'strip', 'strip.py'), '--start', str(fs[0]), '--end', str(fs[-1]+1), '--step', str(st), '--size', a.size, '--out', out, '--quality', a.quality, '--threads', str(NT)]; subprocess.check_call(q+(['--force'] if a.force else []))
 if [f for f in fl if f < J0]: run([f for f in fl if f < J0], a.out)
 mixf = [f for f in fl if f >= J0]
 if mixf: run(mixf, tmp)
