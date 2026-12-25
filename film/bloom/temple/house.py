@@ -235,7 +235,6 @@ def roofs(A, r):
     def bar(u0, u1, z0, z1): a, b = p + d * u0, p + d * u1; o = n * T / 2; A.add([(*(a - o), z0), (*(b - o), z0), (*(b + o), z0), (*(a + o), z0), (*(a - o), z1), (*(b - o), z1), (*(b + o), z1), (*(a + o), z1)], BOXF, 'plaster')
     bar(us[0], us[1], zd, top); bar(us[2], us[3], zd, top)
     for z0, z1 in ((zd, 48.7), (50., 51.3), (52.6, 53.8), (55.05, top)): bar(us[1], us[2], z0, z1)
-    A.tube([(-10.2, 18.4, top), (-10.2, 18.4, top + 2.6)], .025, 'steel', 5)
     # the hall: lower, wide, pale roof, two groups of white steel frames over the light wells
     zh = 19.; hx0, hx1, hy0, hy1 = -13., 29., 15., 50.; A.box((hx0, hy0, 0), (hx1, hy1, zh), 'plaster'); A.box((hx0 + .3, hy0 + .3, zh), (hx1 - .3, hy1 - .3, zh + .04), 'roof', (1.12, 1.12, 1.1)); parapet(hx0, hy0, hx1, hy1, zh, 1.1); A.box((1.5, 48.6, zh), (17.5, 50.2, zh + 3.2), 'beige')
     A.slabs([hx1 + .06, hy0, 0], [0, 1, 0], [0, 0, 1], np.linspace(0, hy1 - hy0, 24), np.linspace(0, zh, 14), 'panel', .02, .05, lambda i, j: np.ones(3) * r.uniform(.95, 1.04), 'seal')
