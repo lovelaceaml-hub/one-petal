@@ -24,7 +24,7 @@ def burn(M, geoms, v):
     if s: rasterize(s, out=M, transform=rasterio.Affine.identity())
 land = [(wkb.loads(bytes(r[0])), r[1], r[2]) for r in q(f"select g,subtype,class from '{OV}/land.parquet'")]; use = [(wkb.loads(bytes(r[0])), r[1], r[2]) for r in q(f"select g,subtype,class from '{OV}/land_use.parquet'")]; wat = [(wkb.loads(bytes(r[0])), r[1], r[2]) for r in q(f"select g,subtype,class from '{OV}/water.parquet'")]
 C = np.zeros((nx, ny), np.uint8)       # 0 open ground, 1 wood, 2 grass, 3 water, 4 road, 5 path, 6 sand pitch, 7 street block, 8 building
-burn(C, [g for g, s, k in use if s in ('residential', 'developed', 'education', 'medical')], 7); burn(C, [g for g, s, k in use if s in ('park', 'managed', 'golf', 'horticulture', 'agriculture', 'cemetery')], 2); burn(C, [g for g, s, k in land if s == 'forest'], 1); burn(C, [g for g, s, k in use if k in ('pitch', 'playground')], 6); burn(C, [g for g, s, k in wat], 3)
+burn(C, [g for g, s, k in use if s in ('residential', 'developed', 'education', 'medical')], 7); burn(C, [g for g, s, k in use if s in ('park', 'managed', 'golf', 'horticulture', 'agriculture', 'cemetery')], 2); burn(C, [g for g, s, k in land if s == 'forest'], 1); burn(C, [g for g, s, k in use if k in ('pitch', 'playground')], 6); burn(C, [g for g, s, k in wat if s != 'reservoir' or b(np.array(g.centroid.coords))[0, 0] > 1500], 3)             # the reservoir 600 m west of the house is a covered one under a green sports field
 W = dict(motorway=26, trunk=24, primary=22, secondary=18, tertiary=13, residential=7, service=5, living_street=6, unclassified=7, motorway_link=8, trunk_link=8, primary_link=8)
 R = []
 for g, k, s, fl in q(f"select g,class,subtype,road_flags from '{OV}/segment.parquet'"):

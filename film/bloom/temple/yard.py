@@ -3,7 +3,7 @@ import bpy, math, numpy as np
 from core import *
 from house import arc
 import plants as P
-from land import road
+from land import road, height
 HW = lambda x: np.interp(x, [-150, -60, -40, -25, 45, 60, 90], [7, 7, 8, 11, 11, 8.3, 7])
 near = lambda x: road(x) + HW(x)
 far = lambda x: road(x) - HW(x)
@@ -32,7 +32,7 @@ def materials(M):
         if marks: q = t.noise(t.scale(p, (.05, 1.1, 0)), 1., 4., .6); c = t.mul(c, t.grey(t.span(q, .35, .7, .82, 1.12)))            # tyre lanes along the street
         t.l.new(c, b.inputs['Base Color']); b.inputs['Roughness'].default_value = rough; b.inputs['Specular IOR Level'].default_value = .25; t.l.new(t.bump(g.outputs[0], .01, .5), b.inputs['Normal']); return m
     M.update(asphalt=ground('s_asphalt', 'asphalt_02_diff_2k.jpg', 3., (.092, .092, .095), (.05, .45, .6, 1.5), .16, .85, True), redway=ground('s_red', 'asphalt_02_diff_2k.jpg', 3., (.255, .085, .062), (.05, .45, .72, 1.30), .16, .8, True), paver=ground('s_paver', 'herringbone_pavement_03_diff_2k.jpg', 2.4, (.36, .33, .29), (.04, .42, .55, 1.4), .14), soil=ground('s_soil', 'forest_leaves_03_diff_2k.jpg', 2.3, (.125, .092, .060), (.02, .30, .5, 1.6), .2),
-             white_line=paint('s_white', (.70, .70, .68), .36), yellow_line=paint('s_yellow', (.66, .42, .045), .36), tactile=solid('s_tactile', (.60, .43, .10), .8, .2, vary=.14, scale=2.), iron=solid('s_iron', (.075, .072, .07), .55, .5, .6, vary=.2, scale=6.), post=solid('s_post', (.30, .32, .34), .45, .4, .5), urn=solid('s_urn', (.23, .145, .095), .8, .2, vary=.2, scale=5.), globe=solid('s_globe', (.80, .80, .78), .3, .5), rock=solid('s_rock', (.36, .35, .33), .9, .2, vary=.35, scale=3., bump=.05), grass=solid('s_grass', (.135, .130, .058), .95, .05, vary=.25, scale=2.5))
+             white_line=paint('s_white', (.70, .70, .68), .36), yellow_line=paint('s_yellow', (.66, .42, .045), .36), tactile=solid('s_tactile', (.60, .43, .10), .8, .2, vary=.14, scale=2.), iron=solid('s_iron', (.075, .072, .07), .55, .5, .6, vary=.2, scale=6.), post=solid('s_post', (.30, .32, .34), .45, .4, .5), urn=solid('s_urn', (.23, .145, .095), .8, .2, vary=.2, scale=5.), globe=solid('s_globe', (.80, .80, .78), .3, .5), rock=solid('s_rock', (.36, .35, .33), .9, .2, vary=.35, scale=3., bump=.05), turf=ground('s_turf', 'forest_leaves_03_diff_2k.jpg', 2.9, (.165, .160, .078), (.02, .30, .6, 1.5), .28), grass=solid('s_grass', (.135, .130, .058), .95, .05, vary=.25, scale=2.5))
     M.update(P.materials()); return M
 
 
@@ -48,6 +48,8 @@ def paving(A, r):
             if s > 0 and -26.5 < a < -15.5: continue
             c = np.ones(3) * r.normal(.95, .05); ya, yb = f(a), f(b); A.extrude([(0, -.3), (0, -.02), (.025, .012), (.16, .012), (.16, -.3)], [(a + .005, ya, 0), (b - .005, yb, 0)], lambda i: (0, s, 0), 'white', c)
         ribbon(A, x, f(x) - s * .32, f(x), -.146, 'white', (.62, .62, .62)) if s > 0 else ribbon(A, x, f(x), f(x) + .32, -.146, 'white', (.62, .62, .62))
+    A.add([(-64, -46, -.17), (82, -46, -.17), (82, 6, -.17), (-64, 6, -.17)], [(0, 1, 2, 3)], 'paver', (.8, .8, .8)); A.add([(29.8, -14.7, -.006), (62, -14.7, -.006), (62, -9., -.006), (29.8, -9., -.006)], [(0, 1, 2, 3)], 'paver')       # nothing hollow under the joints of the paving
+    ribbon(A, np.linspace(-28.2, -14.2, 15), near(np.linspace(-28.2, -14.2, 15)) - .05, near(np.linspace(-28.2, -14.2, 15)) + .5, -.143, 'white', (.8, .8, .8))
     # street
     ribbon(A, x, far(x), near(x), -.15, 'asphalt'); x2 = np.linspace(-5.5, 92, 100); ribbon(A, x2, near(x2) - 9.75, near(x2) - .32, -.146, 'redway'); A.add([(-27, -19, -.146), (-15.2, -19, -.146), (-15.2, 5, -.146), (-27, 6, -.146)], [(0, 1, 2, 3)], 'asphalt')
     z = -.141; ln = lambda a, b, off, w, m, dash=None: [ribbon(A, u, near(u) - off - w / 2, near(u) - off + w / 2, z, m) for u in ([np.linspace(a, b, int(b - a) + 2)] if not dash else [np.linspace(q, min(q + dash[0], b), 4) for q in np.arange(a, b, sum(dash))])]
@@ -80,7 +82,7 @@ def walls(A, r):
         c = C.mean(0); q = c + (C - c) * .985; A.add(np.concatenate([[[*c, .60]], np.c_[q, np.full(n, .46)]]), [(0, i + 1, (i + 1) % n + 1) for i in range(n)], 'soil')
     # the slope on the right: a tall stone wall that steps down to the street, a planted terrace above, a railing
     for a, b, h in (((29.6, -4.), (29.6, -9.2), 2.6), ((29.6, -9.2), (36.5, -10.0), 2.6), ((36.5, -10.0), (43.5, -10.6), 2.15), ((43.5, -10.6), (52, -11.2), 1.7), ((52, -11.2), (62, -11.6), 1.3)): wall(a, b, h, .4, -.2, True, 1.2)
-    A.add([(29.8, -9.1, 2.35), (62, -11.4, 1.1), (62, 52, 2.6), (29.8, 52, 2.6)], [(0, 1, 2, 3)], 'soil'); A.add([(30.5, -9.8, .02), (62, -12., .02), (62, near(62) + 3.3, .02), (30.5, near(30) + 3.3, .02)], [(3, 2, 1, 0)], 'paver')
+    A.add([(29.8, -9.1, 2.35), (62, -11.4, 1.1), (62, 52, 2.6), (29.8, 52, 2.6)], [(0, 1, 2, 3)], 'turf'); A.add([(30.5, -9.8, .02), (62, -12., .02), (62, near(62) + 3.3, .02), (30.5, near(30) + 3.3, .02)], [(3, 2, 1, 0)], 'paver')
     for x in np.arange(30.2, 60, 1.5): y = np.interp(x, [29.6, 62], [-8.9, -11.3]); z = np.interp(x, [30, 62], [2.45, 1.2]); A.box((x - .02, y - .02, z), (x + .02, y + .02, z + 1.0), 'post')
     for dz in (.35, .65, 1.0): A.tube([(30, -8.9, 2.45 + dz), (60, -11.2, 1.25 + dz)], .018, 'post', 5)
 
@@ -127,6 +129,11 @@ def garden(col, M, r):
     for x in np.arange(-60, -28.4, .7): # the edge of the park: winter brown and evergreen in drifts
         yb = np.interp(x, [-62, -46, -27.4], [-30.4, -19.9, -14.5])
         for k in range(4): pts.append((x + r.normal(0, .3), yb + .7 + k * 1.0 + r.normal(0, .3), .0, r.uniform(.42, .85), 3 if math.sin(x * .5 + k) > .1 else r.integers(0, 3)))
+    for _ in range(420): # undergrowth of the hill and the terrace
+        if r.random() < .3: x, y, z = r.uniform(30.5, 60), r.uniform(-7, 50), 2.45
+        else: x, y, z = r.uniform(-75, -29), r.uniform(-14, 34), 0.
+        if x < 0 and y < np.interp(x, [-75, -46, -27.4], [-34, -15, -10]): continue
+        pts.append((x, y, z if z else float(height(np.array([x]), np.array([y]))[0]) - .15, r.uniform(.25, .9), r.choice(4, p=[.12, .10, .08, .70])))
     q = np.array(pts); scatter(col, 'shrubs', S, q[:, :3], np.c_[0 * q[:, 0], 0 * q[:, 0], r.uniform(0, 6.283, len(q))], np.c_[q[:, 3] * r.uniform(.9, 1.15, len(q)), q[:, 3], q[:, 3] * r.uniform(.85, 1.1, len(q))], q[:, 4].astype(int))
     T = []
     for i, k in enumerate(('bare', 'oak', 'fresh', 'bare')): A = Mesh(names); P.tree(A, 300 + i, k); T.append(A.build('street_tree_%d' % i, M))

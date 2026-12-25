@@ -36,7 +36,7 @@ def attach(B):
         """Morning haze: thickest in the valley, half as thick 260 m higher. Exact along each ray."""
         H, W = dist.shape; hs = 380.; L0 = 6800. - 1500. * float(spec.smooth(t, 19.8, 21.4)); n = len(s.sky_ring)
         for q in range(0, H, 128):
-            rows = slice(q, q + 128); d = rays(p, U3, H, W, tx, ty, rows); D = np.minimum(dist[rows], 6e4); D = np.where(dist[rows] > 27000, 6e4, D); dz = d[..., 2]; k = dz / hs; kd = np.clip(k * D, -30, 30); od = math.exp(-max(p[2], 0) / hs) / L0 * np.where(np.abs(kd) < 1e-3, D, -np.expm1(-kd) / np.where(np.abs(k) < 1e-9, 1e-9, k)); T = np.exp(-np.clip(od, 0, 20)); sky = dist[rows] > 27000; T = np.where(sky, np.maximum(T, .25 + .75 * np.clip(dz / .20, 0, 1)), T)[..., None].astype(np.float32)
+            rows = slice(q, q + 128); d = rays(p, U3, H, W, tx, ty, rows); D = np.minimum(dist[rows], 6e4); D = np.where(dist[rows] > 27000, 6e4, D); dz = d[..., 2]; k = dz / hs; kd = np.clip(k * D, -30, 30); od = math.exp(-max(p[2], 0) / hs) / L0 * np.where(np.abs(kd) < 1e-3, D, -np.expm1(-kd) / np.where(np.abs(k) < 1e-9, 1e-9, k)); T = np.exp(-np.clip(od, 0, 20)); sky = dist[rows] > 27000; T = np.where(sky, 1., T)[..., None].astype(np.float32)            # the photograph of the sky already holds its own haze
             az = np.arctan2(d[..., 1], d[..., 0]) + 0.; v = np.array([math.cos(B.HDRI_ROT), math.sin(B.HDRI_ROT)]); u = (.5 - (az + B.HDRI_ROT) / (2 * math.pi)) % 1. * n; i = u.astype(int) % n; f = (u - np.floor(u))[..., None]; c = s.sky_ring[i] * (1 - f) + s.sky_ring[(i + 1) % n] * f; img[rows] = img[rows] * T + (c * .97).astype(np.float32) * (1 - T)
         return img
 
@@ -49,13 +49,17 @@ def attach(B):
         t = f / 24
         if B.zone(f) < 2 or t >= B.WH1: return first(s, f)
         if B.zone(f) != s.z: s.start(B.zone(f))
-        s.sc.view_layers[0].use_pass_z = True; s.shoot.grab = lambda: grab(s.shoot); a = s.a; sh = getattr(a, 'shutter', .5); inside = f <= B.MB1 and sh > 0; s.sc.render.use_motion_blur = inside; s.live['petal0'].hide_render = t >= B.GV.HAND1 - 1e-6
-        img, dist, _ = s.shoot.shoot(f); img = np.minimum(img.astype(np.float32), 24.); dist = dist.astype(np.float32); p, R, U, Fv, hf, foc, ap = B.pose(t); tx = math.tan(math.radians(hf) / 2); ty = tx * s.H / s.W; H, W = dist.shape; p_ = p; crop = getattr(a, 'crop', None)
+        s.sc.view_layers[0].use_pass_z = True; s.shoot.grab = lambda: grab(s.shoot); a = s.a; sh = getattr(a, 'shutter', .5); s.sc.render.use_motion_blur = sh > 0;
+        if not a.spp and getattr(a, 'quality', 'final') == 'final': s.sc.cycles.samples = int(round(10 + 6 * float(spec.smooth(t, 14.9, 15.9))))      # thin leaves far away need more than petals close by
+        s.live['petal0'].hide_render = t >= B.GV.HAND1 - 1e-6
+        img, dist, _ = s.shoot.shoot(f); img = np.minimum(img.astype(np.float32), 24.); dist = dist.astype(np.float32); p, R, U, Fv, hf, foc, ap = B.pose(t); tx = math.tan(math.radians(hf) / 2); ty = tx * s.H / s.W; H, W = dist.shape; crop = getattr(a, 'crop', None)
         if crop: x, y, w, h = crop; Fv = Fv + R * ((2 * x + w - 1) * tx) + U * ((1 - 2 * y - h) * ty); tx *= w; ty *= h          # a crop is a smaller window in the same view
         img = air(s, img, dist, p, (R, U, Fv), tx, ty, t); cl = post.lin(spec.C['cloud'])
-        if t > 19.4: img = cloud.over(img, dist, (p, R, U, Fv, tx, ty), t, post.SUN, np.asarray(join(cl, t)), True)
-        if not inside and sh > 0 and not crop:
-            c, d = B.pose(t - sh / 48), B.pose(t + sh / 48); ta, tb = (math.tan(math.radians(q[4]) / 2) for q in (c, d)); k = s.H / s.W; img = post.mblur(img, dist, p, R, U, Fv, tx, ty, *c[:4], ta, ta * k, *d[:4], tb, tb * k)
+        if t > 19.4:
+            ends = None
+            if sh > 0 and not crop:
+                k = s.H / s.W; ends = [(*q[:4], math.tan(math.radians(q[4]) / 2), math.tan(math.radians(q[4]) / 2) * k) for q in (B.pose(t - sh / 48), B.pose(t + sh / 48))]
+            img = cloud.over(img, dist, (p, R, U, Fv, tx, ty), post.SUN, np.asarray(join(cl, t)), ends)
         img = SH.halation(img, s.W, .018); wh = float(spec.smooth(t, B.WH0, B.WH1)); out = np.empty(img.shape, np.uint8)
         for q in range(0, len(img), 240): out[q:q + 240] = SH.to8(post.lin(FL.film(img[q:q + 240], B.ev(t)) * np.float32(255)) * (1 - wh) + cl * wh, f * 4096 + q)
         return out

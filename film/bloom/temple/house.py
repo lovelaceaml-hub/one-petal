@@ -22,7 +22,7 @@ def slant(x): x = np.asarray(x, float); return np.where(x < 0, np.interp(x, [-26
 def materials():
     M = dict(blue=glass('t_blue', (.16, .30, .46), (.62, .84, 1.), .30, .012), green=glass('t_green', (.36, .66, .60), (.66, .95, .90), .17, .03), clear=glass('t_clear', (.62, .74, .72), (.90, .97, 1.), .11, .02), lobby=glass('t_lobby', (.55, .66, .62), (.90, .97, .95), .15, .02),
              bar=solid('t_bar', (.74, .75, .76), .42, .45, vary=.05, streak=.10), panel=solid('t_panel', (.60, .62, .64), .36, .5, .15, vary=.04, streak=.14), fascia=solid('t_fascia', (.62, .65, .68), .22, .5, .75, vary=.05, streak=.08), soffit=solid('t_soffit', (.44, .445, .46), .5, .4, .3, vary=.05),
-             dark=solid('t_dark', (.030, .034, .040), .45, .4, vary=.1), seal=solid('t_seal', (.012, .013, .015), .7, .2), steel=solid('t_steel', (.55, .56, .57), .28, .5, .9, vary=.05), fin=solid('t_fin', (.63, .62, .63), .34, .5, .6, vary=.05, streak=.12),
+             dark=solid('t_dark', (.030, .034, .040), .45, .4, vary=.1), seal=solid('t_seal', (.012, .013, .015), .7, .2), steel=solid('t_steel', (.55, .56, .57), .28, .5, .9, vary=.05), fin=solid('t_fin', (.46, .455, .46), .42, .45, .3, vary=.05, streak=.12),
              tan=granite('t_tan', (.222, .157, .115), (.292, .218, .166), (.085, .060, .047), .34, 48., .45, .07, .12), red=granite('t_red', (.115, .052, .046), (.165, .080, .070), (.05, .025, .025), .3), white=granite('t_white', (.37, .37, .36), (.50, .495, .48), (.17, .17, .17), .5, 60., .35, .06, .20), step=granite('t_step', (.35, .35, .34), (.46, .46, .445), (.16, .16, .16), .62, 60., .3, .08, .10),
              conc=solid('t_conc', (.62, .61, .60), .78, .2, vary=.09, scale=.5, streak=.30, bump=.002), plaster=solid('t_plaster', (.76, .755, .74), .8, .2, vary=.06, streak=.22, bump=.002), roof=solid('t_roof', (.50, .505, .50), .85, .15, vary=.16, scale=.25), beige=solid('t_beige', (.56, .50, .42), .8, .2, vary=.07, streak=.2),
              gold=solid('t_gold', (.52, .36, .13), .30, .5, .85, vary=.05), letter=solid('t_letter', (.88, .88, .87), .35, .5, vary=.02), side=solid('t_side', (.34, .35, .36), .5, .4, .4), slab=solid('t_slab', (.42, .42, .41), .85, .2), ceil=solid('t_ceil', (.62, .61, .58), .9, .1, vary=.03), wall=solid('t_wall', (.50, .475, .43), .9, .1, vary=.06), carpet=solid('t_carpet', (.16, .15, .145), .95, .05),
@@ -132,8 +132,8 @@ def portal(A, r):
     vs = np.r_[0, .8, np.arange(2.03, 11.0, 1.183), OTOP, 12.75, PTOP]; us = np.r_[np.linspace(0, OX0 - PX0, 4), np.linspace(OX0 - PX0, OX1 - PX0, 10)[1:], np.linspace(OX1 - PX0, PX1 - PX0, 4)[1:]]
     A.slabs([PX0, PF, 0], [1, 0, 0], [0, 0, 1], us, vs, 'tan', .009, .035, tone, 'seal', lambda u, v: OX0 - PX0 < u < OX1 - PX0 and v < OTOP, .0008, r)
     dv = np.r_[vs[vs < OTOP], OTOP]; dp = np.linspace(0, 8.4, 8)
-    A.slabs([OX0, PF + 8.4, 0], [0, -1, 0], [0, 0, 1], dp, dv, 'tan', .009, .035, tone, 'seal'); A.slabs([OX1, PF, 0], [0, 1, 0], [0, 0, 1], dp, dv, 'tan', .009, .035, tone, 'seal')       # the walls of the passage
-    A.slabs([OX0, PF, OTOP], [1, 0, 0], [0, 1, 0], np.linspace(0, OX1 - OX0, 10), [0, 1.5], 'tan', .009, .035, tone, 'seal')
+    A.slabs([OX0, PF, 0], [0, 1, 0], [0, 0, 1], dp, dv, 'tan', .009, .035, tone, 'seal'); A.slabs([OX1, PF + 8.4, 0], [0, -1, 0], [0, 0, 1], dp, dv, 'tan', .009, .035, tone, 'seal')       # the walls of the passage
+    A.slabs([OX0, PF + 1.5, OTOP], [1, 0, 0], [0, -1, 0], np.linspace(0, OX1 - OX0, 10), [0, 1.5], 'tan', .009, .035, tone, 'seal')
     A.slabs([PX0, PF + 1.9, 0], [0, -1, 0], [0, 0, 1], [0, 1.0, 1.9], vs, 'tan', .009, .035, tone, 'seal'); A.slabs([PX1, PF, 0], [0, 1, 0], [0, 0, 1], [0, .9, 1.9], vs, 'tan', .009, .035, tone, 'seal'); A.slabs([PX0, PF, PTOP], [1, 0, 0], [0, 1, 0], us, [0, .95, 1.9], 'tan', .009, .035, tone, 'seal')
     for x in (-6.38, 6.42):
         for a, b in ((8.92, 11.35), (5.25, 7.65), (1.55, 3.95)):

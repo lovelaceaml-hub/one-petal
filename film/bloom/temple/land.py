@@ -22,11 +22,11 @@ def ground(col):
     """One mesh from the kerb to the horizon, finer near the house. The colour of each kind of ground comes from the map, the grain from photographs."""
     f = lambda n, a, b, k, c: np.sinh(np.linspace(math.asinh((a - c) / k), math.asinh((b - c) / k), n)) * k + c
     x, y = f(760, -11900, 29900, 330, 60), f(620, -20900, 20900, 330, 60); X, Y = np.meshgrid(x, y, indexing='ij'); Z = height(X, Y) - .40; Z -= ((X / 6371000) * X + (Y / 6371000) * Y) / 2 / 1.17; n, m = X.shape; i = np.arange(n - 1)[:, None] * m; j = np.arange(m - 1)[None]
-    pal = np.array([(.150, .135, .095), (.110, .088, .060), (.150, .160, .070), (.060, .085, .100), (.085, .085, .087), (.21, .18, .15), (.34, .28, .19), (.150, .142, .100)]); from scipy.ndimage import gaussian_filter
+    pal = np.array([(.150, .135, .095), (.200, .158, .108), (.150, .160, .070), (.060, .085, .100), (.085, .085, .087), (.21, .18, .15), (.34, .28, .19), (.150, .142, .100)]); from scipy.ndimage import gaussian_filter
     px = np.stack([gaussian_filter(pal[np.minimum(COVER, 7)][..., k], .7) for k in range(3)] + [np.ones(COVER.shape)], -1).astype(np.float32); im = bpy.data.images.new('cover', COVER.shape[1], COVER.shape[0], float_buffer=True); im.colorspace_settings.name = 'Non-Color'; im.pixels.foreach_set(px.ravel()); im.pack()
     g = mat('l_ground'); t = T2(g); p = t.obj(); q = t.xyz(p); uv = t.new('ShaderNodeCombineXYZ', i0=t.math('MULTIPLY', t.math('ADD', q[1], 2400.), 1 / 4800.), i1=t.math('MULTIPLY', t.math('ADD', q[0], 1600.), 1 / 6000.)).outputs[0]; ti = t.n.new('ShaderNodeTexImage'); ti.image = im; ti.extension = 'CLIP'; ti.interpolation = 'Cubic'; t.l.new(uv, ti.inputs[0])
     c = t.mixc(ti.outputs[1], t.col(), ti.outputs[0]); a = t.tex('forest_leaves_03_diff_2k.jpg', t.scale(p, (1 / 2.3, 1 / 2.3, 0))); b_ = t.tex('forest_leaves_03_diff_2k.jpg', t.scale(p, (1 / 17., -1 / 17., 0))); lum = t.new('ShaderNodeRGBToBW'); t.l.new(t.mixc(.5, a, b_), lum.inputs[0]); c = t.mul(c, t.grey(t.span(lum.outputs[0], .02, .30, .45, 1.75))); c = t.mul(c, t.grey(t.span(t.noise(p, .035, 5., .6), .3, .7, .70, 1.30))); t.l.new(c, t.bsdf().inputs['Base Color']); t.bsdf().inputs['Roughness'].default_value = .95; t.bsdf().inputs['Specular IOR Level'].default_value = .08
-    hill = np.clip((np.hypot(np.gradient(Z, axis=0) / np.gradient(X, axis=0), np.gradient(Z, axis=1) / np.gradient(Y, axis=1)) - .05) / .10, 0, 1)[..., None]; C = np.array([.20, .19, .17]) * (1 - hill) + np.array([.088, .080, .046]) * hill
+    hill = np.clip((np.hypot(np.gradient(Z, axis=0) / np.gradient(X, axis=0), np.gradient(Z, axis=1) / np.gradient(Y, axis=1)) - .05) / .10, 0, 1)[..., None]; C = np.array([.20, .19, .17]) * (1 - hill) + np.array([.110, .096, .056]) * hill
     A = Mesh(['g']); A.add(np.stack([X, Y, Z], -1).reshape(-1, 3), np.stack([i + j, i + m + j, i + m + j + 1, i + j + 1], -1).reshape(-1, 4), 'g', C.reshape(-1, 3), None, True); A.build('land', dict(g=g), col)
 
 
@@ -54,23 +54,23 @@ def window(names, det, hole=(.14, .86, .30, .86)):
 def city(col, r):
     """Every mapped building within reach of the lens. Near ones have openings, sashes, rails, stair heads and roofs; far ones keep their outline, their height and rows of windows."""
     names = ['wall', 'pane', 'frame', 'rail', 'roof', 'tile', 'brick', 'metal', 'far']; near, mid = Mesh(names), Mesh(names); W2, W1 = [window(names, 2, q) for q in ((.14, .86, .30, .86), (.06, .94, .10, .90), (.30, .70, .40, .84))], window(names, 1); n = [0, 0, 0]
-    tones = [np.array(q) for q in ((.52, .50, .46), (.58, .57, .55), (.46, .44, .43), (.50, .44, .37), (.40, .40, .41), (.60, .58, .53), (.36, .30, .26), (.44, .47, .49))]
+    tones = [np.array(q) for q in ((.40, .38, .345), (.45, .44, .42), (.34, .325, .31), (.38, .325, .265), (.29, .29, .30), (.47, .45, .405), (.25, .195, .16), (.31, .34, .36))]
     for h, kind, P in CITY['buildings']:
         P = np.array(P); m = P.mean(0); ext = np.ptp(P, axis=0).max(); h = min(h, 19.) if kind == 3 and h > 40 and ext > 80 else h; d = np.linalg.norm(m - [40, 0])
         if np.sum(P[:, 0] * np.roll(P[:, 1], -1) - P[:, 1] * np.roll(P[:, 0], -1)) < 0: P = P[::-1]
         if -66 < m[0] < 80 and -115 < m[1] < -36 or 62 < m[0] < 104 and -40 < m[1] < -8: continue                # under the lens, the lawn and the road as it is laid here
         if d > 1300 and m[0] < 200 and m[1] > -300: continue
         z = float(height(m[:1], m[1:])[0]) + (2.6 if 48 < m[0] < 80 and 5 < m[1] < 35 else 0); c = tones[r.integers(len(tones))] * r.uniform(.82, 1.1); det = 2 if d < 300 else 1 if d < 950 else 0; A = near if det == 2 else mid; n[2 - det] += 1
-        if kind == 1: c = np.array([.56, .53, .50]) * r.uniform(.92, 1.06)
+        if kind == 1: c = np.array([(.43, .41, .385), (.40, .385, .37), (.44, .405, .36), (.37, .375, .385), (.42, .37, .33)][r.integers(5) if d > 330 else 0]) * r.uniform(.90, 1.05)
         tint_ = np.array([(1., 1., 1.), (1.04, .97, .88), (.88, .93, 1.02), (1.02, .90, .84), (.80, .80, .82)][r.integers(5)]); c = c * (tint_ if d > 330 else 1); fh = 2.95 if kind == 1 else 3.1 if kind == 2 else 3.7; nf = max(1, int(round(h / fh))); H = nf * fh; E = np.roll(P, -1, 0) - P; L = np.linalg.norm(E, axis=1); O2, U2, C2, K = [], [], [], []
         for p, e, l in zip(P, E, L):
             if l < 1.2 or det == 0: nb = max(1, round(l / 3.2)) if l > 4 else 0; A.add([(*p, z - 6), (*(p + e), z - 6), (*(p + e), z + H), (*p, z + H)], [(0, 1, 2, 3)], 'far', c, [(0, -6 / fh), (nb, -6 / fh), (nb, nf), (0, nf)] if nb else [(0, 0)] * 4); continue
-            bay = 3.5 if kind == 1 else r.uniform(2.6, 3.6); nb = max(1, int(round(l / bay))); u = e / nb; blank = r.random(nb) < (.18 if kind == 2 else .08); base = np.array([.245, .150, .110]) if kind == 1 else c; sort = np.where(np.arange(nb) % 3 == 1, 1, np.where((np.arange(nb) % 3 == 2) & (nb > 3), 2, 0)) if kind == 1 else np.full(nb, r.integers(3) if r.random() < .6 else 0)
+            bay = 3.5 if kind == 1 else r.uniform(2.6, 3.6); nb = max(1, int(round(l / bay))); u = e / nb; blank = r.random(nb) < (.18 if kind == 2 else .08); base = np.array([.215, .135, .100]) if kind == 1 else c; gable = kind == 1 and l < 13.5; sort = np.where(np.arange(nb) % 3 == 1, 1, np.where((np.arange(nb) % 3 == 2) & (nb > 3), 2, 0)) if kind == 1 else np.full(nb, r.integers(3) if r.random() < .6 else 0)
             A.add([(*p, z - 6), (*(p + e), z - 6), (*(p + e), z), (*p, z)], [(0, 1, 2, 3)], 'brick' if kind == 1 else 'wall', base)
             for k in range(nf):
                 cb = base if kind == 1 and k < 3 else c
                 for b_ in range(nb):
-                    cc = cb * r.uniform(.97, 1.03) * (np.array([.70, .62, .64]) if kind == 1 and k > 2 and sort[b_] == 2 else 1.); o = np.array([*(p + u * b_), z + k * fh])
+                    cc = cb * r.uniform(.97, 1.03) * (np.array([.66, .60, .60]) if gable and k > 2 and b_ in (0, nb - 1) else 1.) * (np.array([.70, .62, .64]) if kind == 1 and k > 2 and sort[b_] == 2 else 1.); o = np.array([*(p + u * b_), z + k * fh])
                     if blank[b_]: A.add([o, o + [*u, 0], o + [*u, fh], o + [0, 0, fh]], [(0, 1, 2, 3)], 'wall', cc); continue
                     O2.append(o); U2.append([*u, 0]); C2.append(cc); K.append(sort[b_] if det == 2 else 0)
                 if det == 1: A.add([(*p, z + k * fh), (*(p + e), z + k * fh), (*(p + e), z + (k + 1) * fh), (*p, z + (k + 1) * fh)], [(0, 1, 2, 3)], 'wall', cb)
