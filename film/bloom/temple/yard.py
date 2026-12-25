@@ -116,12 +116,12 @@ def things(A, r):
 
 
 def cars(col, M, r):
-    """Three cars wait at the stop line, one stands in the far lane. Shapes by Daniel Zhabotinsky and Andrew Duong (CC BY 4.0), without plates or badges, windows dark."""
+    """Two cars wait at the stop line, one stands in the far lane. Shape by Daniel Zhabotinsky (CC BY 4.0), without plates or badges, windows dark."""
     z = np.load(os.path.join(HERE, '..', '..', 'vegas', 'data', 'cars.npz'))
-    for k, (kind, rgb) in enumerate((('suv', (.70, .70, .69)), ('sedan', (.045, .047, .052)), ('suv', (.16, .175, .20)), ('sedan', (.42, .43, .44)))):
+    for k, (kind, rgb) in enumerate((('suv', (.70, .70, .69)), ('suv', (.16, .175, .20)), ('suv', (.045, .05, .06)))):
         V, T, C, K = (z[kind + '_' + q] for q in 'vtck'); A = Mesh(['c_paint%d' % k, 's_glas', 's_part', 's_lampc']); P_ = V[T].reshape(-1, 3) / 8000.; c = np.repeat((C / 255.) ** 2.2, 3, 0); c[np.repeat(K, 3) == 0] = 1; A.add(P_, np.arange(len(P_)).reshape(-1, 3), K.astype(int), c)
         D = {'c_paint%d' % k: solid('c_paint%d' % k, rgb, .22, .6, .1, vary=.03), 's_glas': M['glas'], 's_part': M['part'], 's_lampc': M['lampc']}; o = A.build('car_%d' % k, D, col)
-        x, off, d = ((-2.4, 1.75, 1), (-2.0, 4.9, 1), (4.6, 4.85, 1), (-34., 15.4, -1))[k]; y = near(x) - off; o.matrix_world = Matrix.Translation((x, y, -.145)) @ Matrix.Rotation((math.pi if d > 0 else 0) + math.atan(float(near(x + 1) - near(x - 1)) / 2), 4, 'Z')
+        x, off, d = ((-2.4, 1.75, 1), (-1.9, 4.9, 1), (-34., 15.4, -1))[k]; y = near(x) - off; o.matrix_world = Matrix.Translation((x, y, -.145)) @ Matrix.Rotation((math.pi if d > 0 else 0) + math.atan(float(near(x + 1) - near(x - 1)) / 2), 4, 'Z')
 def signs(A, r):
     """Street furniture without words: a plain warning triangle, a round blue sign, bins, a guard rail."""
     for x, y, h in ((-29.6, near(-29.6) + .8, 2.7), (27.5, near(27.5) + .8, 2.9)): A.tube([(x, y, 0), (x, y, h)], .038, 'post', 8); t = np.array([0, 2.094, 4.189]) + 1.5708; [A.add([(x + q * math.cos(a), y - .05 - e, h - .15 + q * math.sin(a)) for a in t], [(0, 1, 2)], n) for q, e, n in ((.42, 0, 'redsign'), (.30, .004, 'yellow_line'))]

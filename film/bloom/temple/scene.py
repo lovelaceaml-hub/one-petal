@@ -20,7 +20,7 @@ def attach(B):
         r = np.random.default_rng(21); M = house.build(bl); said('house'); yard.materials(M); yard.build(bl, M, r); said('site'); land.ground(bl); land.streets(bl); said('ground'); print(land.city(bl, np.random.default_rng(22)), 'buildings near, middle, far'); said('city')
         if s.z == 2: print(land.woods(bl, plants.materials(), np.random.default_rng(23), B, s.need_z), 'trees'); said('woods')
         for o in bl.objects: o.matrix_world = T_ @ o.matrix_world
-        s.sc.cycles.sample_clamp_direct = 60
+        s.sc.cycles.sample_clamp_direct = 12
         s.sky_ring = ring()
 
     def ring():
