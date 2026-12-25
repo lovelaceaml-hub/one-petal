@@ -75,11 +75,13 @@ def _weld(K, V, T):
             if G[j] == g and K[j, 0] == a and K[j, 1] == b and K[j, 2] == c: F[i] = j; break
             h = (h+1) & (size-1)
     return F, m
-TILE = 1500.
+TILE = 750.
 def weld(d):
-    """Corners on the same centimetre become one, and the faces are put in order by squares of 1.5 km, each square a mesh of its own."""
-    c = np.floor(d['V'][::4, :2]/TILE).astype('i4')+64; T = c[:, 0]*128+c[:, 1]; o = np.argsort(T, kind='stable'); V = d['V'].reshape(-1, 4, 3)[o].reshape(-1, 3); T = T[o]; r = dict(M=d['M'][o].astype('u1'), UV=d['UV'][o], A=d['A'][o], C=np.round(np.clip(d['C'][o], 0, 1)*255).astype('u1')); d.clear(); F, m = _weld(np.round(V*100).astype('i4'), V, T); F = F.reshape(-1, 4); k = np.r_[0, np.nonzero(np.diff(T))[0]+1, len(T)]
-    v = np.r_[[F[i].min() for i in k[:-1]], m]; return dict(r, V=V[:m].copy(), F=F, tiles=np.c_[k[:-1], k[1:], v[:-1], v[1:]])
+    """Corners on the same centimetre become one, and the faces are put in order by squares of 750 m, each square a mesh of its own, and in it the walls apart by the way they face, so that those no camera of a frame can see need not be loaded."""
+    c = np.floor(d['V'][::4, :2]/TILE).astype('i4')+64; q = d['V'].reshape(-1, 4, 3); nx = np.empty(len(q), 'f4'); ny = nx.copy(); nz = nx.copy()
+    for i in range(0, len(q), 1000000): n = np.cross(q[i:i+1000000, 2]-q[i:i+1000000, 0], q[i:i+1000000, 3]-q[i:i+1000000, 1]); n /= np.maximum(np.linalg.norm(n, axis=1), 1e-9)[:, None]; nx[i:i+1000000], ny[i:i+1000000], nz[i:i+1000000] = n.T
+    side = np.where((np.abs(nz) > .2) | (d['M'] == 7) | (d['M'] == 2), 0, 1+np.floor((np.degrees(np.arctan2(ny, nx))+45) % 360/90).astype('i4').clip(0, 3)); T = (c[:, 0]*128+c[:, 1])*8+side; o = np.argsort(T, kind='stable'); V = d['V'].reshape(-1, 4, 3)[o].reshape(-1, 3); T = T[o]; r = dict(M=d['M'][o].astype('u1'), UV=d['UV'][o], A=d['A'][o], C=np.round(np.clip(d['C'][o], 0, 1)*255).astype('u1')); d.clear(); F, m = _weld(np.round(V*100).astype('i4'), V, T); F = F.reshape(-1, 4); k = np.r_[0, np.nonzero(np.diff(T))[0]+1, len(T)]
+    v = np.r_[[F[i].min() for i in k[:-1]], m]; return dict(r, V=V[:m].copy(), F=F, tiles=np.c_[k[:-1], k[1:], v[:-1], v[1:], T[k[:-1]] % 8])
 def P3(p, z): return np.concatenate([p, z[..., None]], -1)
 def walls_flat(S, p0, p1, zb, zt, mat, a, col, z0=None):
     L = np.hypot(*(p1-p0).T); V = np.stack([P3(p0, zb), P3(p1, zb), P3(p1, zt), P3(p0, zt)], 1); z0 = zb if z0 is None else z0; o = np.zeros(len(L)); uv = np.stack([np.c_[o, zb-z0], np.c_[L, zb-z0], np.c_[L, zt-z0], np.c_[o, zt-z0]], 1); S.quads(V, mat, uv, a, col)
@@ -192,6 +194,7 @@ def sheets():
 def make():
     """Builds everything once and keeps it in cache/."""
     import shine as G; PP = path_points(); Q = Soup(); spots, edges, deck = blocks(Q, PP); sg = np.load(DATA+'blocks.npz')['signs']; o = np.argsort(-sg[:, 4]*sg[:, 3]); keep = []
+    o = [i for i in o if math.hypot(sg[i, 0]-6435, sg[i, 1]+4552) > 5]      # one board that reads as a T
     for i in o:                                          # boards that stand close together or cross count once
         if all(np.hypot(*(sg[i, :2]-sg[j, :2])) > 22 for j in keep): keep.append(i)
     signs = sg[keep]; hs, HD = houses(Q, PP); yards(Q); d = Q.out(); Q.__init__(); d = weld(d); d.update(spots=spots, edges=edges, signs=signs, deck=deck, hs=hs, HD=HD); R = G.roads(); M = G.light_map(G.lamps(R), edges, R, deck); x = (np.clip(M/20., 0, 1)**.4*255+.5).astype('u1'); p = '.%d' % os.getpid()

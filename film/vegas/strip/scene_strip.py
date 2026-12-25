@@ -156,7 +156,7 @@ class City:
         s.spots, s.edges, s.signs, s.deck, s.hs, s.HD, tl, *d = (np.load(CACHE+'city_%s.npy' % k, mmap_mode='r' if k in 'VFMAC' or k == 'UV' else None) for k in ('spots', 'edges', 'signs', 'deck', 'hs', 'HD', 'tiles', 'V', 'F', 'M', 'UV', 'C', 'A')); V, F, Mi, UV, Co, At = d
         MM = [m_wall(), m_glass(), m_plain(), m_roof(), m_roof(True), m_front('low', False), m_front('tall', True), m_plain(), m_house(), m_roof(tile=True)]
         s.tiles = []
-        for i0, i1, v0, v1 in tl: o = mesh('city', V[v0:v1], F[i0:i1]-v0, MM, Mi[i0:i1], UV[i0:i1], None, Co[i0:i1], At[i0:i1]); v = V[v0:v1]; s.tiles.append((o, v.min(0), v.max(0)))
+        for i0, i1, v0, v1, side in tl: o = mesh('city', V[v0:v1], F[i0:i1]-v0, MM, Mi[i0:i1], UV[i0:i1], None, Co[i0:i1], At[i0:i1]); v = V[v0:v1]; s.tiles.append((o, v.min(0), v.max(0), side))
         log('city in %.1f s, %.1f M faces, %s' % (time.time()-t0, len(Mi)/1e6, rss())); del d, V, F, Mi, UV, Co, At
         (V, F, _), (V2, F2, _) = C.sheets(); mesh('ground', V, F, [m_ground()], smooth=True); mesh('land', V2, F2, [m_ground(True)], smooth=True)
         m = s.R['marks'].astype('f8'); u = np.stack([np.cos(m[:, 5]), np.sin(m[:, 5])], 1); n = np.stack([-u[:, 1], u[:, 0]], 1); q = np.stack([m[:, :2]+u*(a*m[:, 3]/2)[:, None]+n*(b*m[:, 4]/2)[:, None] for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], 1); V = np.concatenate([to_plan(q.reshape(-1, 2)), np.repeat(ground(m[:, 0], m[:, 1])-drop(m[:, 0], m[:, 1])+.09, 4)[:, None]], 1); mesh('marks', V, np.arange(len(V)).reshape(-1, 4), [m_mark()], a4=np.c_[m[:, 6], m[:, 6]*0, m[:, 6]*0, m[:, 6]*0])
@@ -164,10 +164,12 @@ class City:
         s.ridge(); s.trees(PP); s.cars(PP); s.poles(PP); s.boards(); s.sources(); s.hg = s.heights(); S.quiet(); s.t = None; log('scene %.1f s, %s' % (time.time()-t0, rss()))
     def show(s, cams):
         """Squares of the city that no camera of this frame can see are left out, which saves memory. A little more than the picture stays, for reflections."""
-        for o, lo, hi in s.tiles:
+        for o, lo, hi, side in s.tiles:
             p = np.array([(x, y) for x in (lo[0], hi[0]) for y in (lo[1], hi[1])]); seen = False
             for c in cams:
                 q = p-c['pos'][:2]; h = math.radians(c['h']); f, r = q@[math.sin(h), math.cos(h)], q@[math.cos(h), -math.sin(h)]; w = math.tan(math.radians(c['hfov']/2+9)); seen |= not ((f < -300).all() or (r-w*f > 260).all() or (-r-w*f > 260).all())
+            if seen and side:                            # walls that turn their back to every camera of the frame, wherever they stand in the square
+                a = math.radians(90*(side-1)); n = np.array([(math.cos(a+x), math.sin(a+x)) for x in (-math.pi/4, 0, math.pi/4)]); seen = any(((c['pos'][:2]-p)@n.T > -2).any() for c in cams)
             o.hide_render = not seen
     def pano(s):
         """The evening sky once as a round picture, so that every frame can lay it behind the city without noise."""
