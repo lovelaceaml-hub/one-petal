@@ -1,0 +1,52 @@
+# Setting up a machine
+
+Made for Linux x86-64 with Python 3.13, 4 cores and 16 GB memory. No graphics card is needed.
+
+## Once
+```
+git clone https://github.com/lovelaceaml-hub/one-petal && cd one-petal
+git switch BRANCH
+python3.13 -m venv ../venv && . ../venv/bin/activate
+bash tools/setup_cloud.sh PART          # PART: plan micro bloom petal world vegas cosmos ending join
+python tools/data.py get SECTION        # SECTION: micro bloom world vegas cosmos ending
+```
+- `setup_cloud.sh` installs fixed versions with checksums: Blender 5.3.1 as a Python module, numpy, scipy, numba and more. `--list` shows them and installs nothing.
+- `data.py get` takes the prepared data from a draft release at GitHub. Only signed in people with write access can read it. Where that is refused, set `ONE_PETAL_STORE` to an empty folder: then the data is made on the machine itself. For the scans of the church and the Strip, `python film/vegas/fetch.py` is enough.
+- `cosmos` cannot be made on GitHub's machines (it needs too much disk). It is prepared once at home, see [tools/README.md](../tools/README.md).
+
+## Rendering a few frames
+```
+python film/SECTION/render.py --start 690 --end 691 --step 1 --size 1920x1080 --out ../out --quality final --threads 4
+```
+Sections and their times are in `film/spec.py` (`SECTIONS`). A frame number is the time in seconds times 24. Several scenes know `--crop` for a close look at a part; see their `HANDOFF.md`.
+
+Join the parts, with petal, words and scale bars. The frames lie in `FRAMES/SECTION/00690.png`:
+```
+python film/assemble/assemble.py --frames FRAMES --size 1920x1080 --start 672 --end 802 --out CLIP
+```
+
+## Rendering on GitHub
+Plan first, it costs nothing:
+```
+ONE_PETAL_STORE=$(mktemp -d) SECTION=all RANGE=672-801 STEP=1 SIZE=1920x1080 QUALITY=final python tools/plan.py
+```
+Start it (the branch must be pushed):
+```
+gh workflow run render.yml --ref BRANCH -f section=all -f range=672-801 -f step=1 -f size=1920x1080 -f quality=final
+```
+In a range for GitHub both ends are included. Frames go to draft releases named `frames-SIZE-QUALITY-SECTION`, joined clips to `clips-SIZE-QUALITY`. Finished frames are kept and not made again.
+
+A run planned above 6 machine hours stops by itself until GitHub Support has agreed. Do not go around that by cutting a large run into small ones. Only the coordinator starts runs at GitHub, so that they do not wait for each other.
+
+## Checks before a push
+```
+python tools/public_check.py                            # must say 0 problems
+python tools/data.py check bloom vegas world            # addresses, checksums, files that have to be in Git
+RUNNER_TEMP=$(mktemp -d) python tools/test_kit.py NAME   # after a change in tools/. Without a name: all tests
+```
+Private words are passed only through the variable `PRIVATE_WORDS`, never written into a file here.
+
+## Keeping a shared machine usable
+- Keep one render below 5 GB while others work beside you, and test with crops.
+- Write long renders to files in the background, and save often.
+- Delete unpacked archives. References and working pictures stay outside the project folder.
