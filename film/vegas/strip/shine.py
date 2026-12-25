@@ -25,7 +25,7 @@ def light_map(L, edges, R):
     M += cv2.GaussianBlur(B, (0, 0), 1.2)*1.1+cv2.GaussianBlur(B, (0, 0), 3.5)*1.6
     T = np.zeros((LH, LW, 3), 'f4'); lo, lc = R['lo'], R['lc']; v = to_plan(R['lv'][:, :2]); w = np.array([.9, .5, .42, .3, .26, .02, .05, .0, .0])
     for i in range(len(lo)-1):
-        s = w[lc[i]]*(2.4 if R['lstrip'][i] else 1.)
+        s = w[lc[i]]*(3.4 if R['lstrip'][i] else 1.)
         if s < .04: continue
         P = np.round(np.c_[(v[lo[i]:lo[i+1], 0]-LX0)/LM-.5, (LY1-v[lo[i]:lo[i+1], 1])/LM-.5]*16).astype(np.int32)
         if P.min() < -9999 or P[:, 0].max() < 0 or P[:, 0].min() > LW*16: continue

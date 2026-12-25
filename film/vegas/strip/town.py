@@ -117,6 +117,7 @@ def blocks(S, PP):
             if len(jj): V = np.stack([Q[jj, ii], Q[jj, ii+1], Q[jj+1, ii+1], Q[jj+1, ii]], 1); S.quads(V, 4 if h > 24 else 3, V[..., :2], (seed, h, washed(lk[8], lk[9]), lk[10]), low)
             e = [(a_, b_) for r in R for a_, b_ in zip(r, np.roll(r, -1, 0))]; p0 = np.array([a_ for a_, _ in e]); p1 = np.array([b_ for _, b_ in e]); f = lambda p: g+bil(Z, ox-.5*st, oy+(Z.shape[0]-.5)*st, st, st, p[:, 0], 2*oy+(Z.shape[0]-1)*st-p[:, 1])[0]
             z0, z1 = f(p0), f(p1); d0 = drop(*p0.T); L = np.hypot(*(p1-p0).T); a0, a1 = to_plan(p0), to_plan(p1); zlow = np.where(bridge, np.minimum(z0, z1)-1.6, zb); V = np.stack([P3(a0, zlow-d0), P3(a1, zlow-d0), P3(a1, z1-d0), P3(a0, z0-d0)], 1); o = np.zeros(len(L)); uv = np.stack([np.c_[o, zlow-g], np.c_[L, zlow-g], np.c_[L, z1-g], np.c_[o, z0-g]], 1); S.quads(V, 5, uv, (seed, 0. if bridge else (.35 if home else .8), washed(lk[8], lk[9]*.5), h), lk[2] if h > 24 else low); continue
+        if tall: lk = (*lk[:10], lk[10]*(rnd.random() < .6 if H[i] > .93*H[top[b]] else 0.))
         dz = drop(*c); par = .95 if area > 90 and not bridge else 0.; RP = [to_plan(r) for r in R]; zt_ = zt+par
         if bridge: zb = zt-1.8
         for r in RP:
@@ -138,6 +139,10 @@ def blocks(S, PP):
     p0, p1, z0, z1, zg, at, cc = K.join('band'); walls_flat(S, p0, p1, z0, z1, 0, at, cc, zg)
     v3, mt, at, cc = K.join('cap'); S.tris(v3, mt, at, cc); q, z, w, l, h_, th, at = K.join('box'); box(S, q, z, w, l, h_, th, 7, at, (.40, .41, .42))
     return np.array(spots), np.array(edges), B['signs']
+def yards(S):
+    """The block walls between the yards, where the lidar found them."""
+    w = np.load(DATA+'yards.npz')['w'].astype('f8'); a, b, h = w[:, :2], w[:, 2:4], w[:, 4]; c = (a+b)/2; d = b-a; L = np.hypot(*d.T); th = np.arctan2(d[:, 1], d[:, 0])+TURN; g = np.random.default_rng(12); n = len(w); col = np.array([(.42, .34, .27), (.36, .33, .30), (.48, .42, .35), (.33, .25, .20)])[g.integers(0, 4, n)]*g.uniform(.8, 1.1, n)[:, None]
+    box(S, to_plan(c), ground(*c.T)-drop(*c.T)-.3, L+.2, np.full(n, .2), h+.3, th, 7, (0, 0, 0, 0), col)
 def box(S, c, z, w, l, h, th, mat, a, col):
     u = np.array([math.cos(th), math.sin(th)]) if np.isscalar(th) else np.stack([np.cos(th), np.sin(th)], 1); n = np.array([-u[1], u[0]]) if np.isscalar(th) else np.stack([-u[:, 1], u[:, 0]], 1); q = [c+u*(sx*w/2)[:, None]+n*(sy*l/2)[:, None] for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; o = np.zeros((len(c), 4, 2))
     for k in range(4): p, r = q[k], q[(k+1) % 4]; S.quads(np.stack([P3(p, z), P3(r, z), P3(r, z+h), P3(p, z+h)], 1), mat, o, a, col)
@@ -169,7 +174,7 @@ def sheets():
 
 def make():
     """Builds everything once and keeps it in cache/."""
-    import shine as G; PP = path_points(); Q = Soup(); spots, edges, signs = blocks(Q, PP); hs, HD = houses(Q, PP); d = Q.out(); Q.__init__(); d = weld(d); d.update(spots=spots, edges=edges, signs=signs, hs=hs, HD=HD); R = G.roads(); M = G.light_map(G.lamps(R), edges, R); x = (np.clip(M/20., 0, 1)**.4*255+.5).astype('u1'); p = '.%d' % os.getpid()
+    import shine as G; PP = path_points(); Q = Soup(); spots, edges, signs = blocks(Q, PP); hs, HD = houses(Q, PP); yards(Q); d = Q.out(); Q.__init__(); d = weld(d); d.update(spots=spots, edges=edges, signs=signs, hs=hs, HD=HD); R = G.roads(); M = G.light_map(G.lamps(R), edges, R); x = (np.clip(M/20., 0, 1)**.4*255+.5).astype('u1'); p = '.%d' % os.getpid()
     cv2.imwrite(CACHE+'light%s.png' % p, x[..., ::-1], [cv2.IMWRITE_PNG_COMPRESSION, 3]); os.replace(CACHE+'light%s.png' % p, CACHE+'light.png')
     w = cv2.imread(DATA+'ground_wide.jpg'); cv2.imwrite(CACHE+'ground_wide.png', cv2.resize(w, None, fx=2/3, fy=2/3, interpolation=cv2.INTER_AREA), [cv2.IMWRITE_PNG_COMPRESSION, 2])
     for k in d: g = CACHE+'city_%s.npy' % k; np.save(g+p+'.npy', d[k]); os.replace(g+p+'.npy', g)
