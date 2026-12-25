@@ -60,7 +60,8 @@ def wash(t, code, h, u=None):
     i = t.m('FLOOR', code); k = t.sub(code, i); r = t.n('ValToRGB', None, Fac=t.m('DIVIDE', t.add(i, .5), 8.)); cr = r.color_ramp; cr.interpolation = 'CONSTANT'
     while len(cr.elements) < 8: cr.elements.new(.99)
     for n, c in enumerate(C.WASH): cr.elements[n].position = n/8; cr.elements[n].color = (*c, 1)
-    sp = t.mr(t.noise(t.geo('Position'), .045, 2), .3, .7, .55, 1.35); f = t.add(t.mul(t.m('EXPONENT', t.m('DIVIDE', h, -19.)), 1.5), t.mul(sp, .20))
+    px, py, pz = t.sep(t.geo('Position')); sp = t.mr(t.noise(t.vec(t.mul(px, .11), t.mul(py, .11), t.mul(pz, .003)), 1., 2), .3, .7, .82, 1.18)      # one lamp is stronger than the next, so it changes along the wall and not up the wall
+    f = t.add(t.mul(t.m('EXPONENT', t.m('DIVIDE', h, -19.)), 1.5), t.mul(sp, .20))
     if u is not None:
         c = t.add(.5, t.mul(t.m('COSINE', t.mul(u, 2*math.pi/8.6)), .5)); f = t.add(f, t.mul(t.mul(t.m('POWER', c, 2.5), t.m('EXPONENT', t.m('DIVIDE', h, -9.))), 2.2)); f = t.mul(f, t.add(.72, t.mul(c, .28)))
     return t.scale(r.outputs[0], t.mul(t.mul(k, f), 6.5))

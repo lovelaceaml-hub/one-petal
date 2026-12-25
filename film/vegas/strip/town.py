@@ -1,6 +1,6 @@
 """The city as arrays: ground, towers with real windows, low buildings, houses, light on the ground. All from the prepared open data in data/.
 Everything is made from fixed seeds, so every machine gets the same city. Frame of reference: the squared-up plan of the church, metres, like the church scene."""
-import math, os
+import collections, math, os
 import numpy as np, cv2, numba as nb
 HERE = os.path.dirname(os.path.abspath(__file__)); DATA = os.path.join(HERE, 'data')+'/'; CACHE = os.path.join(HERE, 'cache')+'/'; os.makedirs(CACHE, exist_ok=True)
 _x = np.load(os.path.join(HERE, '..', 'data', 'map_to_plan.npz')); R_, t_ = _x['R'], _x['t']; TURN = math.atan2(R_[1, 0], R_[0, 0])
@@ -36,7 +36,7 @@ LOOK = [(6399, -2327, CREAM, 0, 4.2, 3.2, (.5, .5, .5), .34, WW, .75, 1.), (6669
  (6260, -4723, (.40, .46, .42), 3, 3.9, 2.95, (.30, .42, .38), .20, WN, .42, .3), (6273, -4165, WHITE, 0, 3.8, 3., (.5, .5, .5), .34, WN, .5, .6), (6509, -4158, WHITE, 1, 3.6, 3.1, (.44, .52, .56), .3, WN, .25, .5), (6507, -4234, WHITE, 1, 3.6, 3.1, (.44, .52, .56), .3, WN, .25, .5), (6493, -4317, WHITE, 1, 3.6, 3.1, (.44, .52, .56), .3, WN, .25, .5),
  (6290, -2600, CREAM, 3, 4.2, 3.1, (.5, .5, .5), .33, WW, .85, 1.1), (6171, -2350, ROSE, 0, 4., 2.9, (.5, .5, .5), .34, WW, .6, 1.), (6060, -2830, WHITE, 0, 3.9, 2.9, (.5, .5, .5), .34, (.26, .42, 1.), .55, .8), (6060, -3090, WHITE, 0, 3.9, 2.9, (.5, .5, .5), .34, (1., .42, .40), .45, 1.),
  (5579, -3149, WHITE, 3, 4.6, 3.2, (.46, .5, .5), .34, WN, .9, 1.3), (5718, -3305, WHITE, 3, 4.6, 3.2, (.46, .5, .5), .34, WN, .9, 1.3), (5574, -3294, WHITE, 3, 4.6, 3.2, (.46, .5, .5), .34, WN, .9, 1.3), (5705, -3073, WHITE, 0, 4.2, 3., (.46, .5, .5), .34, WN, .7, 1.), (5606, -3535, CREAM, 0, 4.4, 3.2, (.5, .5, .5), .34, WW, .85, 1.2), (5538, -3776, CREAM, 0, 4.4, 3.2, (.5, .5, .5), .34, WW, .85, 1.2),
- (6157, -3607, CREAM, 3, 4.2, 2.95, (.5, .5, .5), .35, WW, .9, 1.4), (6088, -3872, SAND, 0, 3.9, 2.9, (.5, .5, .5), .34, (.62, .34, 1.), .5, .9), (5655, -4467, WHITE, 3, 4.1, 2.9, (.5, .5, .5), .34, WN, .85, 1.1), (5700, -4790, (.40, .22, .15), 3, 3.6, 3.1, (.5, .5, .5), .33, WW, .55, 1.1), (5760, -4870, (.30, .33, .36), 3, 3.6, 3.1, (.5, .5, .5), .33, WN, .55, 1.1),
+ (6157, -3607, CREAM, 3, 4.2, 2.95, (.5, .5, .5), .35, WW, .9, 1.4), (6088, -3872, SAND, 0, 3.9, 2.9, (.5, .5, .5), .34, (.62, .34, 1.), .5, 0.), (5655, -4467, WHITE, 3, 4.1, 2.9, (.5, .5, .5), .34, WN, .85, 1.1), (5700, -4790, (.40, .22, .15), 3, 3.6, 3.1, (.5, .5, .5), .33, WW, .55, 1.1), (5760, -4870, (.30, .33, .36), 3, 3.6, 3.1, (.5, .5, .5), .33, WN, .55, 1.1),
  (5650, -5150, WHITE, 0, 4., 2.8, (.5, .5, .5), .34, WN, .55, .9), (6080, -4640, CREAM, 0, 4., 2.9, (.5, .5, .5), .34, WW, .5, .8), (4710, -3194, (.12, .05, .06), 1, 3.5, 3., (.44, .24, .26), .33, (1., .12, .16), .55, .9), (3611, -3420, WHITE, 2, 4.2, 3., (.46, .5, .54), .3, WN, .2, .5), (6200, -4400, SAND, 0, 4., 2.9, (.5, .5, .5), .3, WW, .3, .5)]
 WASH = [WW, WN, WC, (.26, .42, 1.), (1., .42, .40), (.62, .34, 1.), (.22, 1., .46), (1., .12, .16)]
 def washed(c, s): return float(int(np.argmin([sum(abs(a-b) for a, b in zip(c, w)) for w in WASH]))+min(max(s, 0.), .99))      # colour number and strength in one value
@@ -92,7 +92,7 @@ def fronts(S, K, p0, p1, zb, zt, lk, bid, zg, deep=True):
     """A wall with real windows: every room has its opening, the depth of the wall, a pane, and a balcony where the building has them."""
     _, _, wc, kind, bw, fh, _, lit, wcol, wash, crown = lk; wash = washed(wcol, wash); L = float(np.hypot(*(p1-p0))); H = zt-zb
     if L < 2.2 or H < fh*1.05: walls_flat(S, p0[None], p1[None], np.array([zb]), np.array([zt]), 0, (bid, H, wash, 0.), wc, np.array([zg])); return
-    nb_ = max(1, int(round(L/bw))); w = L/nb_; nf = int(H/fh); u = (p1-p0)/L; n = np.array([u[1], -u[0]]); top = zb+nf*fh
+    nb_ = max(1, int(round(L/bw))); w = L/nb_; f0 = fh; nf = max(1, int(round((H-1.3)/fh))); fh = (H-1.3)/nf; u = (p1-p0)/L; n = np.array([u[1], -u[0]]); top = zb+nf*fh
     tl = zt-.38 if crown > .01 and zt-top > .6 else zt                    # the light line is a slim cove under the roof edge
     if tl-top > .05: walls_flat(S, p0[None], p1[None], np.array([top]), np.array([tl]), 0, (bid, H, wash, 0.), wc, np.array([zg]))
     if tl < zt: walls_flat(S, p0[None], p1[None], np.array([tl]), np.array([zt]), 0, (bid, H, wash, crown), wc, np.array([zg]))
@@ -102,7 +102,7 @@ def fronts(S, K, p0, p1, zb, zt, lk, bid, zg, deep=True):
     J = [(ua, za), (ub, za), (ub, zc), (ua, zc)]
     if kind in (0, 3) and lk[9] >= .45 and nf > 9 and L > 5:                # ledges without light of their own, at the same height all round the house, their ends meeting at the corners
         one = lambda v: np.array([float(v)]); e = u*.3
-        for zc_ in ((zg+math.floor(11/fh)*fh,) if zb < zg+4 else ())+(top-3*fh,):
+        for zc_ in ((zg+math.floor(11/f0)*fh,) if zb < zg+4 else ())+(top-3*fh,):
             p0_, p1_ = p0+n*.3-e, p1+n*.3+e; cc = np.array(wc)*1.05; walls_flat(S, p0_[None], p1_[None], one(zc_-.2), one(zc_+.2), 0, (bid, zc_-zg, wash, 0.), cc, one(zg)); S.quads(np.stack([P3(p0_[None], one(zc_+.2)), P3(p1_[None], one(zc_+.2)), P3(p1[None], one(zc_+.2)), P3(p0[None], one(zc_+.2))], 1), 0, np.zeros((1, 4, 2)), (bid, 40., wash, 0.), cc)
     # the wall between the openings: one band over each row of windows, one pier between two windows
     F_ = np.arange(nf); zf = zb+F_*fh; a4 = np.c_[np.full(nf, bid), zf-zg, np.full(nf, wash), np.zeros(nf)]; e0, e1 = np.broadcast_to(p0, (nf, 2)), np.broadcast_to(p1, (nf, 2)); lo = np.where(F_ == 0, zf, zf-fh+zc); K.add('band', e0, e1, lo, zf+za, np.full(nf, zg), a4, rep(wc, nf)); K.add('band', p0[None], p1[None], np.array([top-fh+zc]), np.array([top]), np.array([zg]), a4[-1:], rep(wc, 1))
@@ -132,6 +132,7 @@ def blocks(S, PP):
         zs[i] = Z
     top = {}
     for i in np.argsort(-H): top.setdefault(int(bidd[i]), i)
+    wings = collections.Counter(int(b) for b, h_, a_ in zip(bidd, H, BA) if h_ > 24 and h_-a_ > 12)
     for i in range(len(H)):
         if BA[i] > 100 and math.hypot(cen[i, 0]-6275, cen[i, 1]+4165) < 60: continue      # roof boxes that lie in the form of a T
         R = [v[ro[k]:ro[k+1]] for k in range(pr[i], pr[i+1])]; T = tt[to[i]:to[i+1]].astype(int); h, g, c = float(H[i]), float(g0[i])-.0, cen[i]; b = int(bidd[i]); rnd = np.random.default_rng(abs(b)*31+7); seed = float(rnd.random()); zb = g+float(BA[i]) if BA[i] > 0 else g-1.5; zt = g+h
@@ -143,7 +144,8 @@ def blocks(S, PP):
             if len(jj): V = np.stack([Q[jj, ii], Q[jj, ii+1], Q[jj+1, ii+1], Q[jj+1, ii]], 1); S.quads(V, 4 if h > 24 else 3, V[..., :2], (seed, h, washed(lk[8], lk[9]), lk[10]), low)
             e = [(a_, b_) for r in R for a_, b_ in zip(r, np.roll(r, -1, 0))]; p0 = np.array([a_ for a_, _ in e]); p1 = np.array([b_ for _, b_ in e]); f = lambda p: g+bil(Z, ox-.5*st, oy+(Z.shape[0]-.5)*st, st, st, p[:, 0], 2*oy+(Z.shape[0]-1)*st-p[:, 1])[0]
             z0, z1 = f(p0), f(p1); d0 = drop(*p0.T); L = np.hypot(*(p1-p0).T); a0, a1 = to_plan(p0), to_plan(p1); zlow = np.where(bridge, np.minimum(z0, z1)-1.6, zb); V = np.stack([P3(a0, zlow-d0), P3(a1, zlow-d0), P3(a1, z1-d0), P3(a0, z0-d0)], 1); o = np.zeros(len(L)); o, L = cells(L, 4.1 if h > 24 and not bridge else 3.4); uv = np.stack([np.c_[o, zlow-g], np.c_[L, zlow-g], np.c_[L, z1-g], np.c_[o, z0-g]], 1); S.quads(V, 6 if h > 24 and not bridge else 5, uv, (seed, 0. if bridge else (lk[7] if h > 24 else (.35 if home or h < 11 else .8)), washed(lk[8], lk[9]), h), lk[2] if h > 24 else low); continue
-        if tall: lk = (*lk[:10], lk[10]*(rnd.random() < .6 if H[i] > .93*H[top[b]] else 0.))
+        if tall and BA[i] > 0 and h-BA[i] < 12: lk = (*lk[:2], tuple(np.array(lk[2])*.55), *lk[3:9], 0., 0.)      # lift houses and plant on the roof: darker, without flood light
+        if tall: lk = (*lk[:10], lk[10]*.35*(rnd.random() < .6 if wings[b] < 2 else 0.))      # a house of several wings has no line of light under its roofs: the lines cross each other
         dz = drop(*c); par = .95 if area > 90 and not bridge else 0.; RP = [to_plan(r) for r in R]; zt_ = zt+par
         if bridge: zb = zt-1.8
         for r in RP:
@@ -153,14 +155,14 @@ def blocks(S, PP):
                     if np.hypot(*(b_-a_)) > .05: fronts(S, K, a_, b_, zb-dz, zt_-dz, lk, seed, g-dz, D[i] < 520)
             else: n = len(r); K.add('wall', p0, p1, full(n, zb-dz), full(n, zt_-dz), full(n, 6 if tall else 5), rep((seed, (lk[7] if tall else (.35 if home else .8))*(not bridge), washed(lk[8], lk[9]) if tall else 0., h), n), rep(lk[2] if tall else low, n), full(n, g-dz))
             if par and near:
-                q = miter(r, .35); n = len(r); K.add('par', p0, p1, q, np.roll(q, -1, 0), full(n, zt_-dz), full(n, zt-dz), rep((seed, h, 0., 0.), n), rep(np.array(lk[2] if tall else low)*1.05, n))
+                q = miter(r, .35); n = len(r); K.add('par', p0, p1, q, np.roll(q, -1, 0), full(n, zt_-dz), full(n, zt-dz), rep((seed, h, 0., 0.), n), rep(np.array(lk[2] if tall else low)*(.7 if tall else 1.05), n))
         A = np.concatenate(RP); n = len(T); K.add('cap', np.stack([P3(A[T[:, k]], full(n, zt-dz)) for k in range(3)], 1), full(n, 4 if h > 24 else 3), rep((seed, h, 0., 0.), n), rep(low, n))
         if near and area > 260 and not home and not bridge:                     # plant on the roof
             bb0, bb1 = R[0].min(0), R[0].max(0); n = int(min(area/85, 170)); q = rnd.uniform(bb0, bb1, (n*2, 2)); ins = np.array([cv2.pointPolygonTest(R[0].astype('f4').reshape(-1, 1, 2), (float(x), float(y)), True) > 3.5 and not any(cv2.pointPolygonTest(r.astype('f4').reshape(-1, 1, 2), (float(x), float(y)), False) > 0 for r in R[1:]) for x, y in q]); q = to_plan(q[ins][:n]) if ins.any() else np.zeros((0, 2)); e = R[0]-np.roll(R[0], 1, 0); th = math.atan2(*e[np.argmax((e**2).sum(1))][::-1])+TURN
             n = len(q)
             if n: K.add('box', q, full(n, zt-dz), rnd.lognormal(.95, .55, n).clip(1.2, 11), rnd.lognormal(.6, .4, n).clip(1., 5), rnd.uniform(.7, 2.3, n), full(n, th), rep((seed, h, 0., 0.), n))
         if src[i] < 2 and h > 45 and top[b] == i: spots.append((*to_plan(R[0].mean(0)), zt-dz+4.5))
-        if tall and close and lk[9] > .2: edges += [(*a_, *b_, g-dz+float(BA[i]), 3., D[i], 1.7) for a_, b_ in zip(RP[0], np.roll(RP[0], -1, 0)) if np.hypot(*(b_-a_)) > 9]      # lobby, drive and garden lights at the foot of a tower
+        if tall and close and lk[9] > .2: edges += [(*a_, *b_, g-dz+float(BA[i]), 3., D[i], 3.) for a_, b_ in zip(RP[0], np.roll(RP[0], -1, 0)) if np.hypot(*(b_-a_)) > 9]      # lobby, drive and garden lights at the foot of a tower
         if src[i] == 0 and near and not home and not bridge and 4 < h < 24 and area > 700:                     # lamps, bars and pools up on the low roofs of the resorts
             bb0, bb1 = R[0].min(0), R[0].max(0); q = rnd.uniform(bb0, bb1, (int(min((bb1-bb0).prod()/260, 260)), 2)); q = q[[cv2.pointPolygonTest(R[0].astype('f4').reshape(-1, 1, 2), (float(x), float(y)), False) > 0 for x, y in q]]
             if len(q): deck.append(np.c_[to_plan(q), np.full(len(q), zt-dz+2.2)])

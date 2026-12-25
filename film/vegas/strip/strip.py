@@ -20,7 +20,7 @@ POOL, CITY, POINT = .16, .85, .0135
 def shut(t): return .4-.10*float(smooth(t, 41.5, 41.9))
 def levels(t):
     S.glow(1., 0.); [setattr(n.inputs['Saturation'], 'default_value', float(mix(.78, .90, smooth(t, 40.2, 41.8)))) for n in S.world.bg.id_data.nodes if n.type == 'HUE_SAT'];      # light from the whole sky is grayer than the sky the eye sees
-    S.light(amb(t), 0., float(smooth(t, 40.2, 41.7))); VAL['pool'].outputs[0].default_value = POOL*on(t); VAL['city'].outputs[0].default_value = CITY*on(t); VAL['air'].outputs[0].default_value = amb(t)*float(mix(.42, .90, smooth(t, 39.6, 41.8)))
+    S.light(amb(t), 0., float(smooth(t, 37.8, 41.8))); VAL['pool'].outputs[0].default_value = POOL*on(t); VAL['city'].outputs[0].default_value = CITY*on(t); VAL['air'].outputs[0].default_value = amb(t)*float(mix(.42, .90, smooth(t, 39.6, 41.8)))
 def move(t):
     p, z, u = CT.tr.at(t); k = CT.cn; me = CT.co.data; me.vertices.foreach_set('co', np.c_[p, z+.06][k].astype('f4').ravel()); me.attributes['rot'].data.foreach_set('value', np.arctan2(u[:, 1], u[:, 0])[k].astype('f4')); me.update(); CT.co.update_tag()
 def beams(t, cam):
