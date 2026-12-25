@@ -82,7 +82,9 @@ def fronts(S, K, p0, p1, zb, zt, lk, bid, zg, deep=True):
     _, _, wc, kind, bw, fh, _, lit, wcol, wash, crown = lk; wash = washed(wcol, wash); L = float(np.hypot(*(p1-p0))); H = zt-zb
     if L < 2.2 or H < fh*1.05: walls_flat(S, p0[None], p1[None], np.array([zb]), np.array([zt]), 0, (bid, H, wash, 0.), wc, np.array([zg])); return
     nb_ = max(1, int(round(L/bw))); w = L/nb_; nf = int(H/fh); u = (p1-p0)/L; n = np.array([u[1], -u[0]]); top = zb+nf*fh
-    if zt-top > .05: walls_flat(S, p0[None], p1[None], np.array([top]), np.array([zt]), 0, (bid, H, wash, crown), wc, np.array([zg]))
+    tl = zt-.38 if crown > .01 and zt-top > .6 else zt                    # the light line is a slim cove under the roof edge
+    if tl-top > .05: walls_flat(S, p0[None], p1[None], np.array([top]), np.array([tl]), 0, (bid, H, wash, 0.), wc, np.array([zg]))
+    if tl < zt: walls_flat(S, p0[None], p1[None], np.array([tl]), np.array([zt]), 0, (bid, H, wash, crown), wc, np.array([zg]))
     b, f = np.meshgrid(np.arange(nb_), np.arange(nf)); b, f = b.ravel(), f.ravel(); N = len(b); mu, m0, m1, r = ((.19, .24, .86, .30), (.035, .05, .93, .07), (.07, .03, .90, .16), (.24, .10, .93, .55))[kind]; ua, ub = w*mu, w*(1-mu); za, zc = fh*m0, fh*m1; o = p0+np.outer(b*w, u); z = zb+f*fh
     q = lambda uu, zz, d=0.: P3(o+u*uu+n*d, z+zz); rnd = np.random.default_rng((int(bid)*7919+int(abs(p0[0]*13+p0[1]*7))) % 2**31).random(N); A = np.c_[np.full(N, bid), z-zg, np.full(N, wash), np.full(N, 0.)]
     uvw = lambda *c: np.stack([np.c_[b*w+x, z-zg+y] for x, y in c], 1)

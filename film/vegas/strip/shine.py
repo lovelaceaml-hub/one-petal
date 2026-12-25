@@ -55,7 +55,7 @@ class Cars:
 def fixed(R, L, houses, HD, edges, signs, spots, stalls=None):
     """Small sources that stand still: x y z, colour, strength toward the lens."""
     r = np.random.default_rng(17); o = []
-    k = np.where(L[:, 4] == 1., np.where(L[:, 5] < .6, 1.5, .62), .55); o.append(np.c_[L[:, :2], L[:, 2]+L[:, 3], L[:, 4:7], L[:, 7]*k*r.lognormal(-.25, .95, len(L))])
+    k = np.where(L[:, 4] == 1., np.where(L[:, 5] < .6, 1.5, .62), .55); o.append(np.c_[L[:, :2], L[:, 2]+L[:, 3], L[:, 4:7], L[:, 7]*k*np.minimum(r.lognormal(-.25, .95, len(L)), 4.)])
     # houses: porch, garage and window light
     n = len(houses); a = r.random(n) < .42; h = houses[a]; th = h[:, 3]; sd = r.integers(0, 4, a.sum()); u = np.where((sd % 2)[:, None] > 0, np.c_[np.cos(th), np.sin(th)], np.c_[-np.sin(th), np.cos(th)])*np.where(sd > 1, 1, -1)[:, None]; e = np.where(sd % 2 > 0, h[:, 4], h[:, 5])/2+.35; w = r.uniform(-.35, .35, len(h))[:, None]*np.minimum(h[:, 4], h[:, 5])[:, None]*np.c_[-u[:, 1], u[:, 0]]
     c = np.array([WARM, LED, SODIUM, COOL])[r.choice(4, len(h), p=(.52, .26, .14, .08))]; o.append(np.c_[h[:, :2]+u*e[:, None]+w, h[:, 2]+r.uniform(1.9, 2.6, len(h)), c, r.lognormal(-2.0, .7, len(h))])
