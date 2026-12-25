@@ -25,7 +25,7 @@ def build(S, part=0, of=1):
         z = zf(tr); V = np.concatenate([tr, z[..., None]], -1); a, b = V[:, 1]-V[:, 0], V[:, 2]-V[:, 0]; n = np.cross(a, b); fl = n[:, 2] < 0; V[fl] = V[fl][:, ::-1]; n[fl] *= -1; g = -n[:, :2]/np.maximum(n[:, 2:], 1e-6); m = np.linalg.norm(g, axis=1, keepdims=True); up = np.where(m > .02, g/np.maximum(m, 1e-9), [[0., 1.]]); al = np.c_[up[:, 1], -up[:, 0]]; f = np.sqrt(1+m*m); Q = np.stack([(V[..., :2]*al[:, None]).sum(-1), (V[..., :2]*up[:, None]).sum(-1)*f, np.zeros(V.shape[:2])], -1); RT[key].append((V, np.tile(col, (len(V), 1)), Q, np.full(len(V), i % 251)))
     def make(i, lod):
         p = allp[int(i)] if lod < 2 else c.poly(i)
-        if p.is_empty or p.area < 8: return
+        if p.is_empty or p.area < 8 or (p.area < 34 and c.eave[i] > 7): return                            # nothing that would stand there like a monument
         b, e, tp = c.base[i], c.eave[i], c.top[i]; r = rng.random(6); k = c.D['kind'][i]; wc = stone*np.exp(rng.normal(0, .09))*np.array([1, 1+.03*(r[1]-.5), 1+.12*(r[2]-.5)]); wc = lin((222, 218, 208))*(.8+.2*r[4]) if r[0] < .13 else lin((158, 108, 84))*(.8+.3*r[4]) if r[0] < .16 else wc; zw = b+e; tp = np.clip(tp, e+.5, e+9) if tp > 0 else e+(4.6 if 9 < e < 32 else 1.2); hh = tp-e; mon = abs(c.cx[i]) < 330 and 400 < c.cy[i] < 720 and p.area > 1500; mans = not mon and hh > 2.0 and 8 < e < 34 and p.area > 60 and not k
         ring = [np.array(p.exterior.coords)[:-1]]+[np.array(q.coords)[:-1] for q in p.interiors]
         for h, q in enumerate(ring):
@@ -97,7 +97,7 @@ def build(S, part=0, of=1):
     cn = vis & ~party & (lod < 2) & (dist(A[:, 0], A[:, 1]) < 1700)     # cornices
     for a_, b_, d0, d1 in ((-.42, 0., .34, .34), (-.42, -.42, 0., .34), (0., 0., 0., .34), (-1.0, -.86, .1, .1)): q = lambda p, z, de: np.c_[p[cn]+o[cn]*de, z1[cn]+z]; ot.quads(np.stack([q(A, a_, d0), q(B, a_, d0), q(B, b_, d1), q(A, b_, d1)], 1), np.minimum(col[cn]*1.06, .8))
     j = np.nonzero(cn & mans & (L > 2.2))[0]; nb_ = np.maximum(np.floor((L[j]-.7)/2.55), 1).astype(int); k = np.repeat(np.arange(len(j)), nb_); q = np.arange(len(k))-np.repeat(np.cumsum(nb_)-nb_, nb_); w = j[k]; keep = rng.random(len(w)) < .80; w, u = w[keep], ((q+.5)*(L[w]/nb_[k]))[keep]; d = (B[w]-A[w])/L[w][:, None]; pos = np.c_[A[w]+d*u[:, None]-o[w]*.42, z1[w]+.25]; yaw = np.arctan2(d[:, 1], d[:, 0]); dorm = (pos, yaw)
-    j = np.nonzero(party & (lod < 2) & (L > 4) & (z1 > lower-1.))[0]; f = rng.uniform(.25, .75, len(j)); pc = A[j]+(B[j]-A[j])*f[:, None]; d = (B[j]-A[j])/L[j][:, None]; tz = z1[j]+np.clip(c.top[ident[j]]-c.eave[ident[j]], 1., 8.); chim = (np.c_[pc, tz-2.4], np.arctan2(d[:, 1], d[:, 0]))
+    j = np.nonzero(party & (lod < 2) & (L > 4) & (z1 > lower-1.) & (W[:, 16] < 1) & (z1-W[:, 4] > 8))[0]; f = rng.uniform(.25, .75, len(j)); pc = A[j]+(B[j]-A[j])*f[:, None]; d = (B[j]-A[j])/L[j][:, None]; tz = z1[j]+np.where(mans[j], np.clip(c.top[ident[j]]-c.eave[ident[j]], 1., 6.), .6); chim = (np.c_[pc, tz-2.4], np.arctan2(d[:, 1], d[:, 0]))
     nm = 'c%d' % part
     for n, M, mt in (('stone', st, 'stone'), ('zinc', zi, 'zinc'), ('slate', sl, 'slate'), ('glass', gl, 'glass'), ('facade', fa, 'facade'), ('other', ot, 'plain')):
         if M.n: S.mesh('%s_%s' % (nm, n), M, mt)
@@ -116,7 +116,7 @@ def protos(S):
     box(b, 0, -.04, .02, .72, .1, .16, 0, lin((206, 196, 176))); S.proto('dormer', [(d, 'plain', False), (g, 'glass', False), (b, 'plain', False)])
     rng = np.random.default_rng(3)
     for v, (l, n) in enumerate(((1.5, 5), (2.6, 9))):                                                    # chimney wall with clay pots
-        m, p = Mesh(), Mesh(); cc = lin((196, 178, 150)) if v else lin((176, 128, 100)); box(m, 0, 0, -1., l, .30, 4.2, 0, cc); box(m, 0, 0, 3.2, l+.08, .38, .16, 0, cc*.9)
+        m, p = Mesh(), Mesh(); cc = lin((196, 178, 150)) if v else lin((176, 128, 100)); box(m, 0, 0, -7., l, .30, 10.2, 0, cc); box(m, 0, 0, 3.2, l+.08, .38, .16, 0, cc*.9)
         for i, x in enumerate(np.linspace(-l+.3, l-.3, n)):
             r, h = rng.uniform(.10, .14), rng.uniform(.45, .95); a = np.linspace(0, 2*np.pi, 9); q = np.c_[np.cos(a), np.sin(a)]; lo, hi = np.c_[q*r*1.1+[x, 0], np.full(9, 3.35)], np.c_[q*r+[x, 0], np.full(9, 3.35+h)]; p.quads(np.stack([lo[:-1], lo[1:], hi[1:], hi[:-1]], 1), lin((178, 98, 66))*rng.uniform(.7, 1.15)); p.quads(np.stack([hi[:-1], hi[1:], np.tile([x, 0, 3.35+h-.05], (8, 1)), np.tile([x, 0, 3.35+h-.05], (8, 1))], 1), .02)
         S.proto('stack%d' % v, [(m, 'plain', False), (p, 'plain', False)])

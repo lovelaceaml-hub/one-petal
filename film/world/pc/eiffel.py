@@ -131,7 +131,7 @@ def belts(I, M):
 def floors(I, M):
     """Decks with an open middle, joists and main trusses seen from below, gallery with posts and roof, railings"""
     for zf, half, hole, tr, roofz, rin in ((57.6, 35.35, 13.5, 1.9, 62.0, 31.2), (115.7, 20.75, 5.2, 1.2, 119.9, 16.6), (276.1, 8.6, 0., .6, 0, 0)):
-        dk = paint(zf)*1.0; P = lambda u, o, a, b, z: a*u+b*o+np.array([0, 0, z])
+        dk = paint(zf)*1.9; P = lambda u, o, a, b, z: a*u+b*o+np.array([0, 0, z])
         for u, o in sides():
             f = lambda a, b, z: P(u, o, a, b, z)
             for z, c in ((zf-.38, dk*.95), (zf, lin((128, 118, 106)))): M.quads([[f(-half, half, z), f(half, half, z), f(hole, hole, z), f(-hole, hole, z)]], c)

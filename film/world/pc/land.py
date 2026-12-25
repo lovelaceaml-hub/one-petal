@@ -8,8 +8,10 @@ def ground(S, D):
     for a, n in (('asph', 'aerial_asphalt_01'), ('pave', 'large_grey_tiles'), ('sand', 'gravel_floor_02'), ('gras', 'aerial_grass_rock')): gt.tex(S, a, n)
     S.mat('ground', 'terrain', .5, 'asph_c', 'asph_h', 14, .012, *gt.tint('aerial_asphalt_01', (.155, .150, .145)), 'pave_c', 'pave_h', 5, .008, *gt.tint('large_grey_tiles', (.40, .37, .33)), 'sand_c', 'sand_h', 4.2, .010, *gt.tint('gravel_floor_02', (.50, .42, .31)), 'gras_c', 'gras_h', 11, .03, *gt.tint('aerial_grass_rock', (.090, .130, .036)))
     G = grids(D); cls = D['cls']; lut = np.array([[255,0,0,0],[205,50,0,0],[0,0,255,0],[0,0,0,255],[0,60,195,0],[0,255,0,0],[0,0,90,165]], np.uint8); tn = np.array([[176,177,180],[232,226,214],[180,180,180],[180,180,180],[150,155,150],[180,180,180],[196,150,160]], np.float32)
+    from scipy.ndimage import median_filter
+    G = median_filter(G, 3); gy, gx = np.gradient(G); steep = np.repeat(np.repeat(ss(np.hypot(gx, gy), .55, 1.3), 2, 0), 2, 1).astype(np.float32)
     def layer(name, x0, x1, y0, y1, st, gst, inner=None):
-        i0, i1, j0, j1 = [int((v+1800)*2) for v in (x0, x1, y0, y1)]; c = cls[j0:j1:st, i0:i1:st]; X, Y = np.meshgrid(x0+(np.arange(c.shape[1])+.5)*st/2, y0+(np.arange(c.shape[0])+.5)*st/2); n = fbm(X/37, Y/37, 4, 3)*.16+fbm(X/6.5, Y/6.5, 3, 9)*.10; g = c == 3; W_ = lut[c]; T = tn[c]*(1+n[..., None]*np.where(g, .9, .55)[..., None]); wear = np.clip(fbm(X/9, Y/9, 4, 21)*2.2-.45, 0, .7)*g; W_ = W_.astype(np.float32); W_[..., 3] -= 255*wear; W_[..., 2] += 255*wear
+        i0, i1, j0, j1 = [int((v+1800)*2) for v in (x0, x1, y0, y1)]; c = cls[j0:j1:st, i0:i1:st]; X, Y = np.meshgrid(x0+(np.arange(c.shape[1])+.5)*st/2, y0+(np.arange(c.shape[0])+.5)*st/2); n = fbm(X/37, Y/37, 4, 3)*.16+fbm(X/6.5, Y/6.5, 3, 9)*.10; g = c == 3; W_ = lut[c]; T = tn[c]*(1-.42*steep[j0:j1:st, i0:i1:st])[..., None]*(1+n[..., None]*np.where(g, .9, .55)[..., None]); wear = np.clip(fbm(X/9, Y/9, 4, 21)*2.2-.45, 0, .7)*g; W_ = W_.astype(np.float32); W_[..., 3] -= 255*wear; W_[..., 2] += 255*wear
         for k in range(4): W_[..., k] = gaussian_filter(W_[..., k], .7)
         H = G[int(y0)+1800:int(y1)+1800:gst, int(x0)+1800:int(x1)+1800:gst].copy(); xs, ys = x0+.5+np.arange(H.shape[1])*gst, y0+.5+np.arange(H.shape[0])*gst
         if inner: a, b, e, f = inner; H[(ys > e+4)[:, None]&(ys < f-4)[:, None] & (xs > a+4)[None]&(xs < b-4)[None]] -= 25
@@ -44,7 +46,7 @@ def trees(S, D):
         for l in range(4):
             m = (va == v) & (lod == l); nm = 'tree%d_%d' % (v, l)
             if not m.any(): continue
-            S.proto(nm, plants.broadleaf(40+v, l, [(.080, .118, .034), (.095, .125, .040), (.066, .108, .036)][v])); n = m.sum(); s = h[m]/10.*1.02; w = np.clip(r[m]*2.15/8., .30*s+.12, 1.25*s); S.inst(nm, nm, np.c_[x[m], y[m], z[m]-.1], rng.uniform(0, 6.28, n), np.c_[w, w, s], np.exp(rng.normal(0, .17, (n, 1)))*np.exp(rng.normal(0, .07, (n, 3)))*np.array([1.06, 1, .95]))
+            S.proto(nm, plants.broadleaf(40+v, l, [(.080, .118, .034), (.095, .125, .040), (.066, .108, .036)][v])); n = m.sum(); s = h[m]/10.*1.02; w = np.clip(r[m]*2.6/8., .62*s, 1.35*s); S.inst(nm, nm, np.c_[x[m], y[m], z[m]-.1], rng.uniform(0, 6.28, n), np.c_[w, w, s], np.exp(rng.normal(0, .17, (n, 1)))*np.exp(rng.normal(0, .07, (n, 3)))*np.array([1.06, 1, .95]))
 def car(col, long=0):
     """Plain car: lofted body, dark glass band, wheels. No marks, no plates"""
     M, G = Mesh(), Mesh(); L = 2.1+.25*long; X = np.array([-L, -L+.12, -L*.62, -L*.42, .05, L*.38, L*.80, L-.08, L]); B0 = np.array([.45, .30, .26, .26, .26, .26, .27, .32, .45]); Z1 = np.array([.62, .92, .96, .98, .97, .95, .86, .70, .58]); W_ = np.array([.66, .82, .88, .89, .89, .89, .87, .78, .62]); R_ = np.array([0, 0, .0, .46+.1*long, .50+.1*long, .36, .0, 0, 0])
