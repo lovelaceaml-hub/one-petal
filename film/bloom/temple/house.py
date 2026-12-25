@@ -223,7 +223,7 @@ def roofs(A, r):
         for a, b in (((x0, y0), (x1, y0 + t)), ((x0, y1 - t), (x1, y1)), ((x0, y0 + t), (x0 + t, y1 - t)), ((x1 - t, y0 + t), (x1, y1 - t))): A.box((*a, z), (*b, z + h), m); A.box((a[0] - .04, a[1] - .04, z + h), (b[0] + .04, b[1] + .04, z + h + .05), 'bar')
     A.box((-3, 11, 0), (17, 21, zd), 'plaster'); parapet(-3, 11.2, 17, 21, zd, .9); A.box((-2.8, 11.4, zd), (16.8, 20.8, zd + .03), 'roof', (1.1, 1.1, 1.08)); A.box((-26.4, 11, 0), (-3, 17, zd), 'plaster'); parapet(-26.4, 11.2, -3, 17, zd, .9)
     A.box((26.0, 11, 0), (26.5, 12.4, zd), 'panel')
-    g0, g1, gz = (-23., 9.), (-13.6, 15.), zd + 5.6; A.box((*g0, gz), (*g1, gz + .2), 'bar'); k = 7
+    g0, g1, gz = (-23., 9.), (-13.6, 15.), zd + 5.6; A.box((*g0, gz), (*g1, gz + .2), 'bar'); A.box((g0[0] + .25, g0[1] + .25, zd), (g1[0] - .25, g1[1] - .25, gz), 'dark'); k = 7       # a dark core: nothing behind the glass can cross a seam
     for (a, b) in (((-23., 9.), (-13.6, 9.)), ((-13.6, 9.), (-13.6, 15.)), ((-23., 15.), (-23., 9.)), ((-13.6, 15.), (-23., 15.))):
         a, b = np.array(a), np.array(b); q = [a + (b - a) * i / k for i in range(k + 1)]
         for i in range(k):

@@ -1,5 +1,5 @@
 # The temple and the departure (frames 312 to 549)
-State: not finished. The repairs of the second independent review are written, not looked at in a picture yet. The stills measured below are from before them.
+State: not finished. The repairs of the second independent review are looked at in test frames 456 and 408 (1920x1080): the shape that read as a cross is gone. Final stills and consecutive frames with this code are rendering. The stills measured below are from before.
 
 ## What is here
 | File | What it makes |
