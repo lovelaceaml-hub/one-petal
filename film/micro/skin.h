@@ -39,7 +39,7 @@ static SkO skin(float u,float v,float px,float relief,float pol){ // px: size of
  int kind=0;float g=0;const float pa=.5f+.5f*n2(u*.31f+5,v*.37f,151),pb=.5f+.5f*n2(u*.9f,v*1.1f,152);                                   // wax grains, in patches
  float wu=u+.05f*n2(u*6.1f,v*6.7f,153)+.018f*n2(u*17.f,v*19.f,154),wv=v+.05f*n2(u*6.3f+9,v*6.5f,155)+.018f*n2(u*18.f+5,v*17.f,156);        // ragged outlines
  if(px<.16f)g=max(g,grains(wu,wv,.50f,.04f+.22f*pa*pb,400,.55f)*sm(.16f,.05f,px));
- if(px<.06f)g=max(g,grains(wu,wv,.215f,.10f+.70f*pa*pb,420,.60f)*sm(.06f,.02f,px));
+ if(px<.06f)g=max(g,grains(wu,wv,.215f,.10f+.70f*pa*pb,1420,.60f)*sm(.06f,.02f,px));
  if(px<.025f)g=max(g,grains(wu,wv,.098f,.10f+.75f*pb*pb,440,.65f)*sm(.025f,.008f,px));
  if(px<.012f)g=max(g,.9f*grains(u,v,.047f,.22f+.35f*pa,460,.65f)*sm(.012f,.004f,px));
  h+=g;float ro=.65f+.55f*n2(u*2.3f,v*2.9f,157)+.35f*sm(0.f,.03f,g);
