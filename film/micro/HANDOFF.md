@@ -1,5 +1,5 @@
 # The opening, 0 to 9.5 s: atom to petal skin
-**State: in review.** Everything runs. Two independent reviews of the seven stills were done and repaired; what came after the second review was checked only by the maker.
+**State: finished.** Two independent reviews of the seven stills were done and repaired; what came after the second review was looked at only by the maker.
 
     python film/micro/render.py --start F0 --end F1 --step K --size WxH --out DIR --quality draft|final --threads N
 
@@ -45,13 +45,13 @@ Thin chains of the cell wall that would cross steeply near its surface are left 
 | 118 cell wall | 9.6 | 0.8 |
 | 150 cuticle | 3.3 | 1.3 |
 | 185 cells | 3.2 | 1.0 |
-| 210 cells | 3.4 | 0.9 |
+| 210 cells | 2.7 | 0.8 |
 
 The dense frames from about 4.3 to 4.7 s (membrane) were not timed at full size. At 960x540 they took 36 to 52 s, about as long as or a little longer than the sap, so expect 8 to 13 minutes. All 228 frames: roughly 23 to 28 machine hours, an estimate. `tools/timings.csv` was updated with these times (outside this folder).
 
 Checked: the same bytes with 1 and 3 threads. The build uses AVX2 only, so AVX-512 makes no difference by design; a machine without AVX-512 was not tried. The render kit (`plan.py`, `job.py render`) runs it.
 
-Motion, looked at and measured in final quality at 960x540: frames 18 to 27, 40 to 49, 88 to 97, 105 to 128, 134 to 143, 180 to 189, 207 to 223. The mean brightness moves by at most 3.5 percent a frame (it was up to 15). Some of these runs are older than the last small repairs of the still they belong to.
+Motion, looked at and measured in final quality at 960x540: frames 18 to 27, 40 to 49, 88 to 97, 105 to 128, 134 to 143, 180 to 189, 205 to 226. The mean brightness moves by at most 3.5 percent a frame (it was up to 15). Some of these runs are older than the last small repairs of the still they belong to.
 
 ## Open points
 1. Atom: at full size it is soft by nature. The first reviewer wanted a peak at the nucleus, the brief forbids a dot. The brief won.
