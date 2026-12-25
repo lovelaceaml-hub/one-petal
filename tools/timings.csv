@@ -9,7 +9,7 @@ vegas,setup,,300,assumed
 cosmos,setup,,240,assumed
 ending,setup,,200,assumed
 bloom,data,,700,assumed
-world,data,,600,assumed
+world,data,,1100,assumed
 vegas,data,,900,assumed
 vegas-plates,setup,,600,assumed
 vegas-plates,data,3840x2160,7500,assumed
@@ -38,8 +38,16 @@ world,610,3840x2160,781,measured
 world,642,3840x2160,890,measured
 world,658,3840x2160,950,measured
 world,671,3840x2160,950,measured
-world,672,3840x2160,2400,assumed
-world,817,3840x2160,2400,assumed
+world,672,3840x2160,4,measured
+world,677,3840x2160,4,measured
+world,678,3840x2160,728,measured
+world,690,3840x2160,728,measured
+world,706,3840x2160,740,measured
+world,722,3840x2160,1720,measured
+world,738,3840x2160,740,measured
+world,770,3840x2160,1120,measured
+world,802,3840x2160,412,measured
+world,817,3840x2160,412,measured
 vegas,802,3840x2160,400,assumed
 vegas,995,3840x2160,400,assumed
 vegas,1010,3840x2160,2100,scaled

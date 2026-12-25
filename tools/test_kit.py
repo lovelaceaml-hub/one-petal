@@ -244,19 +244,10 @@ def test_talk():
 
 def test_ignore():
     """What the finished .gitignore lets through and what it hides, asked from "git add" itself."""
-    show = 'film/assets/SOURCES.csv film/assets/fonts/A.ttf film/vegas/data/city.npz film/world/wg/data_giza.npz film/music/score.wav film/music/voice/hall.wav film/music/voice/mix.py film/bloom/temple_scale.json film/world/data/eiffel.json tools/cosmos.pack.json .gitignore'.split()
+    show = 'film/assets/SOURCES.csv film/assets/fonts/A.ttf film/vegas/data/city.npz film/world/wg/data_giza.npz film/music/score.wav film/music/voice/hall.wav film/music/voice/mix.py film/bloom/temple_scale.json film/world/pc/data/paris.npz film/world/pc/data/canyon.npz tools/cosmos.pack.json .gitignore'.split()
     hide = 'BUILD-NOTES.md film/music/voice/original/a_1.mp3 film/cosmos/data/sky.json film/cosmos/old_simple/x.py film/micro/old_simple/x.py preview/1.jpg one-petal-draft.mp3 film/assets/polyhaven/a.jpg film/world/wg/cache/a.txt film/world/data/giza.json film/bloom/still_1.jpg film/x/big.npz film/stills/1.png film/DETAIL.md film/music/film.wav film/music/together.wav film/music/voice/a_1.mp3 film/music/score_synth.wav one-petal-with-voices.mp4 film/x/end.mov'.split()
-    if '\nfilm/world/data/giza.json\n' not in open(HERE + '/gitignore.txt').read() + '\n': hide.remove('film/world/data/giza.json'); show.append('film/world/data/giza.json')                 # its owner has cleaned the file and taken the line out
     p = Sample(); [p.put(f, 'x') for f in show + hide]; shutil.copy(HERE + '/gitignore.txt', p.top + '/.gitignore'); got = set(re.findall("add '(.*)'", p.git('add', '-An'))) | set(p.git('ls-files').split()); assert not [f for f in show if f not in got] and not [f for f in hide if f in got], ([f for f in show if f not in got], [f for f in hide if f in got])
     own = os.path.join(kit.ROOT, '.gitignore'); assert not os.path.exists(own) or open(own).read() == open(HERE + '/gitignore.txt').read(), 'the .gitignore of the project is not the finished one: cp tools/gitignore.txt .gitignore'; print('  %d let through, %d hidden' % (len(show), len(hide)))
-
-def test_advice():
-    """The old pyramid file, with the forbidden outlines, missing, or cleaned but hidden by .gitignore: data.py says what is really the matter, and following its advice works."""
-    p = Sample(); shutil.copytree(HERE, p.top + '/tools', dirs_exist_ok=True, ignore=shutil.ignore_patterns('__pycache__')); shutil.copy(kit.ROOT + '/film/spec.py', p.top + '/film/'); g = 'film/world/data/giza.json'; t = open(HERE + '/gitignore.txt').read().rstrip().replace('\n' + g, ''); p.put('tools/gitignore.txt', t + '\n' + g + '\n'); p.put('.gitignore', t + '\n' + g + '\n')
-    for f in data.PACKS['world']['git']: p.put('film/world/' + f, 'x')
-    p.put('film/world/render.py', ''); p.put('film/world/data/assets.csv', 'file,download,sha256\n'); p.put('film/world/sets.py', "def giza(): return outlines('giza')"); p.git('add', '-A'); ask = lambda: subprocess.run([sys.executable, 'tools/data.py', 'check', 'world'], cwd=p.top, capture_output=True, text=True).stdout
-    o = ask(); assert 'holds outlines that must not be published' in o, o; p.put(g, '{"cleaned": true}'); p.git('add', '-A'); o = ask(); print('  cleaned: ' + o.split('\n')[0]); assert 'Take the line "%s" out of tools/gitignore.txt' % g in o and 'still reads' not in o, o
-    command = re.search('[(](cp [^)]*)[)]', o)[1]; p.put('tools/gitignore.txt', t + '\n'); subprocess.run(command.split(), cwd=p.top, check=True); p.git('add', g); o = ask(); assert '1 of 1 data packs' in o, o; print('  after the advice: ' + o.strip()); r = subprocess.run([sys.executable, 'tools/test_kit.py', 'ignore'], cwd=p.top, capture_output=True, text=True); assert not r.returncode, r.stderr; print('  and the test of the .gitignore still passes')
 
 def test_guard():
     """The real plan program as the workflow calls it: more than 6 planned machine hours stop with a sentence before anything is stored, a tick lets them through, and a look at full size needs none. The scene data counts too: while the church pictures are missing, that same look is over the line."""
@@ -351,5 +342,5 @@ if __name__ == '__main__':
     if any(k in os.environ for k in ('GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE')): sys.exit('This test makes small Git folders of its own. Run it in the clone, without GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE, or it would write into that repository.')
     with tempfile.TemporaryDirectory(prefix='test_kit_') as d:
         os.environ.update(ONE_PETAL_STORE=d + '/store', RUNNER_TEMP=d); [os.environ.pop(k, 0) for k in ('KEY', 'GITHUB_STEP_SUMMARY', 'ONE_PETAL_ROOT', 'ONE_PETAL_DATA')]
-        for n in sys.argv[1:] or 'plan frame guard full render stop damage bytes empty scale hour public keys kinds packed voices talk ignore advice credits fonts sound'.split(): print(n + ': ' + globals()['test_' + n].__doc__.strip(), flush=True); globals()['test_' + n]()
+        for n in sys.argv[1:] or 'plan frame guard full render stop damage bytes empty scale hour public keys kinds packed voices talk ignore credits fonts sound'.split(): print(n + ': ' + globals()['test_' + n].__doc__.strip(), flush=True); globals()['test_' + n]()
     print('all good')

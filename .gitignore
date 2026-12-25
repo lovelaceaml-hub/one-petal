@@ -55,6 +55,9 @@ film/**/old_simple/
 # small data the church and the pyramids need: the line *.npz above hides it
 !film/vegas/data/*.npz
 !film/world/wg/data_giza.npz
+!film/world/pc/data/paris.npz
+!film/world/pc/data/canyon.npz
+film/world/pc/pc
 # compiled on each machine: a program built for one processor can crash on another
 film/world/wg/wg
 film/cosmos/cosmos
