@@ -1,3 +1,4 @@
+# The finished .gitignore of the project. The copy of the same text in tools/gitignore.txt is the original: change that one, then copy it over .gitignore.
 # large or rebuilt files
 film/assets/**
 !film/assets/SOURCES.csv
@@ -15,18 +16,48 @@ frames/
 film/**/sheets/
 film/**/checks/
 film/**/contact*
+film/**/still_*
 one-petal-plan.html
 *.log
 # bundled libraries and big data: fetched or rebuilt by script
 film/*/ext/
 film/*/data_simple/
 film/**/*.bin
-film/music/stems/
-film/music/score_synth.wav
-one-petal-score-draft.mp3
-one-petal-voice-*.mp3
-# notes for the makers, and voice recordings (kept off the public page)
-BUILD-NOTES.md
-film/music/voice/original/
 film/cosmos/data/
+film/music/stems/
+# the voices never go into Git or onto GitHub. So every sound and every film stays out, whatever its name is. Two sounds are let through: the score, and the sound of the hall
+film/music/voice/original/
+*.wav
+*.mp3
+*.flac
+*.ogg
+*.opus
+*.m4a
+*.aac
+*.aif
+*.aiff
+*.caf
+*.wma
+!film/music/score.wav
+!film/music/voice/hall.wav
+*.mp4
+*.m4v
+*.mov
+*.mkv
+*.webm
+*.avi
+# finished pictures for the owner, notes for the makers, and older versions
+preview/
+BUILD-NOTES.md
+film/CONTRACT-gray-superseded.md
+film/DETAIL.md
 film/**/old_simple/
+# small data the church and the pyramids need: the line *.npz above hides it
+!film/vegas/data/*.npz
+!film/world/wg/data_giza.npz
+# compiled on each machine: a program built for one processor can crash on another
+film/world/wg/wg
+film/cosmos/cosmos
+# holds 487 building outlines from a source the film must not use. Its new version, film/world/wg/data_giza.npz, does not.
+# Once the file is cleaned, take the next line out here in tools/gitignore.txt and copy this file over .gitignore. Until then "git add" passes over it without a word
+film/world/data/giza.json

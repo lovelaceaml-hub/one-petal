@@ -1,0 +1,4 @@
+# the small map and scan data a fresh checkout needs
+!data/*.npz
+cache/
+sheets/
