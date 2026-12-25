@@ -40,7 +40,7 @@ Z_SKIN = 900.
 # mean colour of the frame, sRGB: the approved colours of this part, joined by one steady curve so that no passing layer makes the picture jump
 MEAN = [(0, (108, 59, 68)), (.75, (114, 62, 71)), (1.4, (146, 90, 94)), (2.25, (150, 90, 98)), (3.0, (164, 88, 110)), (3.75, (190, 104, 128)), (4.25, (204, 124, 142)), (4.8, (216, 156, 166)), (5.4, (222, 176, 183)), (6.0, (226, 181, 194)), (6.6, (226, 185, 198)), (7.2, (222, 180, 193)), (7.6, (221, 179, 193)), (8.1, (223, 186, 199)), (8.5, (226, 194, 206)), (8.75, (229, 204, 215)), (8.98, (233, 216, 224)), (9.5, (233, 216, 224))]
 MATS = {  # body, colour of thin edges, shine, light passing through, grain, size of the grain nm
-    HERO: ((250, 172, 164), (255, 226, 214), .05, .55, .05, .05), PIGMENT: ((204, 62, 104), (255, 156, 170), .05, .60, .05, .05), WATER: ((196, 112, 136), (246, 190, 200), .06, .70, 0, .1), SUGAR: ((240, 160, 162), (255, 216, 212), .045, .55, .05, .05),
+    HERO: ((240, 118, 134), (255, 190, 190), .05, .55, .05, .05), PIGMENT: ((204, 62, 104), (255, 156, 170), .05, .60, .05, .05), WATER: ((196, 112, 136), (246, 190, 200), .06, .70, 0, .1), SUGAR: ((240, 160, 162), (255, 216, 212), .045, .55, .05, .05),
     ION: ((252, 184, 156), (255, 228, 208), .06, .5, .04, .05), ACID: ((232, 140, 122), (255, 204, 186), .05, .55, .05, .05), HEAD: ((236, 166, 172), (255, 222, 218), .04, .50, .05, .05), PROT_A: ((206, 104, 138), (255, 186, 196), .035, .45, .06, .07),
     PROT_B: ((226, 136, 122), (255, 212, 192), .035, .45, .06, .07), PROT_C: ((184, 112, 152), (244, 190, 212), .035, .45, .06, .07), CELLULOSE: ((246, 208, 208), (255, 236, 234), .03, .50, .05, .05), TETHER: ((234, 164, 172), (255, 218, 218), .035, .55, .05, .05), PECTIN: ((218, 142, 166), (252, 204, 214), .03, .60, .05, .05), POLLEN: ((236, 206, 172), (246, 224, 196), .02, .12, .05, .9)}
 
@@ -64,7 +64,7 @@ class Scene:
     def pose(s, t): return rot(np.radians(-10 + 5 * np.sin(t * .8)), np.radians(10 + 7 * np.sin(t * .6 + 1)), np.radians(17 + 3 * t))
     def hero(s, t):
         """The hero molecule: one bonded atom first, then its neighbours, nearest first. Every atom trembles about its place as warm atoms do (about 6 pm)."""
-        A = np.array([mix(.25 if r < .16 else 0., 1., smooth(t, .30 + .9 * r, 1.75 + .75 * r)) for r in s.r]); A[10] = 1; n = np.arange(len(s.X))[:, None]; w = 5.2 + 3.0 * hs(n, np.arange(3)[None], 700); ph = 6.283 * hs(n, np.arange(3)[None], 701)
+        A = np.array([mix(.27 if r < .16 else 0., 1., smooth(t, .30 + .9 * r, 1.75 + .75 * r)) for r in s.r]); A[10] = 1; n = np.arange(len(s.X))[:, None]; w = 5.2 + 3.0 * hs(n, np.arange(3)[None], 700); ph = 6.283 * hs(n, np.arange(3)[None], 701)
         X = s.X + np.where(s.el == 'H', .0075, .0045)[:, None] * np.sin(w * t + ph) * (n != 10); R = s.pose(t); Y = X @ R.T; kind = np.array([dict(C=0, O=1, H=2)[e] for e in s.el])
         at = np.c_[Y, kind, A, s.nor @ R.T].astype(np.float32); bo = [np.r_[(Y[a] + Y[b]) / 2, (Y[b] - Y[a]) / np.linalg.norm(Y[b] - Y[a]), (.05 if 'H' in (s.el[a], s.el[b]) else .24) * min(A[a], A[b])] for a, b in s.bonds]
         return np.ascontiguousarray(at), np.ascontiguousarray(np.array(bo, np.float32))
@@ -76,7 +76,7 @@ class Scene:
         zc = [z for z, *_ in LAYERS]; lz = 0.; alphas = [Matter.layer_alpha(l, D) for l in range(len(LAYERS))]; aS = float(sm(.025, .34, np.array((D - Z_SKIN) / D)))
         mem = float(sm(35, 80, np.array(D))); z = lz * (1 - mem) + 36 * mem
         for l, a in enumerate(alphas): z = mix(z, LAYERS[l][0] - .25 * LAYERS[l][1], a)
-        z = mix(z, Z_SKIN + (0 if D < 4000 else 2000 * float(sm(4e3, 3e4, np.array(D)))), aS); p.df = D - z; p.ap = float(curve(t, (0, .030), (1.4, .015), (2.2, .010), (3.5, .012), (4.3, .014), (5.2, .010), (5.75, .0035), (6.4, .0035), (7.2, .005), (9.5, .005)))
+        z = mix(z, Z_SKIN + (0 if D < 4000 else 2000 * float(sm(4e3, 3e4, np.array(D)))), aS); p.df = D - z; p.ap = float(curve(t, (0, .030), (1.4, .015), (2.2, .0062), (3.0, .0085), (3.5, .012), (4.3, .014), (5.2, .010), (5.75, .0035), (6.4, .0035), (7.2, .005), (9.5, .005)))
         # one key from the upper left, a wide soft sky. The light turns with the lens
         cr, sr = np.cos(p.roll), np.sin(p.roll); Lx, Ly, Lz = -.50, .55, float(curve(t, (0, .80), (5.6, .72), (6.6, .56), (7.6, .56), (8.6, .75))); k = np.array([Lx * cr + Ly * sr, -Lx * sr + Ly * cr, Lz]); p.keyDir = v3(k / np.linalg.norm(k))
         p.key = v3(np.array([1.0, .93, .88]) * 1.5); p.skyUp = v3(np.array([1.0, .90, .90]) * .95); p.skyMid = v3(np.array([.95, .62, .68]) * .62); p.skyLow = v3(np.array([.80, .30, .42]) * .42); p.keySoft = float(curve(t, (0, .22), (5.6, .22), (6.2, .32))); p.wrap = float(curve(t, (0, .35), (5.4, .30), (6., .15)))
@@ -84,20 +84,20 @@ class Scene:
         p.fog0 = D * float(curve(t, (0, 1.02), (4.3, 1.02), (4.8, .55), (5.6, .5), (5.9, 1.2))); p.fogL = D * float(curve(t, (0, .20), (1.2, .5), (2.2, 1.0), (3.2, 1.1), (4., .85), (4.8, .50), (5.7, .55))); p.aoR = min(.9 * D, float(curve(t, (0, .8), (3, 1.2), (4.2, 5), (5.2, 14), (5.7, 30)))); p.aoR = mix(p.aoR, .16 * max(D - Z_SKIN, 0), aS)
         p.nLay = len(LAYERS); p.layA = (F * 8)(*alphas); at, bo = s.hero(t); T0 = time.time(); INS = np.zeros(0, INST); SG = np.zeros(0, SEG)
         if D < 125 and .35 < t: INS = s.M.sap(t, D)
-        hv = 1 - float(sm(34., 48., np.array(p.W)))   # from about 40 nm on the hero is one molecule among the others
+        hv = 1 - float(sm(9., 16., np.array(p.W)))   # from about 12 nm on the hero is one molecule among the others
         if hv < 1:
             X = s.X - s.X.mean(0); R = s.pose(t); INS = np.r_[INS, inst(R[None], (s.X.mean(0) @ R.T)[None], s.M.grid('PIG'), HERO, 5, 1 - hv)]
         if 34.6 < D < 260: INS = np.r_[INS, s.M.membrane(t, D)]
         if D > 94 and aS < .999: SG = s.M.wall(D, t)
-        T1 = time.time(); q = HP(); q.W = p.W; m = float(smooth(t, 1.0, 2.3)); q.cloud, q.surf = 1 - m, m; q.sig = mix(20., 26., m); q.t = t; q.q0 = -.62; q.noise = mix(.50, .55, m); q.amb = mix(.62, .95, m); q.bright = 1.25 if hv > 0 else 0.
+        T1 = time.time(); q = HP(); q.W = p.W; m = float(smooth(t, 1.0, 2.3)); q.cloud, q.surf = 1 - m, m; q.sig = mix(20., 26., m); q.t = t; q.q0 = -.62; q.noise = mix(.50, .55, m); q.amb = mix(.62, 1.2, m); q.bright = 1.25 if hv > 0 else 0.
         half = min(1.55, p.W * .58 + .16 * p.ap * 40); hh = min(1.25, p.W * .58 * h / w + .16 * p.ap * 40)
         bx = np.array([half, hh if p.roll == 0 else half, .62]); mn, mx = (at[:, :3].min(0) - .19), (at[:, :3].max(0) + .19); q.box0, q.box1 = v3(np.maximum(-bx, mn)), v3(np.minimum(bx, mx))
-        q.deep, q.rose, q.peach, q.cream = (v3(lin(c)) for c in ((172, 70, 122), (242, 144, 184), (255, 182, 166), (255, 220, 204))); q.npt = int(1.5e6 * (.5012 / p.W) ** 2 * (1 - float(smooth(t, 2.4, 3.6)))); q.ptK = 2.1 * (1 - .45 * m) * (1 - float(smooth(t, 2.4, 3.6)))
+        q.deep, q.rose, q.peach, q.cream = (v3(lin(c)) for c in ((172, 70, 122), (242, 144, 184), (255, 176, 164), (255, 218, 202))); q.npt = int(1.5e6 * (.5012 / p.W) ** 2 * (1 - float(smooth(t, 2.4, 3.6)))); q.ptK = 2.1 * (1 - .45 * m) * (1 - float(smooth(t, 2.4, 3.6)))
         # the skin, and two grains of cherry pollen that lie on it
         if t > 7.0:
             A = np.radians(-55.)
             for i, (pu, pv, a, b, c) in enumerate(((58., -38., 2.05, 1.9, .10), (-150., -84., 1.55, .4, -.08))):
-                x, y = pu - 1.6, pv - .8; X, Y = x * np.cos(A) - y * np.sin(A), x * np.sin(A) + y * np.cos(A); h = max(s.L.micro_height(pu + i, pv + j, 6.2) for i in range(-9, 10, 3) for j in range(-6, 7, 3)); INS = np.r_[INS, inst(rotm(np.array([a]), np.array([c]), np.array([b])), np.array([[X * 1e3, Y * 1e3, Z_SKIN + (h + 9.4) * 1e3]]), s.pollen(nt), POLLEN, 20 + i, 1 - float(smooth(t, 8.9, 9.2)), 1e3)]
+                x, y = pu - 1.6, pv - .8; X, Y = x * np.cos(A) - y * np.sin(A), x * np.sin(A) + y * np.cos(A); h = max(s.L.micro_height(pu + i, pv + j, 6.2) for i in range(-9, 10, 3) for j in range(-6, 7, 3)); INS = np.r_[INS, inst(rotm(np.array([a]), np.array([c]), np.array([b])), np.array([[X * 1e3, Y * 1e3, Z_SKIN + (h + 8.5) * 1e3]]), s.pollen(nt), POLLEN, 20 + i, 1 - float(smooth(t, 8.9, 9.2)), 1e3)]
         p.aS, p.zS, p.sx, p.sy = aS, Z_SKIN, 1.6, .8; p.vein = .65 * float(smooth(t, 8.2, 9.1)) / s.calm(t); p.relief = 6.2; p.skinPx = max(p.W * (D - Z_SKIN) / D / w, .02) if aS > 0 else 1.; p.skinC = v3(lin((247, 224, 231))); p.skinIn = v3((.008, .050, .026)); p.back = v3(np.array([1.0, .86, .92]) * .50)
         img = np.empty((oh, ow, 3), np.float32); info = (ctypes.c_double * 8)(); P = lambda a: a.ctypes.data_as(ctypes.c_void_p)
         s.L.micro_render(ctypes.byref(p), ctypes.byref(q), P(at), len(at), P(bo), len(bo), P(INS), len(INS), P(SG), len(SG), s.mats, P(img), info)
