@@ -108,7 +108,7 @@ def splat(L, L2, CA, W, H, hg, x0, y1, m, K, sig, fog, nt, s0):
             if fl < .002: continue
             if L[q, 0] < x0+30 or L[q, 0] > x0+hg.shape[1]*m-30 or L[q, 1] > y1-30 or L[q, 1] < y1-hg.shape[0]*m+30:
                 # out there no roofs and trees are modelled one by one, yet they hide most lamps from a low eye: each lamp has its own angle from which it can be seen
-                u = abs(math.sin(L[q, 0]*12.9898+L[q, 1]*78.233)*43758.5453) % 1.; ta = (CA[0, 0, 2]-L[q, 2])/dm; fl *= min(max((ta/(.13*u+.002)-1.)*3.+.5, 0.), 1.)
+                u = abs(math.sin(L[q, 0]*12.9898+L[q, 1]*78.233)*43758.5453) % 1.; ta = (CA[0, 0, 2]-L[q, 2])/dm; fl *= min(max((ta/(.05*u+.001)-1.)*3.+.5, 0.), 1.)
                 if fl < .002: continue
             for e in range(nc-1):
                 C0, C1 = CA[e], CA[e+1]; f = (e+.5)/(nc-1); x = L[q, 0]*(1-f)+L2[q, 0]*f; y = L[q, 1]*(1-f)+L2[q, 1]*f; z = L[q, 2]*(1-f)+L2[q, 2]*f

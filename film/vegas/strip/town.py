@@ -120,6 +120,7 @@ def blocks(S, PP):
     top = {}
     for i in np.argsort(-H): top.setdefault(int(bidd[i]), i)
     for i in range(len(H)):
+        if BA[i] > 100 and math.hypot(cen[i, 0]-6275, cen[i, 1]+4165) < 60: continue      # roof boxes that lie in the form of a T
         R = [v[ro[k]:ro[k+1]] for k in range(pr[i], pr[i+1])]; T = tt[to[i]:to[i+1]].astype(int); h, g, c = float(H[i]), float(g0[i])-.0, cen[i]; b = int(bidd[i]); rnd = np.random.default_rng(abs(b)*31+7); seed = float(rnd.random()); zb = g+float(BA[i]) if BA[i] > 0 else g-1.5; zt = g+h
         area = .5*abs(np.dot(R[0][:, 0], np.roll(R[0][:, 1], 1))-np.dot(R[0][:, 1], np.roll(R[0][:, 0], 1))); home = bool(B['home'][i]); near = D[i] < 2600; close = D[i] < 1500; bridge = b < 0 and h < 22
         lk = look(c[0], c[1], h, abs(b)); tall = h > 24 and zt-zb > 7 and not bridge; low = np.array([(.46, .38, .29), (.52, .46, .38), (.38, .31, .25), (.50, .48, .45), (.42, .30, .23)][rnd.integers(5)])*rnd.uniform(.75, 1.1)

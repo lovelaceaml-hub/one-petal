@@ -66,13 +66,13 @@ def frame(f):
                 for bag in st.channelbags:
                     for fc in bag.fcurves:
                         for k in fc.keyframe_points: k.interpolation = 'LINEAR'
-    bpy.context.scene.frame_set(f); crop = tuple(map(float, a.crop.split(','))) if a.crop else None; parts = 1 if crop or W < 2400 else 3; t1 = time.time()
+    bpy.context.scene.frame_set(f); crop = tuple(map(float, a.crop.split(','))) if a.crop else None; parts = 1 if crop or W < 2400 else 4; t1 = time.time()
     if parts == 1: q = S.shoot(W, H, SPP, crop, shut(t))
     else:
         o = 40; q = np.zeros((H, W, 4), 'f4'); ws = np.zeros((H, W, 1), 'f4'); g = lambda x, y, m: np.minimum(np.where(x > 0, (np.arange(y-x)+.5)/(2*o), 1), np.where(y < m, (y-x-np.arange(y-x)-.5)/(2*o), 1)).clip(0, 1).astype('f4')
         for j in range(parts):
-            for i in range(2):
-                x0, x1, y0, y1 = max(W*i//2-o, 0), min(W*(i+1)//2+o, W), max(H*j//parts-o, 0), min(H*(j+1)//parts+o, H); r = S.shoot(W, H, SPP, (x0/W, x1/W, y0/H, y1/H), shut(t)); k = g(y0, y1, H)[:, None, None]*g(x0, x1, W)[None, :, None]; q[y0:y1, x0:x1] += r*k; ws[y0:y1, x0:x1] += k
+            for i in range(3):
+                x0, x1, y0, y1 = max(W*i//3-o, 0), min(W*(i+1)//3+o, W), max(H*j//parts-o, 0), min(H*(j+1)//parts+o, H); r = S.shoot(W, H, SPP, (x0/W, x1/W, y0/H, y1/H), shut(t)); k = g(y0, y1, H)[:, None, None]*g(x0, x1, W)[None, :, None]; q[y0:y1, x0:x1] += r*k; ws[y0:y1, x0:x1] += k
         q /= ws
     t2 = time.time(); x = q[..., :3]; e = points(f, W, H)
     if crop: y0, x0 = int(round(crop[2]*H)), int(round(crop[0]*W)); e = e[y0:y0+q.shape[0], x0:x0+q.shape[1]]
