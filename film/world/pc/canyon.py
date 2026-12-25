@@ -43,4 +43,4 @@ def ocean(S):
     import waves; from land import sheet
     waves.build(S); S.mat('sea', 'water', .004, .016, .024, 1, 1., 1.); m = Mesh(); sheet(m, -22000, 22000, -24000, 9000, 0, 160., 0., 0); S.mesh('sea', m, 'sea')
 if __name__ == '__main__':
-    t = time.time(); D = load(); S = Scene('west'); land(S, D); S.save('land'); print('land %.0f s' % (time.time()-t), flush=True); S = Scene('west'); scrub(S, D); S.save('scrub'); S = Scene('west'); ocean(S); S.save('ocean'); join('west', ['land', 'scrub', 'ocean']); print('%.0f s' % (time.time()-t))
+    t = time.time(); D = load(); S = Scene('west'); land(S, D); S.save('land'); print('land %.0f s' % (time.time()-t), flush=True); S = Scene('west'); scrub(S, D); S.save('scrub'); S = Scene('west'); ocean(S); S.save('ocean'); join('west', ['land', 'scrub', 'ocean']); S = Scene('sea'); ocean(S); S.save('ocean'); join('sea', ['ocean']); print('%.0f s' % (time.time()-t))

@@ -6,7 +6,7 @@ from pcio import *
 import look, spec
 from PIL import Image
 Q = dict(draft=dict(spp=6, adapt=.03, denoise=1., bounces=3), final=dict(spp=40, adapt=.010, denoise=.88, bounces=4))
-PARTS = dict(paris=['city0', 'city1', 'city2', 'city3', 'tower', 'land', 'trees'], west=['land', 'scrub', 'ocean'])
+PARTS = dict(paris=['city0', 'city1', 'city2', 'city3', 'tower', 'land', 'trees'], west=['land', 'scrub', 'ocean'], sea=['ocean'])
 def run(*c): subprocess.run([sys.executable]+[str(q) for q in c], check=True, cwd=HERE)
 def ready(sets):
     try: ok = subprocess.run([look.BIN], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 1
@@ -16,7 +16,7 @@ def ready(sets):
     if not all(os.path.exists(ASSETS+'/tex/%s_%s_2k.jpg' % (n, m)) for n in get_tex.TEX for m in ('diff', 'disp')) or not all(os.path.exists(ASSETS+'/sky/%s_puresky_8k.exr' % n) for n in get_tex.SKIES): run('get_tex.py')
     for s in sets:
         if os.path.exists(CACHE+'/%s/scene.txt' % s): continue
-        if s == 'west': run('canyon.py')
+        if s != 'paris': run('canyon.py')
         else:
             P = [subprocess.Popen([sys.executable, 'city.py', str(i), '4'], cwd=HERE) for i in range(4)]
             if any([p.wait() for p in P]): raise RuntimeError('the city could not be built')

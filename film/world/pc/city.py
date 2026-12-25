@@ -26,11 +26,11 @@ def build(S, part=0, of=1):
     def make(i, lod):
         p = allp[int(i)] if lod < 2 else c.poly(i)
         if p.is_empty or p.area < 8: return
-        b, e, tp = c.base[i], c.eave[i], c.top[i]; r = rng.random(6); k = c.D['kind'][i]; wc = stone*np.exp(rng.normal(0, .09))*np.array([1, 1+.03*(r[1]-.5), 1+.12*(r[2]-.5)]); wc = lin((222, 218, 208))*(.8+.2*r[4]) if r[0] < .13 else lin((158, 108, 84))*(.8+.3*r[4]) if r[0] < .16 else wc; zw = b+e; tp = np.clip(tp, e+.5, e+9) if tp > 0 else e+(4.6 if 9 < e < 32 else 1.2); hh = tp-e; mans = hh > 2.0 and 8 < e < 34 and p.area > 60 and not k
+        b, e, tp = c.base[i], c.eave[i], c.top[i]; r = rng.random(6); k = c.D['kind'][i]; wc = stone*np.exp(rng.normal(0, .09))*np.array([1, 1+.03*(r[1]-.5), 1+.12*(r[2]-.5)]); wc = lin((222, 218, 208))*(.8+.2*r[4]) if r[0] < .13 else lin((158, 108, 84))*(.8+.3*r[4]) if r[0] < .16 else wc; zw = b+e; tp = np.clip(tp, e+.5, e+9) if tp > 0 else e+(4.6 if 9 < e < 32 else 1.2); hh = tp-e; mon = abs(c.cx[i]) < 330 and 400 < c.cy[i] < 720 and p.area > 1500; mans = not mon and hh > 2.0 and 8 < e < 34 and p.area > 60 and not k
         ring = [np.array(p.exterior.coords)[:-1]]+[np.array(q.coords)[:-1] for q in p.interiors]
         for h, q in enumerate(ring):
             ar = np.dot(q[:, 0], np.roll(q[:, 1], -1))-np.dot(q[:, 1], np.roll(q[:, 0], -1)); q = q if (ar > 0) == (h == 0) else q[::-1]; n = np.roll(q, -1, 0); L = np.linalg.norm(n-q, axis=1); ok = L > .3; q, n, L = q[ok], n[ok], L[ok]; o = np.c_[(n-q)[:, 1], -(n-q)[:, 0]]/L[:, None]; m = (q+n)/2; vis = ((EYES[None]-m[:, None])*o[:, None]).sum(-1).max(1) > 0
-            for a, bb, l, oo, mm, v in zip(q, n, L, o, m, vis): W.append((a[0], a[1], bb[0], bb[1], b, zw, l, oo[0], oo[1], *wc, i, lod, v, mans, h))
+            for a, bb, l, oo, mm, v in zip(q, n, L, o, m, vis): W.append((a[0], a[1], bb[0], bb[1], b, zw, l, oo[0], oo[1], *wc, i, lod, v, mans, mon))
         if lod == 2:
             tr = cdt(p); cc = (zinc if r[3] < .55 else gravel if r[3] < .85 else tile*.9)*np.exp(rng.normal(0, .16)); in_ = p.buffer(-min(3., np.sqrt(p.area)*.2), join_style='mitre') if hh > 1.4 and p.area < 6000 else None
             if in_ is not None and not in_.is_empty: roof(cdt(p.difference(in_)), lambda t, q=in_: np.where(shapely.distance(shapely.points(t), q) < .02, zw+hh*.8, zw), 'ot', cc, i); roof(cdt(in_) if in_.geom_type == 'Polygon' else np.concatenate([cdt(g) for g in in_.geoms]), lambda t: np.full(t.shape[:2], zw+hh*.8), 'ot', cc*1.05, i)
@@ -49,7 +49,7 @@ def build(S, part=0, of=1):
             sk, sc = ('sl', slate*np.exp(rng.normal(0, .12))) if r[5] < .62 else ('zi', zc*.92); flat(p.difference(A), zw+.02, 'zi', zc*.9); zone(A, B1, zw+.02, z1, sk, sc)
             if B2.is_empty: flat(B1, z1, 'zi', zc)
             else: zone(B1, B2, z1, max(zw+hh, z1+.5), 'zi', zc); flat(B2, max(zw+hh, z1+.5), 'zi', zc*1.04)
-        elif hh > 1.6 and p.area < 1500 and r[3] < .8:
+        elif not mon and hh > 1.6 and p.area < 1500 and r[3] < .8:
             B = p.buffer(-min(4.5, np.sqrt(p.area)*.26), join_style='mitre'); kk = ('zi', zc) if r[3] < .5 else ('sl', slate) if r[3] < .68 else ('ot', tile*.8)
             if B.is_empty: flat(p, zw+.3, 'zi', zc)
             else: zone(p, B, zw, zw+hh, *kk); flat(B, zw+hh, *kk)
@@ -72,9 +72,9 @@ def build(S, part=0, of=1):
     P3 = lambda q, z: np.c_[q, z]; z0, z1 = W[:, 4]-2., W[:, 5]
     def wall(m, M, za=None, plain=1.):
         a, b = za if za is not None else (z0, z1); M.quads(np.stack([P3(A[m], a[m]), P3(B[m], a[m]), P3(B[m], b[m]), P3(A[m], b[m])], 1), col[m], np.stack([np.stack([0*L[m], a[m]-W[m, 4], b[m]-W[m, 4] if M is fa else 0*L[m]+plain*0], -1), np.stack([L[m], a[m]-W[m, 4], b[m]-W[m, 4] if M is fa else 0*L[m]], -1), np.stack([L[m], b[m]-W[m, 4], b[m]-W[m, 4] if M is fa else 0*L[m]], -1), np.stack([0*L[m], b[m]-W[m, 4], b[m]-W[m, 4] if M is fa else 0*L[m]], -1)], 1), ident[m] % 251)
-    wall(vis & party & (z1 > lower+.3), st, (np.maximum(z0, lower-.5), z1)); wall(vis & ~party & (lod > 0), fa); bays = np.floor((L-.7)/2.55).astype(int); fl = np.floor((z1-W[:, 4]-.7)/3.05).astype(int); wk = vis & ~party & (lod == 0); cut = wk & (bays > 0) & (fl > 0); wall(wk & ~cut, st); j = np.nonzero(cut)[0]
+    wall(vis & party & (z1 > lower+.3), st, (np.maximum(z0, lower-.5), z1)); wall(vis & ~party & (lod > 0), fa); bays = np.floor((L-.7)/2.55).astype(int); fl = np.floor((z1-W[:, 4]-.7)/3.05).astype(int); mon = W[:, 16] > 0; bays = np.where(mon, np.floor(L/4.2), bays).astype(int); fl = np.where(mon, 1, fl); wk = vis & ~party & (lod == 0); cut = wk & (bays > 0) & (fl > 0); wall(wk & ~cut, st); j = np.nonzero(cut)[0]
     if len(j):                                                         # cut windows
-        nb_, nf = bays[j], fl[j]; k = np.repeat(np.arange(len(j)), nb_*nf); q = np.arange(len(k))-np.repeat(np.cumsum(nb_*nf)-nb_*nf, nb_*nf); bi, fi = q % nb_[k], q//nb_[k]; w = j[k]; bw = L[w]/bays[w]; H = z1[w]-W[w, 4]; f0 = np.minimum(H/fl[w]*1.22, 4.4); fh = np.where(fl[w] > 1, (H-f0)/np.maximum(fl[w]-1, 1), H); f0 = np.where(fl[w] > 1, f0, H); va = np.where(fi == 0, -2., f0+(fi-1)*fh); vb = np.where(fi == 0, f0, f0+fi*fh); hw = np.where(fi == 0, np.minimum(.9, bw*.33), .58); sill = np.where(fi == 0, .25, va+np.where(fi == 1, .35, .55)); head = np.where(fi == 0, np.minimum(3.1, vb-.6), np.minimum(sill+np.where(fi >= fl[w]-1, 1.75, 2.15), vb-.35)); ua, ub = bi*bw, (bi+1)*bw; uc = (ua+ub)/2; d = (B[w]-A[w])/L[w][:, None]; oo = o[w]; cw = col[w]; idw = ident[w] % 251; idg = rng.integers(0, 255, len(w))
+        nb_, nf = bays[j], fl[j]; k = np.repeat(np.arange(len(j)), nb_*nf); q = np.arange(len(k))-np.repeat(np.cumsum(nb_*nf)-nb_*nf, nb_*nf); bi, fi = q % nb_[k], q//nb_[k]; w = j[k]; bw = L[w]/bays[w]; H = z1[w]-W[w, 4]; f0 = np.minimum(H/fl[w]*1.22, 4.4); fh = np.where(fl[w] > 1, (H-f0)/np.maximum(fl[w]-1, 1), H); f0 = np.where(fl[w] > 1, f0, H); va = np.where(fi == 0, -2., f0+(fi-1)*fh); vb = np.where(fi == 0, f0, f0+fi*fh); hw = np.where(fi == 0, np.minimum(.9, bw*.33), .58); sill = np.where(fi == 0, .25, va+np.where(fi == 1, .35, .55)); head = np.where(fi == 0, np.minimum(3.1, vb-.6), np.minimum(sill+np.where(fi >= fl[w]-1, 1.75, 2.15), vb-.35)); mw = mon[w]; hw = np.where(mw, 1.05, hw); sill = np.where(mw, 3.2, sill); head = np.where(mw, H-2.6, head); ua, ub = bi*bw, (bi+1)*bw; uc = (ua+ub)/2; d = (B[w]-A[w])/L[w][:, None]; oo = o[w]; cw = col[w]; idw = ident[w] % 251; idg = rng.integers(0, 255, len(w))
         def quad(M, u0, v0, u1, v1, dep0=0., dep1=0., cc=None, gq=False, side=0, ids=None):
             def p(u, v, de): return np.c_[A[w]+d*np.broadcast_to(u, len(w))[:, None]-oo*np.broadcast_to(de, len(w))[:, None], W[w, 4]+v]
             if side == 0: P4 = [p(u0, v0, dep0), p(u1, v0, dep0), p(u1, v1, dep0), p(u0, v1, dep0)]

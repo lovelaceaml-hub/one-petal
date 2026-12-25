@@ -4,7 +4,8 @@ from pcio import *
 import path as P, spec
 K, ss_ = P.K, spec.smooth
 BIN = os.path.join(HERE, 'pc'); SKY = ASSETS+'/sky/'; _S = {}; CUT = 30.62                    # the Paris set gives way to the ocean inside a cloud
-def frame_of(t): return ('paris', P.A_TOWER) if t < CUT else ('west', P.A_CANYON)
+CUT2 = 31.0                                                                              # and the ocean to the canyon in a second one
+def frame_of(t): return ('paris', P.A_TOWER) if t < CUT else ('sea' if t < CUT2 else 'west', P.A_CANYON)
 SK = {'wasteland_clouds': K(28,1, 30.55,1, 30.7,0, 34,0), 'industrial_sunset_02': K(28,0, 30.55,0, 30.7,1, 31.1,1, 31.45,0, 34,0), 'belfast_sunset': K(28,0, 31.1,0, 31.45,1, 32.7,1, 33.35,0, 34.3,0)}
 JOIN = K(28,0, 32.7,0, 33.35,1, 34.3,1)                                                      # the plain dusk sky that Las Vegas starts with
 def sky(n):
@@ -21,7 +22,7 @@ amb = K(28,.36, 30.5,.36, 30.75,.34, 31.1,.27, 31.6,.24, 32.6,.20, 33.0,.13, 33.
 sun_e = K(28,7.6, 28.6,7.4, 30.3,6.8, 30.7,2.6, 30.9,1.3, 31.02,0, 34.3,0); sun_c = P.KC(28,(255,214,168), 28.6,(255,200,146), 30.3,(255,192,134), 30.8,(255,150,84), 31,(255,120,60))
 expo = K(28,1.30, 30.5,1.40, 30.8,1.45, 31.2,1.65, 31.7,2.1, 32.6,2.3, 33.1,2.5, 33.45,2.6, 34.3,2.6); contr = K(28,1.22, 30.6,1.22, 31.5,1.26, 34.3,1.2)
 shut = K(28,110, 28.45,60, 28.7,11, 29.2,14, 30.3,15, 30.5,45, 30.66,40, 30.75,8, 31.2,9, 31.5,16, 31.9,18, 34.3,18)
-dust = K(28,.9, 28.6,1.0, 30.4,1.0, 30.7,.75, 31.2,.5, 31.6,.75, 33,.8, 34.3,.8); blue = K(28,.8, 30.4,.8, 31.2,.9, 31.6,1.5, 34.3,1.5)       # one scene unit in the canyon stands for 3.6 m of real air
+dust = K(28,.7, 28.6,.80, 30.4,.80, 30.7,.75, 31.2,.5, 31.6,.75, 33,.8, 34.3,.8); blue = K(28,.8, 30.4,.8, 31.2,.9, 31.6,1.5, 34.3,1.5)       # one scene unit in the canyon stands for 3.6 m of real air
 RAY = np.array([5.8, 13.5, 33.1])*1e-6
 def sun_vec(t, M): return P.sundir(t)@M.T
 def join_sky(el):
@@ -29,23 +30,24 @@ def join_sky(el):
     e = np.maximum(el, 0)[..., None]; top, low = lin(spec.C['dusk_top']), lin(spec.C['dusk_low']); return top*(1-.35*np.clip((e-18)/60, 0, 1))+(low-top)*np.exp(-(e/3.3)**1.15)
 def join_light(el, t):
     e = np.r_[0, .5, 1, 1.6, 2.3, 3.2, 4.3, 5.7, 7.5, 10, 14, 20, 30, 50, 90.]; c = join_sky(e); c = np.where(c <= .0031308, c*12.92, 1.055*c**(1/2.4)-.055)*255; q = np.array([untone(v, t) for v in c]); return np.stack([np.interp(np.maximum(el, 0), e, q[:, i]) for i in range(3)], -1)
-skyw = K(28,1.0, 30.6,1.0, 30.9,.9, 31.4,.46, 32.6,.44, 33.3,1.0, 34.3,1.0); envk = K(28,1, 31.2,1.0, 31.7,1.15, 32.7,1.25, 33.4,2.3, 34.3,2.3)       # sky seen by the lens; strength of the sky as a lamp
+skyw = K(28,1.0, 30.6,1.0, 30.9,.9, 31.4,.46, 32.6,.44, 33.3,1.0, 34.3,1.0); envk = K(28,1, 31.2,1.0, 31.7,1.15, 32.7,1.25, 33.4,3.4, 34.3,3.2)       # sky seen by the lens; strength of the sky as a lamp
 fv = lambda v: ' '.join('%.7g' % q for q in np.ravel(v))
 def frame_file(f, W, H, spp, out, d, crop=None, bounces=3, denoise=1., adapt=.012, seed=None, extra='', t=None, shutter=None):
-    t = f/spec.FPS if t is None else t; nm, M = frame_of(t); o, Q, h = camera_rows(t, M); L = P.frame(t)@M.T; s = sun_vec(t, M); sl = L@s; glow = float(K(28,0, 31.25,0, 31.7,1, 32.6,.95, 33.15,.35, 33.5,0, 34.3,0)(t)); az = np.degrees(np.arctan2(sl[0], sl[1])); lo = hi = 0; e1, e0 = 50., -2.; W_ = 8192; c0, c1 = int(W_*(180-88)/360), int(W_*(180+88)/360); se = float(P.sun_el(t))
+    t = f/spec.FPS if t is None else t; nm, M = frame_of(t); o, Q, h = camera_rows(t, M); L = P.frame(t)@M.T; s = sun_vec(t, M); sl = L@s; glow = float(K(28,0, 31.0,0, 31.02,.75, 31.7,1, 32.6,.95, 33.15,.35, 33.5,0, 34.3,0)(t)); az = np.degrees(np.arctan2(sl[0], sl[1])); lo = hi = 0; off = 0.; e1, e0 = 50., -2.; W_ = 8192; c0, c1 = int(W_*(180-88)/360), int(W_*(180+88)/360); se = float(P.sun_el(t))
     for n, k in SK.items():
         k = float(k(t))
         if k <= 0: continue
-        Z = sky(n); r = int(round((az-float(Z['suna']))/360*W_)); lo = lo+np.roll(Z['lo'], int(round(r/64)), 1)*k; hi = hi+np.roll(Z['hi'], r, 1)[:, c0:c1].astype(np.float32)*k; e1, e0 = float(Z['e1']), float(Z['e0'])
+        Z = sky(n); off = abs(float(Z['sune'])-se); r = int(round((az-float(Z['suna']))/360*W_)); lo = lo+np.roll(Z['lo'], int(round(r/64)), 1)*k; hi = hi+np.roll(Z['hi'], r, 1)[:, c0:c1].astype(np.float32)*k; e1, e0 = float(Z['e1']), float(Z['e0'])
     k = float(JOIN(t)); a = float(amb(t)); nl = 128; ng = 64
     if k > 0:
         J = join_light(np.linspace(90, -90, ng), t)[:, None]; hh = hi.shape[0] if np.ndim(hi) else 1024; Jh = join_light(np.linspace(e1, e0, hh), t)[:, None]/float(skyw(t)); g = 1.; lo = lo*a+np.broadcast_to(J, (ng, nl, 3))*g*k; hi = hi*a+np.broadcast_to(Jh, (hh, c1-c0, 3))*g*k; a = 1.
-    lo = np.array(lo*a*np.array([1, 1, 1])*(1+(np.array([1.13, 1., .84])-1)*float(K(28,0, 30.6,0, 31.0,1, 32.9,1, 33.3,.0, 34.3,.0)(t))), np.float32); lo[ng//2:] = lo[ng//2-1].mean(0)*.4; np.save(d+'/env.npy', lo); from scipy.ndimage import gaussian_filter1d; hz = gaussian_filter1d(lo, float(K(28,4, 30.6,5, 31.4,26, 34.3,26)(t)), axis=1, mode='wrap')*float(K(28,1, 31,.9, 31.5,.62, 32.7,.60, 33.3,.8, 34.3,.8)(t)); np.save(d+'/hz.npy', hz.astype(np.float32)); np.save(d+'/sky.npy', np.asarray(hi*a, np.float16)); skb = np.radians([c0/W_*360-180, c1/W_*360-180, e1, e0])
+    lo = np.array(lo*a*np.array([1, 1, 1])*(1+(np.array([1.13, 1., .84])-1)*float(K(28,0, 30.6,0, 31.0,1, 32.9,1, 33.3,.0, 34.3,.0)(t))), np.float32); lo[ng//2:] = lo[ng//2-1].mean(0)*.4; lo = np.array(lo*(1-.45*k)+(lo@np.array([.2126, .7152, .0722]))[..., None]*np.array([.52, .43, .42])*k, np.float32); np.save(d+'/env.npy', lo); from scipy.ndimage import gaussian_filter1d; hz = gaussian_filter1d(lo, float(K(28,4, 30.6,5, 31.4,26, 34.3,26)(t)), axis=1, mode='wrap')*float(K(28,1, 31,.9, 31.5,.62, 32.7,.60, 33.3,.8, 34.3,.8)(t)); hz = hz*(1+(np.array([1.04, .88, 1.14])-1)*float(K(28,0, 31.0,0, 31.5,1, 34.3,1)(t))); hz = hz+(hz@np.array([.2126, .7152, .0722]))[..., None]*np.array([.42, .36, .40])*k-hz*.40*k; np.save(d+'/hz.npy', hz.astype(np.float32)); np.save(d+'/sky.npy', np.asarray(hi*a, np.float16)); skb = np.radians([c0/W_*360-180, c1/W_*360-180, e1, e0])
     r = RAY*float(blue(t))*2.2; m = np.array([1., 1.02, 1.06])*5.2e-5*float(dust(t)); sc = sun_c(t); sc = sc/sc.max()*float(sun_e(t)); real = s
-    if glow > 0: H_ = float(P.HD(t)); s = P.sundir(t, el=20., az=-112-H_*.6)@M.T; sc = np.array([1.0, .60, .36])*1.55*glow       # the wide warm afterglow of the western sky, as in the approved light
+    if glow > 0: H_ = float(P.HD(t)); s = P.sundir(t, el=20., az=-112-H_*.6)@M.T; sc = np.array([1.0, .60, .36])*2.2*glow       # the wide warm afterglow of the western sky, as in the approved light
     T = ['size %d %d' % (W, H)]+(['crop %d %d %d %d' % tuple(crop)] if crop else [])
     T += ['spp %d' % spp, 'seed %d' % (f if seed is None else seed), 'out '+out, 'tan %.7g' % np.tan(np.radians(float(spec.hfov(t)))/2), 'sun '+fv(s), 'sune '+fv(sc), 'sunsize %g' % (13. if glow > 0 else .27), 'env %s/env.npy 0 %g' % (d, float(envk(t))), 'hzenv %s/hz.npy' % d, 'sky %s/sky.npy %s %g' % (d, fv(skb), float(skyw(t))), 'dip %.7g' % np.arccos(R/(R+h)), 'local '+fv(L), 'haze %s 2400 %s %g 1 1 1 0' % (fv(r), fv(m), 700), 'bounces %d' % bounces, 'denoise %g' % denoise, 'adapt %g' % adapt, 'filter .8']
-    if se > -1 and glow == 0: T.append('disc %s .27 %.3g' % (fv(sun_c(t)/sun_c(t).max()*np.array([1, .9, .72])*float(K(28,16, 30.4,14, 30.9,7, 31.05,5)(t))), 1-.30*float(1-ss_(se, 0, 4))))
+    seen = 1-float(ss_(off, 1.6, 3.0)) if t < 30.4 else 1.                                # the photograph shows its own veiled sun: ours is drawn only where both agree
+    if se > -1 and glow == 0 and seen > .01: T.append('disc %s .27 %.3g' % (fv(seen*sun_c(t)/sun_c(t).max()*np.array([1, .9, .72])*float(K(28,16, 30.4,14, 30.9,7, 31.05,5)(t))), 1-.30*float(1-ss_(se, 0, 4))))
     sh = (float(shut(t)) if shutter is None else shutter)/360/spec.FPS; T += [cam_text(t, sh, M), extra]; p = d+'/frame.txt'; open(p, 'w').write('\n'.join(T)+'\n'); return p
 def tone(x, look=(1.20, 1.16)):
     """AgX style film response (public formula), the same as ../wg/look.py"""
@@ -61,15 +63,15 @@ def untone(rgb, t):
     """scene light that the film response turns into this 8 bit colour"""
     from scipy.optimize import least_squares
     c = np.asarray(rgb, float)/255; r = least_squares(lambda q: tone(np.exp(q)[None].astype(np.float64), (float(contr(t)), 1.16))[0]-c, np.log([.8, .8, .8]), diff_step=.01); return np.exp(r.x)/float(expo(t))
-FOG = K(28,.09, 28.10,.05, 28.24,0, 30.50,0, 30.585,.055, 30.655,.055, 30.755,0, 34.3,0)
+FOG = K(28,.09, 28.10,.05, 28.24,0, 30.50,0, 30.585,.055, 30.655,.055, 30.74,0, 30.935,0, 30.985,.045, 31.01,.045, 31.075,0, 34.3,0)
 def extras(t, d):
     """The cloud at both seams and the cloud banks over the sea, as extra lines for the tracer"""
     import clouds; o = []; c = CACHE+'/clouds'; os.makedirs(c, exist_ok=True); g = float(FOG(t))
     if CUT <= t < 31.6:
-        f = c+'/low.txt'
-        if not os.path.exists(f): l = clouds.build(c, sun_vec(30.8, P.A_CANYON)); open(f, 'w').write(l)
-        l = open(f).read(); q = l.split(); q[1] = c+'/low_d.npy'; q[2] = c+'/low_o.npy'; s = float(K(30.6,14.0, 30.9,9.0, 31.1,2.2, 31.3,.9, 31.6,.5)(t)); a = float(amb(t)); col = P.KC(30.6,(255,190,128), 30.9,(255,150,92), 31.1,(255,120,92), 31.6,(240,110,110))(t); o.append(' '.join(q)+' %g %g %g %g %g %g 0' % (*(col*s), a*.95, a*.86, a*1.10))
-    if g > 1e-5: w = untone(WHITE, t) if t < 29 else np.array([1.0, .86, .72])*float(K(30.5,1.0, 30.76,.8)(t)); o.append('fog %.6g %.6g %.6g %.6g 1e6 2e6 0 0' % (g, *w))
+        nm = 'field' if t < CUT2 else 'low'; f = c+'/%s.txt' % nm
+        if not os.path.exists(f): l = (clouds.build_sea if nm == 'field' else clouds.build)(c, sun_vec(30.8, P.A_CANYON)); open(f, 'w').write(l)
+        l = open(f).read(); q = l.split(); q[1] = c+'/%s_d.npy' % nm; q[2] = c+'/%s_o.npy' % nm; s = float(K(30.6,9.0, 30.9,7.0, 31.1,2.6, 31.3,.9, 31.6,.5)(t)); a = float(amb(t)); col = P.KC(30.6,(255,190,128), 30.9,(255,150,92), 31.1,(255,120,92), 31.6,(240,110,110))(t); o.append(' '.join(q)+' %g %g %g %g %g %g 0' % (*(col*s), a*.80, a*.90, a*1.12))
+    if g > 1e-5: w = untone(WHITE, t) if t < 29 else np.array([1.0, .80, .62])*float(K(30.5,1.15, 30.76,1.0, 30.9,.95, 31.0,.85, 31.1,.8)(t)); o.append('fog %.6g %.6g %.6g %.6g 1e6 2e6 0 0' % (g, *w))
     return '\n'.join(o)
 def veil(o, t):
     k = 1-float(ss_(t, *IN)); return o if k <= 0 else np.clip(o*(1-k)+np.array(WHITE)*k+.5, 0, 255).astype(np.uint8)

@@ -4,7 +4,7 @@ import shapely
 from scipy.interpolate import PchipInterpolator as PI
 W = PI([0,6,12,20,30,34,38,42,50,57.6,64,70,80,90,100,110,115.7,130,140,150,160,170,180,190,200,230,260,276,300], [62.5,57.9,54.1,49.6,44.6,42.3,40.3,38.5,35.2,32.7,30.4,28.0,24.7,21.6,19.0,16.8,15.6,13.8,12.8,11.9,11.0,10.2,9.5,8.9,8.2,6.6,5.3,4.9,3.0])      # outer half width
 LW = PI([0,30,57.6,90,115.7,150,185,200], [25,20.5,17,13,10.6,8.9,9.0,8.2])      # width of one leg
-BROWN = [lin((112,86,61)), lin((122,95,68)), lin((133,105,77))]                  # three browns, darkest at the foot
+BROWN = [lin((128,99,71)), lin((137,108,79)), lin((147,118,88))]                  # three browns, darkest at the foot
 def paint(z): z = np.asarray(z, float)[..., None]; return np.where(z < 57, BROWN[0], np.where(z < 116, BROWN[1], BROWN[2]))
 nrm = lambda v: v/np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
 def arr(*A): A = [np.atleast_2d(np.asarray(a, float)) for a in A]; n = max(len(a) for a in A); return [np.broadcast_to(a, (n, 3)).copy() for a in A]

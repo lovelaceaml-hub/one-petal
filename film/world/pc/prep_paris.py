@@ -101,6 +101,14 @@ for nat, co in json.load(open(D+'veg.json')):
 F = np.concatenate(F); F = F[np.hypot(F[:, 0], F[:, 1]) < 7400]; zf = map_coordinates(far, [(F[:, 1]+7600)/100, (F[:, 0]+7600)/100], order=1); tr = np.r_[tr, np.c_[F, zf, rng.uniform(9, 19, len(F)), rng.uniform(3.6, 6, len(F))]]; O['tree'] = np.round(tr*10).astype(np.int32); say('with woods', len(tr))
 # ---- bridges and terrain
 from scipy.ndimage import binary_closing
+BN = []
+for w in d['w'].values():
+    t = w.get('tags', {})
+    if t.get('man_made') == 'bridge' and t.get('name', '').startswith(('Pont', 'Passerelle')):
+        q = np.array(line(w))/2-Hc; g = shapely.Polygon(q).buffer(0)
+        if abs(q).max() > 1795: continue
+        m = np.zeros(bridge.shape, np.uint8); ImageDraw.Draw(bi := Image.new('L', bridge.shape[::-1])).polygon([tuple(v+H) for v in q], fill=1); m = np.asarray(bi).astype(bool); BN.append((q[:-1], float(np.median(S[m & rv])))); bridge &= ~np.asarray(Image.fromarray(m.astype(np.uint8)*255).resize(m.shape[::-1])).astype(bool); say(t['name'], 'deck %.1f' % BN[-1][1])
+O['bn_xy'] = np.round(np.concatenate([b[0] for b in BN])*10).astype(np.int32); O['bn_n'] = np.array([len(b[0]) for b in BN]); O['bn_z'] = np.array([b[1] for b in BN])
 lb, n = label(binary_closing(binary_opening(bridge, iterations=2), iterations=2)); BR = []
 import cv2
 for c in range(1, n+1):

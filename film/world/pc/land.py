@@ -21,12 +21,13 @@ def water(S, D):
     waves.build(S); S.mat('seine', 'water', .022, .030, .020, .30, .34, 0); S.mat('sea', 'water', .006, .020, .028, 1, 1., 1.); m = Mesh(); riv = np.unpackbits(D['river'])[:7200*7200].reshape(7200, 7200)[::20, ::20]; j, i = np.nonzero(np.maximum.reduce([np.roll(riv, (a, b), (0, 1)) for a in (-1, 0, 1) for b in (-1, 0, 1)])); x, y = i*10-1800., j*10-1800.; z = float(D['water'][0])+PZ; m.quads(np.stack([np.c_[x, y, x*0+z], np.c_[x+10, y, x*0+z], np.c_[x+10, y+10, x*0+z], np.c_[x, y+10, x*0+z]], 1), 0., None, 0); S.mesh('seine', m, 'seine'); m = Mesh(); sheet(m, -26000, 26000, -26000, -3900, 0, 200., 0., 0); S.mesh('sea0', m, 'sea')
 def bridges(S, D):
     st, bt = Mesh(), Mesh(); o = 0; riv = np.unpackbits(D['river'])[:7200*7200].reshape(7200, 7200).astype(bool); zw = float(D['water'][0])+PZ; stone = lin((196, 184, 162)); rng = np.random.default_rng(5)
-    for n, zt in zip(D['br_n'], D['br_z']):
-        q = D['br_xy'][o:o+n]/10.; o += n; p = shapely.Polygon(q).buffer(0); zt = zt+PZ
+    ALL = [(D['bn_xy'][a:a+n]/10., z, True) for a, n, z in zip(np.r_[0, np.cumsum(D['bn_n'])[:-1]], D['bn_n'], D['bn_z'])]+[(D['br_xy'][a:a+n]/10., z, False) for a, n, z in zip(np.r_[0, np.cumsum(D['br_n'])[:-1]], D['br_n'], D['br_z'])]
+    for q, zt, real in ALL:
+        p = shapely.Polygon(q).buffer(0); zt = zt+PZ
         if p.is_empty: continue
-        p = max(p.geoms, key=lambda g: g.area) if hasattr(p, 'geoms') else p; big = p.area > 1500 and zt-zw > 6.6; r = p.minimum_rotated_rectangle; e = np.array(r.exterior.coords)[:4]; l0, l1 = np.linalg.norm(e[1]-e[0]), np.linalg.norm(e[2]-e[1]); u, v, c0, L, Wd = ((e[1]-e[0])/l0, (e[2]-e[1])/l1, (e[0]+e[3])/2, l0, l1) if l0 > l1 else ((e[2]-e[1])/l1, (e[1]-e[0])/l0, (e[0]+e[1])/2, l1, l0)
+        p = max(p.geoms, key=lambda g: g.area) if hasattr(p, 'geoms') else p; big = real; r = p.minimum_rotated_rectangle; e = np.array(r.exterior.coords)[:4]; l0, l1 = np.linalg.norm(e[1]-e[0]), np.linalg.norm(e[2]-e[1]); u, v, c0, L, Wd = ((e[1]-e[0])/l0, (e[2]-e[1])/l1, (e[0]+e[3])/2, l0, l1) if l0 > l1 else ((e[2]-e[1])/l1, (e[1]-e[0])/l0, (e[0]+e[1])/2, l1, l0)
         if big:                                                                # deck, parapets, round arches on piers
-            c0, L = c0-u*22, L+44; Wd = min(p.area/(L-44)*1.02, Wd); mid = c0+np.array(0.)*u; mid = mid+v*0; ns = max(int(round((L-44)/30)), 1); f = lambda s, w, z: np.r_[c0+u*s+v*w, z]; h = Wd/2; k = stone*rng.uniform(.9, 1.05)
+            c0, L = c0-u*22, L+44; Wd = min(p.area/(L-44)*1.04, Wd); mid = c0+np.array(0.)*u; mid = mid+v*0; ns = max(int(round((L-44)/30)), 1); f = lambda s, w, z: np.r_[c0+u*s+v*w, z]; h = Wd/2; k = stone*rng.uniform(.9, 1.05)
             for w0, w1, z0, z1, cc in ((-h, h, zt, zt, lin((120, 118, 114))), (-h, -h, zt, zt+1., k), (h, h, zt, zt+1., k), (-h+.4, -h+.4, zt, zt+1., k), (h-.4, h-.4, zt, zt+1., k), (-h, -h+.4, zt+1., zt+1., k), (h-.4, h, zt+1., zt+1., k)): st.quads([[f(0, w0, z0), f(L, w0, z0), f(L, w1, z1), f(0, w1, z1)]], cc)
             sp = (L-44)/ns; a = np.linspace(0, np.pi, 15)
             for i in range(ns):
