@@ -28,6 +28,7 @@ def land(S, D):
         else: k = np.zeros(C.shape[:2], np.uint8)
         S.terrain(name, x0, y0, st, H, 'canyon', one, one, 0, 0, 1); S.line('tcol', S.arr(np.dstack([C, k]), name+'_k'), '%.9g %.9g %.9g' % (x0, y0, cst))
     c, m, f = D['core'], D['mid'], D['far']; h1 = D['h1']; r1 = D['r1']
+    k_ = cv2.morphologyEx(r1.astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (61, 61))) > 0; near = cv2.boxFilter(np.where(r1, h1, 0), -1, (81, 81))/np.maximum(cv2.boxFilter(r1.astype(np.float32), -1, (81, 81)), 1e-3); r1 = r1 | (k_ & (h1 < near+1.6/SC)); D['r1'] = r1                    # gaps in the water mask
     if r1.any(): lo = cv2.boxFilter(np.where(r1, h1, 0), -1, (41, 41))/np.maximum(cv2.boxFilter(r1.astype(np.float32), -1, (41, 41)), 1e-3); h1 = np.where(r1, lo, h1)
     put('core', h1, c[0], c[2], 1/SC, D['c1'], r1, 1/SC); put('mid', D['h4'], m[0], m[2], 1., D['c4'], D['r4'], 1., (c[0]+4, c[1]-4, c[2]+4, c[3]-4))
     ic = lin(D['c4'][::6, ::6]).reshape(-1, 3); iz = D['h4'][::6, ::6].ravel(); b = np.arange(-10, 640, 12.); k = np.digitize(iz, b); tab = np.array([ic[k == i].mean(0) if (k == i).sum() > 30 else [np.nan]*3 for i in range(len(b)+1)]); ok = np.isfinite(tab[:, 0]); tab = np.stack([np.interp(np.arange(len(tab)), np.nonzero(ok)[0], tab[ok, i]) for i in range(3)], -1); D['tab'] = (b, tab)
