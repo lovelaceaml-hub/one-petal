@@ -249,6 +249,20 @@ def test_ignore():
     p = Sample(); [p.put(f, 'x') for f in show + hide]; shutil.copy(HERE + '/gitignore.txt', p.top + '/.gitignore'); got = set(re.findall("add '(.*)'", p.git('add', '-An'))) | set(p.git('ls-files').split()); assert not [f for f in show if f not in got] and not [f for f in hide if f in got], ([f for f in show if f not in got], [f for f in hide if f in got])
     own = os.path.join(kit.ROOT, '.gitignore'); assert not os.path.exists(own) or open(own).read() == open(HERE + '/gitignore.txt').read(), 'the .gitignore of the project is not the finished one: cp tools/gitignore.txt .gitignore'; print('  %d let through, %d hidden' % (len(show), len(hide)))
 
+def test_master():
+    """A finished stretch gives two films: one that plays everywhere, and a 10 bit one without rings in the dark. Both hold every picture once, in order, at the right time, also where two pieces of 48 pictures meet, and add_sound.py takes the 10 bit one too."""
+    size, fs = '256x144', list(range(100, 211)); s = kit.frame_store(size, 'final', 'micro'); box = tempfile.mkdtemp(dir=os.environ['RUNNER_TEMP']); g = np.linspace(8, 24, 256)[None, :, None] + np.zeros((144, 1, 3)); rng = np.random.default_rng(3); level = lambda f: 4 * (f * 5 % 7)
+    for f in fs: Image.fromarray((g + level(f) + rng.uniform(-.5, .5, (144, 256, 1))).round().astype(np.uint8)).save('%s/%05d.png' % (box, f))
+    kit.store_frames(s, 'micro', kit.key('micro'), fs, box); was = {k: os.environ.get(k) for k in ('SIZE', 'QUALITY')}
+    try: os.environ.update(SECTION='micro', RANGE='100-210', STEP='1', KEEP='same', CLIP_SIZES=size, SIZE=size, QUALITY='final'); e = ended(job.join); assert not e, e
+    finally: [os.environ.pop(k, 0) if v is None else os.environ.update({k: v}) for k, v in was.items()]
+    d = kit.Store('clips-%s-final' % size).dir; plain, ten = ['%s/review.micro.00100-00210.1.%s%s.mp4' % (d, size, k) for k in ('', '.10bit')]; means = []; ask = lambda f, *a: subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v', *a, '-of', 'csv=p=0', f], check=True, capture_output=True, text=True).stdout.split()
+    for f, kind in (plain, 'h264,avc1,yuv420p,bt709'), (ten, 'hevc,hvc1,yuv420p10le,bt709'):
+        assert ask(f, '-show_entries', 'stream=codec_name,codec_tag_string,pix_fmt,color_space') == [kind], (f, ask(f, '-show_entries', 'stream=codec_name,codec_tag_string,pix_fmt,color_space')); t = sorted(float(q.strip(',')) for q in ask(f, '-show_entries', 'packet=pts_time')); assert len(t) == len(fs) and abs(t[0]) < 1e-3 and max(abs(b - a - 1 / 24) for a, b in zip(t, t[1:])) < 2e-3, (len(t), t[:3])
+        means.append(np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-f', 'rawvideo', '-pix_fmt', 'gray16le', '-'], check=True, capture_output=True).stdout, '<u2').reshape(len(fs), -1)[:, :256 * 40].mean(1) / 257)
+    want = np.array([16 + level(f) for f in fs]); far = [float(abs(m - want).max()) for m in means]; assert max(far) < .6, far; print('  111 pictures in both, in order, at most %.2f and %.2f of 255 levels off' % tuple(far))
+    out = os.path.join(box, 'x.mp4'); subprocess.run(['ffmpeg', '-v', 'error', '-i', ten, '-vn', '-c:a', 'pcm_s16le', box + '/x.wav'], check=True); r = subprocess.run([sys.executable, HERE + '/add_sound.py', ten, box + '/x.wav', out], capture_output=True, text=True); assert not r.returncode, r.stderr; assert ask(out, '-show_entries', 'stream=codec_tag_string') == ['hvc1']; print('  ' + r.stdout.strip().split('\n')[0].replace(box + '/', '')[:110])
+
 def test_guard():
     """The real plan program as the workflow calls it: more than 6 planned machine hours stop with a sentence before anything is stored, a tick lets them through, and a look at full size needs none. The scene data counts too: while the church pictures are missing, that same look is over the line."""
     base, out = os.environ['ONE_PETAL_STORE'], os.environ['RUNNER_TEMP'] + '/output'; gaps, by_hand, width = data.gaps, data.by_hand, plan.png_width; data.gaps, data.by_hand, plan.png_width = lambda n: [], lambda n: False, lambda p: 9999
@@ -342,5 +356,5 @@ if __name__ == '__main__':
     if any(k in os.environ for k in ('GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE')): sys.exit('This test makes small Git folders of its own. Run it in the clone, without GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE, or it would write into that repository.')
     with tempfile.TemporaryDirectory(prefix='test_kit_') as d:
         os.environ.update(ONE_PETAL_STORE=d + '/store', RUNNER_TEMP=d); [os.environ.pop(k, 0) for k in ('KEY', 'GITHUB_STEP_SUMMARY', 'ONE_PETAL_ROOT', 'ONE_PETAL_DATA')]
-        for n in sys.argv[1:] or 'plan frame guard full render stop damage bytes empty scale hour public keys kinds packed voices talk ignore credits fonts sound'.split(): print(n + ': ' + globals()['test_' + n].__doc__.strip(), flush=True); globals()['test_' + n]()
+        for n in sys.argv[1:] or 'plan frame guard full render stop damage bytes empty scale hour public keys kinds packed voices talk ignore credits fonts sound master'.split(): print(n + ': ' + globals()['test_' + n].__doc__.strip(), flush=True); globals()['test_' + n]()
     print('all good')
