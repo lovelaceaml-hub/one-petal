@@ -13,6 +13,7 @@ Whether that is allowed is a gray area. The [terms for GitHub Actions](https://d
 
 | Folder | What it holds |
 | --- | --- |
+| [`docs/`](docs/README.md) | **start here to work on the film:** status, how we work together, the standard, the plan, setup, lessons |
 | `film/spec.py` | the clock, the camera, the words on screen. Every part reads it |
 | `film/assemble/` | joins the parts, adds the petal, words and scale bars, checks every frame |
 | `film/music/` | the score, played by recorded instruments, and the voiceover script. The voice recordings and every mix that holds them are not in this repository |
