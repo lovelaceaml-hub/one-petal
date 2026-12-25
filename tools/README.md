@@ -73,10 +73,12 @@ They come in at home, in two steps. Both need ffmpeg and Python with the package
 ```
 python -m pip install soundfile
 python film/music/voice/mix.py together --out FOLDER                                     # writes FOLDER/mix_together.wav, in about 10 seconds
-python tools/add_sound.py film.3840x2160.mp4 FOLDER/mix_together.wav one-petal.mp4       # the clip comes from the draft release
+python tools/add_sound.py film.3840x2160.10bit.mp4 FOLDER/mix_together.wav one-petal.mp4       # the clip comes from the draft release
 ```
 
 The mix holds the score too, so make it again when `score.wav` changes. An MP3 of it works as well, but sounds a little worse.
+
+At final quality the join makes each clip twice. `film.SIZE.10bit.mp4` (HEVC) has four times finer color steps, so smooth dark places stay smooth: keep and upload this one. `film.SIZE.mp4` (H.264) plays everywhere. Fine grain dissolves the rings that 8 bits would draw there.
 
 `add_sound.py` copies the picture as it is, without encoding it again. It counts the pictures and the sound that really arrive, and stops if the clip did not come down complete or if both are not equally long. It writes `one-petal.CREDITS.txt`, where the voices are named: this one belongs to the film with voices. It also names every question that is still open in `film/assets/SOURCES.csv`, for example whether the plan for the voices covers public use. Settle it before the film is shown in public. `.gitignore` hides the mix and every film, and `public_check.py` calls them a problem if they get into Git anyway.
 
@@ -120,4 +122,4 @@ Ctrl-C ends `job.py`, `data.py` and `add_sound.py` together with every program t
 | `check_frames.py` | finds frames that are missing, damaged, black or the wrong size |
 | `public_check.py` | looks for private or too large files, films and sounds, missing credits, texts and names before a push |
 | `gitignore.txt` | the finished `.gitignore` of the project |
-| `test_kit.py` | tests the kit itself: slow machines, a full release, bad frames, a sudden stop, damaged files, a used up hour, planted private data, films and voices, packed files, a missing font, the credits. It runs in the clone |
+| `test_kit.py` | tests the kit itself: slow machines, a full release, bad frames, a sudden stop, damaged files, a used up hour, planted private data, films and voices, packed files, a missing font, the credits, and the 10 bit film. It runs in the clone |

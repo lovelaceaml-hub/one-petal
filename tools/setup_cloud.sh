@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 pictures="numpy==2.5.5 scipy==1.18.1 pillow==13.0.0 zstandard==0.26.0"
 blender="$pictures bpy==5.3.1 numba==0.68.1 llvmlite==0.50.0"
 # shellcheck disable=SC2034
-world="$blender opencv-python-headless==5.1.0.95 openexr==3.5.5 tifffile==2026.12.12 imagecodecs==2026.11.11"
+world="$blender opencv-python-headless==5.1.0.95 openexr==3.5.5 tifffile==2026.12.12 imagecodecs==2026.11.11 shapely==2.2.0"
 # shellcheck disable=SC2034
 vegas="$blender opencv-python-headless==5.1.0.95 openexr==3.5.5 opencolorio==2.6.0 shapely==2.2.0 triangle==20250106 scikit-image==0.26.0"
 compiler="g++ libgomp1"
