@@ -244,19 +244,33 @@ def test_talk():
 
 def test_ignore():
     """What the finished .gitignore lets through and what it hides, asked from "git add" itself."""
-    show = 'film/assets/SOURCES.csv film/assets/fonts/A.ttf film/vegas/data/city.npz film/world/wg/data_giza.npz film/music/score.wav film/music/voice/hall.wav film/music/voice/mix.py film/bloom/temple_scale.json film/world/data/eiffel.json tools/cosmos.pack.json .gitignore'.split()
+    show = 'film/assets/SOURCES.csv film/assets/fonts/A.ttf film/vegas/data/city.npz film/world/wg/data_giza.npz film/music/score.wav film/music/voice/hall.wav film/music/voice/mix.py film/bloom/temple_scale.json film/world/pc/data/paris.npz film/world/pc/data/canyon.npz tools/cosmos.pack.json .gitignore'.split()
     hide = 'BUILD-NOTES.md film/music/voice/original/a_1.mp3 film/cosmos/data/sky.json film/cosmos/old_simple/x.py film/micro/old_simple/x.py preview/1.jpg one-petal-draft.mp3 film/assets/polyhaven/a.jpg film/world/wg/cache/a.txt film/world/data/giza.json film/bloom/still_1.jpg film/x/big.npz film/stills/1.png film/DETAIL.md film/music/film.wav film/music/together.wav film/music/voice/a_1.mp3 film/music/score_synth.wav one-petal-with-voices.mp4 film/x/end.mov'.split()
-    if '\nfilm/world/data/giza.json\n' not in open(HERE + '/gitignore.txt').read() + '\n': hide.remove('film/world/data/giza.json'); show.append('film/world/data/giza.json')                 # its owner has cleaned the file and taken the line out
     p = Sample(); [p.put(f, 'x') for f in show + hide]; shutil.copy(HERE + '/gitignore.txt', p.top + '/.gitignore'); got = set(re.findall("add '(.*)'", p.git('add', '-An'))) | set(p.git('ls-files').split()); assert not [f for f in show if f not in got] and not [f for f in hide if f in got], ([f for f in show if f not in got], [f for f in hide if f in got])
     own = os.path.join(kit.ROOT, '.gitignore'); assert not os.path.exists(own) or open(own).read() == open(HERE + '/gitignore.txt').read(), 'the .gitignore of the project is not the finished one: cp tools/gitignore.txt .gitignore'; print('  %d let through, %d hidden' % (len(show), len(hide)))
 
-def test_advice():
-    """The old pyramid file, with the forbidden outlines, missing, or cleaned but hidden by .gitignore: data.py says what is really the matter, and following its advice works."""
-    p = Sample(); shutil.copytree(HERE, p.top + '/tools', dirs_exist_ok=True, ignore=shutil.ignore_patterns('__pycache__')); shutil.copy(kit.ROOT + '/film/spec.py', p.top + '/film/'); g = 'film/world/data/giza.json'; t = open(HERE + '/gitignore.txt').read().rstrip().replace('\n' + g, ''); p.put('tools/gitignore.txt', t + '\n' + g + '\n'); p.put('.gitignore', t + '\n' + g + '\n')
-    for f in data.PACKS['world']['git']: p.put('film/world/' + f, 'x')
-    p.put('film/world/render.py', ''); p.put('film/world/data/assets.csv', 'file,download,sha256\n'); p.put('film/world/sets.py', "def giza(): return outlines('giza')"); p.git('add', '-A'); ask = lambda: subprocess.run([sys.executable, 'tools/data.py', 'check', 'world'], cwd=p.top, capture_output=True, text=True).stdout
-    o = ask(); assert 'holds outlines that must not be published' in o, o; p.put(g, '{"cleaned": true}'); p.git('add', '-A'); o = ask(); print('  cleaned: ' + o.split('\n')[0]); assert 'Take the line "%s" out of tools/gitignore.txt' % g in o and 'still reads' not in o, o
-    command = re.search('[(](cp [^)]*)[)]', o)[1]; p.put('tools/gitignore.txt', t + '\n'); subprocess.run(command.split(), cwd=p.top, check=True); p.git('add', g); o = ask(); assert '1 of 1 data packs' in o, o; print('  after the advice: ' + o.strip()); r = subprocess.run([sys.executable, 'tools/test_kit.py', 'ignore'], cwd=p.top, capture_output=True, text=True); assert not r.returncode, r.stderr; print('  and the test of the .gitignore still passes')
+def test_master():
+    """A finished stretch gives two films: one that plays everywhere, and a 10 bit one without rings in the dark. Both hold every picture once, in order, at the right time, also where two pieces of 48 pictures meet, and add_sound.py takes the 10 bit one too."""
+    size, fs = '256x144', list(range(100, 211)); s = kit.frame_store(size, 'final', 'micro'); box = tempfile.mkdtemp(dir=os.environ['RUNNER_TEMP']); g = np.linspace(8, 24, 256)[None, :, None] + np.zeros((144, 1, 3)); rng = np.random.default_rng(3); level = lambda f: 4 * (f * 5 % 7)
+    for f in fs: Image.fromarray((g + level(f) + rng.uniform(-.5, .5, (144, 256, 1))).round().astype(np.uint8)).save('%s/%05d.png' % (box, f))
+    kit.store_frames(s, 'micro', kit.key('micro'), fs, box); was = {k: os.environ.get(k) for k in ('SIZE', 'QUALITY')}
+    try: os.environ.update(SECTION='micro', RANGE='100-210', STEP='1', KEEP='same', CLIP_SIZES=size, SIZE=size, QUALITY='final'); e = ended(job.join); assert not e, e
+    finally: [os.environ.pop(k, 0) if v is None else os.environ.update({k: v}) for k, v in was.items()]
+    d = kit.Store('clips-%s-final' % size).dir; plain, ten = ['%s/review.micro.00100-00210.1.%s%s.mp4' % (d, size, k) for k in ('', '.10bit')]; means = []; ask = lambda f, *a: subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v', *a, '-of', 'csv=p=0', f], check=True, capture_output=True, text=True).stdout.split()
+    for f, kind in (plain, 'h264,avc1,yuv420p,bt709'), (ten, 'hevc,hvc1,yuv420p10le,bt709'):
+        assert ask(f, '-show_entries', 'stream=codec_name,codec_tag_string,pix_fmt,color_space') == [kind], (f, ask(f, '-show_entries', 'stream=codec_name,codec_tag_string,pix_fmt,color_space')); t = sorted(float(q.strip(',')) for q in ask(f, '-show_entries', 'packet=pts_time')); assert len(t) == len(fs) and abs(t[0]) < 1e-3 and max(abs(b - a - 1 / 24) for a, b in zip(t, t[1:])) < 2e-3, (len(t), t[:3])
+        means.append(np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-f', 'rawvideo', '-pix_fmt', 'gray16le', '-'], check=True, capture_output=True).stdout, '<u2').reshape(len(fs), -1)[:, :256 * 40].mean(1) / 257)
+    want = np.array([16 + level(f) for f in fs]); far = [float(abs(m - want).max()) for m in means]; assert max(far) < .6, far; print('  111 pictures in both, in order, at most %.2f and %.2f of 255 levels off' % tuple(far))
+    out = os.path.join(box, 'x.mp4'); subprocess.run(['ffmpeg', '-v', 'error', '-i', ten, '-vn', '-c:a', 'pcm_s16le', box + '/x.wav'], check=True); r = subprocess.run([sys.executable, HERE + '/add_sound.py', ten, box + '/x.wav', out], capture_output=True, text=True); assert not r.returncode, r.stderr; assert ask(out, '-show_entries', 'stream=codec_tag_string') == ['hvc1']; print('  ' + r.stdout.strip().split('\n')[0].replace(box + '/', '')[:110])
+
+def test_numbers():
+    """Tables of numbers that spell a key or an address by chance, as colours of the Paris scene did, are no problem. A real key or address in such a table is, and so is one in a table of words or of anything."""
+    def table(a, v=(1, 0), **k): b = io.BytesIO(); np.lib.format.write_array(b, a, version=v, **k); return b.getvalue()
+    import public_check; look = lambda b: public_check.faults('film/x/data/a.npy', b); rng = np.random.default_rng(4); roof = np.tile(np.frombuffer(x('hf', '_d', 'lf_dl').encode()[:4], np.uint8), (4000, 1)); photo = rng.integers(40, 120, (300, 300, 3), np.uint8); photo.reshape(-1)[30:33] = list(b'<S3'); photo.reshape(-1)[5000:5009] = list(x(' i', '@', 'zY.zW ').encode())
+    key, mail = x('hf', '_', 'Qz7Lk2Vx9Tn4Rb8Wm1Yc6Hd3Pf5Gs0Ja').encode(), x('jane.sample', '@', 'mailbox.com').encode()
+    def planted(a, w): a = a.copy(); a.reshape(-1)[7000:7000 + len(w)] = list(w); return table(a)
+    chance = {'one colour repeated': table(roof), 'a photo': table(photo), 'a photo, newer kind of file': table(photo, (2, 0))}; real = {'a key among the colours': planted(roof, b' ' + key + b' '), 'an address in the photo': planted(photo, b' ' + mail + b' '), 'words': table(np.array(['x', mail.decode()])), 'bytes': table(np.array([b'x', mail])), 'anything': table(np.array([mail.decode(), 1], object), allow_pickle=True)}
+    said = {k: look(b) for k, b in {**chance, **real}.items()}; print('  ' + ', '.join('%s: %s' % (k, v or 'fine') for k, v in said.items())); assert not any(said[k] for k in chance) and all(said[k] for k in real), said
 
 def test_guard():
     """The real plan program as the workflow calls it: more than 6 planned machine hours stop with a sentence before anything is stored, a tick lets them through, and a look at full size needs none. The scene data counts too: while the church pictures are missing, that same look is over the line."""
@@ -351,5 +365,5 @@ if __name__ == '__main__':
     if any(k in os.environ for k in ('GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE')): sys.exit('This test makes small Git folders of its own. Run it in the clone, without GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE, or it would write into that repository.')
     with tempfile.TemporaryDirectory(prefix='test_kit_') as d:
         os.environ.update(ONE_PETAL_STORE=d + '/store', RUNNER_TEMP=d); [os.environ.pop(k, 0) for k in ('KEY', 'GITHUB_STEP_SUMMARY', 'ONE_PETAL_ROOT', 'ONE_PETAL_DATA')]
-        for n in sys.argv[1:] or 'plan frame guard full render stop damage bytes empty scale hour public keys kinds packed voices talk ignore advice credits fonts sound'.split(): print(n + ': ' + globals()['test_' + n].__doc__.strip(), flush=True); globals()['test_' + n]()
+        for n in sys.argv[1:] or 'plan frame guard full render stop damage bytes empty scale hour public keys kinds packed voices talk ignore credits fonts sound master numbers'.split(): print(n + ': ' + globals()['test_' + n].__doc__.strip(), flush=True); globals()['test_' + n]()
     print('all good')

@@ -110,7 +110,7 @@ def join():
     have = {s: kit.finished(stores[s].list(), s, E.get('KEEP') or 'same') for s in kit.SECTIONS}
     if any(f not in have[s] for s, fs in want.items() for f in fs): sys.exit('Some frames are missing. tools/check_frames.py names them.')
     film = sorted({f for fs in want.values() for f in fs}); whole = step == 1 and film == list(range(film[0], film[-1] + 1)); full_film = film == list(range(spec.N)); work = tempfile.mkdtemp(prefix='join_', dir=E.get('RUNNER_TEMP')); atexit.register(shutil.rmtree, work, True); made = []
-    clips = list(dict.fromkeys((E.get('CLIP_SIZES') or '1920x1080').split())); N = 48; groups = [film[i:i + N] for i in range(0, len(film), N)]; t0 = time.time(); asked = set(film); damaged = {}
+    clips = list(dict.fromkeys((E.get('CLIP_SIZES') or '1920x1080').split())); N = 48; groups = [film[i:i + N] for i in range(0, len(film), N)]; tens = whole and quality == 'final'; t0 = time.time(); asked = set(film); damaged = {}
     text, short, doubts = credits()
     if doubts and full_film and '3840x2160' in clips: sys.exit('The film is not joined at full size while film/assets/SOURCES.csv holds an open question. Settle it, then take the remark out. ' + '; '.join(doubts))
     if not os.path.exists(SCALE) and any(15 <= f / spec.FPS <= 18.2 for f in film): kit.say('The scale bar "10 METERS" at the temple is not in this clip, because film/bloom/temple_scale.json is missing.')
@@ -139,7 +139,7 @@ def join():
         fs = groups[k]; mine = [(s, f) for s in kit.SECTIONS for f in fs if f in have[s]]
         for s, name in sorted({(s, have[s][f]) for s, f in mine}): load(s, name)
         for clip in clips if not damaged else []:
-            kit.run([sys.executable, ASSEMBLE, '--frames', work + '/f', '--size', clip, '--list', ' '.join(map(str, fs)), '--out', '%s/%s.%04d.mp4' % (work, clip, k)], env=env)
+            kit.run([sys.executable, ASSEMBLE, '--frames', work + '/f', '--size', clip, '--list', ' '.join(map(str, fs)), '--out', '%s/%s.%04d.mp4' % (work, clip, k)] + (['--master', '%s/%s.10bit.%04d.mp4' % (work, clip, k)] if tens else []), env=env)
         for s, f in mine:
             if os.path.exists(p := '%s/f/%s/%05d.png' % (work, s, f)): os.remove(p)
         print('%s %d to %d, %.0f s so far' % ('checked' if damaged else 'joined', fs[0], fs[-1], time.time() - t0), flush=True)
@@ -149,9 +149,9 @@ def join():
         kit.say('Start the workflow again with the same choices. It renders only these %d frames.' % sum(len(b) for _, b in damaged.values())); sys.exit(1)
     out.ensure('Clips %s %s' % (size, quality), 'Clips for review, and the film when it is finished. Seen only by people who can write to the repository, as long as this stays a draft.')
     open(work + '/CREDITS.txt', 'w').write(text); out.put(work + '/CREDITS.txt'); part = '%s.%05d-%05d.%d' % (section, film[0], film[-1], step)
-    for clip in clips:
+    for clip in [c + kind for c in clips for kind in ('', '.10bit')[:1 + tens]]:                      # the 10 bit film is the one to keep and to upload: no rings in the dark. The other one plays everywhere
         lst = work + '/list.txt'; open(lst, 'w').write(''.join("file '%s/%s.%04d.mp4'\n" % (work, clip, k) for k in range(len(groups)))); final = '%s/%s.%s.mp4' % (work, 'film' if full_film else 'review.' + part, clip); cmd = ['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lst]
-        if whole: cmd += ['-ss', str(film[0] / spec.FPS), '-i', SOUND, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-t', str(len(film) / spec.FPS)]
+        if whole: cmd += ['-ss', str(film[0] / spec.FPS), '-i', SOUND, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', *(['-tag:v', 'hvc1'] if clip.endswith('.10bit') else []), '-c:a', 'aac', '-b:a', '256k', '-t', str(len(film) / spec.FPS)]
         else: cmd += ['-vf', 'setpts=%d*PTS' % min(step, 12), '-r', str(spec.FPS), '-c:v', 'libx264', '-crf', '17', '-pix_fmt', 'yuv420p']                        # a test with gaps: each picture stays long enough to look at
         kit.run(cmd + ['-metadata', 'title=One Petal', '-metadata', 'comment=Credits. %s The full list is in CREDITS.txt.' % short, '-movflags', '+faststart', final], env=env, stdin=subprocess.DEVNULL); made.append(final); out.put(final)
         kit.say('%s: %d film frames, %.0f MB, %.0f minutes since the join began. It is in the release "%s", with CREDITS.txt.' % (os.path.basename(final), len(film), os.path.getsize(final) / 1e6, (time.time() - t0) / 60, out.tag))
