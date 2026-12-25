@@ -263,6 +263,15 @@ def test_master():
     want = np.array([16 + level(f) for f in fs]); far = [float(abs(m - want).max()) for m in means]; assert max(far) < .6, far; print('  111 pictures in both, in order, at most %.2f and %.2f of 255 levels off' % tuple(far))
     out = os.path.join(box, 'x.mp4'); subprocess.run(['ffmpeg', '-v', 'error', '-i', ten, '-vn', '-c:a', 'pcm_s16le', box + '/x.wav'], check=True); r = subprocess.run([sys.executable, HERE + '/add_sound.py', ten, box + '/x.wav', out], capture_output=True, text=True); assert not r.returncode, r.stderr; assert ask(out, '-show_entries', 'stream=codec_tag_string') == ['hvc1']; print('  ' + r.stdout.strip().split('\n')[0].replace(box + '/', '')[:110])
 
+def test_numbers():
+    """Tables of numbers that spell a key or an address by chance, as colours of the Paris scene did, are no problem. A real key or address in such a table is, and so is one in a table of words or of anything."""
+    def table(a, v=(1, 0), **k): b = io.BytesIO(); np.lib.format.write_array(b, a, version=v, **k); return b.getvalue()
+    import public_check; look = lambda b: public_check.faults('film/x/data/a.npy', b); rng = np.random.default_rng(4); roof = np.tile(np.frombuffer(x('hf', '_d', 'lf_dl').encode()[:4], np.uint8), (4000, 1)); photo = rng.integers(40, 120, (300, 300, 3), np.uint8); photo.reshape(-1)[30:33] = list(b'<S3'); photo.reshape(-1)[5000:5009] = list(x(' i', '@', 'zY.zW ').encode())
+    key, mail = x('hf', '_', 'Qz7Lk2Vx9Tn4Rb8Wm1Yc6Hd3Pf5Gs0Ja').encode(), x('jane.sample', '@', 'mailbox.com').encode()
+    def planted(a, w): a = a.copy(); a.reshape(-1)[7000:7000 + len(w)] = list(w); return table(a)
+    chance = {'one colour repeated': table(roof), 'a photo': table(photo), 'a photo, newer kind of file': table(photo, (2, 0))}; real = {'a key among the colours': planted(roof, b' ' + key + b' '), 'an address in the photo': planted(photo, b' ' + mail + b' '), 'words': table(np.array(['x', mail.decode()])), 'bytes': table(np.array([b'x', mail])), 'anything': table(np.array([mail.decode(), 1], object), allow_pickle=True)}
+    said = {k: look(b) for k, b in {**chance, **real}.items()}; print('  ' + ', '.join('%s: %s' % (k, v or 'fine') for k, v in said.items())); assert not any(said[k] for k in chance) and all(said[k] for k in real), said
+
 def test_guard():
     """The real plan program as the workflow calls it: more than 6 planned machine hours stop with a sentence before anything is stored, a tick lets them through, and a look at full size needs none. The scene data counts too: while the church pictures are missing, that same look is over the line."""
     base, out = os.environ['ONE_PETAL_STORE'], os.environ['RUNNER_TEMP'] + '/output'; gaps, by_hand, width = data.gaps, data.by_hand, plan.png_width; data.gaps, data.by_hand, plan.png_width = lambda n: [], lambda n: False, lambda p: 9999
@@ -356,5 +365,5 @@ if __name__ == '__main__':
     if any(k in os.environ for k in ('GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE')): sys.exit('This test makes small Git folders of its own. Run it in the clone, without GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE, or it would write into that repository.')
     with tempfile.TemporaryDirectory(prefix='test_kit_') as d:
         os.environ.update(ONE_PETAL_STORE=d + '/store', RUNNER_TEMP=d); [os.environ.pop(k, 0) for k in ('KEY', 'GITHUB_STEP_SUMMARY', 'ONE_PETAL_ROOT', 'ONE_PETAL_DATA')]
-        for n in sys.argv[1:] or 'plan frame guard full render stop damage bytes empty scale hour public keys kinds packed voices talk ignore credits fonts sound master'.split(): print(n + ': ' + globals()['test_' + n].__doc__.strip(), flush=True); globals()['test_' + n]()
+        for n in sys.argv[1:] or 'plan frame guard full render stop damage bytes empty scale hour public keys kinds packed voices talk ignore credits fonts sound master numbers'.split(): print(n + ': ' + globals()['test_' + n].__doc__.strip(), flush=True); globals()['test_' + n]()
     print('all good')
