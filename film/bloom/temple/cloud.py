@@ -1,7 +1,7 @@
 """Morning haze that lies low, and the bank of cloud the lens flies into. Everything is worked out along each view ray through one density field in space, so nothing pops or slides between frames."""
 import math, numpy as np
 from numba import njit, prange
-from scipy.ndimage import gaussian_filter
+from scipy.ndimage import gaussian_filter, maximum_filter
 WEST = (.883, .469)
 
 
@@ -26,15 +26,17 @@ def ramp(x, a, b): t = min(max((x - a) / (b - a), 0.), 1.); return t * t * (3 - 
 def dens(A, B, x, y, z, fine):
     """Cloud water at a place, 0 to 1. A broken layer over the valley to the west: ragged underside near 215 m, rounded tops, thinner toward the house."""
     if z < 175. or z > 760.: return 0.
-    w = x * .883 + y * .469; s = -x * .469 + y * .883; b = samp(B, x / 2600. + .13, y / 2600. + .37, .31); u = samp(B, x / 900. + .6, y / 900. + .2, z / 1100.)
+    w = x * .883 + y * .469; s = -x * .469 + y * .883; here = ramp(w, 40., 300.) * (1. - ramp(abs(s) - .9 * w, -100., 200.))            # the bank lies to the west only
+    if here <= 0.: return 0.
+    b = samp(B, x / 2600. + .13, y / 2600. + .37, .31); u = samp(B, x / 900. + .6, y / 900. + .2, z / 1100.)
     base = 232. - 46. * (u - .5) * 2. - 22. * ramp(w, 300., 700.); top = 330. + 330. * ramp(b, .30, .80) + 130. * ramp(w, 250., 900.); h = (z - base) / (top - base)
     if h <= 0. or h >= 1.: return 0.
-    cov = -.70 + 1.44 * ramp(w, 40., 470.) + .55 * (b - .5) + .35 * (u - .5); shape = min(h * 5.5, 1.) * (1. - h ** 2.4); c = cov * shape + .0
+    cov = -.16 + .90 * ramp(w, 90., 470.) + .55 * (b - .5) + .35 * (u - .5); shape = min(h * 5.5, 1.) * (1. - h ** 2.4); c = cov * shape + .0
     if c <= -.05: return 0.
     a = samp(A, x / 520., y / 520., z / 430.); d = c * 1.20 + (a - .64) * 1.25
     if d <= 0.: return 0.
     if fine: e = samp(A, x / 131. + .3, y / 131., z / 118.); f = samp(A, x / 37., y / 37. + .5, z / 35.); d -= (1. - .72 * min(d * 1.25, 1.)) * ((1 - e) * .56 + (1 - f) * .40)
-    return min(max(d * 1.7, 0.), 1.) ** 1.25
+    return min(max(d * 1.7, 0.), 1.) ** 1.25 * here
 
 
 @njit(parallel=True, fastmath=True, cache=True)
@@ -71,11 +73,14 @@ def over(img, dist, pose_, S, cloud, ends=None):
     ends: the same six at shutter open and shutter close. The picture carries its own blur, the cloud gets it here, by its own distance."""
     global _N
     if _N is None: _N = noises()
-    p, R, U, F, tx, ty = pose_; H, W = dist.shape; k = max(1, int(round(W / 1920))); h, w = H // k, W // k; c = np.asarray(cloud, float); d = dist[:h * k, :w * k].reshape(h, k, w, k); d = np.ascontiguousarray(np.median(d.transpose(0, 2, 1, 3).reshape(h, w, k * k), 2)).astype(np.float32)
+    p, R, U, F, tx, ty = pose_; H, W = dist.shape; k = max(1, int(round(W / 1920))); h, w = H // k, W // k; c = np.asarray(cloud, float); d = dist[:h * k, :w * k].reshape(h, k, w, k); d = np.ascontiguousarray(maximum_filter(d.max((1, 3)), 5)).astype(np.float32)           # reach a little behind near edges, they are cut out again below
     C = march(d, p, R, U, F, tx, ty, S, *_N, .036, w, h, c * np.array([.95, .82, .68]), c * np.array([.44, .485, .545]), c * np.array([.255, .29, .34]), 9000., 0); L = np.clip(gaussian_filter(C[..., 4], 6), 30, 9000).astype(np.float32); C = np.stack([gaussian_filter(C[..., i], .75) for i in range(4)], -1)
     if ends:
         from post import mblur
         a, b = ends; f = lambda X: mblur(np.ascontiguousarray(X), L, p, R, U, F, tx, ty, *a, *b); C = np.concatenate([f(C[..., :3]), f(np.repeat(C[..., 3:], 3, 2))[..., :1]], -1)
+    G_ = np.clip((dist / np.maximum(np.kron(L, np.ones((k, k), np.float32))[:H, :W] if (h * k, w * k) == (H, W) else np.median(L), 1.) - .3) / .4, 0, 1).astype(np.float32)
+    if ends: # with the shutter open a moving edge is a mixture: smooth the cut by the length of its path
+        q = p + 90. * F; f2 = lambda c: (lambda v: np.array([v @ c[1] / (v @ c[3]) / c[4], v @ c[2] / (v @ c[3]) / c[5] * H / W]))(q - c[0]); G_ = gaussian_filter(G_, float(np.clip(np.linalg.norm(f2(a) - f2(b)) * W / 2 * .22, .4, W / 250)))
     y = np.clip((np.arange(H) + .5) / k - .5, 0, h - 1.001); x = np.clip((np.arange(W) + .5) / k - .5, 0, w - 1.001); j, i = y.astype(int), x.astype(int); v, u = (y - j)[:, None, None].astype(np.float32), (x - i)[None, :, None].astype(np.float32)
-    for q in range(0, H, 256): s = slice(q, q + 256); A = (C[j[s]][:, i] * (1 - u) + C[j[s]][:, i + 1] * u) * (1 - v[s]) + (C[j[s] + 1][:, i] * (1 - u) + C[j[s] + 1][:, i + 1] * u) * v[s]; g = np.clip((dist[s] / np.maximum(L[j[s]][:, i], 1.) - .3) / .4, 0, 1)[..., None]; A = A * g; img[s] = img[s] * (1 - A[..., 3:]) + A[..., :3]            # what stands before the cloud keeps its clean edge
+    for q in range(0, H, 256): s = slice(q, q + 256); A = (C[j[s]][:, i] * (1 - u) + C[j[s]][:, i + 1] * u) * (1 - v[s]) + (C[j[s] + 1][:, i] * (1 - u) + C[j[s] + 1][:, i + 1] * u) * v[s]; g = G_[s][..., None]; A = A * g; img[s] = img[s] * (1 - A[..., 3:]) + A[..., :3]            # what stands before the cloud keeps its clean edge
     return img

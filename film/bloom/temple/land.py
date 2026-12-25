@@ -86,7 +86,10 @@ def city(col, r):
         if det:
             q = m + (P - m) * (1 - .3 / np.maximum(np.linalg.norm(P - m, axis=1), 1))[:, None]; a = np.arange(k); b2 = (a + 1) % k; V = np.concatenate([np.c_[P, np.full(k, zt)], np.c_[P, np.full(k, zt + ph)], np.c_[q, np.full(k, zt + ph)], np.c_[q, np.full(k, zt)]]); A.add(V, np.concatenate([np.stack([a + s * k, b2 + s * k, b2 + s * k + k, a + s * k + k], 1) for s in range(3)]), 'wall', c * 1.05); e = E[L.argmax()] / L.max(); o = np.array([-e[1], e[0]])
             for s in range(3 if kind == 1 else 1 + int(H > 9)): # stair heads, lift rooms, machines
-                pc = m + e * (s - 1) * L.max() * .27 + o * r.normal(0, 1.)
+                pc = m
+                for _ in range(40): # a free place on the roof
+                    pc = P.min(0) + r.random(2) * np.ptp(P, axis=0)
+                    if all(within(pc + e * i * 3.4 + o * j * 3., P) for i in (-1, 1) for j in (-1, 1)): break
                 if not all(within(pc + e * i * 3.4 + o * j * 3., P) for i in (-1, 1) for j in (-1, 1)): continue            # nothing hangs over the edge
                 w_, d_, hh = (2.9, 2.4, r.uniform(3., 4.6)) if kind == 1 else (r.uniform(1.2, 2.4), r.uniform(1., 2.), r.uniform(1.6, 3.)); V = np.array([(*(pc + e * i + o * j), zz) for zz in (zt, zt + hh) for i, j in ((-w_, -d_), (w_, -d_), (w_, d_), (-w_, d_))]); A.add(V, BOXF, 'wall', c * r.uniform(.9, 1.08))
                 if kind == 1: V = np.array([(*(pc + e * i * 1.12 + o * j * 1.15), zt + hh + zz) for i, j, zz in ((-w_, -d_, 0), (w_, -d_, 0), (w_, d_, 0), (-w_, d_, 0), (-w_ * .55, 0, 1.7), (w_ * .55, 0, 1.7))]); A.add(V, [(0, 1, 5, 4), (2, 3, 4, 5)], 'tile', (.12, .12, .13)); A.add(V, [(1, 2, 5), (3, 0, 4)], 'tile', (.12, .12, .13))
@@ -136,7 +139,7 @@ def woods(col, M, r, B, frames_):
         for k, (kind, n) in enumerate(seeds):
             for s in range(n): A = Mesh(list(M)); (P.wildpine(A, 50 + 7 * k + s, fine) if kind == 'wpine' else P.tree(A, 10 * k + s, kind, fine)); o.append((kind, A.build('%s_%d_%g' % (kind, s, fine), M)))
         return o
-    full = variants(1., (('oak', 4), ('oakdry', 2), ('fresh', 3), ('bare', 3), ('birch', 2), ('cherry', 1), ('wpine', 3))); lite = variants(.22, (('oak', 3), ('oakdry', 1), ('fresh', 2), ('bare', 1), ('birch', 1), ('cherry', 1), ('wpine', 2))); share = dict(oak=.27, oakdry=.02, fresh=.31, bare=.20, birch=.07, cherry=.006, wpine=.124)
+    full = variants(1., (('oak', 4), ('oakdry', 2), ('fresh', 3), ('bare', 3), ('birch', 2), ('cherry', 1), ('wpine', 3))); lite = variants(.22, (('oak', 3), ('oakdry', 1), ('fresh', 2), ('bare', 1), ('birch', 1), ('cherry', 1), ('wpine', 2))); share = dict(oak=.27, oakdry=.02, fresh=.23, bare=.28, birch=.07, cherry=.006, wpine=.124)
     def spread(step, d0, d1, vs, name, city_=False):
         rad = d1 + 10; g = np.arange(-rad, rad, step); X, Y = np.meshgrid(g, g, indexing='ij'); X = X + np.where(np.arange(len(g)) % 2, step / 2, 0)[None] + r.uniform(-.42, .42, X.shape) * step; Y = Y + r.uniform(-.42, .42, X.shape) * step; X, Y = X.ravel(), Y.ravel(); D = np.hypot(X, Y); k = (D >= d0) & (D < d1) & ((D < 520) | (X * .55 + Y * .84 > .05 * D)); X, Y, D = X[k], Y[k], D[k]; C = cover(X, Y); near_ = (X > -34) & (X < 66) & (Y > -78) & (Y < 56)
         p = np.where(C == 1, .97, np.where(C == 2, .20, np.where((C == 7) | (C == 0), np.where(D < 420, .80, .42), 0))); p = np.where(D > 4000, 0, p); k = (r.random(len(X)) < p) & ~near_ & ~((X > -170) & (X < 100) & (np.abs(Y - road(X)) < 13)); X, Y, C = X[k], Y[k], C[k]
