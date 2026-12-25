@@ -67,3 +67,4 @@ No invented coast, sea or glitter. The cars may stay. The other cherries stay as
 | Hills in the middle distance looked like a model | Beyond 620 m thin trees stood wide apart and the ground showed through | The same full trees as near the house, as copies. No more memory, and it looks like woods |
 | Background jumped at 306 | Two ways to build the same place on both sides of a join: no woods and a flat lawn before it | Render one frame in both ways (move `Z2` by one) and subtract. Put the missing things in before the join, let tones run over many frames |
 | Lost renders | Two renders at once went over the memory of 16 GB | One render at a time |
+| Pale specks along the far hill at 492 | Single depth samples of sky between treetops. The cloud step widens each one to a block | A pixel much farther than its surroundings takes their middle value before the cloud is laid. Far woods only |
