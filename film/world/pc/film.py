@@ -18,17 +18,24 @@ def libraries():
         b = urllib.request.urlopen(urllib.request.Request(r['download'], headers={'User-Agent': 'asset-fetch/1.0'}), timeout=170).read()
         if hashlib.sha256(b).hexdigest() != r['sha256']: raise RuntimeError(r['file']+': wrong checksum')
         import io; d = os.path.join(root, r['unpack']); os.makedirs(d, exist_ok=True); tarfile.open(fileobj=io.BytesIO(b)).extractall(d, filter='data')
+def mark(*names):
+    """Fingerprint of the files a cached thing was made from: when one changes, it is built again"""
+    h = hashlib.sha256()
+    for n in names: h.update(open(os.path.join(HERE, n), 'rb').read())
+    return h.hexdigest()
+def fresh(f, *names): return os.path.exists(f) and open(f).read() == mark(*names)
+WEST = ('canyon.py', 'plants.py', 'waves.py', 'gen.py', 'data/canyon.npz'); TRACER = ('pc.cpp', 'build.sh')
 def ready(sets):
-    libraries()
+    libraries(); os.makedirs(CACHE, exist_ok=True)
     try: ok = subprocess.run([look.BIN], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 1
     except OSError: ok = False
-    if not ok: subprocess.run(['bash', os.path.join(HERE, 'build.sh')], check=True)
-    import get_tex; new = [s for s in sets if not os.path.exists(CACHE+'/%s/scene.txt' % s)]; skies = [n for n in get_tex.SKIES if not os.path.exists(CACHE+'/sky_%s.npz' % n)]      # the scans are needed only to make these
+    if not ok or not fresh(CACHE+'/tracer.mark', *TRACER): subprocess.run(['bash', os.path.join(HERE, 'build.sh')], check=True); open(CACHE+'/tracer.mark', 'w').write(mark(*TRACER))
+    import get_tex; new = [s for s in sets if not os.path.exists(CACHE+'/%s/scene.txt' % s) or (s != 'paris' and not fresh(CACHE+'/west.mark', *WEST))]; skies = [n for n in get_tex.SKIES if not os.path.exists(CACHE+'/sky_%s.npz' % n)]      # the scans are needed only to make these
     if (new and not all(os.path.exists(ASSETS+'/tex/%s_%s_2k.jpg' % (n, m)) for n in get_tex.TEX for m in ('diff', 'disp'))) or not all(os.path.exists(ASSETS+'/sky/%s_puresky_8k.exr' % n) for n in skies): run('get_tex.py')
     for n in skies: look.sky(n)
     for s in new:
-        if os.path.exists(CACHE+'/%s/scene.txt' % s): continue                                  # canyon.py makes two of them
-        if s != 'paris': run('canyon.py')
+        if s != 'paris':
+            if not (os.path.exists(CACHE+'/%s/scene.txt' % s) and fresh(CACHE+'/west.mark', *WEST)): run('canyon.py'); open(CACHE+'/west.mark', 'w').write(mark(*WEST))      # makes sea and west
         else:
             P = [subprocess.Popen([sys.executable, 'city.py', str(i), '4'], cwd=HERE) for i in range(4)]
             if any([p.wait() for p in P]): raise RuntimeError('the city could not be built')
