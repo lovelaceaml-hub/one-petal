@@ -83,4 +83,4 @@ Measure ground and lights against photographs, from the ranges down: middle leve
 1. `PRIVATE_WORDS=... python tools/public_check.py` must say 0 problems. Look at its lists.
 2. Push to the branch of the scene, with `HANDOFF.md` up to date in the same push.
 3. Write to the coordinator in the pull request (`QUESTION:`, `BLOCKED:`, `DONE:`, `NOTE:`). The coordinator merges.
-4. Pictures and clips do not go into Git. They go through a draft release, which only people with write access can see, into the private folder of the owner. Compare the sha256 on both sides, then delete the temporary copies.
+4. Pictures and clips do not go into Git. A cloud session may not make releases, so they go as a package (zip) to the owner by hand, and from the download into the film folder of their private drive. One folder for each scene, named like `Las Vegas from the air (33.4 to 41.8 s)`, files like `35.42 s, frame 0850, Las Vegas Strip.png`. Compare the sha256 on both sides, then delete the temporary copies.
