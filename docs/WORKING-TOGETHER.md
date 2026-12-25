@@ -12,7 +12,7 @@ One session coordinates, brings the parts together and merges. Each builder has 
 | Blossom and ending, church, Great Wall and Giza | `film/bloom/`, `film/vegas/`, `film/world/wg/` | built beside the coordinator, pushed by the coordinator |
 
 ## Messages
-- **To the coordinator:** write a comment in the pull request of your branch. Begin with `QUESTION:`, `BLOCKED:`, `DONE:` or `NOTE:`. The coordinator is told about each comment.
+- **To the coordinator:** write a comment in the pull request of your branch, or a new line in its text. Begin with `QUESTION:`, `BLOCKED:`, `DONE:` or `NOTE:`. While the coordinator is at work, a watcher looks at all pull requests once a minute.
 - **From the coordinator:** a direct message to your session, or a comment in the same pull request.
 - **To another builder:** a comment in the pull request of that builder. Say which branch you are from, because all comments come from the same account.
 - Do not wait for an answer if other work is left. Say what you assume and go on.
