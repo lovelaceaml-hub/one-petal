@@ -82,8 +82,8 @@ def test_full():
     for slow in 3, 4:
         shutil.rmtree(base + '_full', True); store, _, _, _ = play(slow, [('all', 48)])
         for n in store: d = kit.frame_store('3840x2160', 'final', n.split('.')[0]).dir; os.makedirs(d, exist_ok=True); open(d + '/' + n, 'w').close()
-        d = kit.frame_store('3840x2160', 'final', 'bloom').dir; gone = next(n for n in store if n.startswith('bloom.') and '.00400-' in n); os.remove(d + '/' + gone); e, o = asked('--range', '400-400'); print('  %d files, one taken away: %s' % (len(store), o.split(chr(10))[0])); assert not e and '1 to render' in o, (e, o)
-    now = len(os.listdir(d)); [open('%s/bloom.0123abcd.%05d-%05d.1.1.1.0.tar' % (d, f, f), 'w').close() for f in range(plan.FULL - now + 1)]; open(d + '/damaged.' + gone, 'w').close(); e, _ = asked('--range', '400-400'); print('  a full release: ' + e.replace(chr(10), chr(10) + '    ')); assert '%d of them' % (plan.FULL - now + 2) in e
+        d = kit.frame_store('3840x2160', 'final', 'bloom').dir; gone = max(n for n in store if n.startswith('bloom.')); one = '%d-%d' % (2 * (int(gone.split('.')[2][:5]),)); os.remove(d + '/' + gone); e, o = asked('--range', one); print('  %d files, one taken away: %s' % (len(store), o.split(chr(10))[0])); assert not e and '1 to render' in o, (e, o)
+    now = len(os.listdir(d)); [open('%s/bloom.0123abcd.%05d-%05d.1.1.1.0.tar' % (d, f, f), 'w').close() for f in range(plan.FULL - now + 1)]; open(d + '/damaged.' + gone, 'w').close(); e, _ = asked('--range', one); print('  a full release: ' + e.replace(chr(10), chr(10) + '    ')); assert '%d of them' % (plan.FULL - now + 2) in e
     line = e.split(chr(10))[1].split('|')[1].strip(); left = subprocess.run(['bash', '-c', 'ls "%s" | %s' % (d, line)], capture_output=True, text=True).stdout.split(); assert len(left) == plan.FULL - now + 2 and not any(n.startswith('bloom.' + kit.key('bloom')) for n in left)
     shutil.rmtree(base + '_full'); os.environ['ONE_PETAL_STORE'] = base
 
