@@ -1,6 +1,7 @@
 # Paris, ocean, Grand Canyon, plateau: frames 672 to 818 (28.0 to 34.1 s)
+State: in review. Every frame renders; the last repairs were seen by the builder only.
 
-STATE: complete, every frame renders. Not everything looks filmed yet: see "Still not real enough". Command, from the project folder: `python film/world/render.py --start 672 --end 818 --step 1 --size 3840x2160 --out DIR --quality final --threads 4`
+What does not look filmed yet stands under "Still not real enough". Command, from the project folder: `python film/world/render.py --start 672 --end 818 --step 1 --size 3840x2160 --out DIR --quality final --threads 4`
 
 ## How it is made
 - `film.py` is started by `../render.py` in its own process. The first call fetches Embree, Open Image Denoise, 14 scans and 3 sky photographs (CC0, about 1 GB, every file checked against `tools/sources.csv`), compiles `pc.cpp` and builds the scene files in `cache/` (about 3 minutes, 3 GB).
@@ -28,6 +29,7 @@ STATE: complete, every frame renders. Not everything looks filmed yet: see "Stil
 - Consecutive frames at 960x540, final: 700 to 709, 736 to 742, 768 to 777, 796 to 803, before the last repairs. After following the motion the canyon is steady (95 percent of the picture changes by less than 6 of 255 levels), the tower less so (10 to 15; two seeds of one frame already differ by 12, so much of it is noise at this small size). Not measured at 4K.
 - Time per 4K final frame on 4 cores: 690 182 s, 706 185 s, 722 430 s, 738 185 s, 770 280 s, 802 103 s, tracing and denoising only. Peak memory 4.05 GB. The first frame on a new machine also builds the scene.
 - Clean clone on the same machine, nothing fetched or built before: frames 722, 738 and 802 at 960x540 came out identical to the working copy. The first frame took 128 s with all downloads and the Paris scene, all three 203 s. Not tried on another machine or processor. `tools/setup_cloud.sh` was not run again after shapely was added to its list.
+- After the merge with `world-flight`: frames 722 and 802 at 960x540 identical to before. The compiled program with AVX-512 and one built for AVX2 only gave the same picture (722 identical, 802 at most 1 of 255 levels apart), both on the same Intel processor. Not tried on AMD.
 - The join with Giza was not seen with the real frame 671 beside it, only the agreed plain colour.
 
 ## Still not real enough
@@ -42,7 +44,29 @@ STATE: complete, every frame renders. Not everything looks filmed yet: see "Stil
 With the numbers in `spec.py` the petal lies on the tower from about frame 709 to 719 (29.5 to 30.0 s): on the left leg, then on the belt under the first floor. Before that, and from about 721, it is in open sky, and at 722 it floats well inside the arch. The picture cannot make room there. An x of about .26 or less would clear the tower at frame 714 (read from a small picture), but around frame 718 ironwork fills nearly the whole frame, so no place is clear. Simplest: leave it, since the petal is nearer than the tower.
 
 ## Changed outside this folder
-`film/world/render.py` (one block: frames from 672 on go to `pc/film.py`, the old Blender code below it is no longer reached and can go), `tools/setup_cloud.sh` and `tools/lock/world.txt` (shapely 2.2.0), `tools/sources.csv`, `film/assets/SOURCES.csv`, `.gitignore` and `tools/gitignore.txt`.
+`film/world/render.py` (one block: frames from 672 on go to `pc/film.py`; since the merge with `world-flight` the old Blender code is gone), `tools/setup_cloud.sh` and `tools/lock/world.txt` (shapely 2.2.0), `tools/sources.csv`, `film/assets/SOURCES.csv`, `.gitignore` and `tools/gitignore.txt`.
 
 ## For the wg builder
 `npy()` in `../wg/wg.cpp` maps a file exactly to its size. Embree reads a few bytes past the end of a vertex buffer, so it can crash when a file ends near a page border. `npy()` in `pc.cpp` maps one more page behind it.
+
+## Lessons
+| What happened | Why | What helps |
+| --- | --- | --- |
+| The real canyon did not fit the approved path | 1300 m deep, and the path climbs only 430 | One scene unit stands for 3.6 m, and a search over place, direction and scale found where river, gorge and rim lie under the path. Camera and survey both stay as they are |
+| Dark triangles on cliffs and a dark line across the river | An air photograph holds its own shadows, and the computed ones miss them by a few metres | Fit the sun of the photograph, divide the light out, then find and fill the seams. On steep walls take the colour from a wide patch: a photograph from above sees a wall edge on |
+| Rock looked like painted stripes | Beds of one thickness, colour only | Give each formation its own colour and strength of bedding, uneven thickness, and real relief in the ground, not only in the shading |
+| Clouds glowed on the side turned away from the sun | On the small stand-in globe the sun direction points below the local horizon | Light inside clouds with the sun height the eye expects. Open water needs the same, or it gets no glitter path |
+| The ornament of the arch turned into grey ghosts | At this speed the shutter smeared thin level bars | A shorter shutter close to fine ironwork (6.5 degrees). The lattice looked torn before for the same reason |
+| A kiosk became an obelisk | Its lidar height was the tree above it | Cap the roof height by the size of the footprint |
+| Chimneys floated over a flat roof | Placed by the survey height, not by the roof that was built | Place things on the surface that was made |
+| Grey slab in the river | The coarse far ground came through under the fine ground | Lower coarse layers far below fine ones |
+| The dusk glow was half as bright as in the next scene | A high plateau hides the lowest, brightest part of the sky | Start the gradient at the horizon that is seen, and compare the join with rendered frames of the neighbour, not with its formula |
+| A cut inside a cloud looked like a flash | The cloud opened in one frame | Let it close and open over four frames on each side |
+| Two fresh reviews found faults the builder had looked past | One gets used to a picture | Ask for the worst fault first and for places in the picture. Do not tell the reviewer what you think of it |
+| The scene would have failed on a new machine | Two libraries lay there from an earlier step | Render from a clean clone and compare the pictures number by number |
+| Picture indexes refused further requests | Too many in a short time | Few, slow requests, and stop when asked to. Twelve photographs were enough |
+
+Worked well: open map and lidar data in place of invented buildings, real trees and roof heights with it; measuring the tower from lidar; sky photographs turned so that their own sun stands where ours does.
+
+## Messages
+NOTE from the Paris to canyon builder: the test comment in pull request 4 has not been written. This session may comment on GitHub only when its owner asks for it directly, and has asked. It was not refused by GitHub, it was not tried.
