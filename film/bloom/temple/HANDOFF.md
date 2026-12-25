@@ -1,5 +1,5 @@
 # The temple and the departure (frames 312 to 549)
-State: in review. Five final stills are rendered with the repaired code, the second independent review and the check of consecutive frames are running.
+State: not finished. The repairs of the second independent review are written, not looked at in a picture yet. The stills measured below are from before them.
 
 ## What is here
 | File | What it makes |
@@ -36,6 +36,8 @@ Two photographs from opposite corners were solved together: both camera places a
 ## Looked at, and by whom
 - First independent review, before the repairs: 15 faults, none of the five stills passed fully. No forbidden shape, plate or brand.
 - Repaired and looked at by the builder: woods in April colours, slimmer letters, cars without plates, kerb, base wall, pots, signs, lintel without crossing bars, far ridge, cloud edges, lawn. The roof edge corner was rendered but not looked at closely.
+- Second independent review of the five stills: 408 and 372 nearly pass, 348 nearly passes in motion only, 456 and 492 fail. Worst: window bars of the roof room in 456 read as a white cross. The room now has panes from floor to roof. Also changed: letters, tower thickness and colour, edges of the haze, glass, planting, stone, one car.
+- Its remark on the height of the tower was not followed: both photographs give 55.8 m at both upper corners.
 - Consecutive frames 400 to 409 at 960x540, before the repairs: house steady, slight movement in far leaves. Being repeated, with 505 to 514.
 - Not rendered: the frames between the stills at full size. The join to the blossom frames (305 to 306) and to the world flight (22.3 to 22.7 s) was not looked at.
 
@@ -43,6 +45,8 @@ Two photographs from opposite corners were solved together: both camera places a
 No invented coast, sea or glitter. The cars may stay. The other cherries stay as they are.
 
 ## Not real enough yet
+- The middle distance at 492 looks like a model, and near towers lose their windows in the blur.
+- Cherry blossom turns to streaks when the lens is fast (348, 372).
 - Trunks and ground of the woods go soft at 100 percent.
 - Far buildings share a few wall colours and window patterns.
 - Leaves of the woods and grass are single blades only near the house, farther away the ground is a scanned photograph.

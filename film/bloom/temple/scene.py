@@ -33,13 +33,13 @@ def attach(B):
 
     def air(s, img, dist, p, U3, tx, ty, t):
         """Morning haze: thickest in the valley, half as thick 260 m higher. Exact along each ray."""
-        from scipy.ndimage import median_filter, minimum_filter, uniform_filter
+        from scipy.ndimage import median_filter, minimum_filter, uniform_filter, zoom
         H, W = dist.shape; hs = 380.; L0 = 6800. - 1500. * float(spec.smooth(t, 19.8, 21.4)); n = len(s.sky_ring); T = np.empty((H, W), np.float32)
         for q in range(0, H, 128):
             rows = slice(q, q + 128); d = rays(p, U3, H, W, tx, ty, rows); D = dist[rows]; k = d[..., 2] / hs; kd = np.clip(k * D, -30, 30); od = math.exp(-max(p[2], 0) / hs) / L0 * np.where(np.abs(kd) < 1e-3, D, -np.expm1(-kd) / np.where(np.abs(k) < 1e-9, 1e-9, k)); T[rows] = np.where(dist[rows] > 80000, 1., np.exp(-np.clip(od, 0, 20)))            # the photograph of the sky already holds its own haze
         if T.min() < .95: # with the shutter open the distance at a moving edge is one chance sample: far edges take the middle value around them, near branches keep their own
             b = max(1, W // 960); h_, w_ = H // b * b, W // b * b; q_ = np.sort(T[:h_, :w_].reshape(H // b, b, W // b, b).transpose(0, 2, 1, 3).reshape(H // b, W // b, b * b), 2); c_ = (q_ < .9999).sum(2); L = np.where(c_ > 0, np.take_along_axis(q_, np.maximum(c_ - 1, 0)[..., None] // 2, 2)[..., 0], 1.); L = np.where(c_ == 0, minimum_filter(L, 17), L); m = median_filter(L, 7);           # sky close to a ridge takes the air of the ridge, so the ridge fades evenly up to its edge
-            m = uniform_filter(m, 5); m = np.pad(np.kron(m, np.ones((b, b), np.float32)), ((0, H - h_), (0, W - w_)), 'edge'); v = np.abs(T - uniform_filter(T, 3 * b)) > .018; e = np.clip(uniform_filter(v.astype(np.float32), 7 * b) * 4, 0, 1); T = T * (1 - e) + m * e
+            m = uniform_filter(m, 5); m = np.pad(zoom(m, b, order=1, mode='nearest', grid_mode=True), ((0, H - h_), (0, W - w_)), 'edge'); v = np.abs(T - uniform_filter(T, 3 * b)) > .018; e = np.clip(uniform_filter(v.astype(np.float32), 7 * b) * 4, 0, 1); T = T * (1 - e) + m * e
         for q in range(0, H, 128):
             rows = slice(q, q + 128); d = rays(p, U3, H, W, tx, ty, rows); u = (.5 - (np.arctan2(d[..., 1], d[..., 0]) + B.HDRI_ROT) / (2 * math.pi)) % 1. * n; i = u.astype(int) % n; f = (u - np.floor(u))[..., None]; c = s.sky_ring[i] * (1 - f) + s.sky_ring[(i + 1) % n] * f; x = T[rows][..., None]; img[rows] = img[rows] * x + (c * .97).astype(np.float32) * (1 - x)
         return img
@@ -54,7 +54,7 @@ def attach(B):
         if B.zone(f) < 2 or t >= B.WH1: return first(s, f)
         if B.zone(f) != s.z: s.start(B.zone(f))
         s.sc.view_layers[0].use_pass_z = True; s.shoot.grab = lambda: grab(s.shoot); a = s.a; sh = getattr(a, 'shutter', .5); s.sc.render.use_motion_blur = sh > 0;
-        if not a.spp and getattr(a, 'quality', 'final') == 'final': s.sc.cycles.samples = int(round(10 + 6 * float(spec.smooth(t, 14.9, 15.9))))      # thin leaves far away need more than petals close by
+        if not a.spp and getattr(a, 'quality', 'final') == 'final': s.sc.cycles.samples = int(round(14 + 2 * float(spec.smooth(t, 14.9, 15.9))))      # thin leaves far away need more than petals close by
         s.live['petal0'].hide_render = t >= B.GV.HAND1 - 1e-6
         img, dist, _ = s.shoot.shoot(f); img = np.minimum(img.astype(np.float32), 24.); dist = dist.astype(np.float32); p, R, U, Fv, hf, foc, ap = B.pose(t); tx = math.tan(math.radians(hf) / 2); ty = tx * s.H / s.W; H, W = dist.shape; crop = getattr(a, 'crop', None)
         if crop: x, y, w, h = crop; Fv = Fv + R * ((2 * x + w - 1) * tx) + U * ((1 - 2 * y - h) * ty); tx *= w; ty *= h          # a crop is a smaller window in the same view

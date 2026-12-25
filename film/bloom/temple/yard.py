@@ -118,7 +118,7 @@ def things(A, r):
 def cars(col, M, r):
     """Two cars wait at the stop line, one stands in the far lane. Shape by Daniel Zhabotinsky (CC BY 4.0), without plates or badges, windows dark."""
     z = np.load(os.path.join(HERE, '..', '..', 'vegas', 'data', 'cars.npz'))
-    for k, (kind, rgb) in enumerate((('suv', (.70, .70, .69)), ('suv', (.16, .175, .20)), ('suv', (.045, .05, .06)))):
+    for k, (kind, rgb) in enumerate((('suv', (.70, .70, .69)), ('pickup', (.10, .16, .27)), ('suv', (.045, .05, .06)))):
         V, T, C, K = (z[kind + '_' + q] for q in 'vtck'); A = Mesh(['c_paint%d' % k, 's_glas', 's_part', 's_lampc']); P_ = V[T].reshape(-1, 3) / 8000.; c = np.repeat((C / 255.) ** 2.2, 3, 0); c[np.repeat(K, 3) == 0] = 1; A.add(P_, np.arange(len(P_)).reshape(-1, 3), K.astype(int), c)
         D = {'c_paint%d' % k: solid('c_paint%d' % k, rgb, .22, .6, .1, vary=.03), 's_glas': M['glas'], 's_part': M['part'], 's_lampc': M['lampc']}; o = A.build('car_%d' % k, D, col)
         x, off, d = ((-2.4, 1.75, 1), (-1.9, 4.9, 1), (-34., 15.4, -1))[k]; y = near(x) - off; o.matrix_world = Matrix.Translation((x, y, -.145)) @ Matrix.Rotation((math.pi if d > 0 else 0) + math.atan(float(near(x + 1) - near(x - 1)) / 2), 4, 'Z')
@@ -137,11 +137,11 @@ def garden(col, M, r):
     S = []
     for s, kw in ((1, {}), (2, dict(tone=(.072, .095, .030))), (3, dict(tone=(.050, .085, .026), size=.03)), (4, dict(tone=(.120, .080, .045), brown=.4, open_=.08, size=.032))): A = Mesh(names); P.shrub(A, s, **kw); S.append(A.build('shrub_%d' % s, M))
     pts = []
-    for Q, n in ((BED_R, 62), (BED_L, 17)):
+    for Q, n in ((BED_R, 135), (BED_L, 34)):
         k = 0
         while k < n:
             x, y = r.uniform(min(q[0] for q in Q), max(q[0] for q in Q)), r.uniform(min(q[1] for q in Q), max(q[1] for q in Q)); c = np.mean(Q, 0)
-            if inside(np.array(x), np.array(y), c + (np.array(Q) - c) * .9): s = r.uniform(.26, .62); pts.append((x, y, .48, s, r.integers(0, 4))); k += 1
+            if inside(np.array(x), np.array(y), c + (np.array(Q) - c) * .9): s = r.uniform(.30, .72); pts.append((x, y, .48, s, r.integers(0, 4))); k += 1
     for x in np.arange(30.4, 60, .62): pts.append((x, np.interp(x, [29.6, 62], [-8.2, -10.6]) + r.normal(0, .06), np.interp(x, [30, 62], [2.35, 1.15]), r.uniform(.52, .62), 2))
     for x, y in ((-9., -12.9), (-4.4, -13.0), (.3, -13.0), (-13.2, -10.7), (-13.2, -8.2)): pts.append((x, y, .66, .56, 1)); pts.append((x + .16, y - .12, .62, .46, 0))
     for x in np.arange(-60, -28.4, .7): # the edge of the park: winter brown and evergreen in drifts

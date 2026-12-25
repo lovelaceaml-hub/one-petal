@@ -61,7 +61,7 @@ def city(col, r):
         if -66 < m[0] < 80 and -115 < m[1] < -36 or 62 < m[0] < 104 and -40 < m[1] < -8: continue                # under the lens, the lawn and the road as it is laid here
         if d > 1300 and m[0] < 200 and m[1] > -300: continue
         z = float(height(m[:1], m[1:])[0]) + (2.6 if 48 < m[0] < 80 and 5 < m[1] < 35 else 0); c = tones[r.integers(len(tones))] * r.uniform(.82, 1.1); det = 2 if d < 300 else 1 if d < 950 else 0; A = near if det == 2 else mid; n[2 - det] += 1
-        if kind == 1: c = np.array([(.41, .40, .39), (.40, .385, .37), (.44, .405, .36), (.37, .375, .385), (.42, .37, .33)][r.integers(5) if d > 330 else 0]) * r.uniform(.90, 1.05)
+        if kind == 1: c = np.array([(.36, .35, .34), (.40, .385, .37), (.44, .405, .36), (.37, .375, .385), (.42, .37, .33)][r.integers(5) if d > 330 else 0]) * r.uniform(.90, 1.05)
         tint_ = np.array([(1., 1., 1.), (1.04, .97, .88), (.88, .93, 1.02), (1.02, .90, .84), (.80, .80, .82)][r.integers(5)]); c = c * (tint_ if d > 330 else 1); fh = 2.95 if kind == 1 else 3.1 if kind == 2 else 3.7; nf = max(1, int(round(h / fh))); H = nf * fh; E = np.roll(P, -1, 0) - P; L = np.linalg.norm(E, axis=1); O2, U2, C2, K = [], [], [], []
         for p, e, l in zip(P, E, L):
             if l < 1.2 or det == 0: nb = max(1, round(l / 3.2)) if l > 4 else 0; A.add([(*p, z - 6), (*(p + e), z - 6), (*(p + e), z + H), (*p, z + H)], [(0, 1, 2, 3)], 'far', c, [(0, -6 / fh), (nb, -6 / fh), (nb, nf), (0, nf)] if nb else [(0, 0)] * 4); continue
@@ -91,7 +91,7 @@ def city(col, r):
                     pc = P.min(0) + r.random(2) * np.ptp(P, axis=0)
                     if all(within(pc + e * i * 3.4 + o * j * 3., P) for i in (-1, 1) for j in (-1, 1)): break
                 if not all(within(pc + e * i * 3.4 + o * j * 3., P) for i in (-1, 1) for j in (-1, 1)): continue            # nothing hangs over the edge
-                w_, d_, hh = (2.9, 2.4, r.uniform(3., 4.6)) if kind == 1 else (r.uniform(1.2, 2.4), r.uniform(1., 2.), r.uniform(1.6, 3.)); V = np.array([(*(pc + e * i + o * j), zz) for zz in (zt, zt + hh) for i, j in ((-w_, -d_), (w_, -d_), (w_, d_), (-w_, d_))]); A.add(V, BOXF, 'wall', c * r.uniform(.9, 1.08))
+                w_, d_, hh = (2.9, 2.4, r.uniform(3., 4.6)) if kind == 1 else (r.uniform(1.2, 2.4), r.uniform(1., 2.), r.uniform(1.6, 3.)); V = np.array([(*(pc + e * i + o * j), zz) for zz in (zt, zt + hh) for i, j in ((-w_, -d_), (w_, -d_), (w_, d_), (-w_, d_))]); A.add(V, BOXF, 'wall', c * r.uniform(.72, .88))
                 if kind == 1: V = np.array([(*(pc + e * i * 1.12 + o * j * 1.15), zt + hh + zz) for i, j, zz in ((-w_, -d_, 0), (w_, -d_, 0), (w_, d_, 0), (-w_, d_, 0), (-w_ * .55, 0, 1.7), (w_ * .55, 0, 1.7))]); A.add(V, [(0, 1, 5, 4), (2, 3, 4, 5)], 'tile', (.12, .12, .13)); A.add(V, [(1, 2, 5), (3, 0, 4)], 'tile', (.12, .12, .13))
             for s in range(int(r.integers(2, 7))): pc = m + e * r.uniform(-.38, .38) * L.max() + o * r.uniform(-.25, .25) * min(L.max(), 14); s_ = r.uniform(.3, .7); within(pc, P) and A.box((*(pc - s_), zt), (*(pc + s_), zt + r.uniform(.6, 1.3)), 'metal')
     M = dict(wall=solid('c_wall', (1, 1, 1), .85, .15, vary=.07, scale=.3, streak=.16), frame=solid('c_frame', (.62, .62, .61), .5, .3), rail=solid('c_rail', (.30, .31, .32), .4, .4, .5), roof=solid('c_roof', (.25, .25, .25), .9, .1, vary=.2, scale=.2), tile=solid('c_tile', (1.2, 1.2, 1.2), .7, .2, vary=.15, scale=2.), brick=solid('c_brick', (1, 1, 1), .85, .15, vary=.12, scale=3.), metal=solid('c_metal', (.5, .5, .5), .5, .4, .4))
