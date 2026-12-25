@@ -10,7 +10,7 @@ def roads():
 def z_of(p, z): return np.where(np.isfinite(z), z, ground(p[:, 0], p[:, 1]))-drop(p[:, 0], p[:, 1])
 def lamps(R):
     l = R['lamps'].astype('f8'); p = l[:, :2]; z = z_of(p, l[:, 2]); q = to_plan(p); c = np.where(l[:, 4:5] > .5, LED, SODIUM); r = np.random.default_rng(3); cool = (l[:, 4] > .5) & (r.random(len(l)) < .35); c = np.where(cool[:, None], COOL, c); return np.c_[q, z, l[:, 3], c, l[:, 5]]      # x y z height r g b power
-def light_map(L, edges, R):
+def light_map(L, edges, R, deck=()):
     """Light on level ground in units of the evening sky's own light. Each lamp is spread by the inverse square law with the cut of a street lantern."""
     M = np.zeros((LH, LW, 3), 'f4'); ix = (L[:, 0]-LX0)/LM; iy = (LY1-L[:, 1])/LM; ok = (ix > 1) & (iy > 1) & (ix < LW-2) & (iy < LH-2)
     for h0, h1, hh in ((0, 7.2, 6.5), (7.2, 9.2, 8.), (9.2, 12, 10.), (12, 99, 14.)):
@@ -22,6 +22,9 @@ def light_map(L, edges, R):
     for e in edges:
         if r.random() < .30: continue
         c = (WARM, LED, COOL)[r.choice(3, p=(.5, .35, .15))]*r.uniform(.3, 1.3)*e[7]; f = lambda x, y: (int(((x-LX0)/LM-.5)*16), int(((LY1-y)/LM-.5)*16)); cv2.line(B, f(e[0], e[1]), f(e[2], e[3]), tuple(float(v) for v in c), 1, cv2.LINE_AA, 4)
+    for x, y, z in deck:
+        c = (WARM, LED, COOL)[r.choice(3, p=(.6, .28, .12))]*float(min(r.lognormal(-.7, .9), 4.)); j, i = int((LY1-y)/LM), int((x-LX0)/LM)
+        if 0 <= j < LH and 0 <= i < LW: B[j, i] += (c*3.2).astype('f4')
     M += cv2.GaussianBlur(B, (0, 0), 1.2)*1.1+cv2.GaussianBlur(B, (0, 0), 3.5)*1.6
     T = np.zeros((LH, LW, 3), 'f4'); lo, lc = R['lo'], R['lc']; v = to_plan(R['lv'][:, :2]); w = np.array([.9, .5, .42, .3, .26, .02, .05, .0, .0])
     for i in range(len(lo)-1):
@@ -52,7 +55,7 @@ class Cars:
         self.R = R; self.v = R['lv'][:, :2].astype('f8'); z = R['lv'][:, 2].astype('f8'); self.z = z_of(self.v, z); self.p = to_plan(self.v); self.s = np.r_[0, np.cumsum(np.hypot(*np.diff(self.v, axis=0).T))]; self.c = traffic(R); r = np.random.default_rng(5); n = len(self.c); self.kind = r.random(n); self.b = r.lognormal(0, .7, n); self.led = r.random(n) < .55
     def at(self, t):
         s = self.c[:, 1]+self.c[:, 2]*(t-33.4); i = np.clip(np.searchsorted(self.s, s, 'right')-1, 0, len(self.s)-2); f = ((s-self.s[i])/np.maximum(self.s[i+1]-self.s[i], 1e-6)).clip(0, 1)[:, None]; u = self.p[i+1]-self.p[i]; u /= np.maximum(np.hypot(*u.T), 1e-6)[:, None]; return self.p[i]*(1-f)+self.p[i+1]*f, self.z[i]*(1-f[:, 0])+self.z[i+1]*f[:, 0], u
-def fixed(R, L, houses, HD, edges, signs, spots, stalls=None):
+def fixed(R, L, houses, HD, edges, signs, spots, deck):
     """Small sources that stand still: x y z, colour, strength toward the lens."""
     r = np.random.default_rng(17); o = []
     k = np.where(L[:, 4] == 1., np.where(L[:, 5] < .6, 1.5, .62), .55); o.append(np.c_[L[:, :2], L[:, 2]+L[:, 3], L[:, 4:7], L[:, 7]*k*np.minimum(r.lognormal(-.25, .95, len(L)), 4.)])
@@ -66,6 +69,7 @@ def fixed(R, L, houses, HD, edges, signs, spots, stalls=None):
             if r.random() < .35 or not len(q): continue
             f = q[:, None]/ln; d = np.array([e[3]-e[1], e[0]-e[2]])/ln; c = (WARM, LED, COOL, SODIUM)[r.choice(4, p=(.5, .27, .15, .08))]; o.append(np.c_[e[None, :2]*(1-f)+e[None, 2:4]*f+d*.5, np.full(len(q), e[4]+min(e[5], 4.5)), np.tile(c, (len(q), 1)), np.full(len(q), .16 if st else .12)*r.lognormal(0, .4, len(q))])
     s = R['signals'].astype('f8'); z = z_of(s[:, :2], s[:, 2]); g = r.random(len(s)) < .45; o.append(np.c_[to_plan(s[:, :2]), z+5.6, np.where(g[:, None], [.08, 1., .55], [1., .06, .03]), np.full(len(s), .42)])
+    k = r.random(len(deck)) < .7; dk = deck[k]; o.append(np.c_[dk, np.array([WARM, LED, COOL])[r.choice(3, len(dk), p=(.6, .28, .12))], .10*r.lognormal(0, .8, len(dk))])
     if len(spots): o.append(np.c_[spots, np.tile([1., .03, .02], (len(spots), 1)), np.full(len(spots), .5)])
     return np.concatenate(o).astype('f8')
 def cam_rays(c, W, H, P):
@@ -102,6 +106,10 @@ def splat(L, L2, CA, W, H, hg, x0, y1, m, K, sig, fog, nt, s0):
             if dm > 26000.: continue
             fl = K*L[q, 6]*(CA[0, 4, 0]/dm)**2*math.exp(-dm/fog)
             if fl < .002: continue
+            if L[q, 0] < x0+30 or L[q, 0] > x0+hg.shape[1]*m-30 or L[q, 1] > y1-30 or L[q, 1] < y1-hg.shape[0]*m+30:
+                # out there no roofs and trees are modelled one by one, yet they hide most lamps from a low eye: each lamp has its own angle from which it can be seen
+                u = abs(math.sin(L[q, 0]*12.9898+L[q, 1]*78.233)*43758.5453) % 1.; ta = (CA[0, 0, 2]-L[q, 2])/dm; fl *= min(max((ta/(.13*u+.002)-1.)*3.+.5, 0.), 1.)
+                if fl < .002: continue
             for e in range(nc-1):
                 C0, C1 = CA[e], CA[e+1]; f = (e+.5)/(nc-1); x = L[q, 0]*(1-f)+L2[q, 0]*f; y = L[q, 1]*(1-f)+L2[q, 1]*f; z = L[q, 2]*(1-f)+L2[q, 2]*f
                 v = _vis(x, y, z, .5*(C0[0, 0]+C1[0, 0]), .5*(C0[0, 1]+C1[0, 1]), .5*(C0[0, 2]+C1[0, 2]), hg, x0, y1, m, s0)

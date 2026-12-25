@@ -16,10 +16,10 @@ import scene_strip as SC, shine as G; S, VAL = SC.S, SC.VAL; bpy = SC.bpy
 # ---- light over time: dusk over the city, a little deeper as the camera sinks toward the church, where the next part starts
 def amb(t): return float(mix(.42, .20, smooth(t, 39.6, 41.8))*mix(.16, .55, smooth(t, 33.75, 34.4))*mix(1., 1/.55, smooth(t, 34.2, 36.4)))
 def on(t): return float(smooth(t, 33.8, 34.25))         # the lamps behind the crest
-POOL, CITY, POINT = .16, .85, .0098
+POOL, CITY, POINT = .16, .85, .0135
 def shut(t): return .4-.10*float(smooth(t, 41.5, 41.9))
 def levels(t):
-    S.glow(1., 0.); [setattr(n.inputs['Saturation'], 'default_value', float(mix(.80, 1., smooth(t, 40., 41.8)))) for n in S.world.bg.id_data.nodes if n.type == 'HUE_SAT'];      # light from the whole sky is grayer than the sky the eye sees
+    S.glow(1., 0.); [setattr(n.inputs['Saturation'], 'default_value', .78) for n in S.world.bg.id_data.nodes if n.type == 'HUE_SAT'];      # light from the whole sky is grayer than the sky the eye sees
     S.light(amb(t), 0., float(smooth(t, 40.2, 41.7))); VAL['pool'].outputs[0].default_value = POOL*on(t); VAL['city'].outputs[0].default_value = CITY*on(t)*float(mix(1., .6, smooth(t, 39.4, 41.8))); VAL['air'].outputs[0].default_value = amb(t)*float(mix(.42, .55, smooth(t, 39.6, 41.8)))
 def move(t):
     p, z, u = CT.tr.at(t); k = CT.cn; me = CT.co.data; me.vertices.foreach_set('co', np.c_[p, z+.06][k].astype('f4').ravel()); me.attributes['rot'].data.foreach_set('value', np.arctan2(u[:, 1], u[:, 0])[k].astype('f4')); me.update(); CT.co.update_tag()
@@ -32,7 +32,7 @@ def points(f, w, h):
     t = f/FPS; sh = shut(t)/2/FPS; ts = np.linspace(t-sh, t+sh, 6); CA = np.stack([G.cam_rays(P.cam(x), w, h, P) for x in ts]); us = w/3840; sig = max(.62*us*1.15, .50); c = P.cam(t)['pos']; b0, b1 = beams(ts[0], c), beams(ts[-1], c)
     L0 = np.concatenate([CT.F, b0]); L1 = np.concatenate([CT.F, b1]); K = POINT*on(t)
     if t < 34.6: K *= 1.
-    e = G.splat(L0, L1, CA, w, h, CT.hg, G.LX0, G.LY1, G.LM, K*1000., sig, 15000., NT, 4.)
+    e = G.splat(L0, L1, CA, w, h, CT.hg, G.LX0, G.LY1, G.LM, K*1000., sig, 8500., NT, 4.)
     s = lambda q, r: cv2.GaussianBlur(q, (0, 0), r*us) if r*us > .3 else q
     # the glass of the lens: a tight foot and a very faint wide one, no stars
     big = np.minimum(e, 40.); return e*.90+s(big, 3.)*.075+s(big, 14.)*.022

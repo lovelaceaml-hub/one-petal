@@ -8,6 +8,12 @@ to_plan = lambda p: np.asarray(p, float)@R_.T+t_
 to_map = lambda p: (np.asarray(p, float)-t_)@R_
 drop = lambda x, y: (np.square(x)+np.square(y))/(2*7.3e6)           # curve of the Earth, with the usual bending of light
 LAND = np.load(DATA+'land.npz'); GX0, GY0, GX1, GY1, GM = LAND['box']; G5 = LAND['g'].astype('f4')/50; MZ = LAND['m'].astype('f4')/8; MB = LAND['mbox']; WIDE = (GX0, GY0, GX1, GY1)
+def _beds():
+    """The scan has no ground under water, so the filled ground is pressed down below each lake."""
+    d = np.load(DATA+'lakes.npz'); v = d['v']; m = np.full(G5.shape, np.nan, 'f4')
+    for t in d['t']: cv2.fillConvexPoly(m, np.round(np.c_[(v[t, 0]-GX0)/GM-.5, (GY1-v[t, 1])/GM-.5]*16).astype(np.int32), float(v[t, 2].min()-1.2), shift=4)
+    k = np.isfinite(m); G5[k] = np.minimum(G5[k], m[k])
+_beds()
 def bil(A, x0, y1, mx, my, x, y): return cv2.remap(A, np.atleast_2d(((x-x0)/mx-.5).astype('f4')), np.atleast_2d(((y1-y)/my-.5).astype('f4')), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
 def ground(x, y):
     """Height of the ground at map metres x, y: the lidar near the flight, the 3DEP survey beyond, joined softly."""
@@ -24,10 +30,10 @@ def dist_path(p, PP=None):
 # kinds: 0 single windows in a wall, 1 glass front with thin frames, 2 balconies, 3 windows between tall piers
 CREAM, WHITE, SAND, GRAY, ROSE = (.52, .43, .31), (.56, .54, .50), (.42, .33, .24), (.30, .30, .31), (.46, .33, .26); WW, WN, WC = (1., .70, .40), (1., .84, .64), (.86, .93, 1.)
 LOOK = [(6399, -2327, CREAM, 0, 4.2, 3.2, (.5, .5, .5), .34, WW, .75, 1.), (6669, -1727, (.10, .065, .045), 1, 3.6, 3.15, (.42, .27, .16), .36, WW, .0, .7), (6602, -2032, (.10, .065, .045), 1, 3.6, 3.15, (.42, .27, .16), .36, WW, .0, .7),
- (5652, -3900, (.16, .17, .19), 2, 4.4, 3.1, (.42, .50, .60), .33, WN, .0, .3), (5833, -3861, (.16, .17, .19), 2, 4.4, 3.1, (.42, .50, .60), .33, WN, .0, .3), (6339, -4014, (.14, .16, .19), 1, 3.4, 3.2, (.36, .46, .60), .30, WC, .0, .4),
- (5553, -4193, (.22, .23, .24), 1, 3.4, 3.3, (.46, .52, .56), .34, WN, .0, .35), (5610, -4080, (.22, .23, .24), 1, 3.4, 3.3, (.46, .52, .56), .34, WN, .0, .35), (5470, -4090, (.24, .24, .25), 1, 3.2, 3.2, (.44, .48, .52), .3, WN, .0, .3),
- (5813, -4305, (.20, .21, .23), 1, 3.2, 3.6, (.40, .47, .55), .26, WC, .0, .5), (5808, -4169, (.34, .30, .16), 1, 3.6, 3.2, (.56, .54, .38), .28, WN, .0, .2), (5751, -4169, (.34, .30, .16), 1, 3.6, 3.2, (.56, .54, .38), .28, WN, .0, .2),
- (6260, -4723, (.20, .30, .25), 1, 3.9, 2.95, (.30, .42, .38), .07, (.22, 1., .46), .80, .3), (6273, -4165, WHITE, 0, 3.8, 3., (.5, .5, .5), .34, WN, .5, .6), (6509, -4158, WHITE, 1, 3.6, 3.1, (.44, .52, .56), .3, WN, .25, .5), (6507, -4234, WHITE, 1, 3.6, 3.1, (.44, .52, .56), .3, WN, .25, .5), (6493, -4317, WHITE, 1, 3.6, 3.1, (.44, .52, .56), .3, WN, .25, .5),
+ (5652, -3900, (.27, .29, .32), 2, 4.4, 3.1, (.42, .50, .60), .33, WN, .0, .3), (5833, -3861, (.27, .29, .32), 2, 4.4, 3.1, (.42, .50, .60), .33, WN, .0, .3), (6339, -4014, (.24, .27, .32), 1, 3.4, 3.2, (.36, .46, .60), .30, WC, .0, .4),
+ (5553, -4193, (.31, .32, .34), 1, 3.4, 3.3, (.46, .52, .56), .34, WN, .0, .35), (5610, -4080, (.31, .32, .34), 1, 3.4, 3.3, (.46, .52, .56), .34, WN, .0, .35), (5470, -4090, (.32, .32, .33), 1, 3.2, 3.2, (.44, .48, .52), .3, WN, .0, .3),
+ (5813, -4305, (.29, .31, .34), 1, 3.2, 3.6, (.40, .47, .55), .26, WC, .0, .5), (5808, -4169, (.34, .30, .16), 1, 3.6, 3.2, (.56, .54, .38), .28, WN, .0, .2), (5751, -4169, (.34, .30, .16), 1, 3.6, 3.2, (.56, .54, .38), .28, WN, .0, .2),
+ (6260, -4723, (.36, .46, .40), 3, 3.9, 2.95, (.30, .42, .38), .07, (.22, 1., .46), .52, .3), (6273, -4165, WHITE, 0, 3.8, 3., (.5, .5, .5), .34, WN, .5, .6), (6509, -4158, WHITE, 1, 3.6, 3.1, (.44, .52, .56), .3, WN, .25, .5), (6507, -4234, WHITE, 1, 3.6, 3.1, (.44, .52, .56), .3, WN, .25, .5), (6493, -4317, WHITE, 1, 3.6, 3.1, (.44, .52, .56), .3, WN, .25, .5),
  (6290, -2600, CREAM, 3, 4.2, 3.1, (.5, .5, .5), .33, WW, .85, 1.1), (6171, -2350, ROSE, 0, 4., 2.9, (.5, .5, .5), .34, WW, .6, 1.), (6060, -2830, WHITE, 0, 3.9, 2.9, (.5, .5, .5), .34, (.26, .42, 1.), .55, .8), (6060, -3090, WHITE, 0, 3.9, 2.9, (.5, .5, .5), .34, (1., .42, .40), .45, 1.),
  (5579, -3149, WHITE, 3, 4.6, 3.2, (.46, .5, .5), .34, WN, .9, 1.3), (5718, -3305, WHITE, 3, 4.6, 3.2, (.46, .5, .5), .34, WN, .9, 1.3), (5574, -3294, WHITE, 3, 4.6, 3.2, (.46, .5, .5), .34, WN, .9, 1.3), (5705, -3073, WHITE, 0, 4.2, 3., (.46, .5, .5), .34, WN, .7, 1.), (5606, -3535, CREAM, 0, 4.4, 3.2, (.5, .5, .5), .34, WW, .85, 1.2), (5538, -3776, CREAM, 0, 4.4, 3.2, (.5, .5, .5), .34, WW, .85, 1.2),
  (6157, -3607, CREAM, 3, 4.2, 2.95, (.5, .5, .5), .35, WW, .9, 1.4), (6088, -3872, SAND, 0, 3.9, 2.9, (.5, .5, .5), .34, (.62, .34, 1.), .5, .9), (5655, -4467, WHITE, 3, 4.1, 2.9, (.5, .5, .5), .34, WN, .85, 1.1), (5700, -4790, (.40, .22, .15), 3, 3.6, 3.1, (.5, .5, .5), .33, WW, .55, 1.1), (5760, -4870, (.30, .33, .36), 3, 3.6, 3.1, (.5, .5, .5), .33, WN, .55, 1.1),
@@ -89,6 +95,10 @@ def fronts(S, K, p0, p1, zb, zt, lk, bid, zg, deep=True):
     q = lambda uu, zz, d=0.: P3(o+u*uu+n*d, z+zz); rnd = np.random.default_rng((int(bid)*7919+int(abs(p0[0]*13+p0[1]*7))) % 2**31).random(N); A = np.c_[np.full(N, bid), z-zg, np.full(N, wash), np.full(N, 0.)]
     uvw = lambda *c: np.stack([np.c_[b*w+x, z-zg+y] for x, y in c], 1)
     J = [(ua, za), (ub, za), (ub, zc), (ua, zc)]
+    if kind in (0, 3) and lk[9] >= .45 and nf > 9:
+        for zc_ in (zb+3*fh, top-4*fh):
+            p0_, p1_ = p0+n*.55, p1+n*.55; cc = np.array(wc)*1.1; one = lambda v: np.array([float(v)])
+            walls_flat(S, p0_[None], p1_[None], one(zc_-.35), one(zc_+.1), 0, (bid, zc_-zg, wash, 0.), cc, one(zg)); walls_flat(S, p0_[None], p1_[None], one(zc_+.1), one(zc_+.34), 0, (bid, zc_-zg, wash, .75), cc, one(zg)); S.quads(np.stack([P3(p0_[None], one(zc_+.34)), P3(p1_[None], one(zc_+.34)), P3(p1[None], one(zc_+.34)), P3(p0[None], one(zc_+.34))], 1), 0, np.zeros((1, 4, 2)), (bid, 3., wash, 0.), cc)
     # the wall between the openings: one band over each row of windows, one pier between two windows
     F_ = np.arange(nf); zf = zb+F_*fh; a4 = np.c_[np.full(nf, bid), zf-zg, np.full(nf, wash), np.zeros(nf)]; e0, e1 = np.broadcast_to(p0, (nf, 2)), np.broadcast_to(p1, (nf, 2)); lo = np.where(F_ == 0, zf, zf-fh+zc); K.add('band', e0, e1, lo, zf+za, np.full(nf, zg), a4, rep(wc, nf)); K.add('band', p0[None], p1[None], np.array([top-fh+zc]), np.array([top]), np.array([zg]), a4[-1:], rep(wc, 1))
     pb, pf = np.meshgrid(np.arange(nb_+1), F_); pb, pf = pb.ravel(), pf.ravel(); x0 = np.where(pb == 0, 0, (pb-1)*w+ub); x1 = np.where(pb == nb_, L, pb*w+ua); zp = zb+pf*fh; n_ = len(pb); K.add('band', p0+np.outer(x0, u), p0+np.outer(x1, u), zp+za, zp+zc, np.full(n_, zg), np.c_[np.full(n_, bid), zp-zg, np.full(n_, wash), np.zeros(n_)], rep(wc, n_))
@@ -105,7 +115,7 @@ def miter(p, d):
     a, b = np.roll(p, 1, 0), np.roll(p, -1, 0); u = p-a; v = b-p; u /= np.maximum(np.hypot(*u.T), 1e-6)[:, None]; v /= np.maximum(np.hypot(*v.T), 1e-6)[:, None]; m = np.c_[-u[:, 1], u[:, 0]]+np.c_[-v[:, 1], v[:, 0]]; k = np.maximum((m**2).sum(1), .5); return p+m*(2*d/k)[:, None]
 def blocks(S, PP):
     K = Pile(); full = lambda n, x: np.full(n, float(x))
-    B = dict(np.load(DATA+'blocks.npz')); v = B['v']/20.; ro, pr, to, tt = B['ro'], B['pr'], B['to'], B['t']; zi = {int(k): j for j, k in enumerate(B['zi'])}; zoff = np.r_[0, np.cumsum(B['zs'].prod(1))]; spots = []; edges = []
+    B = dict(np.load(DATA+'blocks.npz')); v = B['v']/20.; ro, pr, to, tt = B['ro'], B['pr'], B['to'], B['t']; zi = {int(k): j for j, k in enumerate(B['zi'])}; zoff = np.r_[0, np.cumsum(B['zs'].prod(1))]; spots = []; edges = []; deck = []
     H, BA, Gd, src, kind, bidd = B['h'], B['base'], B['g'], B['src'], B['kind'], B['bid']; first = ro[pr[:-1]]; cen = np.array([v[ro[pr[i]]:ro[pr[i]+1]].mean(0) for i in range(len(H))]); D = dist_path(cen, PP); g0 = np.where(np.isfinite(Gd), Gd, ground(*cen.T))
     top = {}
     for i in np.argsort(-H): top.setdefault(int(bidd[i]), i)
@@ -114,11 +124,11 @@ def blocks(S, PP):
         area = .5*abs(np.dot(R[0][:, 0], np.roll(R[0][:, 1], 1))-np.dot(R[0][:, 1], np.roll(R[0][:, 0], 1))); home = bool(B['home'][i]); near = D[i] < 2600; close = D[i] < 1500; bridge = b < 0 and h < 22
         lk = look(c[0], c[1], h, abs(b)); tall = h > 24 and zt-zb > 7 and not bridge; low = np.array([(.46, .38, .29), (.52, .46, .38), (.38, .31, .25), (.50, .48, .45), (.42, .30, .23)][rnd.integers(5)])*rnd.uniform(.75, 1.1)
         if kind[i]:                                      # sloped or curved roof: the measured surface, cut to the outline
-            j = zi[i]; hh, ww = B['zs'][j]; Z = (B['z'][zoff[j]:zoff[j+1]]/20.).reshape(hh, ww).astype('f4'); ox, oy = B['zo'][j]; st = max(1, int(math.ceil(math.sqrt(hh*ww/(1600 if near else 500))))); Z = Z[::st, ::st]; gy, gx = np.mgrid[0:Z.shape[0], 0:Z.shape[1]]; X = ox+gx*st; Y = oy+gy*st; m = np.zeros(Z.shape, 'u1'); q = lambda r: np.round((r-[ox, oy])/st*16).astype(np.int32); cv2.fillPoly(m, [q(r) for r in R], 1, shift=4)
+            j = zi[i]; hh, ww = B['zs'][j]; Z = (B['z'][zoff[j]:zoff[j+1]]/20.).reshape(hh, ww).astype('f4'); ox, oy = B['zo'][j]; Z = cv2.medianBlur(Z, 5) if min(Z.shape) > 5 else Z; Z = cv2.bilateralFilter(Z, 9, .9, 3.5) if h < 24 else Z; st = max(1, int(math.ceil(math.sqrt(hh*ww/(5000 if D[i] < 420 else 1600 if near else 500))))); Z = Z[::st, ::st]; gy, gx = np.mgrid[0:Z.shape[0], 0:Z.shape[1]]; X = ox+gx*st; Y = oy+gy*st; m = np.zeros(Z.shape, 'u1'); q = lambda r: np.round((r-[ox, oy])/st*16).astype(np.int32); cv2.fillPoly(m, [q(r) for r in R], 1, shift=4)
             zz = g+Z; dr = drop(X, Y); W = to_plan(np.c_[X.ravel(), Y.ravel()]).reshape(X.shape+(2,)); Q = P3(W, zz-dr); k = m[:-1, :-1]&m[1:, 1:]&m[1:, :-1]&m[:-1, 1:]; jj, ii = np.nonzero(k)
             if len(jj): V = np.stack([Q[jj, ii], Q[jj, ii+1], Q[jj+1, ii+1], Q[jj+1, ii]], 1); S.quads(V, 4 if h > 24 else 3, V[..., :2], (seed, h, washed(lk[8], lk[9]), lk[10]), low)
             e = [(a_, b_) for r in R for a_, b_ in zip(r, np.roll(r, -1, 0))]; p0 = np.array([a_ for a_, _ in e]); p1 = np.array([b_ for _, b_ in e]); f = lambda p: g+bil(Z, ox-.5*st, oy+(Z.shape[0]-.5)*st, st, st, p[:, 0], 2*oy+(Z.shape[0]-1)*st-p[:, 1])[0]
-            z0, z1 = f(p0), f(p1); d0 = drop(*p0.T); L = np.hypot(*(p1-p0).T); a0, a1 = to_plan(p0), to_plan(p1); zlow = np.where(bridge, np.minimum(z0, z1)-1.6, zb); V = np.stack([P3(a0, zlow-d0), P3(a1, zlow-d0), P3(a1, z1-d0), P3(a0, z0-d0)], 1); o = np.zeros(len(L)); uv = np.stack([np.c_[o, zlow-g], np.c_[L, zlow-g], np.c_[L, z1-g], np.c_[o, z0-g]], 1); S.quads(V, 6 if h > 24 and not bridge else 5, uv, (seed, 0. if bridge else (lk[7] if h > 24 else (.35 if home else .8)), washed(lk[8], lk[9]), h), lk[2] if h > 24 else low); continue
+            z0, z1 = f(p0), f(p1); d0 = drop(*p0.T); L = np.hypot(*(p1-p0).T); a0, a1 = to_plan(p0), to_plan(p1); zlow = np.where(bridge, np.minimum(z0, z1)-1.6, zb); V = np.stack([P3(a0, zlow-d0), P3(a1, zlow-d0), P3(a1, z1-d0), P3(a0, z0-d0)], 1); o = np.zeros(len(L)); uv = np.stack([np.c_[o, zlow-g], np.c_[L, zlow-g], np.c_[L, z1-g], np.c_[o, z0-g]], 1); S.quads(V, 6 if h > 24 and not bridge else 5, uv, (seed, 0. if bridge else (lk[7] if h > 24 else (.35 if home or h < 11 else .8)), washed(lk[8], lk[9]), h), lk[2] if h > 24 else low); continue
         if tall: lk = (*lk[:10], lk[10]*(rnd.random() < .6 if H[i] > .93*H[top[b]] else 0.))
         dz = drop(*c); par = .95 if area > 90 and not bridge else 0.; RP = [to_plan(r) for r in R]; zt_ = zt+par
         if bridge: zb = zt-1.8
@@ -132,15 +142,19 @@ def blocks(S, PP):
                 q = miter(r, .35); n = len(r); K.add('par', p0, p1, q, np.roll(q, -1, 0), full(n, zt_-dz), full(n, zt-dz), rep((seed, h, 0., 0.), n), rep(np.array(lk[2] if tall else low)*1.05, n))
         A = np.concatenate(RP); n = len(T); K.add('cap', np.stack([P3(A[T[:, k]], full(n, zt-dz)) for k in range(3)], 1), full(n, 4 if h > 24 else 3), rep((seed, h, 0., 0.), n), rep(low, n))
         if near and area > 260 and not home and not bridge:                     # plant on the roof
-            bb0, bb1 = R[0].min(0), R[0].max(0); n = int(min(area/190, 60)); q = rnd.uniform(bb0, bb1, (n*2, 2)); ins = np.array([cv2.pointPolygonTest(R[0].astype('f4').reshape(-1, 1, 2), (float(x), float(y)), True) > 3.5 and not any(cv2.pointPolygonTest(r.astype('f4').reshape(-1, 1, 2), (float(x), float(y)), False) > 0 for r in R[1:]) for x, y in q]); q = to_plan(q[ins][:n]) if ins.any() else np.zeros((0, 2)); e = R[0]-np.roll(R[0], 1, 0); th = math.atan2(*e[np.argmax((e**2).sum(1))][::-1])+TURN
+            bb0, bb1 = R[0].min(0), R[0].max(0); n = int(min(area/85, 170)); q = rnd.uniform(bb0, bb1, (n*2, 2)); ins = np.array([cv2.pointPolygonTest(R[0].astype('f4').reshape(-1, 1, 2), (float(x), float(y)), True) > 3.5 and not any(cv2.pointPolygonTest(r.astype('f4').reshape(-1, 1, 2), (float(x), float(y)), False) > 0 for r in R[1:]) for x, y in q]); q = to_plan(q[ins][:n]) if ins.any() else np.zeros((0, 2)); e = R[0]-np.roll(R[0], 1, 0); th = math.atan2(*e[np.argmax((e**2).sum(1))][::-1])+TURN
             n = len(q)
-            if n: K.add('box', q, full(n, zt-dz), rnd.uniform(1.4, 3.6, n), rnd.uniform(1.2, 2.4, n), rnd.uniform(.9, 2.1, n), full(n, th), rep((seed, h, 0., 0.), n))
+            if n: K.add('box', q, full(n, zt-dz), rnd.lognormal(.95, .55, n).clip(1.2, 11), rnd.lognormal(.6, .4, n).clip(1., 5), rnd.uniform(.7, 2.3, n), full(n, th), rep((seed, h, 0., 0.), n))
         if src[i] < 2 and h > 45 and top[b] == i: spots.append((*to_plan(R[0].mean(0)), zt-dz+4.5))
+        if tall and close and lk[9] > .2: edges += [(*a_, *b_, g-dz+float(BA[i]), 3., D[i], 1.7) for a_, b_ in zip(RP[0], np.roll(RP[0], -1, 0)) if np.hypot(*(b_-a_)) > 9]      # lobby, drive and garden lights at the foot of a tower
+        if src[i] == 0 and near and not home and not bridge and 4 < h < 24 and area > 700:                     # lamps, bars and pools up on the low roofs of the resorts
+            bb0, bb1 = R[0].min(0), R[0].max(0); q = rnd.uniform(bb0, bb1, (int(min((bb1-bb0).prod()/260, 260)), 2)); q = q[[cv2.pointPolygonTest(R[0].astype('f4').reshape(-1, 1, 2), (float(x), float(y)), False) > 0 for x, y in q]]
+            if len(q): deck.append(np.c_[to_plan(q), np.full(len(q), zt-dz+2.2)])
         if not home and area > 350 and h < 30 and BA[i] == 0: edges += [(*a_, *b_, g-dz, min(h, 7.), D[i], 1. if h > 12 else .6) for a_, b_ in zip(RP[0], np.roll(RP[0], -1, 0)) if np.hypot(*(b_-a_)) > 9]
     walls_flat(S, *K.join('wall')); p0, p1, q0, q1, z, zr, at, cc = K.join('par'); o4 = np.zeros((len(p0), 4, 2)); S.quads(np.stack([P3(p0, z), P3(p1, z), P3(q1, z), P3(q0, z)], 1), 7, o4, at, cc); S.quads(np.stack([P3(q0, z), P3(q1, z), P3(q1, zr), P3(q0, zr)], 1), 7, o4, at, cc*.8)
     p0, p1, z0, z1, zg, at, cc = K.join('band'); walls_flat(S, p0, p1, z0, z1, 0, at, cc, zg)
     v3, mt, at, cc = K.join('cap'); S.tris(v3, mt, at, cc); q, z, w, l, h_, th, at = K.join('box'); box(S, q, z, w, l, h_, th, 7, at, (.40, .41, .42))
-    return np.array(spots), np.array(edges), B['signs']
+    return np.array(spots), np.array(edges), np.concatenate(deck)
 def yards(S):
     """The block walls between the yards, where the lidar found them."""
     w = np.load(DATA+'yards.npz')['w'].astype('f8'); a, b, h = w[:, :2], w[:, 2:4], w[:, 4]; c = (a+b)/2; d = b-a; L = np.hypot(*d.T); th = np.arctan2(d[:, 1], d[:, 0])+TURN; g = np.random.default_rng(12); n = len(w); col = np.array([(.42, .34, .27), (.36, .33, .30), (.48, .42, .35), (.33, .25, .20)])[g.integers(0, 4, n)]*g.uniform(.8, 1.1, n)[:, None]
@@ -172,11 +186,14 @@ def sheets():
     def net(X, Y, keep=None):
         Z = ground(X, Y)-drop(X, Y); p = to_plan(np.c_[X.ravel(), Y.ravel()]); i = np.arange(X.size).reshape(X.shape); f = np.stack([i[1:, :-1], i[1:, 1:], i[:-1, 1:], i[:-1, :-1]], -1); f = f.reshape(-1, 4) if keep is None else f[keep]; return np.c_[p, Z.ravel()].astype('f4'), f.astype('i4'), np.c_[X.ravel(), Y.ravel()].astype('f4')
     X, Y = np.meshgrid(np.arange(GX0+40, GX1-39, 10.), np.arange(GY1-40, GY0+39, -10.)); out.append(net(X, Y))
-    a = np.unique(np.round(np.concatenate([np.arange(-53900, 35900, 90.), [GX0+50, GX1-50]]), 1)); b = np.unique(np.round(np.concatenate([np.arange(-29900, 69900, 90.), [GY0+50, GY1-50]]), 1))[::-1]; X, Y = np.meshgrid(a, b); cx, cy = (X[:-1, :-1]+X[1:, 1:])/2, (Y[:-1, :-1]+Y[1:, 1:])/2; out.append(net(X, Y, ~((cx > GX0+50)&(cx < GX1-50)&(cy > GY0+50)&(cy < GY1-50)))); return out
+    a = np.unique(np.round(np.concatenate([np.arange(-53900, 35900, 90.), np.arange(-27000, -5000, 45.), [GX0+50, GX1-50]]), 1)); b = np.unique(np.round(np.concatenate([np.arange(-29900, 69900, 90.), np.arange(-12000, 14000, 45.), [GY0+50, GY1-50]]), 1))[::-1]; X, Y = np.meshgrid(a, b); cx, cy = (X[:-1, :-1]+X[1:, 1:])/2, (Y[:-1, :-1]+Y[1:, 1:])/2; out.append(net(X, Y, ~((cx > GX0+50)&(cx < GX1-50)&(cy > GY0+50)&(cy < GY1-50)))); return out
 
 def make():
     """Builds everything once and keeps it in cache/."""
-    import shine as G; PP = path_points(); Q = Soup(); spots, edges, signs = blocks(Q, PP); hs, HD = houses(Q, PP); yards(Q); d = Q.out(); Q.__init__(); d = weld(d); d.update(spots=spots, edges=edges, signs=signs, hs=hs, HD=HD); R = G.roads(); M = G.light_map(G.lamps(R), edges, R); x = (np.clip(M/20., 0, 1)**.4*255+.5).astype('u1'); p = '.%d' % os.getpid()
+    import shine as G; PP = path_points(); Q = Soup(); spots, edges, deck = blocks(Q, PP); sg = np.load(DATA+'blocks.npz')['signs']; o = np.argsort(-sg[:, 4]*sg[:, 3]); keep = []
+    for i in o:                                          # boards that stand close together or cross count once
+        if all(np.hypot(*(sg[i, :2]-sg[j, :2])) > 22 for j in keep): keep.append(i)
+    signs = sg[keep]; hs, HD = houses(Q, PP); yards(Q); d = Q.out(); Q.__init__(); d = weld(d); d.update(spots=spots, edges=edges, signs=signs, deck=deck, hs=hs, HD=HD); R = G.roads(); M = G.light_map(G.lamps(R), edges, R, deck); x = (np.clip(M/20., 0, 1)**.4*255+.5).astype('u1'); p = '.%d' % os.getpid()
     cv2.imwrite(CACHE+'light%s.png' % p, x[..., ::-1], [cv2.IMWRITE_PNG_COMPRESSION, 3]); os.replace(CACHE+'light%s.png' % p, CACHE+'light.png')
     w = cv2.imread(DATA+'ground_wide.jpg'); cv2.imwrite(CACHE+'ground_wide.png', cv2.resize(w, None, fx=2/3, fy=2/3, interpolation=cv2.INTER_AREA), [cv2.IMWRITE_PNG_COMPRESSION, 2])
     for k in d: g = CACHE+'city_%s.npy' % k; np.save(g+p+'.npy', d[k]); os.replace(g+p+'.npy', g)
