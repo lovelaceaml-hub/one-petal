@@ -25,7 +25,7 @@ def build(S, part=0, of=1):
         z = zf(tr); V = np.concatenate([tr, z[..., None]], -1); a, b = V[:, 1]-V[:, 0], V[:, 2]-V[:, 0]; n = np.cross(a, b); fl = n[:, 2] < 0; V[fl] = V[fl][:, ::-1]; n[fl] *= -1; g = -n[:, :2]/np.maximum(n[:, 2:], 1e-6); m = np.linalg.norm(g, axis=1, keepdims=True); up = np.where(m > .02, g/np.maximum(m, 1e-9), [[0., 1.]]); al = np.c_[up[:, 1], -up[:, 0]]; f = np.sqrt(1+m*m); Q = np.stack([(V[..., :2]*al[:, None]).sum(-1), (V[..., :2]*up[:, None]).sum(-1)*f, np.zeros(V.shape[:2])], -1); RT[key].append((V, np.tile(col, (len(V), 1)), Q, np.full(len(V), i % 251)))
     def make(i, lod):
         p = allp[int(i)] if lod < 2 else c.poly(i)
-        if p.is_empty or p.area < 8 or (p.area < 34 and c.eave[i] > 7): return                            # nothing that would stand there like a monument
+        if p.is_empty or p.area < 8 or (p.area < 34 and c.eave[i] > 7) or (abs(c.cx[i]) < 115 and -430 < c.cy[i] < -60 and c.eave[i] > 5.5): return                            # nothing that would stand there like a monument
         b, e, tp = c.base[i], c.eave[i], c.top[i]; r = rng.random(6); k = c.D['kind'][i]; wc = stone*np.exp(rng.normal(0, .09))*np.array([1, 1+.03*(r[1]-.5), 1+.12*(r[2]-.5)]); wc = lin((222, 218, 208))*(.8+.2*r[4]) if r[0] < .13 else lin((158, 108, 84))*(.8+.3*r[4]) if r[0] < .16 else wc; zw = b+e; tp = np.clip(tp, e+.5, e+9) if tp > 0 else e+(4.6 if 9 < e < 32 else 1.2); hh = tp-e; mon = abs(c.cx[i]) < 330 and 400 < c.cy[i] < 720 and p.area > 1500; mans = not mon and hh > 2.0 and 8 < e < 34 and p.area > 60 and not k
         ring = [np.array(p.exterior.coords)[:-1]]+[np.array(q.coords)[:-1] for q in p.interiors]
         for h, q in enumerate(ring):
