@@ -13,8 +13,8 @@ F0 = 802 if a.start is None else max(a.start, 802); F1 = 1004 if a.end is None e
 if not todo: print('nothing to do'); sys.exit()
 os.makedirs(a.out, exist_ok=True); SPP = a.spp or dict(draft=8, final=64 if W < 2500 else 28)[a.quality]
 import scene_strip as SC, shine as G; S, VAL = SC.S, SC.VAL; bpy = SC.bpy
-# ---- light over time: from the dark crest up to an even dusk, which stays until the church part takes over at the same level (its amb starts at .42)
-def amb(t): return float(.42*mix(.16, .55, smooth(t, 33.75, 34.4))*mix(1., 1/.55, smooth(t, 34.2, 36.4)))
+# ---- light over time: from the dark crest slowly up to an even dusk at 39 s, which stays until the church part takes over at the same level (its amb starts at .42)
+def amb(t): return float(.42*mix(.16, .55, smooth(t, 33.75, 34.4))*mix(1., 1/.55, smooth(t, 34.2, 39.0)))
 def on(t): return float(smooth(t, 33.8, 34.25))         # the lamps behind the crest
 POOL, CITY, POINT = .16, .85, .0135
 def shut(t): return .4-.10*float(smooth(t, 41.5, 41.9))
@@ -52,9 +52,13 @@ def unfilm(c):
     x = np.maximum(c, .004).astype('f4')**2.2*.4
     for _ in range(90): x = np.clip(x*((c+.002)/(S.film(x[None])[0]+.002))**.9, 1e-6, 40)
     return x
+# How much of the join's sky is left, at these frames. Fitted on the finished colours, so that the top of the sky gets brighter by the same small step every second
+# (red 32 at 817, 57 at 850, 94 at 900, 120 at 936) and never darker. A plain curve does not do that, because the camera turns toward the glow on the way.
+SKY_F, SKY_K = (802, 810, 817, 826, 838, 850, 863, 876, 888, 900, 912, 924, 936, 948), (1., 1., .982, .722, .568, .365, .195, .149, .198, .229, .197, .111, .017, 0.)
+def join_left(t): return float(np.mean([np.interp((t+d)*24, SKY_F, SKY_K) for d in np.linspace(-.3, .3, 13)]))
 def sky_join(sky0, t, h, w, crop):
     """At the join the sky takes the colours both sides agreed on, spec.C, on the picture itself."""
-    k = float(1-smooth(t, 33.95, 36.4))
+    k = join_left(t)
     if k <= 0: return sky0
     c = P.cam(t); y0, y1 = (crop[2], crop[3]) if crop else (0, 1); y = y0+(np.arange(h)+.5)/h*(y1-y0); f = .5/np.tan(np.radians(c['hfov']/2))*W/H; el = np.degrees(np.arctan((.5+c['s']-y)/f))-c['p']; top, low, mid = (np.array(q, 'f4')/255 for q in (spec.C['dusk_top'], spec.C['dusk_low'], (70, 58, 78))); e = np.maximum(el, 0); g = np.exp(-e/2.35)[:, None]; m = np.exp(-(e/9.)**1.5)[:, None]
     row = unfilm(((top*(1-m)+mid*m)*(1-g)+low*g).astype('f4'))[:, None]; return np.exp(np.log(sky0+1e-5)*(1-k)+np.log(row+1e-5)*k).astype('f4')
