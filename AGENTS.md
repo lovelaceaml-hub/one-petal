@@ -1,0 +1,10 @@
+# One Petal: for everyone who works on this film
+
+Read [docs/README.md](docs/README.md) first. It says what to read next.
+
+The rules that matter most:
+- Work on your own branch, push it often, and keep one open pull request for it. The coordinator merges.
+- Messages go into the pull request of your branch. See [docs/WORKING-TOGETHER.md](docs/WORKING-TOGETHER.md).
+- Write down what you did and learned in the same push as the work.
+- Everything here is public. No names of private people, addresses, keys, private links or paths of a private machine.
+- No long dashes in any text.

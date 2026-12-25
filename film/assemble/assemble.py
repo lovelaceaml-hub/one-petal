@@ -1,7 +1,7 @@
 """Joins the sections, adds the petal, words and scale bars, and encodes the film."""
 import sys,os,subprocess,argparse,json; sys.path.insert(0,os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np, spec; from PIL import Image,ImageDraw,ImageFont,ImageFilter
-a=argparse.ArgumentParser(); a.add_argument('--frames',required=True); a.add_argument('--size',default='640x360'); a.add_argument('--start',type=int,default=0); a.add_argument('--end',type=int,default=spec.N); a.add_argument('--step',type=int,default=1); a.add_argument('--list',default=''); a.add_argument('--out',required=True,help='mp4 file, or a folder for stills'); a.add_argument('--audio'); a.add_argument('--plain',action='store_true'); A=a.parse_args()
+a=argparse.ArgumentParser(); a.add_argument('--frames',required=True); a.add_argument('--size',default='640x360'); a.add_argument('--start',type=int,default=0); a.add_argument('--end',type=int,default=spec.N); a.add_argument('--step',type=int,default=1); a.add_argument('--list',default=''); a.add_argument('--out',required=True,help='mp4 file, or a folder for stills'); a.add_argument('--audio'); a.add_argument('--master',help='also write a 10 bit HEVC mp4 here, for the finished film'); a.add_argument('--plain',action='store_true'); A=a.parse_args()
 W,H=map(int,A.size.split('x')); U=W/1920; FR=A.frames
 # one exact file for each kind, so every machine draws the same letters: Inter 4.0, in film/assets/fonts. INTER_DIR names another folder that holds the three.
 FONTS=dict(Light='InterDisplay-Light.otf',Regular='Inter-Regular.otf',Medium='Inter-Medium.otf')
@@ -9,7 +9,7 @@ FD=os.environ.get('INTER_DIR') or os.path.join(os.path.dirname(os.path.dirname(o
 for q in [] if A.plain else FONTS.values():
     if not os.path.isfile(os.path.join(FD,q)): raise SystemExit(f'The font {q} is not in the folder '+('that INTER_DIR names. Put it there, or unset INTER_DIR to use film/assets/fonts.' if os.environ.get('INTER_DIR') else 'film/assets/fonts. Get it from Git again, or name a folder that holds it with INTER_DIR.'))
 def font(kind,px): return ImageFont.truetype(os.path.join(FD,FONTS[kind]),max(8,round(px*U)))
-SS=2
+SS=2; GRAIN=1.5      # of 255 levels, a grain of its own in every colour channel, only in the 8 bit film
 def text(items,shadow=.55):
     """items: (string, font kind, px, x fraction, y fraction, anchor, tracking em). Returns premade RGBA float layers (white text alpha, soft shadow alpha)."""
     im=Image.new('L',(W*SS,H*SS),0); d=ImageDraw.Draw(im)
@@ -22,7 +22,7 @@ def text(items,shadow=.55):
     im=im.resize((W,H),Image.LANCZOS); t=np.asarray(im,np.float32)/255
     sh=np.asarray(im.filter(ImageFilter.GaussianBlur(26*U)),np.float32)/255*2.4+np.asarray(im.filter(ImageFilter.GaussianBlur(5*U)),np.float32)/255*.9
     return t,np.clip(sh,0,1)*shadow
-LAY={'main':lambda s:[(s,'Light',76,.5,.83,'ms',0)],'place':lambda s:[(s,'Medium',42,.075,.845,'ls',.01)],'invite':lambda s:[(s,'Light',104,.5,.235,'ms',0)],'address':lambda s:[(s,'Regular',48,.5,.315,'ms',.01)]}
+LAY={'main':lambda s:[(s,'Light',76,.5,.83,'ms',0)],'place':lambda s:[(s,'Medium',42,.075,.845,'ls',.01)],'invite':lambda s:[(s,'Light',84,.5,.545,'ms',0)],'address':lambda s:[(s,'Regular',44,.5,.945,'ms',.01)]}
 def card():
     x=.075; return [('World Mission Society','Medium',62,x,.375,'ls',0),('Church of God','Medium',62,x,.445,'ls',0),('6720 W Sahara Ave, Las Vegas','Regular',42,x,.535,'ls',.005),('We love because he first loved us.','Light',42,x,.655,'ls',0),('1 Jn 4:19','Regular',40,x,.712,'ls',.01)]
 CACHE={}
@@ -88,12 +88,17 @@ def frame(f):
     if t>=73.5: img=put(img,layer('card',card),float(spec.smooth(t,73.5,74.2)))
     return bars(img,t)
 if __name__=='__main__':
-    R=[int(x) for x in A.list.split()] if A.list else range(A.start,A.end,A.step); mp4=A.out.endswith('.mp4')
-    if mp4: p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(spec.FPS),'-i','-']+(['-ss',str(A.start/spec.FPS),'-i',A.audio,'-c:a','aac','-b:a','224k','-shortest'] if A.audio else [])+['-c:v','libx264','-preset','slow','-crf','17','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-vf','scale=out_color_matrix=bt709','-movflags','+faststart',A.out],stdin=subprocess.PIPE)
-    else: os.makedirs(A.out,exist_ok=True)
-    rng=np.random.default_rng(1)
+    R=[int(x) for x in A.list.split()] if A.list else range(A.start,A.end,A.step); mp4=A.out.endswith('.mp4'); rng=np.random.default_rng(1)
+    TAG='-colorspace bt709 -color_primaries bt709 -color_trc bt709'.split(); RATE='-maxrate 120M -bufsize 240M'.split(); SND=['-ss',str(A.start/spec.FPS),'-i',A.audio,'-c:a','aac','-b:a','224k','-shortest'] if A.audio else []      # the ceiling only matters at 3840x2160: a whole film stays under 1.3 GB
+    def film(path,pix,*codec): return subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt',pix,'-s',f'{W}x{H}','-r',str(spec.FPS),'-i','-',*SND,'-vf','scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int',*codec,*RATE,*TAG,'-movflags','+faststart',path],stdin=subprocess.PIPE)
+    # 8 bit H.264 plays everywhere, but in smooth dark places it draws rings, in brightness and in colour. Fine grain in every colour channel dissolves both, if the colours are kept well (chromaoffset). The master has 10 bits and needs none.
+    out=[film(A.out,'rgb24','-c:v','libx264','-preset','slow','-tune','grain','-crf','18','-aq-mode','3','-chromaoffset','-8','-pix_fmt','yuv420p')] if mp4 else []
+    if A.master: out.append(film(A.master,'rgb48le','-c:v','libx265','-preset','medium','-crf','15','-x265-params','log-level=error:aq-mode=3:sao=0:open-gop=0:keyint=48:min-keyint=1','-pix_fmt','yuv420p10le','-tag:v','hvc1'))
+    if not mp4: os.makedirs(A.out,exist_ok=True)
     for f in R:
-        im=frame(f); im=np.clip(im+rng.uniform(-.5,.5,im.shape[:2])[...,None],0,255).round().astype(np.uint8)
-        if mp4: p.stdin.write(im.tobytes())
-        else: Image.fromarray(im).save(f'{A.out}/{f:05d}.png')
-    if mp4: p.stdin.close(); sys.exit(p.wait())
+        im=frame(f); n=rng.uniform(-.5,.5,im.shape[:2])[...,None]; g=rng.normal(0,GRAIN,im.shape)+rng.uniform(-.5,.5,im.shape)-n if mp4 else 0; eight=np.clip(im+n+g,0,255).round().astype(np.uint8)
+        if mp4: out[0].stdin.write(eight.tobytes())
+        else: Image.fromarray(eight).save(f'{A.out}/{f:05d}.png')
+        if A.master: out[-1].stdin.write(np.clip((im+n/4)*257,0,65535).round().astype('<u2').tobytes())
+    for p in out: p.stdin.close()
+    sys.exit(max([abs(p.wait()) for p in out],default=0))

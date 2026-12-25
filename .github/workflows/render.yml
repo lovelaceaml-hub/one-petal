@@ -46,7 +46,7 @@ on:
 
 permissions: {}
 
-# one render at a time, so it never uses more than 14 machines
+# one render at a time, so it never uses more than 40 machines
 concurrency:
   group: render
   cancel-in-progress: false

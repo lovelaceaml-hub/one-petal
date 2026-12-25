@@ -13,6 +13,7 @@ Whether that is allowed is a gray area. The [terms for GitHub Actions](https://d
 
 | Folder | What it holds |
 | --- | --- |
+| [`docs/`](docs/README.md) | **start here to work on the film:** status, how we work together, the standard, the plan, setup, lessons |
 | `film/spec.py` | the clock, the camera, the words on screen. Every part reads it |
 | `film/assemble/` | joins the parts, adds the petal, words and scale bars, checks every frame |
 | `film/music/` | the score, played by recorded instruments, and the voiceover script. The voice recordings and every mix that holds them are not in this repository |
@@ -30,10 +31,11 @@ Every outside source is in [film/assets/SOURCES.csv](film/assets/SOURCES.csv), e
 | Cloud map of the Earth outside the Americas, maps of the other planets | Solar System Scope, INOVE | CC BY 4.0 |
 | Photographs of galaxies | ESA/Hubble, NASA, ESO, and CTIO/NOIRLab/NSF/AURA/SMASH, with the teams and people named for each picture in `SOURCES.csv` | CC BY 4.0 |
 | Map data: roads, buildings, land use, the line of the Great Wall | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), Microsoft ML Buildings, Overture Maps Foundation | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
+| Buildings, heights and woods of Paris | IGN BD TOPO and LiDAR HD, December 2026 | [Licence Ouverte 2.0](https://spdx.org/licenses/etalab-2.0.html) |
 | Elevation data | see the notice below | [Copernicus DEM licence](https://docs.sentinel-hub.com/api/latest/static/files/data/dem/resources/license/License-COPDEM-30.pdf) |
 
 The map files in this repository that were made from OpenStreetMap and Overture data stay under the ODbL.
 
 Elevation: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.
 
-The fonts in `film/assets/fonts` are Inter by The Inter Project Authors, Source Sans by Adobe and Archivo Black by Omnibus-Type, under the SIL Open Font License, which lies beside them. The voices in the finished film are Nora, Alexander and Alexandra from the ElevenLabs library.
+The fonts in `film/assets/fonts` are Inter by The Inter Project Authors, Source Sans by Adobe and Archivo Black by Omnibus-Type, under the SIL Open Font License, which lies beside them. The voices in the finished film are Nora and Alexander from the ElevenLabs library.
