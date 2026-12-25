@@ -22,7 +22,7 @@ def text(items,shadow=.55):
     im=im.resize((W,H),Image.LANCZOS); t=np.asarray(im,np.float32)/255
     sh=np.asarray(im.filter(ImageFilter.GaussianBlur(26*U)),np.float32)/255*2.4+np.asarray(im.filter(ImageFilter.GaussianBlur(5*U)),np.float32)/255*.9
     return t,np.clip(sh,0,1)*shadow
-LAY={'main':lambda s:[(s,'Light',76,.5,.83,'ms',0)],'place':lambda s:[(s,'Medium',42,.075,.845,'ls',.01)],'invite':lambda s:[(s,'Light',104,.5,.235,'ms',0)],'address':lambda s:[(s,'Regular',48,.5,.315,'ms',.01)]}
+LAY={'main':lambda s:[(s,'Light',76,.5,.83,'ms',0)],'place':lambda s:[(s,'Medium',42,.075,.845,'ls',.01)],'invite':lambda s:[(s,'Light',84,.5,.545,'ms',0)],'address':lambda s:[(s,'Regular',44,.5,.945,'ms',.01)]}
 def card():
     x=.075; return [('World Mission Society','Medium',62,x,.375,'ls',0),('Church of God','Medium',62,x,.445,'ls',0),('6720 W Sahara Ave, Las Vegas','Regular',42,x,.535,'ls',.005),('We love because he first loved us.','Light',42,x,.655,'ls',0),('1 Jn 4:19','Regular',40,x,.712,'ls',.01)]
 CACHE={}
