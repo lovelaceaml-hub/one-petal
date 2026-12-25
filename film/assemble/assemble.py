@@ -3,13 +3,12 @@ import sys,os,subprocess,argparse,json; sys.path.insert(0,os.path.dirname(os.pat
 import numpy as np, spec; from PIL import Image,ImageDraw,ImageFont,ImageFilter
 a=argparse.ArgumentParser(); a.add_argument('--frames',required=True); a.add_argument('--size',default='640x360'); a.add_argument('--start',type=int,default=0); a.add_argument('--end',type=int,default=spec.N); a.add_argument('--step',type=int,default=1); a.add_argument('--list',default=''); a.add_argument('--out',required=True,help='mp4 file, or a folder for stills'); a.add_argument('--audio'); a.add_argument('--plain',action='store_true'); A=a.parse_args()
 W,H=map(int,A.size.split('x')); U=W/1920; FR=A.frames
-FD=os.environ.get('INTER_DIR','/usr/share/fonts'); 
-def font(kind,px):
-    for root in(FD,'/usr/share/fonts','/usr/local/share/fonts','/root/.fonts','/root/.local/share/fonts'):
-        for d,_,fs in os.walk(root):
-            for f in fs:
-                if f in(f'InterDisplay-{kind}.otf',f'InterDisplay-{kind}.ttf',f'Inter-{kind}.otf',f'Inter-{kind}.ttf'): return ImageFont.truetype(os.path.join(d,f),max(8,round(px*U)))
-    raise SystemExit('font missing '+kind)
+# one exact file for each kind, so every machine draws the same letters: Inter 4.0, in film/assets/fonts. INTER_DIR names another folder that holds the three.
+FONTS=dict(Light='InterDisplay-Light.otf',Regular='Inter-Regular.otf',Medium='Inter-Medium.otf')
+FD=os.environ.get('INTER_DIR') or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'assets','fonts')
+for q in [] if A.plain else FONTS.values():
+    if not os.path.isfile(os.path.join(FD,q)): raise SystemExit(f'The font {q} is not in the folder '+('that INTER_DIR names. Put it there, or unset INTER_DIR to use film/assets/fonts.' if os.environ.get('INTER_DIR') else 'film/assets/fonts. Get it from Git again, or name a folder that holds it with INTER_DIR.'))
+def font(kind,px): return ImageFont.truetype(os.path.join(FD,FONTS[kind]),max(8,round(px*U)))
 SS=2
 def text(items,shadow=.55):
     """items: (string, font kind, px, x fraction, y fraction, anchor, tracking em). Returns premade RGBA float layers (white text alpha, soft shadow alpha)."""

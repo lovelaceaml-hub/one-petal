@@ -1,0 +1,121 @@
+# Rendering the film on GitHub's free machines
+
+**No large render starts before GitHub Support has said yes.** One final 4K render takes between about 180 and 500 machine hours, not measured on GitHub yet. Whether that is allowed is a gray area. The [terms](https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features#actions) allow the free machines only for work on the software project in the repository, forbid a burden out of proportion to its benefit, and name no number. They also say that Actions may only be used to develop and test your applications, and that excessive use in a public repository can take the free machines away from your whole account. The penalty can fall on the whole account, not only on this repository: GitHub may stop jobs, take the machines away, disable the repository, and in some cases suspend or close the account.
+
+The 6 hours are our own line, not a number from GitHub, and a smaller run is not promised to be allowed either. The workflow holds to it: a run that is planned for more than 6 machine hours, making the scene data included, stops before any machine renders, unless the person who starts it ticks "GitHub Support has agreed to this load". It looks at one run at a time. Cutting a large render into small runs to stay under the line would be the same load without the yes.
+
+The film is cut into parts. Up to 14 machines render frames at the same time and store them, a few to a file. A last machine joins them into a clip with the music. Nothing starts by itself. Machines of the standard kind are free only while the repository is public. In a private repository the render does not start.
+
+Who can see what: the code, the names in the commits, the plan and the logs of every run are open to everyone. Frames, clips, contact sheets and the prepared scene data go only into draft releases, which people who can write to the repository see. There is one for each part (`frames-SIZE-QUALITY-PART`), one for the clips (`clips-SIZE-QUALITY`) and one for the data (`scene-data`). Pressing "Publish release" on a draft opens it to everyone.
+
+The voices never go into Git or onto GitHub: not the recordings, not a mix that holds them, and not a film made with one. To make sure of that, no film and no sound at all goes in, except the score and the sound of the hall. The clips made here have the music alone. The voices come in at home, see "The voices" below.
+
+## What to ask GitHub Support
+Send this, and wait for the answer before any run of more than 6 planned machine hours. A draft of the whole film at 1920x1080 already takes about 17.
+
+> We make a film of 78.75 seconds entirely with the code in one public repository. We would like to render it with GitHub Actions on standard Linux runners of the free kind. Your terms say that Actions is for developing and testing applications, and that excessive use can be restricted, so we ask first. One final render would take between about 180 and 500 machine hours, not measured on GitHub yet, on up to 14 machines at a time, spread over one to two days. We expect to need it once, and at most a few times. The workflow starts only by hand. Frames go into draft releases of the same repository, an estimated 20 to 30 GB, and are deleted when the film is approved. Do your terms allow this use, and is there a limit we should stay under?
+
+The first look at full size (about 5 machine hours) gives real times. If they lie far from this estimate, tell Support the new number.
+
+## Before every push
+The public repository exists and has its first commit. The project folder is not a Git folder, and it holds much that must stay at home. So never start a new history there with `git init`. Work in a clone, and let Git bring over what `.gitignore` lets through:
+
+```
+git clone https://github.com/OWNER/REPOSITORY one-petal-public && cd one-petal-public     # once
+git config user.name "One Petal"            # once. Every commit shows this name to everyone
+git config user.email NOREPLY-ADDRESS       # once. The one that GitHub shows under Settings, Emails. It ends in users.noreply.github.com
+
+git pull                                    # from here on, every time
+git rm -rfq .                               # empties the clone, so that nothing old stays behind
+git --work-tree=PROJECT-FOLDER add -A       # takes the files from the project folder
+git restore .                               # and puts them here
+bash tools/setup_cloud.sh plan              # once, with Python 3.13: installs numpy and three more packages, best in a Python environment of its own
+git status                                  # read what is new, changed and gone
+git commit -m "What changed, in one line"
+PRIVATE_WORDS='a name|another name' python tools/public_check.py
+python tools/data.py check bloom world vegas
+git push                                    # only after both checks. After a push it is too late
+```
+
+Push only when the first check says 0 problems **and** someone has read its lists "FOR A PERSON TO LOOK AT". If something is wrong, `git reset --soft origin/main` takes back the commit that is not pushed yet. Put it right in the project folder and go on at `git rm`.
+
+What the first check does:
+- It reads the files, also those inside zip, npz, gz, bz2, xz and tar, what is staged, every earlier commit, the commit texts, and the names in them. A packed file that it cannot open is marked in its list.
+- Every picture, archive and other file that is not text needs a line in `film/assets/SOURCES.csv`.
+- Every film and every sound is a problem, whatever it is called and whatever `SOURCES.csv` says, except `film/music/score.wav` and `film/music/voice/hall.wav`. What is in these two it cannot hear. That is why they are on the list for a person, and why each must match the sha256 in its line of `SOURCES.csv`: put a new number there only after listening.
+- Links to a work session or chat and names of assistants are a problem in a file, in its name, and in the text inside a picture. In commits, and in the names of branches and tags, they are listed and counted in the last line, but do not count as problems: whether they stay is the owner's decision. The owner has accepted the attribution lines in commits.
+
+What a later commit takes out stays in the history and is published with it. In a repository that was never pushed, deleting the folder `.git` and starting again takes it out. After a push it no longer does: whoever has a copy keeps it. A key that was pushed once must be replaced where it was made.
+
+GitHub repeats these checks on one machine at every push, which takes a few minutes. In a private repository those minutes count against the monthly allowance.
+
+## Before the first render
+1. In the repository settings, under Actions: require approval for all outside contributors, and allow only actions pinned to a full commit id. Turning pull requests off, or limiting them to collaborators, is the stricter choice.
+2. The free machines cannot make the data of the part "cosmos": it needs more disk than GitHub promises. So this is done once in the project folder, where `film/cosmos/data` lies. Sign in with `gh auth login`, then run this there. CLONE is the folder of the clone from above: the kit asks Git which files belong to the film.
+   ```
+   GIT_DIR=CLONE/.git GIT_WORK_TREE=. GH_REPO=OWNER/REPOSITORY PRIVATE_WORDS='a name|another name' python tools/data.py prepare cosmos
+   ```
+   It writes `tools/cosmos.pack.json`, which has to go into the next push, and it uploads about 5 GB. It renders 18 tiny pictures first and stores nothing if one is wrong, if a file is not on the list in `data.py`, has no line in `film/assets/SOURCES.csv`, or holds something private. Until this is done, leave out "cosmos" and "all". Every other part gets its data by itself, from public addresses. Each file has a checksum, except the snow ridge height map, which a public survey server cuts out anew each time.
+
+## A test render
+Actions, Render, Run workflow. The settings already there render a few small frames of one part. For a look at the whole film choose section `all`, step `48`, size `960x540`, quality `draft`. The page of the run shows the plan and the time it should take. The very first run also makes the scene data, and the page names that time separately. The clip and small contact sheets are in the draft release `clips-960x540-draft`. In a clip of one part, plain purple means that the neighbouring part has no frame there yet, which is normal where two parts melt together.
+
+## A final render
+1. Choose section `all`, step `48`, size `3840x2160`, quality `final`, and look at the frames. This is about 5 machine hours and needs no tick, as long as `film/vegas/data/plates` holds all four pictures of the church at full width. If one is missing, 8 machines make all four first. By estimate the look then takes about 9 machine hours, so it stops and asks for the yes of GitHub Support. After the look the plan uses the real times of every part. Jobs are planned for 1.7 hours at the most, before and after this look, so machines that are 3 times slower than expected still finish them. There are two exceptions. A single frame that takes longer gets a job of its own. And GitHub takes 256 jobs for one start: a larger request gets longer jobs, and the plan says how much slower the machines may then be.
+2. When GitHub Support has said yes: choose `all`, step `1`, size `3840x2160`, quality `final`, tick "GitHub Support has agreed to this load", and tick "full size film" if the 4K film should be joined too. The join at full size stops while a license in `film/assets/SOURCES.csv` still holds a remark with the word "confirm", except for the voices, which are not in it. Frames that were already made by the same code are not made again. 37 of the 2993 pictures lie outside the fades and are never shown. They cost about 2 machine hours and are kept as a reserve in case a fade is moved.
+3. When the film is approved, save it and `CREDITS.txt` somewhere else and delete the drafts whose names begin with `frames-`. They hold the lossless frames, an estimated 20 to 30 GB. Before the film is shown in public, settle the credits, see below.
+
+## The voices
+They come in at home, in two steps. Both need ffmpeg and Python with the packages in `tools/lock/pictures.txt`. The first also needs the package soundfile and the recordings in `film/music/voice/original`, which only the owner has.
+
+```
+python -m pip install soundfile
+python film/music/voice/mix.py together --out FOLDER                                     # writes FOLDER/mix_together.wav, in about 10 seconds
+python tools/add_sound.py film.3840x2160.mp4 FOLDER/mix_together.wav one-petal.mp4       # the clip comes from the draft release
+```
+
+The mix holds the score too, so make it again when `score.wav` changes. An MP3 of it works as well, but sounds a little worse.
+
+`add_sound.py` copies the picture as it is, without encoding it again. It counts the pictures and the sound that really arrive, and stops if the clip did not come down complete or if both are not equally long. It writes `one-petal.CREDITS.txt`, where the voices are named: this one belongs to the film with voices. It also names every question that is still open in `film/assets/SOURCES.csv`, for example whether the plan for the voices covers public use. Settle it before the film is shown in public. `.gitignore` hides the mix and every film, and `public_check.py` calls them a problem if they get into Git anyway.
+
+## The credits
+**A text file or a video description is not enough for the ESO and ESA/Hubble pictures. They ask for a credit that viewers can see, at the end of the film.** The film does not show one yet. Its last picture holds only the name of the church, its address and the verse. 35 pictures come from there, and the Milky Way is made from three of them. Both the [ESO page](https://www.eso.org/public/outreach/copyright/) and the [ESA/Hubble page](https://esahubble.org/copyright/) (read on 25 December 2026) ask for the full credit, "in a clear and readable manner to all users, with the wording unaltered". To the question whether the text description of a YouTube video will do, both say no, and ask for the credit on the video or at its end. NOIRLab, with two pictures, asks for a credit that is "clear and visible".
+
+So before the film is shown in public, someone has to decide how it shows them. One way: a few seconds of readable credits after the last picture, added at home. The 1890 frames stay as they are. The words are in `CREDITS.txt`, which the join and `add_sound.py` write. Publish that file with the film too: other licenses ask for a link and for a note of what was changed.
+
+## Render missing frames again
+Start the workflow again with the same choices. It looks at what is stored and renders only the rest. A frame that stops its program, or that brings nothing for a long time, is set aside, tried once more, and named at the end of the job; the frames behind it are still made. A stored file that is damaged is named by the last step, renamed to `damaged...`, and its bad frames are rendered at the next start.
+
+After a change to a scene, its scans, its fonts or the versions in `lock/` the old frames no longer count, and the machines make new scene data. To keep the old frames anyway, for example after a change that cannot be seen, choose keep `any`. To render some frames again without a change, delete their files in the draft release first: the file name says section, code, first and last frame. The compiler and a few fonts come from the system without a version of ours. If they change, nothing notices.
+
+GitHub allows 1000 files in one release. A part needs at most about 340 for each version of its code, so after the second or third version the plan may stop. It then prints one command that deletes the files of older code and leaves the others alone.
+
+GitHub answers 1000 requests an hour for one repository. When they are used up, a step says so and waits for the next hour. A transfer that gets no answer is stopped and tried again.
+
+## At home
+Set `ONE_PETAL_STORE` to a folder and the same programs use that folder in place of GitHub. They need a Git checkout, that is the clone, and changes count before they are committed. In the project folder put `GIT_DIR=CLONE/.git GIT_WORK_TREE=.` before each command, as above. `setup_cloud.sh` installs system packages, so use it on Ubuntu 24.04 or in a container; `--list` only shows them. Five small frames, from nothing to the clip:
+
+```
+bash tools/setup_cloud.sh micro
+bash tools/setup_cloud.sh join
+export ONE_PETAL_STORE=/tmp/store SECTION=micro RANGE=100-104 STEP=1 SIZE=480x270 QUALITY=draft
+python tools/plan.py
+RUNS=100-104/1 python tools/job.py render
+python tools/job.py join
+```
+
+Every other part needs its scene data once, before `job.py render`: `python tools/data.py get bloom` (or `world`, `vegas`; the plan names it). This loads and builds for a while.
+
+Ctrl-C ends `job.py`, `data.py` and `add_sound.py` together with every program they have started. Frames that are stored stay. Those made since the last stored file are lost, usually less than half an hour of work.
+
+| Program | What it does |
+| --- | --- |
+| `setup_cloud.sh SECTION` | installs what one part needs. `lock/` names every Python package with version and sha256 |
+| `data.py check, get, prepare` | loads, checks, makes and stores the scene data. `sources.csv` lists addresses and checksums |
+| `plan.py` | shares the frames out by measured time (`timings.csv`). `--prove` shows that every frame is covered once |
+| `job.py render, join` | the work of one machine |
+| `add_sound.py` | puts the finished mix with the voices under the finished film, at home |
+| `check_frames.py` | finds frames that are missing, damaged, black or the wrong size |
+| `public_check.py` | looks for private or too large files, films and sounds, missing credits, texts and names before a push |
+| `gitignore.txt` | the finished `.gitignore` of the project |
+| `test_kit.py` | tests the kit itself: slow machines, a full release, bad frames, a sudden stop, damaged files, a used up hour, planted private data, films and voices, packed files, a missing font, the credits. It runs in the clone |

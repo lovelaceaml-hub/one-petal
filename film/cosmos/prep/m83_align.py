@@ -1,0 +1,6 @@
+"""Finds how the Hubble mosaic of Messier 83 lies on the ESO wide field picture, from matching stars and knots. Writes t/M83.npy, 2 x 3: full size Hubble pixel to ESO pixel"""
+import os; os.environ['OPENCV_IO_MAX_IMAGE_PIXELS']='2000000000'; import cv2,numpy as np; from geo import *
+cv2.setNumThreads(2); G=DL+'gal/'; a=cv2.imread(G+'eso0825a.jpg',0)[900:3000,900:3000]; b=cv2.resize(cv2.imread(G+'heic1403a_full.jpg',cv2.IMREAD_REDUCED_GRAYSCALE_4),None,fx=.6,fy=.6,interpolation=cv2.INTER_AREA)
+c=cv2.createCLAHE(3.,(12,12)); a,b=c.apply(a),c.apply(b); s=cv2.SIFT_create(12000,contrastThreshold=.02); ka,da=s.detectAndCompute(a,None); kb,db=s.detectAndCompute(b,None); m=cv2.BFMatcher().knnMatch(db,da,k=2); g=[p for p,q in m if p.distance<.78*q.distance]
+P=np.float32([kb[p.queryIdx].pt for p in g]); Q=np.float32([ka[p.trainIdx].pt for p in g]); T,i=cv2.estimateAffinePartial2D(P,Q,method=cv2.RANSAC,ransacReprojThreshold=2.5,maxIters=20000,confidence=.9999); i=i.ravel()>0; T,_=cv2.estimateAffine2D(P[i],Q[i],method=cv2.LMEDS); r=np.hypot(*(P[i]@T[:,:2].T+T[:,2]-Q[i]).T); print('matches',len(g),'agree',i.sum(),'left over px',np.median(r),'scale',np.sqrt(abs(np.linalg.det(T[:,:2]))),'turn',np.degrees(np.arctan2(T[1,0],T[0,0])))
+k=1/(4/.6); T=T.astype(float); T[:,:2]*=k; T[:,2]+=900; np.save(TMP+'M83.npy',T); print(T)

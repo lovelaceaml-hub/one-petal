@@ -20,9 +20,9 @@ def piece(f,t0,t1):
     return x
 for k,(L,s) in enumerate(zip(T,START)):
     if isinstance(L,dict):   # everyone says this line: each at its own side, joined on the S of "see", equally loud
-        parts=[]
+        parts=[]; late=max([.445]+[c[5] for c in L['all']])
         for f,t0,t1,pan,_,hiss in L['all']:
-            y=piece(f,t0,t1); y=y*10**((-20-lufs(y))/20); off=int(round((.445-hiss)*SR)); y=np.r_[np.zeros(off),y]; th=(pan+1)*np.pi/4; parts.append(np.stack([y*np.cos(th),y*np.sin(th)],1))
+            y=piece(f,t0,t1); y=y*10**((-20-lufs(y))/20); off=int(round((late-hiss)*SR)); y=np.r_[np.zeros(off),y]; th=(pan+1)*np.pi/4; parts.append(np.stack([y*np.cos(th),y*np.sin(th)],1))
         n=max(map(len,parts)); x=sum(np.pad(y,((0,n-len(y)),(0,0))) for y in parts); t0,t1=0,n/SR-.22
     else: f,t0,t1=L[:3]; x=piece(f,t0,t1); x=np.stack([x,x],1)
     p=int(s*SR)-int(.10*SR); q=min(N,p+len(x)); x=x[:q-p]; mus=lufs(score[p:q]); want=np.interp(mus,[-26,-10],[-20.5,-13.2])+(4.0 if isinstance(L,dict) else 2.5 if k==len(T)-1 else 0); x*=10**((want-lufs(x))/20); voice[p:q]+=x
