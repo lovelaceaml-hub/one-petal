@@ -42,7 +42,7 @@ MEAN = [(0, (108, 59, 68)), (.75, (114, 62, 71)), (1.4, (146, 90, 94)), (2.25, (
 MATS = {  # body, colour of thin edges, shine, light passing through, grain, size of the grain nm
     HERO: ((250, 172, 164), (255, 226, 214), .05, .55, .05, .05), PIGMENT: ((204, 62, 104), (255, 156, 170), .05, .60, .05, .05), WATER: ((196, 112, 136), (246, 190, 200), .06, .70, 0, .1), SUGAR: ((240, 160, 162), (255, 216, 212), .045, .55, .05, .05),
     ION: ((250, 178, 132), (255, 224, 192), .06, .5, .04, .05), ACID: ((232, 140, 122), (255, 204, 186), .05, .55, .05, .05), HEAD: ((236, 166, 172), (255, 222, 218), .04, .50, .05, .05), PROT_A: ((206, 104, 138), (255, 186, 196), .035, .45, .06, .07),
-    PROT_B: ((226, 136, 122), (255, 212, 192), .035, .45, .06, .07), PROT_C: ((184, 112, 152), (244, 190, 212), .035, .45, .06, .07), CELLULOSE: ((246, 208, 208), (255, 236, 234), .03, .50, .05, .05), TETHER: ((234, 164, 172), (255, 218, 218), .035, .55, .05, .05), PECTIN: ((218, 142, 166), (252, 204, 214), .03, .60, .05, .05), POLLEN: ((250, 226, 196), (255, 240, 222), .02, .45, .05, .9)}
+    PROT_B: ((226, 136, 122), (255, 212, 192), .035, .45, .06, .07), PROT_C: ((184, 112, 152), (244, 190, 212), .035, .45, .06, .07), CELLULOSE: ((246, 208, 208), (255, 236, 234), .03, .50, .05, .05), TETHER: ((234, 164, 172), (255, 218, 218), .035, .55, .05, .05), PECTIN: ((218, 142, 166), (252, 204, 214), .03, .60, .05, .05), POLLEN: ((226, 190, 150), (240, 214, 180), .02, .12, .05, .9)}
 
 
 class Scene:
@@ -96,7 +96,7 @@ class Scene:
         # the skin, and two grains of cherry pollen that lie on it
         if t > 7.0:
             A = np.radians(-55.)
-            for i, (u, v, a, b, c) in enumerate(((58., -38., .55, 1.9, .10), (-150., -84., -.30, .4, -.08))):
+            for i, (u, v, a, b, c) in enumerate(((58., -38., 2.05, 1.9, .10), (-150., -84., 1.55, .4, -.08))):
                 x, y = u - 1.6, v - .8; X, Y = x * np.cos(A) - y * np.sin(A), x * np.sin(A) + y * np.cos(A); h = max(s.L.micro_height(u + i, v + j, 6.2) for i in range(-9, 10, 3) for j in range(-6, 7, 3)); INS = np.r_[INS, inst(rotm(np.array([a]), np.array([c]), np.array([b])), np.array([[X * 1e3, Y * 1e3, Z_SKIN + (h + 11.2) * 1e3]]), s.pollen(nt), POLLEN, 20 + i, 1 - float(smooth(t, 8.9, 9.2)), 1e3)]
         p.aS, p.zS, p.sx, p.sy = aS, Z_SKIN, 1.6, .8; p.vein = float(smooth(t, 8.2, 9.1)) / s.calm(t); p.relief = 6.2; p.skinPx = max(p.W * (D - Z_SKIN) / D / w, .02) if aS > 0 else 1.; p.skinC = v3(lin((247, 224, 231))); p.skinIn = v3((.008, .050, .026)); p.back = v3(np.array([1.0, .86, .92]) * .50)
         img = np.empty((oh, ow, 3), np.float32); info = (ctypes.c_double * 8)(); P = lambda a: a.ctypes.data_as(ctypes.c_void_p)

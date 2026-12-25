@@ -57,7 +57,7 @@ extern "C" int micro_pollen(float vx,int nt){auto G=std::make_unique<Grid>();con
  #pragma omp parallel for schedule(dynamic,2) num_threads(nt)
  for(int k=0;k<G->nz;k++)for(int j=0;j<G->ny;j++)for(int i=0;i<G->nx;i++){V p=G->o+V{i*vx,j*vx,k*vx};float X=p.x/a,q=sqrtf(X*X+(p.y*p.y+p.z*p.z)/(b*b)),rad=hypotf(p.y,p.z),an=atan2f(p.z,p.y),d=(q-1)*b*(.72f+.28f*(1-X*X>0?sqrtf(max(0.f,1-X*X)):0));
   if(d>-3.5f&&d<1.2f){float f=0;for(int c=0;c<3;c++){float t=an-(1.1f+c*2.0944f);t-=2*PI*floorf(t/(2*PI)+.5f);float w=t*max(rad,2.f);f=max(f,expf(-w*w/(1.0f+1.1f*max(0.f,1-X*X)))*sm(.97f,.70f,fabsf(X)));}
-   float m,S=an*b*(.55f+.45f*sqrtf(max(0.f,1-X*X))),wv=folds(p.x*.95f+2.5f*n2(an*1.1f+7,X*2.3f,520),S+2.0f*n2(X*2.0f,an*.9f+3,521),.86f,.55f,m,360);d+=2.4f*f-(1-.8f*f)*(.38f*sm(.02f,.3f,m)*(wv*.5f+.5f)+.04f*n3(p*2.3f,31)+.12f*n3(p*.21f,32));}
+   float m,S=an*b*(.55f+.45f*sqrtf(max(0.f,1-X*X))),wv=folds(p.x*.95f+2.5f*n2(an*1.1f+7,X*2.3f,520),S+2.0f*n2(X*2.0f,an*.9f+3,521),.86f,.55f,m,360);d+=2.4f*f-(1-.8f*f)*(.60f*sm(.02f,.3f,m)*(wv*.5f+.5f)+.04f*n3(p*2.3f,31)+.12f*n3(p*.21f,32));}
   G->d[((size_t)k*G->ny+j)*G->nx+i]=d*.8f;}
  GR.push_back(std::move(G));return (int)GR.size()-1;}
 extern "C" float micro_height(float u,float v,float relief){return skin(u,v,.05f,relief,0).h-skin(1.6f,.8f,.0002f,relief,0).h;}
