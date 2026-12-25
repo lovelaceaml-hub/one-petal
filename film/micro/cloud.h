@@ -1,6 +1,6 @@
 // The pigment molecule as what it is: a cloud of electron density. Valence density of every atom (the core electrons are left out, they would be one hard dot),
 // the charge shared in every bond, and the flat electrons above and below the rings. atoms: x y z kind amp nx ny nz (n: normal of the ring plane, 0 if none). bonds: x y z dx dy dz amp
-struct El{float a,s,N;};static const El EL[3]={{.0168f,.0178f,1.f},{.0152f,.0160f,1.42f},{.0205f,.030f,.34f}}; // C O H: fall off nm, flat middle nm, height
+struct El{float a,s,N;};static const El EL[3]={{.0168f,.0178f,1.f},{.0152f,.0160f,1.42f},{.0215f,.060f,.62f}}; // C O H: fall off nm, flat middle nm, height
 static inline float shape(const El&e,float r2){float r=sqrtf(r2);return e.N*(r2+e.s*e.s)/(e.s*e.s)*expf(-r/e.a);}
 static V ramp(const HP&p,float q){if(q<-1.25f)return mixv(p.deep,p.rose,sm(-2.7f,-1.25f,q));if(q<-.5f)return mixv(p.rose,p.peach,sm(-1.25f,-.5f,q));return mixv(p.peach,p.cream,sm(-.5f,.12f,q));}
 struct Cloud{int nx,ny,nz,cx,cy,cz;float vx,cv;V o;VF R,Lt,Am,Tc,Ox;
