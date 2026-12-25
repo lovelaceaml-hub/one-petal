@@ -266,7 +266,7 @@ def test_guard():
         with contextlib.redirect_stdout(io.StringIO()) as o: sys.argv = ['plan.py', '--github']; e = ended(plan.main)
         return e, o.getvalue(), 'render=' in open(out).read(), os.path.exists(base + '_guard')
     try:
-        for more in {}, {'SUPPORT_AGREED': ''}, {'SUPPORT_AGREED': 'false'}: e, o, go, made = asked('1', **more); assert e and not go and not made and 'GitHub Support' in o and 'Our own line is 6 machine hours' in o and 'the terms name no number' in o and re.search('about [1-9][0-9][0-9] machine hours', o.replace('**', '')), (e, o[-600:], go, made)
+        for more in {}, {'SUPPORT_AGREED': ''}, {'SUPPORT_AGREED': 'false'}: e, o, go, made = asked('1', **more); assert e and not go and not made and 'GitHub Support' in o and 'Our own line is 6 machine hours' in o and 'the terms name no number' in o and re.search('about 1[0-9][0-9] machine hours', o.replace('**', '')), (e, o[-600:], go, made)
         print('  ' + next(l for l in o.split('\n') if 'Stopped' in l)); assert (q := asked('1', SUPPORT_AGREED='true'))[2:] == (True, True) and not q[0], q[:2]; q = asked('48', SUPPORT_AGREED='false'); assert q[2:] == (True, True) and not q[0], q[:2]; print('  ' + next(l for l in q[1].split('\n') if 'Estimate' in l))
         plan.png_width = lambda p: 0; e, o, go, made = asked('48', SUPPORT_AGREED='false'); print('  without the church pictures: ' + next(l for l in o.split('\n') if 'Stopped' in l)[:110]); assert e and not go and not made, o
     finally: data.gaps, data.by_hand, plan.png_width = gaps, by_hand, width; shutil.rmtree(base + '_guard', True); os.environ['ONE_PETAL_STORE'] = base; [os.environ.pop(k, 0) for k in ('GITHUB_OUTPUT', 'SUPPORT_AGREED')]
