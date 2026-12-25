@@ -47,7 +47,7 @@ class Mt(mats.T):
         return s.finish(sh, air)
     def finish(s, sh, air=True):
         if air:                                          # air between the lens and the thing, seen by the camera only
-            d = s.n('CameraData').outputs['View Distance']; k = s.sub(1., s.m('EXPONENT', s.m('DIVIDE', s.m('MINIMUM', s.sub(250., d), 0.), 42000.))); k = s.mul(k, s.n('LightPath').outputs['Is Camera Ray']); e = s.n('Emission', None, Color=(.30, .25, .27), Strength=s.par('air')).outputs[0]; sh = s.n('MixShader', None, i0=k, i1=sh, i2=e).outputs[0]
+            d = s.n('CameraData').outputs['View Distance']; k = s.sub(1., s.m('EXPONENT', s.m('DIVIDE', s.m('MINIMUM', s.sub(250., d), 0.), 26000.))); k = s.mul(k, s.n('LightPath').outputs['Is Camera Ray']); e = s.n('Emission', None, Color=s.mix(s.par('street'), (.23, .28, .40), (.30, .25, .27)), Strength=s.par('air')).outputs[0]; sh = s.n('MixShader', None, i0=k, i1=sh, i2=e).outputs[0]
         m = s.out(sh); m.cycles.emission_sampling = 'NONE'; return m
 STRIP = (4300., -6600., 7700., 800.); SAHARA = (-900., -1400., 4300., 800.)
 def lin3(r, g, b): f = lambda v: v/255/12.92 if v/255 <= .04045 else ((v/255+.055)/1.055)**2.4; return (f(r), f(g), f(b))
@@ -55,30 +55,33 @@ def add_mul(s, *c):
     o = c[0]
     for x in c[1:]: o = s.mix(1., o, x, 'ADD')
     return o
-def wash(t, code, h):
+def wash(t, code, h, u=None):
     """Flood light on a front: strong at the foot, weaker up the wall."""
     i = t.m('FLOOR', code); k = t.sub(code, i); r = t.n('ValToRGB', None, Fac=t.m('DIVIDE', t.add(i, .5), 8.)); cr = r.color_ramp; cr.interpolation = 'CONSTANT'
     while len(cr.elements) < 8: cr.elements.new(.99)
     for n, c in enumerate(C.WASH): cr.elements[n].position = n/8; cr.elements[n].color = (*c, 1)
-    sp = t.mr(t.noise(t.geo('Position'), .045, 2), .3, .7, .55, 1.35); f = t.add(t.mul(t.m('EXPONENT', t.m('DIVIDE', h, -19.)), 1.5), t.mul(sp, .20)); return t.scale(r.outputs[0], t.mul(t.mul(k, f), 7.5))
+    sp = t.mr(t.noise(t.geo('Position'), .045, 2), .3, .7, .55, 1.35); f = t.add(t.mul(t.m('EXPONENT', t.m('DIVIDE', h, -19.)), 1.5), t.mul(sp, .20))
+    if u is not None:
+        c = t.add(.5, t.mul(t.m('COSINE', t.mul(u, 2*math.pi/8.6)), .5)); f = t.add(f, t.mul(t.mul(t.m('POWER', c, 2.5), t.m('EXPONENT', t.m('DIVIDE', h, -9.))), 2.2)); f = t.mul(f, t.add(.72, t.mul(c, .28)))
+    return t.scale(r.outputs[0], t.mul(t.mul(k, f), 6.5))
 def m_wall():
-    t = Mt('wall'); a = t.attr('a'); bid, h, w = t.sep(a.outputs['Vector'] if hasattr(a, 'outputs') else a['Vector']); crown = a['Alpha']; col = t.attr('c')['Color']; n1 = t.noise(t.geo('Position'), .35, 4); col = t.scale(col, t.mr(n1, .3, .7, .88, 1.08)); wl = wash(t, w, h); street = t.scale(t.lamplight(.45), t.m('EXPONENT', t.m('DIVIDE', h, -11.))); L = t.mix(1., wl, street, 'ADD')
-    x = t.sep(t.geo('Position')); r = t.n('ValToRGB'); band = t.m('GREATER_THAN', crown, .01); e = t.scale(t.scale(wl, .0), 0.); glow = t.scale((1., .80, .58), t.mul(crown, .22)); return t.done(col, L, t.scale(glow, band), spec=.15, rough=.8)
+    t = Mt('wall'); a = t.attr('a'); bid, h, w = t.sep(a.outputs['Vector'] if hasattr(a, 'outputs') else a['Vector']); crown = a['Alpha']; col = t.attr('c')['Color']; n1 = t.noise(t.geo('Position'), .35, 4); col = t.scale(col, t.mr(n1, .3, .7, .88, 1.08)); wl = wash(t, w, h, t.sep(t.n('UVMap').outputs[0])[0]); street = t.scale(t.lamplight(.45), t.m('EXPONENT', t.m('DIVIDE', h, -11.))); L = t.mix(1., wl, street, 'ADD')
+    x = t.sep(t.geo('Position')); r = t.n('ValToRGB'); band = t.m('GREATER_THAN', crown, .01); e = t.scale(t.scale(wl, .0), 0.); glow = t.scale((1., .80, .58), t.mul(crown, .95)); return t.done(col, L, t.scale(glow, band), spec=.15, rough=.8)
 def m_glass():
     """A hotel window: sky in the pane, and behind it a room with walls, ceiling, curtains and one of many kinds of light."""
     t = Mt('glass'); a = t.attr('a'); rn, lit, bw = t.sep(a['Vector']); fh = a['Alpha']; tint = t.attr('c')['Color']; u, v, _ = t.sep(t.n('UVMap').outputs[0]); wn = t.n('TexWhiteNoise', dict(noise_dimensions='1D'), W=t.mul(rn, 917.31)); r1, r2, r3 = t.rgb(wn.outputs[1]); r4 = wn.outputs[0]
     I = t.geo('Incoming'); N = t.geo('True Normal'); T = t.n('VectorMath', dict(operation='CROSS_PRODUCT'), i0=(0, 0, 1), i1=N).outputs[0]; dot = lambda p, q: t.n('VectorMath', dict(operation='DOT_PRODUCT'), i0=p, i1=q).outputs['Value']; dn = t.m('MAXIMUM', dot(I, N), .02); du = t.mul(dot(I, T), -1.); dz = t.mul(t.sep(I)[2], -1.)
     X = t.mul(u, bw); Z = t.mul(v, fh); D = 5.; tb = t.m('DIVIDE', D, dn); hx = lambda p, d, size: t.m('DIVIDE', t.m('ADD', t.mul(t.m('GREATER_THAN', d, 0.), size), t.mul(p, -1.)), t.add(d, t.mul(t.m('SIGN', d), 1e-4))); tx, tz = hx(X, du, bw), hx(Z, dz, fh); tt = t.m('MINIMUM', tb, t.m('MINIMUM', tx, tz)); depth = t.m('DIVIDE', t.mul(tt, dn), D); zh = t.m('DIVIDE', t.add(Z, t.mul(dz, tt)), fh); ceil = t.m('LESS_THAN', tz, t.m('MINIMUM', tx, tb)); up = t.m('GREATER_THAN', dz, 0.)
     room = t.mul(t.sub(1.15, t.mul(depth, .55)), t.add(.55, t.mul(zh, .5))); room = t.mul(room, t.sub(1., t.mul(t.mul(ceil, t.sub(1., up)), .55)))      # floor darker than walls
-    side = t.m('ABSOLUTE', t.sub(u, .5)); drape = t.m('GREATER_THAN', side, t.mr(r2, 0., 1., .05, .46, False)); fold = t.add(.8, t.mul(t.m('SINE', t.mul(X, 38.)), .2)); sheer = t.m('LESS_THAN', r3, .35); body = t.mix(drape, t.vec(room, room, room), t.vec(t.mul(fold, .62), t.mul(fold, .56), t.mul(fold, .46))); body = t.mix(t.mul(sheer, .8), body, t.vec(t.mul(fold, .78), t.mul(fold, .72), t.mul(fold, .62)))
-    on = t.m('LESS_THAN', r4, lit); c = t.mix(t.mr(r1, .0, .75), (1., .50, .20), (1., .80, .55)); c = t.mix(t.m('GREATER_THAN', r1, .74), c, (1., .93, .82)); c = t.mix(t.m('GREATER_THAN', r1, .91), c, (.62, .78, 1.)); r5 = t.m('FRACT', t.mul(r4, 91.7)); lum = t.mul(on, t.add(.10, t.mul(t.m('POWER', r5, 3.), 1.9))); e = t.scale(t.mix(1., body, c, 'MULTIPLY'), t.mul(lum, t.par('city'))); shut = t.mul(t.sub(1., on), t.m('GREATER_THAN', r2, .45)); dark = t.mix(shut, (.006, .007, .008), t.vec(t.mul(fold, .055), t.mul(fold, .05), t.mul(fold, .045)))
+    side = t.m('ABSOLUTE', t.sub(u, .5)); drape = t.m('GREATER_THAN', side, t.mr(r2, 0., 1., .03, .36, False)); fold = t.add(.8, t.mul(t.m('SINE', t.mul(X, 38.)), .2)); sheer = t.m('LESS_THAN', r3, .16); body = t.mix(drape, t.vec(room, room, room), t.vec(t.mul(fold, .20), t.mul(fold, .17), t.mul(fold, .12))); body = t.mix(t.mul(sheer, .8), body, t.vec(t.mul(fold, .78), t.mul(fold, .72), t.mul(fold, .62)))
+    on = t.m('LESS_THAN', r4, lit); c = t.mix(t.mr(r1, .0, .75), (1., .50, .20), (1., .80, .55)); c = t.mix(t.m('GREATER_THAN', r1, .74), c, (1., .93, .82)); c = t.mix(t.m('GREATER_THAN', r1, .91), c, (.62, .78, 1.)); r5 = t.m('FRACT', t.mul(r4, 91.7)); lum = t.mul(on, t.add(.045, t.mul(t.m('POWER', r5, 7.), 3.6))); e = t.scale(t.mix(1., body, c, 'MULTIPLY'), t.mul(lum, t.par('city'))); shut = t.mul(t.sub(1., on), t.m('GREATER_THAN', r2, .45)); dark = t.mix(shut, (.006, .007, .008), t.vec(t.mul(fold, .055), t.mul(fold, .05), t.mul(fold, .045)))
     ins = t.n('AddShader', None, i0=t.n('BsdfDiffuse', None, Color=dark).outputs[0], i1=t.n('Emission', None, Color=e, Strength=1.).outputs[0]).outputs[0]; bmp = t.bump(t.noise(t.geo('Position'), .9, 1), .012, .5); gl = t.n('BsdfGlossy', None, Color=t.mix(.45, tint, (1., 1., 1.)), Roughness=.03, Normal=bmp).outputs[0]; fr = t.n('Fresnel', None, IOR=1.55, Normal=bmp).outputs[0]; k = t.add(t.mul(fr, 1.0), t.mr(t.rgb(tint)[2], .45, .6, .10, .16)); return t.finish(t.n('MixShader', None, i0=k, i1=ins, i2=gl).outputs[0])
 def m_front(name, tall):
     """Fronts too far away or too low for modelled windows: the same rooms, painted at true size."""
     t = Mt(name); a = t.attr('a'); seed, lit, w = t.sep(a['Vector']); H = a['Alpha']; col = t.attr('c')['Color']; u, z, _ = t.sep(t.n('UVMap').outputs[0]); col = t.scale(col, t.mr(t.noise(t.geo('Position'), .25, 4), .3, .7, .82, 1.1)); bw, fh = (4.1, 3.1) if tall else (3.4, 3.5); cu, cv = t.m('DIVIDE', u, bw), t.m('DIVIDE', z, fh); fu, fv = t.m('FRACT', cu), t.m('FRACT', cv); wn = t.n('TexWhiteNoise', dict(noise_dimensions='4D'), Vector=t.vec(t.m('FLOOR', cu), t.m('FLOOR', cv), 0.), W=t.mul(seed, 531.7)); r1, r2, r3 = t.rgb(wn.outputs[1]); r4 = wn.outputs[0]
     steep = t.m('LESS_THAN', t.m('ABSOLUTE', t.sep(t.geo('True Normal'))[2]), .5)
     if tall:
-        win = t.mul(t.m('LESS_THAN', t.m('ABSOLUTE', t.sub(fu, .5)), .33), t.m('LESS_THAN', t.m('ABSOLUTE', t.sub(fv, .55)), .32)); win = t.mul(win, t.m('LESS_THAN', z, t.sub(H, 1.5))); on = t.mul(win, t.m('LESS_THAN', r4, lit)); lum = t.add(.15, t.mul(t.m('POWER', r3, 2.), .9)); L = t.mix(1., wash(t, w, z), t.scale(t.lamplight(.45), t.m('EXPONENT', t.m('DIVIDE', z, -11.))), 'ADD')
+        win = t.mul(t.m('LESS_THAN', t.m('ABSOLUTE', t.sub(fu, .5)), .29), t.m('LESS_THAN', t.m('ABSOLUTE', t.sub(fv, .55)), .28)); win = t.mul(win, t.m('LESS_THAN', z, t.sub(H, 1.5))); on = t.mul(win, t.m('LESS_THAN', r4, lit)); lum = t.add(.04, t.mul(t.m('POWER', r3, 6.), 2.2)); L = t.mix(1., wash(t, w, z, u), t.scale(t.lamplight(.45), t.m('EXPONENT', t.m('DIVIDE', z, -11.))), 'ADD')
     else:
         shop = t.m('GREATER_THAN', lit, .5); wn2 = t.n('TexWhiteNoise', dict(noise_dimensions='2D'), Vector=t.vec(t.m('FLOOR', t.m('DIVIDE', u, 9.)), t.mul(seed, 317.), 0.)); front = t.mul(t.mul(shop, t.m('LESS_THAN', wn2.outputs[0], .26)), t.mul(t.m('LESS_THAN', z, 3.1), t.m('GREATER_THAN', z, .4))); mull = t.m('LESS_THAN', t.m('ABSOLUTE', t.sub(t.m('FRACT', t.m('DIVIDE', u, 1.5)), .5)), .47); front = t.mul(front, mull)
         up = t.mul(t.m('GREATER_THAN', H, 5.2), t.m('LESS_THAN', z, t.sub(H, 1.))); pun = t.mul(t.mul(t.m('LESS_THAN', t.m('ABSOLUTE', t.sub(fu, .5)), .22), t.m('LESS_THAN', t.m('ABSOLUTE', t.sub(fv, .52)), .21)), t.m('MAXIMUM', t.sub(1., shop), t.mul(up, t.m('GREATER_THAN', t.m('FRACT', t.mul(seed, 7.7)), .5)))); win = t.m('MAXIMUM', front, t.mul(pun, t.m('LESS_THAN', r2, .8))); on = t.m('MAXIMUM', t.mul(front, t.add(.12, t.mul(wn2.outputs[0], 1.9))), t.mul(pun, t.m('LESS_THAN', r4, .20))); win = t.mul(win, t.m('GREATER_THAN', lit, .01)); on = t.mul(on, t.m('GREATER_THAN', lit, .01)); lum = t.add(.22, t.mul(t.m('POWER', r3, 2.), .9)); L = t.scale(t.lamplight(.55), t.m('EXPONENT', t.m('DIVIDE', z, -7.)))
@@ -86,13 +89,13 @@ def m_front(name, tall):
 def m_house():
     t = Mt('house'); a = t.attr('a'); seed, lit, _ = t.sep(a['Vector']); H = a['Alpha']; col = t.attr('c')['Color']; u, z, _ = t.sep(t.n('UVMap').outputs[0]); cu = t.m('DIVIDE', u, 3.7); cv = t.m('DIVIDE', z, 2.95); fu, fv = t.m('FRACT', cu), t.m('FRACT', cv); wn = t.n('TexWhiteNoise', dict(noise_dimensions='4D'), Vector=t.vec(t.m('FLOOR', cu), t.m('FLOOR', cv), t.m('FLOOR', t.mul(t.sep(t.geo('True Normal'))[0], 3.))), W=t.mul(seed, 733.)); r1, r2, r3 = t.rgb(wn.outputs[1]); r4 = wn.outputs[0]
     win = t.mul(t.mul(t.m('LESS_THAN', t.m('ABSOLUTE', t.sub(fu, .5)), .20), t.m('LESS_THAN', t.m('ABSOLUTE', t.sub(fv, .53)), .20)), t.mul(t.m('LESS_THAN', r2, .62), t.m('LESS_THAN', z, t.sub(H, .4)))); on = t.mul(win, t.m('LESS_THAN', r4, .30)); c = t.mix(t.m('GREATER_THAN', r1, .75), (1., .60, .29), (.95, .88, .74)); return t.done(t.mix(win, col, (.03, .033, .038)), t.scale(t.lamplight(.5), t.m('EXPONENT', t.m('DIVIDE', z, -6.))), t.scale(c, t.mul(on, t.add(.12, t.mul(r3, .55)))), spec=.2)
-def tame(t, c, sat=.86, val=.60):
+def tame(t, c, sat=.62, val=.50):
     """From the bright midday picture to the true colour of the ground."""
     return t.scale(t.hsv(c, .5, sat, 1.), val)
 def m_roof(high=False, tile=False):
     t = Mt('roof%d%d' % (high, tile)); a = t.attr('a'); seed = t.sep(a['Vector'])[0]; p = t.geo('Position')
     if high: c = t.mix(t.mr(seed, .2, .8), (.36, .35, .33), (.20, .20, .205)); c = t.scale(c, t.mr(t.noise(p, .12, 5), .3, .7, .72, 1.15)); return t.done(c, None, spec=.1)
-    c = tame(t, t.photo(), .92, .56)
+    c = tame(t, t.photo(), .74, .46)
     if tile:                                             # courses of clay tile, lighter ridges, a little dust
         x, y, z = t.sep(p); c = t.scale(c, t.add(.93, t.mul(t.m('SINE', t.mul(z, 48.)), .07))); c = t.scale(c, t.mr(t.noise(p, 1.7, 3), .3, .7, .86, 1.1))
     else: c = t.scale(c, t.mr(t.noise(p, .5, 4), .3, .7, .88, 1.08))
@@ -101,7 +104,7 @@ def m_plain(): t = Mt('plain'); col = t.attr('c')['Color']; return t.done(t.scal
 def m_ground(far=False):
     t = Mt('ground%d' % far); p = t.geo('Position')
     if far:
-        b = tuple(C.MB); c = t.pic(DATA+'land.jpg', b, interp='Cubic'); c = tame(t, c, 1.05, .55); return t.done(c, t.lamplight(1.), spec=0.)
+        b = tuple(C.MB); c = t.pic(DATA+'land.jpg', b, interp='Cubic'); c = tame(t, c, .75, .45); return t.done(c, t.lamplight(1.), spec=0.)
     raw = t.photo(); r, g, b_ = t.rgb(raw); c = tame(t, raw); d = t.n('CameraData').outputs['View Distance']; c = t.scale(c, t.mr(t.noise(p, 1.3, 5, .65), .25, .75, .86, 1.12)); c = t.scale(c, t.mr(t.noise(p, .055, 4), .3, .7, .93, 1.06))
     # pools: bright turquoise in the photograph is water, and some are lit from below
     cy = t.sub(t.m('MINIMUM', g, b_), r); w = t.mr(cy, .13, .24); wn = t.n('TexWhiteNoise', dict(noise_dimensions='2D'), Vector=t.n('VectorMath', dict(operation='SNAP'), i0=p, i1=(45., 45., 45.)).outputs[0]).outputs[0]; e = t.scale(t.mix(.35, (.08, .70, .80), raw), t.mul(w, t.mul(t.m('LESS_THAN', wn, .36), .55)))
@@ -177,12 +180,12 @@ class City:
         """Height of the crest at plan metres X, Y, far below the ground where there is none."""
         h = math.radians(P.RIDGE_HEAD); a = (X-P.CREST[0])*math.sin(h)+(Y-P.CREST[1])*math.cos(h); b = (X-P.CREST[0])*math.cos(h)-(Y-P.CREST[1])*math.sin(h)
         pr = np.where(a < 0, .5+.5*np.cos(np.pi*np.clip(a/3000, -1, 0)), .5+.5*np.cos(np.pi*np.clip(a/760, 0, 1))); top = P.CREST_H+5*np.sin(b/410+.6)+3*np.sin(b/173+2); g = np.random.default_rng(5); no = 0
-        for w, k in ((160., 7.), (64., 4.), (26., 2.), (9., .8)): t = g.normal(size=(256, 256)).astype('f4'); no = no+k*cv2.remap(t, ((a/w) % 254).astype('f4'), ((b/w) % 254).astype('f4'), cv2.INTER_CUBIC, borderMode=cv2.BORDER_WRAP)
+        for w, k in ((160., 7.), (64., 4.), (26., 2.), (9., .8)): t = g.normal(size=(256, 256)).astype('f4'); no = no+k*cv2.remap(t, ((a/w) % 256).astype('f4'), ((b/w) % 256).astype('f4'), cv2.INTER_CUBIC, borderMode=cv2.BORDER_WRAP)
         z0 = -86.; Z = z0+(top-z0)*pr*np.clip(1.15-np.abs(b)/5200, 0, 1)+no*np.clip(pr*3, 0, 1)*np.clip(np.abs(a)/150, .12, 1); return np.where(pr < .015, z0-20, Z)
     def trees(s, PP):
         lib = library('trees'); W = m_leaf('wood', (.10, .075, .055), (.16, .125, .09), True); G_ = [m_leaf('leaf0', (.085, .110, .048), (.15, .165, .075)), m_leaf('leaf1', (.065, .090, .048), (.115, .135, .070)), m_leaf('leaf2', (.10, .12, .058), (.16, .17, .095))]; K = [plants.broad(1), plants.broad(2, squash=1.05), plants.broad(3, squash=.65), plants.broad(4, squash=.9), plants.broad(5, squash=1.2), plants.broad(6, pine=True), plants.palm(7), plants.palm(8), plants.palm(9, False)]
         for i, (q, l) in enumerate(K): mesh('t%02d' % i, q.reshape(-1, 3), np.arange(len(q)*4).reshape(-1, 4), [W, G_[1 if i in (1, 5) else (2 if i > 5 else 0)]], l, coll=lib)
-        T = np.load(DATA+'trees.npz')['t'].astype('f8'); x, y, h, r, nd, pm = T.T; D = C.dist_path(T[:, :2], PP); g = np.random.default_rng(31); n = len(T); z = ground(x, y)-drop(x, y); u = g.random(n); idx = np.where(pm > .5, np.where(u < .8, 6+(u*20).astype(int) % 2, 8), np.where((h > 9) & (r < h*.26), 5, (u*4.99).astype(int))); sc_ = np.where(pm[:, None] > .5, np.c_[h/.98, h/.98, h/.98]*np.where(h > 13, 1., 1.)[:, None], np.c_[r*2.35, r*2.35*g.uniform(.85, 1.15, n), np.maximum(h, 2.)]); far = np.clip(1-(D-2500)/9000, .35, 1); k = g.random(n) < np.maximum(far, .7); s.T = np.c_[to_plan(T[:, :2]), z, h, r][k]
+        T = np.load(DATA+'trees.npz')['t'].astype('f8'); T = T[T[:, 2] < 24.]; x, y, h, r, nd, pm = T.T; D = C.dist_path(T[:, :2], PP); g = np.random.default_rng(31); n = len(T); z = ground(x, y)-drop(x, y); u = g.random(n); idx = np.where(pm > .5, np.where(u < .8, 6+(u*20).astype(int) % 2, 8), np.where((h > 9) & (r < h*.26), 5, (u*4.99).astype(int))); sc_ = np.where(pm[:, None] > .5, np.c_[h/.98, h/.98, h/.98]*np.where(h > 13, 1., 1.)[:, None], np.c_[r*2.35, r*2.35*g.uniform(.85, 1.15, n), np.maximum(h, 2.)]); far = np.clip(1-(D-2500)/9000, .35, 1); k = g.random(n) < np.maximum(far, .7); s.T = np.c_[to_plan(T[:, :2]), z, h, r][k]
         # the scan only covers the ground near the flight. Beyond it trees stand as thickly as inside, on every lot
         scatter('forest', lib, np.c_[to_plan(T[:, :2]), z-.1][k], g.uniform(0, 6.28, n)[k], sc_[k], idx[k])
     def cars(s, PP):
@@ -196,7 +199,7 @@ class City:
         lib = library('poles'); q, _ = plants.pole(); t = Mt('steel'); mesh('pole', q.reshape(-1, 3), np.arange(len(q)*4).reshape(-1, 4), [t.done((.22, .22, .21), None, spec=.3)], coll=lib); k = C.dist_path(C.to_map(s.L[:, :2]), PP) < 1300; L = s.L[k]; g = np.random.default_rng(2); scatter('lamps', lib, L[:, :3], g.uniform(0, 6.28, len(L)), np.repeat(L[:, 3:4], 3, 1), np.zeros(len(L), int))
     def boards(s):
         """Screens and signs without words: slow fields of colour, as they look from the air."""
-        t = Mt('board'); u = t.n('UVMap').outputs[0]; seed = t.sep(t.attr('a')['Vector'])[0]; c = t.n('TexNoise', dict(noise_dimensions='4D'), Vector=t.mapv(u, (1.4, 1.1, 1.)), W=t.mul(seed, 90.), Scale=1.6, Detail=1.5).outputs[1]; c = t.hsv(c, .5, 2.6, .8); c = t.mix(.45, c, t.attr('c')['Color']); m = t.finish(t.n('Emission', None, Color=t.scale(c, t.par('city')), Strength=.34).outputs[0]); Q = C.Soup(); g = np.random.default_rng(6)
+        t = Mt('board'); u = t.n('UVMap').outputs[0]; seed = t.sep(t.attr('a')['Vector'])[0]; c = t.n('TexNoise', dict(noise_dimensions='4D'), Vector=t.mapv(u, (1.4, 1.1, 1.)), W=t.mul(seed, 90.), Scale=1.6, Detail=1.5).outputs[1]; c = t.hsv(c, .5, 3.2, .9); c = t.mix(.35, c, t.attr('c')['Color']); m = t.finish(t.n('Emission', None, Color=t.scale(c, t.par('city')), Strength=2.2).outputs[0]); Q = C.Soup(); g = np.random.default_rng(6)
         for x, y, a, w, h in s.signs:
             z = float(ground(np.array([x]), np.array([y]))[0]-drop(x, y)); c = to_plan(np.array([[x, y]])); hh = min(h*.55, w*1.1, 16); C.box(Q, c, np.array([z+h-hh]), np.array([w]), np.array([1.1]), np.array([hh]), a+TURN, 0, (g.random(), 0, 0, 0), np.array([(.9, .5, .3), (.5, .7, 1.), (1., .85, .7), (.9, .35, .5)][g.integers(4)])); C.box(Q, c, np.array([z-1]), np.array([w*.22]), np.array([.8]), np.array([h-hh+1]), a+TURN, 1, (0, 0, 0, 0), (.3, .3, .3))
         d = Q.out(); n = len(d['M']); uv = np.tile(np.array([(0, 0), (1, 0), (1, 1), (0, 1)], 'f4'), (n, 1, 1)); mesh('boards', d['V'], np.arange(len(d['V'])).reshape(-1, 4), [m, bpy.data.materials['plain']], d['M'], uv, None, d['C'], d['A'])

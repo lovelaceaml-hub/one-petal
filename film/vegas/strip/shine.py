@@ -49,13 +49,13 @@ def traffic(R, t0=33.4, t1=42.):
     return np.concatenate(out)
 class Cars:
     def __init__(self, R):
-        self.R = R; self.v = R['lv'][:, :2].astype('f8'); z = R['lv'][:, 2].astype('f8'); self.z = z_of(self.v, z); self.p = to_plan(self.v); self.s = np.r_[0, np.cumsum(np.hypot(*np.diff(self.v, axis=0).T))]; self.c = traffic(R); r = np.random.default_rng(5); n = len(self.c); self.kind = r.random(n); self.b = r.lognormal(0, .35, n); self.led = r.random(n) < .55
+        self.R = R; self.v = R['lv'][:, :2].astype('f8'); z = R['lv'][:, 2].astype('f8'); self.z = z_of(self.v, z); self.p = to_plan(self.v); self.s = np.r_[0, np.cumsum(np.hypot(*np.diff(self.v, axis=0).T))]; self.c = traffic(R); r = np.random.default_rng(5); n = len(self.c); self.kind = r.random(n); self.b = r.lognormal(0, .7, n); self.led = r.random(n) < .55
     def at(self, t):
         s = self.c[:, 1]+self.c[:, 2]*(t-33.4); i = np.clip(np.searchsorted(self.s, s, 'right')-1, 0, len(self.s)-2); f = ((s-self.s[i])/np.maximum(self.s[i+1]-self.s[i], 1e-6)).clip(0, 1)[:, None]; u = self.p[i+1]-self.p[i]; u /= np.maximum(np.hypot(*u.T), 1e-6)[:, None]; return self.p[i]*(1-f)+self.p[i+1]*f, self.z[i]*(1-f[:, 0])+self.z[i+1]*f[:, 0], u
 def fixed(R, L, houses, HD, edges, signs, spots, stalls=None):
     """Small sources that stand still: x y z, colour, strength toward the lens."""
     r = np.random.default_rng(17); o = []
-    k = np.where(L[:, 4] == 1., np.where(L[:, 5] < .6, 1.5, .62), .55); o.append(np.c_[L[:, :2], L[:, 2]+L[:, 3], L[:, 4:7], L[:, 7]*k*r.lognormal(0, .45, len(L))])
+    k = np.where(L[:, 4] == 1., np.where(L[:, 5] < .6, 1.5, .62), .55); o.append(np.c_[L[:, :2], L[:, 2]+L[:, 3], L[:, 4:7], L[:, 7]*k*r.lognormal(-.25, .95, len(L))])
     # houses: porch, garage and window light
     n = len(houses); a = r.random(n) < .42; h = houses[a]; th = h[:, 3]; sd = r.integers(0, 4, a.sum()); u = np.where((sd % 2)[:, None] > 0, np.c_[np.cos(th), np.sin(th)], np.c_[-np.sin(th), np.cos(th)])*np.where(sd > 1, 1, -1)[:, None]; e = np.where(sd % 2 > 0, h[:, 4], h[:, 5])/2+.35; w = r.uniform(-.35, .35, len(h))[:, None]*np.minimum(h[:, 4], h[:, 5])[:, None]*np.c_[-u[:, 1], u[:, 0]]
     c = np.array([WARM, LED, SODIUM, COOL])[r.choice(4, len(h), p=(.52, .26, .14, .08))]; o.append(np.c_[h[:, :2]+u*e[:, None]+w, h[:, 2]+r.uniform(1.9, 2.6, len(h)), c, r.lognormal(-2.0, .7, len(h))])
