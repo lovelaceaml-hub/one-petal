@@ -74,7 +74,7 @@ class Scene:
         p.w, p.h, p.spp, p.nt, p.seed, p.hspp, p.ox, p.oy, p.ow, p.oh = w, h, spp, nt, f, hspp, ox, oy, ow, oh; p.clean = 1 if spp >= 24 else 2; p.W, p.D, p.W1, p.D1, p.roll, p.roll1 = W(t), D_(t), W(t + 1 / 24), D_(t + 1 / 24), roll(t), roll(t + 1 / 24); p.shut = shutter; D = p.D
         # focus: the hero, then the layer that was just left behind, then the skin
         zc = [z for z, *_ in LAYERS]; lz = 0.; alphas = [Matter.layer_alpha(l, D) for l in range(len(LAYERS))]; aS = float(sm(.025, .34, np.array((D - Z_SKIN) / D)))
-        mem = float(sm(40, 60, np.array(D))); z = lz * (1 - mem) + 36 * mem
+        mem = float(sm(35, 80, np.array(D))); z = lz * (1 - mem) + 36 * mem
         for l, a in enumerate(alphas): z = mix(z, LAYERS[l][0] - .25 * LAYERS[l][1], a)
         z = mix(z, Z_SKIN + (0 if D < 4000 else 2000 * float(sm(4e3, 3e4, np.array(D)))), aS); p.df = D - z; p.ap = float(curve(t, (0, .030), (1.4, .022), (3.5, .017), (4.3, .015), (5.2, .010), (5.75, .0035), (6.4, .0035), (7.2, .005), (9.5, .005)))
         # one key from the upper left, a wide soft sky. The light turns with the lens
