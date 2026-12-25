@@ -86,10 +86,10 @@ class Scene:
         if D < 125 and .35 < t: INS = s.M.sap(t, D)
         hv = 1 - float(sm(9., 16., np.array(p.W)))   # from about 12 nm on the hero is one molecule among the others
         if hv < 1:
-            X = s.X - s.X.mean(0); R = s.pose(t); INS = np.r_[INS, inst(R[None], (s.X.mean(0) @ R.T)[None], s.M.grid('PIG'), HERO, 5, 1 - hv)]
+            X = s.X - s.X.mean(0); R = s.pose(t); INS = np.r_[INS, inst(R[None], (s.X.mean(0) @ R.T)[None], s.M.grid('PIG'), HERO, 5, min(1., 2 - 2 * hv))]
         if 34.6 < D < 260: INS = np.r_[INS, s.M.membrane(t, D)]
         if D > 94 and aS < .999: SG = s.M.wall(D, t)
-        T1 = time.time(); q = HP(); q.W = p.W; m = float(smooth(t, 1.0, 2.3)); q.cloud, q.surf = 1 - m, m; q.sig = mix(20., 26., m); q.t = t; q.q0 = -.62; q.noise = mix(.50, .55, m); q.amb = mix(.62, 1.2, m); q.bright = 1.25 if hv > 0 else 0.
+        T1 = time.time(); q = HP(); q.W = p.W; q.grainK = min(1., 2 * hv); m = float(smooth(t, 1.0, 2.3)); q.cloud, q.surf = 1 - m, m; q.sig = mix(20., 26., m); q.t = t; q.q0 = -.62; q.noise = mix(.50, .55, m); q.amb = mix(.62, 1.2, m); q.bright = 1.25 if hv > 0 else 0.
         half = min(1.55, p.W * .58 + .16 * p.ap * 40); hh = min(1.25, p.W * .58 * h / w + .16 * p.ap * 40)
         bx = np.array([half, hh if p.roll == 0 else half, .62]); mn, mx = (at[:, :3].min(0) - .19), (at[:, :3].max(0) + .19); q.box0, q.box1 = v3(np.maximum(-bx, mn)), v3(np.minimum(bx, mx))
         q.deep, q.rose, q.peach, q.cream = (v3(lin(c)) for c in ((172, 70, 122), (242, 144, 184), (255, 176, 164), (255, 218, 202))); q.npt = int(1.5e6 * (.5012 / p.W) ** 2 * (1 - float(smooth(t, 2.4, 3.6)))); q.ptK = 2.1 * (1 - .45 * m) * (1 - float(smooth(t, 2.4, 3.6)))

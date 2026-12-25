@@ -51,7 +51,7 @@ The dense frames from about 4.3 to 4.7 s (membrane) were not timed at full size.
 
 Checked: the same bytes with 1 and 3 threads. The build uses AVX2 only, so AVX-512 makes no difference by design; a machine without AVX-512 was not tried. The render kit (`plan.py`, `job.py render`) runs it.
 
-Motion, looked at and measured in final quality at 960x540: frames 18 to 27, 40 to 49, 105 to 124, 134 to 143, 180 to 189, 207 to 223. The mean brightness moves by at most 3.5 percent a frame (it was up to 15). Some of these runs are older than the last small repairs of the still they belong to.
+Motion, looked at and measured in final quality at 960x540: frames 18 to 27, 40 to 49, 88 to 97, 105 to 128, 134 to 143, 180 to 189, 207 to 223. The mean brightness moves by at most 3.5 percent a frame (it was up to 15). Some of these runs are older than the last small repairs of the still they belong to.
 
 ## Open points
 1. Pollen: it dissolves in about 7 frames around the join. Either film/bloom shows the same grain (37 x 26 micrometers, at u 58, v -38 micrometers of the cell lattice in skin.h), or it goes: delete the two lines after "two grains of cherry pollen" in render.py.

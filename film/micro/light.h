@@ -24,7 +24,7 @@ extern "C" int micro_par_size(int k){return k==0?(int)sizeof(Par):k==1?(int)size
 extern "C" void micro_render(const Par*pp,const HP*hp,const float*at,int na,const float*bo,int nb,const Inst*I,int nI,const Seg*Sg,int nS,const Mat*M,float*img,double*info){
  const Par&P=*pp;int w=P.w,h=P.h;double c0=omp_get_wtime();Scene S;S.I=I;S.nI=nI;S.S=Sg;S.nS=nS;build(S);double c1=omp_get_wtime();std::unique_ptr<Field>F;float asp=(float)h/w;
  if(P.aS>0){float dS=max(P.D,P.D1)-P.zS,rl=P.relief*1.3e3f+1500,mx=min(rl*.52f,dS*.35f),my=min(rl*.40f,dS*.35f),Ws=dS*P.W/P.D*1.03f;F.reset(new Field);F->make(P,((float)P.ox/w-.5f)*Ws-mx,-((float)(P.oy+P.oh)/h-.5f)*Ws*asp-my,((float)(P.ox+P.ow)/w-.5f)*Ws+mx,-((float)P.oy/h-.5f)*Ws*asp+my,P.skinPx,P.nt);}
- double c2=omp_get_wtime();VF H;if(hp->bright>0)cloud(P,*hp,at,na,bo,nb,H);double c3=omp_get_wtime();
+ double c2=omp_get_wtime();VF H;if(hp->bright>0){cloud(P,*hp,at,na,bo,nb,H);if(hp->grainK<1)for(auto&v:H)v*=hp->grainK;}double c3=omp_get_wtime();
  World W{P,S,F.get(),M,{},{}};basis(P.keyDir,W.kx,W.ky);const int spp=P.spp;VF B((size_t)P.ow*P.oh*10);const float g1=.7548776662f,g2=.5698402910f;V hvec=nrm(P.keyDir+V{0,0,1});(void)hvec;
  #pragma omp parallel for schedule(dynamic,2) num_threads(P.nt)
  for(int yo=0;yo<P.oh;yo++)for(int xo=0;xo<P.ow;xo++){int x=xo+P.ox,y=yo+P.oy;V acc{0,0,0};uint32_t rs=hu(x,y,P.seed*977+3);float o[12];for(int q=0;q<12;q++){o[q]=(x&8191)*.7548776662f+(y&8191)*.5698402910f*(q&1?-1.f:1.f)+hs(q,P.seed,811)+(q>>1)*.381966f*((x*(1+q)+y*(q+3))&7);o[q]+=.45f*r01(rs);o[q]-=floorf(o[q]);}uint32_t hh[6];for(auto&q:hh)q=hu(x&3,y&3,(int)(&q-hh)*7+1);double sm1=0,sm2=0;V fa{0,0,0},fn{0,0,0};
