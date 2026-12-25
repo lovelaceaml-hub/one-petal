@@ -34,10 +34,14 @@ def attach(B):
 
     def air(s, img, dist, p, U3, tx, ty, t):
         """Morning haze: thickest in the valley, half as thick 260 m higher. Exact along each ray."""
-        H, W = dist.shape; hs = 380.; L0 = 6800. - 1500. * float(spec.smooth(t, 19.8, 21.4)); n = len(s.sky_ring)
+        from scipy.ndimage import median_filter, uniform_filter
+        H, W = dist.shape; hs = 380.; L0 = 6800. - 1500. * float(spec.smooth(t, 19.8, 21.4)); n = len(s.sky_ring); T = np.empty((H, W), np.float32)
         for q in range(0, H, 128):
-            rows = slice(q, q + 128); d = rays(p, U3, H, W, tx, ty, rows); D = np.minimum(dist[rows], 6e4); D = np.where(dist[rows] > 27000, 6e4, D); dz = d[..., 2]; k = dz / hs; kd = np.clip(k * D, -30, 30); od = math.exp(-max(p[2], 0) / hs) / L0 * np.where(np.abs(kd) < 1e-3, D, -np.expm1(-kd) / np.where(np.abs(k) < 1e-9, 1e-9, k)); T = np.exp(-np.clip(od, 0, 20)); sky = dist[rows] > 27000; T = np.where(sky, 1., T)[..., None].astype(np.float32)            # the photograph of the sky already holds its own haze
-            az = np.arctan2(d[..., 1], d[..., 0]) + 0.; v = np.array([math.cos(B.HDRI_ROT), math.sin(B.HDRI_ROT)]); u = (.5 - (az + B.HDRI_ROT) / (2 * math.pi)) % 1. * n; i = u.astype(int) % n; f = (u - np.floor(u))[..., None]; c = s.sky_ring[i] * (1 - f) + s.sky_ring[(i + 1) % n] * f; img[rows] = img[rows] * T + (c * .97).astype(np.float32) * (1 - T)
+            rows = slice(q, q + 128); d = rays(p, U3, H, W, tx, ty, rows); D = np.minimum(dist[rows], 6e4); k = d[..., 2] / hs; kd = np.clip(k * D, -30, 30); od = math.exp(-max(p[2], 0) / hs) / L0 * np.where(np.abs(kd) < 1e-3, D, -np.expm1(-kd) / np.where(np.abs(k) < 1e-9, 1e-9, k)); T[rows] = np.where(dist[rows] > 27000, 1., np.exp(-np.clip(od, 0, 20)))            # the photograph of the sky already holds its own haze
+        if T.min() < .95: # with the shutter open the distance at a moving edge is one chance sample: far edges take the middle value around them, near branches keep their own
+            b = max(1, W // 960); h_, w_ = H // b * b, W // b * b; m = median_filter(np.median(T[:h_, :w_].reshape(H // b, b, W // b, b).transpose(0, 2, 1, 3).reshape(H // b, W // b, b * b), 2), 7); m = uniform_filter(m, 5); m = np.pad(np.kron(m, np.ones((b, b), np.float32)), ((0, H - h_), (0, W - w_)), 'edge'); v = np.abs(T - uniform_filter(T, 3 * b)) > .018; e = np.clip(uniform_filter(v.astype(np.float32), 7 * b) * 4, 0, 1); T = T * (1 - e) + m * e
+        for q in range(0, H, 128):
+            rows = slice(q, q + 128); d = rays(p, U3, H, W, tx, ty, rows); u = (.5 - (np.arctan2(d[..., 1], d[..., 0]) + B.HDRI_ROT) / (2 * math.pi)) % 1. * n; i = u.astype(int) % n; f = (u - np.floor(u))[..., None]; c = s.sky_ring[i] * (1 - f) + s.sky_ring[(i + 1) % n] * f; x = T[rows][..., None]; img[rows] = img[rows] * x + (c * .97).astype(np.float32) * (1 - x)
         return img
 
     def grab(sh):

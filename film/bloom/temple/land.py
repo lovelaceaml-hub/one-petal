@@ -61,16 +61,16 @@ def city(col, r):
         if -66 < m[0] < 80 and -115 < m[1] < -36 or 62 < m[0] < 104 and -40 < m[1] < -8: continue                # under the lens, the lawn and the road as it is laid here
         if d > 1300 and m[0] < 200 and m[1] > -300: continue
         z = float(height(m[:1], m[1:])[0]) + (2.6 if 48 < m[0] < 80 and 5 < m[1] < 35 else 0); c = tones[r.integers(len(tones))] * r.uniform(.82, 1.1); det = 2 if d < 300 else 1 if d < 950 else 0; A = near if det == 2 else mid; n[2 - det] += 1
-        if kind == 1: c = np.array([(.43, .41, .385), (.40, .385, .37), (.44, .405, .36), (.37, .375, .385), (.42, .37, .33)][r.integers(5) if d > 330 else 0]) * r.uniform(.90, 1.05)
+        if kind == 1: c = np.array([(.41, .40, .39), (.40, .385, .37), (.44, .405, .36), (.37, .375, .385), (.42, .37, .33)][r.integers(5) if d > 330 else 0]) * r.uniform(.90, 1.05)
         tint_ = np.array([(1., 1., 1.), (1.04, .97, .88), (.88, .93, 1.02), (1.02, .90, .84), (.80, .80, .82)][r.integers(5)]); c = c * (tint_ if d > 330 else 1); fh = 2.95 if kind == 1 else 3.1 if kind == 2 else 3.7; nf = max(1, int(round(h / fh))); H = nf * fh; E = np.roll(P, -1, 0) - P; L = np.linalg.norm(E, axis=1); O2, U2, C2, K = [], [], [], []
         for p, e, l in zip(P, E, L):
             if l < 1.2 or det == 0: nb = max(1, round(l / 3.2)) if l > 4 else 0; A.add([(*p, z - 6), (*(p + e), z - 6), (*(p + e), z + H), (*p, z + H)], [(0, 1, 2, 3)], 'far', c, [(0, -6 / fh), (nb, -6 / fh), (nb, nf), (0, nf)] if nb else [(0, 0)] * 4); continue
-            bay = 3.5 if kind == 1 else r.uniform(2.6, 3.6); nb = max(1, int(round(l / bay))); u = e / nb; blank = r.random(nb) < (.18 if kind == 2 else .08); base = np.array([.215, .135, .100]) if kind == 1 else c; gable = kind == 1 and l < 13.5; sort = np.where(np.arange(nb) % 3 == 1, 1, np.where((np.arange(nb) % 3 == 2) & (nb > 3), 2, 0)) if kind == 1 else np.full(nb, r.integers(3) if r.random() < .6 else 0)
+            bay = 3.5 if kind == 1 else r.uniform(2.6, 3.6); nb = max(1, int(round(l / bay))); u = e / nb; blank = r.random(nb) < (.18 if kind == 2 else .08); base = np.array([.165, .112, .088]) if kind == 1 else c; gable = kind == 1 and l < 13.5; sort = np.where(np.arange(nb) % 3 == 1, 1, np.where((np.arange(nb) % 3 == 2) & (nb > 3), 2, 0)) if kind == 1 else np.full(nb, r.integers(3) if r.random() < .6 else 0)
             A.add([(*p, z - 6), (*(p + e), z - 6), (*(p + e), z), (*p, z)], [(0, 1, 2, 3)], 'brick' if kind == 1 else 'wall', base)
             for k in range(nf):
                 cb = base if kind == 1 and k < 3 else c
                 for b_ in range(nb):
-                    cc = cb * r.uniform(.97, 1.03) * (np.array([.66, .60, .60]) if gable and k > 2 and b_ in (0, nb - 1) else 1.) * (np.array([.70, .62, .64]) if kind == 1 and k > 2 and sort[b_] == 2 else 1.); o = np.array([*(p + u * b_), z + k * fh])
+                    cc = cb * r.uniform(.97, 1.03) * (np.array([.66, .60, .60]) if gable and k > 2 and b_ in (0, nb - 1) else 1.) * (np.array([.72, .67, .70]) if kind == 1 and k > 2 and sort[b_] == 2 else 1.); o = np.array([*(p + u * b_), z + k * fh])
                     if blank[b_]: A.add([o, o + [*u, 0], o + [*u, fh], o + [0, 0, fh]], [(0, 1, 2, 3)], 'wall', cc); continue
                     O2.append(o); U2.append([*u, 0]); C2.append(cc); K.append(sort[b_] if det == 2 else 0)
                 if det == 1: A.add([(*p, z + k * fh), (*(p + e), z + k * fh), (*(p + e), z + (k + 1) * fh), (*p, z + (k + 1) * fh)], [(0, 1, 2, 3)], 'wall', cb)
@@ -133,7 +133,7 @@ def woods(col, M, r, B, frames_):
     full = variants(1., (('oak', 4), ('oakdry', 2), ('fresh', 3), ('bare', 3), ('birch', 2), ('cherry', 1), ('wpine', 3))); lite = variants(.22, (('oak', 3), ('oakdry', 1), ('fresh', 2), ('bare', 1), ('birch', 1), ('cherry', 1), ('wpine', 2))); share = dict(oak=.33, oakdry=.12, fresh=.17, bare=.15, birch=.05, cherry=.008, wpine=.172)
     def spread(step, d0, d1, vs, name, city_=False):
         rad = d1 + 10; g = np.arange(-rad, rad, step); X, Y = np.meshgrid(g, g, indexing='ij'); X = X + np.where(np.arange(len(g)) % 2, step / 2, 0)[None] + r.uniform(-.42, .42, X.shape) * step; Y = Y + r.uniform(-.42, .42, X.shape) * step; X, Y = X.ravel(), Y.ravel(); D = np.hypot(X, Y); k = (D >= d0) & (D < d1) & ((D < 520) | (X * .55 + Y * .84 > .05 * D)); X, Y, D = X[k], Y[k], D[k]; C = cover(X, Y); near_ = (X > -34) & (X < 66) & (Y > -78) & (Y < 56)
-        p = np.where(C == 1, .97, np.where(C == 2, .20, np.where((C == 7) | (C == 0), np.where(D < 420, .42, .13), 0))); p = np.where(D > 4000, 0, p); k = (r.random(len(X)) < p) & ~near_ & ~((X > -170) & (X < 100) & (np.abs(Y - road(X)) < 13)); X, Y, C = X[k], Y[k], C[k]
+        p = np.where(C == 1, .97, np.where(C == 2, .20, np.where((C == 7) | (C == 0), np.where(D < 420, .80, .15), 0))); p = np.where(D > 4000, 0, p); k = (r.random(len(X)) < p) & ~near_ & ~((X > -170) & (X < 100) & (np.abs(Y - road(X)) < 13)); X, Y, C = X[k], Y[k], C[k]
         if city_: k = far_from_houses(X, Y); X, Y, C = X[k], Y[k], C[k]
         kinds = [v[0] for v in vs]; w = np.array([share[q] / kinds.count(q) for q in kinds]); lump = np.sin(X / 61.) * np.cos(Y / 47.) + np.sin((X + Y) / 97.); pick = r.choice(len(vs), len(X), p=w / w.sum()); pn = [i for i, q in enumerate(kinds) if q == 'wpine']; pick = np.where((lump > .75) & (r.random(len(X)) < .6), r.choice(pn, len(X)), pick)
         s = r.uniform(.72, 1.18, len(X)) * np.where(C == 1, 1., .72); scatter(col, name, [v[1] for v in vs], np.c_[X, Y, height(X, Y) - .2], np.c_[r.normal(0, .05, (len(X), 2)), r.uniform(0, 6.283, len(X))], np.c_[s * r.uniform(.88, 1.12, len(X)), s * r.uniform(.88, 1.12, len(X)), s], pick); return len(X)

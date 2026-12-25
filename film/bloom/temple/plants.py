@@ -75,6 +75,15 @@ def shrub(A, seed, tone=(.060, .092, .026), size=.040, n=11000, brown=.06, open_
     m = 60; e = norm(r.normal(0, 1, (m, 3))) * [1, 1, .8]; e[:, 2] = np.abs(e[:, 2]); twigs(A, np.tile([0, 0, .02], (m, 1)), e * .86, .012, .005, 'wood', (.5, .42, .36), .08, r)
 
 
+def tuft(A, seed, tone=((.150, .165, .055), (.250, .215, .120)), n=64, h=.13, rad=.20):
+    """A hand of early spring grass: green blades among last year's straw."""
+    r = np.random.default_rng(seed); a = r.uniform(0, 6.283, n); q = rad * np.sqrt(r.random(n)); P = np.stack([np.cos(a) * q, np.sin(a) * q, 0 * q], 1); D = norm(np.stack([np.cos(a) * q * 1.6, np.sin(a) * q * 1.6, .30 + 0 * q], 1) + r.normal(0, .12, (n, 3))); k = r.random((n, 1)) < .5; C = np.where(k, np.array(tone[0]), np.array(tone[1])) * r.uniform(.7, 1.3, (n, 1)); cards(A, P, D, h * r.uniform(.5, 1.3, n), .012, 'leaf', C, r, tri=True)
+def litter(A, seed, n=170, rad=.75):
+    """Last year's leaves on the ground, some curled up, with a few fallen twigs."""
+    r = np.random.default_rng(seed); a = r.uniform(0, 6.283, n); q = rad * np.sqrt(r.random(n)); P = np.stack([np.cos(a) * q, np.sin(a) * q, r.uniform(.005, .05, n)], 1); D = norm(np.stack([np.cos(a * 7), np.sin(a * 7), r.normal(.05, .30, n)], 1)); C = np.array([.215, .140, .080]) * r.uniform(.45, 1.6, (n, 1)) * np.array([[1., 1., 1.]]); cards(A, P, D, r.uniform(.07, .14, n), r.uniform(.035, .065, n), 'leaf', C, r, .35)
+    m = 7; a = r.uniform(0, 6.283, m); p = np.stack([r.uniform(-rad, rad, m), r.uniform(-rad, rad, m), np.full(m, .03)], 1); twigs(A, p, p + np.stack([np.cos(a), np.sin(a), 0 * a + .05], 1) * r.uniform(.3, .8, (m, 1)), .009, .004, 'wood', (.7, .62, .55), .08, r)
+
+
 def materials(M=None):
     def leaf(name, trans, rough=.5, wax=.3):
         m = mat(name); t = T2(m); t.n.remove(t.bsdf()); oi = t.new('ShaderNodeObjectInfo').outputs['Random']; hue = t.mixc(oi, (.80, .88, .78), (1.22, 1.10, 1.02)); c = t.mul(t.col(), hue); d = t.new('ShaderNodeBsdfDiffuse', i0=c); q = t.new('ShaderNodeBsdfTranslucent', i0=t.mul(c, (1.15, 1.2, .7))); a = t.new('ShaderNodeMixShader', i0=trans); t.l.new(d.outputs[0], a.inputs[1]); t.l.new(q.outputs[0], a.inputs[2]); g = t.new('ShaderNodeBsdfGlossy', i0=(1, 1, 1, 1), Roughness=rough); f = t.new('ShaderNodeFresnel', i0=1.36); b = t.new('ShaderNodeMixShader', i0=t.math('MULTIPLY', f.outputs[0], wax)); t.l.new(a.outputs[0], b.inputs[1]); t.l.new(g.outputs[0], b.inputs[2]); t.l.new(b.outputs[0], t.out()); return m

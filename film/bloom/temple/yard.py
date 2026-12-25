@@ -60,6 +60,10 @@ def paving(A, r):
     for cx, off, turn in ((4, 1.7, 0), (4, 4.9, 1), (4, 8.1, 1), (34, 1.7, 0), (34, 4.9, 1), (34, 8.1, 1)): # arrows
         y = near(cx) - off; A.add([(cx + 4.4, y - .08, z), (cx + 4.4, y + .08, z), (cx + 1.6, y + .08, z), (cx + 1.6, y - .08, z)], [(0, 1, 2, 3)], 'white_line'); A.add([(cx, y, z), (cx + 1.6, y - .42, z), (cx + 1.6, y + .42, z)], [(0, 1, 2)], 'white_line')
     for cx, cy in ((-9, -26.4), (12.5, -22.3), (27, -31.), (-1., -34.), (41, -24.5)): a = np.linspace(0, 6.283, 25)[:-1]; A.add(np.concatenate([[(cx, cy, -.139)], np.c_[cx + .33 * np.cos(a), cy + .33 * np.sin(a), np.full(24, -.139)]]), [(0, i + 1, (i + 1) % 24 + 1) for i in range(24)], 'iron')
+    for _ in range(13): # repairs in the asphalt, and cracks closed with tar
+        cx, w_, l_ = r.uniform(-60, 60), r.uniform(.8, 1.7), r.uniform(1.6, 9.); cy = r.uniform(far(cx) + 1.5, near(cx) - 11.5); A.add([(cx, cy, -.1475), (cx + l_, cy, -.1475), (cx + l_, cy + w_, -.1475), (cx, cy + w_, -.1475)], [(0, 1, 2, 3)], 'asphalt', np.ones(3) * r.choice([.62, .72, 1.28]))
+    for _ in range(34):
+        n = 16; x0 = r.uniform(-85, 62); al = r.random() < .6; X = x0 + np.linspace(0, r.uniform(4, 16), n) if al else x0 + np.cumsum(r.normal(0, .05, n)); Y0 = r.uniform(far(x0) + 1, near(x0) - 1.); Y = Y0 + np.cumsum(r.normal(0, .10, n)) if al else np.linspace(far(x0) + .5, near(x0) - .5, n); d = np.stack([np.gradient(X), np.gradient(Y)], 1); d /= np.linalg.norm(d, axis=1)[:, None]; o = np.stack([-d[:, 1], d[:, 0]], 1) * r.uniform(.025, .05); V = np.concatenate([np.c_[X - o[:, 0], Y - o[:, 1], np.full(n, -.1405)], np.c_[X + o[:, 0], Y + o[:, 1], np.full(n, -.1405)]]); j = np.arange(n - 1); A.add(V, np.stack([j, j + 1, j + 1 + n, j + n], 1), 'iron', (.35, .35, .36))
     for cx in (-12, 6, 24, 42): # gullies: a frame and bars
         y = near(cx) - .30
         for k in range(9): A.box((cx + k * .055, y, -.148), (cx + k * .055 + .03, y + .27, -.134), 'iron')
@@ -135,6 +139,16 @@ def garden(col, M, r):
         if x < 0 and y < np.interp(x, [-75, -46, -27.4], [-34, -15, -10]): continue
         pts.append((x, y, z if z else float(height(np.array([x]), np.array([y]))[0]) - .15, r.uniform(.25, .9), r.choice(4, p=[.12, .10, .08, .70])))
     q = np.array(pts); scatter(col, 'shrubs', S, q[:, :3], np.c_[0 * q[:, 0], 0 * q[:, 0], r.uniform(0, 6.283, len(q))], np.c_[q[:, 3] * r.uniform(.9, 1.15, len(q)), q[:, 3], q[:, 3] * r.uniform(.85, 1.1, len(q))], q[:, 4].astype(int))
+    G = []
+    for i in range(4): A = Mesh(names); P.tuft(A, i) if i < 2 else P.tuft(A, i, ((.115, .150, .045), (.200, .190, .090)), 80, .10); G.append(A.build('tuft_%d' % i, M))
+    F = []
+    for i in range(4): A = Mesh(names); P.litter(A, i); F.append(A.build('litter_%d' % i, M))
+    def lay(name, V, n, box, ok, z, s0, s1):
+        X, Y = r.uniform(box[0], box[1], n), r.uniform(box[2], box[3], n); k = ok(X, Y); X, Y = X[k], Y[k]; scatter(col, name, V, np.c_[X, Y, z(X, Y)], np.c_[0 * X, 0 * X, r.uniform(0, 6.283, len(X))], r.uniform(s0, s1, len(X)), r.integers(0, len(V), len(X)))
+    park = lambda x: np.interp(x, [-200, -75, -46, -27.4], [-60, -33.5, -15.6, -10.4]); hill = lambda X, Y: height(X, Y) - .40 + .02; patchy = lambda X, Y: np.sin(X * .7) * np.cos(Y * .6) + .8 * np.sin(X * .23 + Y * .31)
+    terr = lambda X, Y: np.where(Y < 0, np.interp(X, [29.8, 62], [2.35, 1.1]) + (Y + 9.1) / 61 * np.interp(X, [29.8, 62], [.25, 1.5]), np.interp(X, [29.8, 62], [2.35, 1.1]) + (Y + 9.1) / 61 * np.interp(X, [29.8, 62], [.25, 1.5]))
+    lay('grass_terrace', G, 26000, (30, 61.5, -8.6, 51), lambda X, Y: patchy(X, Y) + r.normal(0, .5, len(X)) > -.9, terr, .7, 1.5); lay('grass_park', G, 24000, (-95, -28, -42, 32), lambda X, Y: (Y > park(X)) & (patchy(X, Y) + r.normal(0, .5, len(X)) > .25), hill, .7, 1.5)
+    lay('leaves_park', F, 15000, (-150, -28, -60, 90), lambda X, Y: (Y > park(X) + .8) & (patchy(X, Y) + r.normal(0, .6, len(X)) < .9), hill, .8, 1.3); lay('leaves_terrace', F, 900, (30, 61, -8, 50), lambda X, Y: patchy(X, Y) < -.3, terr, .6, 1.1); lay('leaves_bed', F, 130, (5, 29.5, -12.8, -3), lambda X, Y: inside(X, Y, np.mean(BED_R, 0) + (np.array(BED_R) - np.mean(BED_R, 0)) * .9), lambda X, Y: 0 * X + .52, .3, .6)
     T = []
     for i, k in enumerate(('bare', 'oak', 'fresh', 'bare')): A = Mesh(names); P.tree(A, 300 + i, k); T.append(A.build('street_tree_%d' % i, M))
     t = [(x, near(x) + 1.0) for x in (-36, -44, -53, -62, -72, -82, -93, 31.5, 39.5, 47.5, 56)] + [(x, far(x) - 1.4) for x in (-16, -25, -34, -44, -55, -66, -78)] + [(-33, -5), (-37.5, -9), (-42, -4.), (-46, -12), (-40, 2), (-51, -8), (-35, 3.5), (-57, -15), (-48, 1), (-55, -3), (34, 14), (33.5, 23), (36, 32), (42, 7), (45, 40), (35, 44), (50, 33)]; t = np.array(t, float); s = r.uniform(.55, .82, len(t)); scatter(col, 'street_trees', T, np.c_[t, np.where(t[:, 0] > 31.9, np.where(t[:, 1] > -8, 2.4, 0), 0.)], np.c_[r.normal(0, .03, (len(t), 2)), r.uniform(0, 6.283, len(t))], s, r.integers(0, 4, len(t)))
