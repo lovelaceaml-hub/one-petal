@@ -1,0 +1,40 @@
+name: Check
+
+# On every push: nothing private or too large in the repository, nothing missing that the scenes need, and the render kit works.
+# A push has already published everything when this runs. So run tools/public_check.py at home before each push.
+on:
+  push:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # every commit, because every commit is public
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Nothing private, nothing too large
+        run: python tools/public_check.py
+      - name: Python and shell programs parse
+        run: |
+          python -m compileall -q film tools
+          git ls-files -z '*.sh' | xargs -0 -n1 bash -n
+      - run: bash tools/setup_cloud.sh join
+      - name: The small data is in Git, and every download has an address and a checksum
+        # world comes back into this line when its new pyramid scene is finished: until then the old one names a file that must not be published
+        run: python tools/data.py check bloom vegas
+      - name: The plan covers every frame of the film
+        run: python tools/plan.py --prove
+      - name: The render kit gets past slow machines, bad frames, damaged files, a sudden stop, a used up hour, planted private data and voices
+        run: python tools/test_kit.py

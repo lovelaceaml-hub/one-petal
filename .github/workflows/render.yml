@@ -1,0 +1,210 @@
+name: Render
+
+# Started by hand only. Renders frames of the film on GitHub's free machines, a few at a time, and joins them into a clip.
+# Every input goes through the environment and is checked by tools/plan.py. No secrets are used.
+# Everyone can read the plan and the logs of a run. Pictures and clips go only into draft releases, which people who can write to the repository see.
+# The clips have the music alone. The voices never come here: tools/add_sound.py puts them under the finished film at home.
+on:
+  workflow_dispatch:
+    inputs:
+      section:
+        description: "Part of the film"
+        type: choice
+        options: [all, micro, bloom, petal, world, vegas, cosmos, ending]
+        default: micro
+      range:
+        description: "First and last film frame, for example 530-671. Empty means the whole part"
+        type: string
+        default: ""
+      step:
+        description: "Every how many frames: 48 for a quick test, 1 for the film"
+        type: string
+        default: "48"
+      size:
+        description: "Picture size"
+        type: choice
+        options: ["960x540", "1920x1080", "3840x2160"]
+        default: "960x540"
+      quality:
+        description: "Quality"
+        type: choice
+        options: [draft, final]
+        default: draft
+      keep:
+        description: "Finished frames to keep: same = made by this very code, any = older code too"
+        type: choice
+        options: [same, any]
+        default: same
+      full_size_film:
+        description: "Also join the film at the size above (only for the finished film)"
+        type: boolean
+        default: false
+      support_agreed:
+        description: "GitHub Support has agreed to this load (our own rule above 6 machine hours, see tools/README.md)"
+        type: boolean
+        default: false
+
+permissions: {}
+
+# one render at a time, so it never uses more than 14 machines
+concurrency:
+  group: render
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  plan:
+    # in a private repository every machine minute counts against a paid plan, so there nothing starts at all
+    if: ${{ !github.event.repository.private }}
+    name: plan (starts only in a public repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90 # a minute of work, but it waits when GitHub has had enough requests for the hour
+    permissions:
+      contents: write # draft releases are only visible with write access
+    outputs:
+      render: ${{ steps.plan.outputs.render }}
+      prepare: ${{ steps.plan.outputs.prepare }}
+      machines: ${{ steps.plan.outputs.machines }}
+      section: ${{ steps.plan.outputs.section }}
+      range: ${{ steps.plan.outputs.range }}
+      step: ${{ steps.plan.outputs.step }}
+      size: ${{ steps.plan.outputs.size }}
+      quality: ${{ steps.plan.outputs.quality }}
+      keep: ${{ steps.plan.outputs.keep }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: bash tools/setup_cloud.sh plan
+      - name: Plan the jobs
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SECTION: ${{ inputs.section }}
+          RANGE: ${{ inputs.range }}
+          STEP: ${{ inputs.step }}
+          SIZE: ${{ inputs.size }}
+          QUALITY: ${{ inputs.quality }}
+          KEEP: ${{ inputs.keep }}
+          SUPPORT_AGREED: ${{ inputs.support_agreed }}
+        run: python tools/plan.py --github
+
+  prepare:
+    needs: plan
+    if: needs.plan.outputs.prepare != '[]'
+    name: prepare ${{ matrix.data }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    permissions:
+      contents: write # stores the prepared scene data in the release "scene-data"
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(needs.plan.outputs.machines) }}
+      matrix:
+        data: ${{ fromJSON(needs.plan.outputs.prepare) }}
+    env:
+      DATA: ${{ matrix.data }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: bash tools/setup_cloud.sh "${DATA%%-*}"
+      - name: Load what the church pictures build on, if it is stored already
+        if: contains(matrix.data, 'plates')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/data.py get --stored vegas || echo "The next step makes it."
+      - name: Load the sources, check them and make the data # without the token
+        run: python tools/data.py make "$DATA"
+      - name: Store the data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/data.py store "$DATA"
+
+  render:
+    needs: [plan, prepare]
+    # runs also when one part of the data failed: jobs that need that part stop at once, the others go on
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.render != '[]' }}
+    name: ${{ matrix.job.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    permissions:
+      contents: write # stores finished frames in the draft release
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(needs.plan.outputs.machines) }}
+      matrix:
+        job: ${{ fromJSON(needs.plan.outputs.render) }}
+    env:
+      NAME: ${{ matrix.job.name }}
+      SECTION: ${{ matrix.job.section }}
+      RUNS: ${{ matrix.job.runs }}
+      KEY: ${{ matrix.job.key }}
+      PIECE: ${{ matrix.job.piece }}
+      LIMIT: ${{ matrix.job.limit }}
+      PACKS: ${{ matrix.job.packs }}
+      SIZE: ${{ needs.plan.outputs.size }}
+      QUALITY: ${{ needs.plan.outputs.quality }}
+    steps:
+      - run: echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV" # the job stops itself in time and stores what is done
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: bash tools/setup_cloud.sh "$SECTION"
+      - name: Put the scene data in place and check it
+        if: matrix.job.packs != ''
+        timeout-minutes: 100
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          read -ra packs <<< "$PACKS"
+          python tools/data.py get --stored "${packs[@]}"
+      - name: Render, check and store the frames
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/job.py render
+
+  join:
+    needs: [plan, prepare, render]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    permissions:
+      contents: write # reads the frames and stores the clip, both in draft releases
+    env:
+      SECTION: ${{ needs.plan.outputs.section }}
+      RANGE: ${{ needs.plan.outputs.range }}
+      STEP: ${{ needs.plan.outputs.step }}
+      SIZE: ${{ needs.plan.outputs.size }}
+      QUALITY: ${{ needs.plan.outputs.quality }}
+      KEEP: ${{ needs.plan.outputs.keep }}
+      CLIP_SIZES: ${{ inputs.full_size_film && format('1920x1080 {0}', needs.plan.outputs.size) || '1920x1080' }}
+    steps:
+      - run: echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: bash tools/setup_cloud.sh join
+      - name: Is every frame stored?
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/check_frames.py
+      - name: Join the clip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/job.py join
