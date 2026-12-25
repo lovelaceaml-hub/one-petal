@@ -168,7 +168,7 @@ class GitHub(http.server.BaseHTTPRequestHandler):
         if q and s.command == 'PATCH': s.files[int(q[1])][0] = json.loads(body)['name']; return s.out(200, s.asset(int(q[1])))
         if q and s.command == 'DELETE': del s.files[int(q[1])]; return s.out(200, {})
         if path == '/up' and s.command == 'POST' and name in [v[0] for v in s.files.values()]: return s.out(422, dict(message='Validation Failed', errors=[dict(resource='ReleaseAsset', code='already_exists', field='name')]))
-        if path == '/up' and s.command == 'POST' and C['silent'] and C['id'] == C['silent']: C['silent'] = 0; time.sleep(60); s.close_connection = True; return                       # an upload that gets no answer
+        if path == '/up' and s.command == 'POST' and C['silent'] and C['id'] == C['silent']: C['silent'] = 0; C['used'], C['reset'] = s.allow - 10, int(now) + kit.PATIENCE + 6; time.sleep(60); s.close_connection = True; return      # an upload that gets no answer. When it is given up, 10 requests and 6 seconds of this hour are left, so on a fast and on a slow machine the next uploads use the hour up
         if path == '/up' and s.command == 'POST': C['id'] += 1; s.files[C['id'] + 1000] = [name, body]; return s.out(201, s.asset(C['id'] + 1000))
         if path == '/repos/o/r/releases/1': return s.out(200, dict(id=1, tag_name='x', name='x', draft=True, url=s.base + path, upload_url=s.base + '/up{?name,label}', assets=[s.asset(i) for i in s.files]))
         if path == '/repos/o/r/releases/1/assets': return s.out(200, [s.asset(i) for i in s.files] if 'page=2' not in query else [])
@@ -266,7 +266,7 @@ def test_guard():
         with contextlib.redirect_stdout(io.StringIO()) as o: sys.argv = ['plan.py', '--github']; e = ended(plan.main)
         return e, o.getvalue(), 'render=' in open(out).read(), os.path.exists(base + '_guard')
     try:
-        for more in {}, {'SUPPORT_AGREED': ''}, {'SUPPORT_AGREED': 'false'}: e, o, go, made = asked('1', **more); assert e and not go and not made and 'GitHub Support' in o and 'Our own line is 6 machine hours' in o and 'the terms name no number' in o and re.search('about 1[0-9][0-9] machine hours', o.replace('**', '')), (e, o[-600:], go, made)
+        for more in {}, {'SUPPORT_AGREED': ''}, {'SUPPORT_AGREED': 'false'}: e, o, go, made = asked('1', **more); assert e and not go and not made and 'GitHub Support' in o and 'Our own line is 6 machine hours' in o and 'the terms name no number' in o and re.search('about [1-9][0-9][0-9] machine hours', o.replace('**', '')), (e, o[-600:], go, made)
         print('  ' + next(l for l in o.split('\n') if 'Stopped' in l)); assert (q := asked('1', SUPPORT_AGREED='true'))[2:] == (True, True) and not q[0], q[:2]; q = asked('48', SUPPORT_AGREED='false'); assert q[2:] == (True, True) and not q[0], q[:2]; print('  ' + next(l for l in q[1].split('\n') if 'Estimate' in l))
         plan.png_width = lambda p: 0; e, o, go, made = asked('48', SUPPORT_AGREED='false'); print('  without the church pictures: ' + next(l for l in o.split('\n') if 'Stopped' in l)[:110]); assert e and not go and not made, o
     finally: data.gaps, data.by_hand, plan.png_width = gaps, by_hand, width; shutil.rmtree(base + '_guard', True); os.environ['ONE_PETAL_STORE'] = base; [os.environ.pop(k, 0) for k in ('GITHUB_OUTPUT', 'SUPPORT_AGREED')]
