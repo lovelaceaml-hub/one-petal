@@ -70,13 +70,13 @@ def legs(I):
                     I.flat(C-side*2.1, C+side*2.1, up, .18, .02, .05)
 def tapered(I):
     """Above 191 m the four legs are one mast"""
-    z = np.linspace(191, 272, 15)
+    z = np.linspace(191, 276, 21)
     for z0, z1 in zip(z[:-1], z[1:]):
         w0, w1 = float(W(z0)), float(W(z1)); q = np.array([(-1,-1),(1,-1),(1,1),(-1,1)], float); A = np.c_[q*w0, np.full(4, z0)]; B = np.c_[q*w1, np.full(4, z1)]
         for i in range(4):
-            j = (i+1) % 4; n = np.array([q[i, 0]+q[j, 0], q[i, 1]+q[j, 1], 0.])/2; I.rafter(A[i], B[i], [1., 0, 0], .46); m0, m1 = (A[i]+A[j])/2, (B[i]+B[j])/2
-            for a0, a1, b0, b1 in ((A[i], m0, B[i], m1), (m0, A[j], m1, B[j])): I.girder([a0, a1], [b1, b0], n, .36, .22, .7, .07, .05, False)
-            I.girder(B[i], B[j], n, .40, .24, .7, .07, .05); I.girder(m0, m1, n, .30, .22, .7, .07, .05, False)
+            j = (i+1) % 4; n = np.array([q[i, 0]+q[j, 0], q[i, 1]+q[j, 1], 0.])/2; I.rafter(A[i], B[i], [1., 0, 0], .60); m0, m1 = (A[i]+A[j])/2, (B[i]+B[j])/2
+            for a0, a1, b0, b1 in ((A[i], m0, B[i], m1), (m0, A[j], m1, B[j])): I.girder([a0, a1], [b1, b0], n, .44, .30, .55, .09, .07)
+            I.girder(B[i], B[j], n, .50, .30, .55, .09, .07); I.rafter(m0, m1, n, .30)
 def sides(): return [(np.array([np.cos(a), np.sin(a), 0]), np.array([np.sin(a), -np.cos(a), 0])) for a in np.arange(4)*np.pi/2]      # along the side, outward
 ZC, RI, RO = 3.4, 37.0, 40.55                                                    # centre height and radii of the decorative arches
 def arches(I, M):
@@ -146,7 +146,11 @@ def floors(I, M):
                 n = 18 if half > 30 else 12; s = np.linspace(-1, 1, n+1)[:, None]*(half-.35); I.flat(s*u+(half-.35)*o+[0, 0, zf], s*u+(half-.35)*o+[0, 0, roofz-.4], o, .16, .16, 9.); M.quads([[f(-half, half, roofz-.38), f(half, half, roofz-.38), f(half, half, roofz), f(-half, half, roofz)], [f(-half, half, roofz), f(half, half, roofz), f(rin, rin, roofz+.25), f(-rin, rin, roofz+.25)], [f(-half, half, roofz-.38), f(half, half, roofz-.38), f(rin, rin, roofz-.38), f(-rin, rin, roofz-.38)]], dk)
                 g = half*.42; M.quads([[f(-g, rin-1, zf), f(g, rin-1, zf), f(g, rin-1, roofz-.4), f(-g, rin-1, roofz-.4)]], .035); y = np.linspace(-g, g, int(g/1.1))[:, None]; I.flat(y*u+(rin-.95)*o+[0, 0, zf], y*u+(rin-.95)*o+[0, 0, roofz-.4], o, .10, .06, 9.)
 def top(I, M):
-    c = paint(290.)
+    c = paint(290.); wa, wb = float(W(268.)), 8.35                       # the shaft flares into the summit platform on brackets
+    for u, o in sides():
+        prof = [(wa+.1, 268.), (wa+.5, 271.), (wa+1.6, 273.3), (wb, 274.9)]
+        for (ra, za), (rb, zz) in zip(prof[:-1], prof[1:]):
+            M.quads([[-ra*u+ra*o+[0, 0, za], ra*u+ra*o+[0, 0, za], rb*u+rb*o+[0, 0, zz], -rb*u+rb*o+[0, 0, zz]]], c*.85); v = np.linspace(-1, 1, 7)[:, None]; I.flat(v*ra*u+(ra+.1)*o+[0, 0, za], v*rb*u+(rb+.1)*o+[0, 0, zz], o, .22, .2, 9.)
     for z0, z1, w0, w1 in ((276.1, 279.6, 7.2, 7.2), (279.6, 283.2, 5.6, 5.2), (283.2, 290., 3.4, 3.0), (290., 296., 2.2, 1.7)):
         q = np.array([(-1,-1),(1,-1),(1,1),(-1,1)], float); A, B = np.c_[q*w0, np.full(4, z0)], np.c_[q*w1, np.full(4, z1)]
         for i in range(4): j = (i+1) % 4; I.rafter(A[i], B[i], [1., 0, 0], .22); n = np.r_[(q[i]+q[j])/2, 0]; I.girder([A[i], B[i]], [A[j], B[j]], n, .3, .2, .7, .06, .045, False); I.flat([A[i], A[j]], [B[j], B[i]], n, .12)

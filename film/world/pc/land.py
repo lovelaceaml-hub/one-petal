@@ -10,6 +10,7 @@ def ground(S, D):
     G = grids(D); cls = D['cls']; lut = np.array([[255,0,0,0],[205,50,0,0],[0,0,255,0],[0,0,0,255],[0,60,195,0],[0,255,0,0],[0,0,90,165]], np.uint8); tn = np.array([[176,177,180],[232,226,214],[180,180,180],[180,180,180],[150,155,150],[180,180,180],[196,150,160]], np.float32)
     from scipy.ndimage import median_filter
     G = median_filter(G, 3); gy, gx = np.gradient(G); steep = np.repeat(np.repeat(ss(np.hypot(gx, gy), .55, 1.3), 2, 0), 2, 1).astype(np.float32)
+    ys_ = slice(370+1800, 585+1800); xs_ = slice(1800-62, 1800+62); med = np.median(G[ys_, xs_], 1); G[ys_, xs_] = np.where(np.abs(G[ys_, xs_]-med[:, None]) < 7, med[:, None], G[ys_, xs_])      # the terraces of the Trocadero run straight across
     def layer(name, x0, x1, y0, y1, st, gst, inner=None):
         i0, i1, j0, j1 = [int((v+1800)*2) for v in (x0, x1, y0, y1)]; c = cls[j0:j1:st, i0:i1:st]; X, Y = np.meshgrid(x0+(np.arange(c.shape[1])+.5)*st/2, y0+(np.arange(c.shape[0])+.5)*st/2); n = fbm(X/37, Y/37, 4, 3)*.16+fbm(X/6.5, Y/6.5, 3, 9)*.10; g = c == 3; W_ = lut[c]; T = tn[c]*(1-.42*steep[j0:j1:st, i0:i1:st])[..., None]*(1+n[..., None]*np.where(g, .9, .55)[..., None]); wear = np.clip(fbm(X/9, Y/9, 4, 21)*2.2-.45, 0, .7)*g; W_ = W_.astype(np.float32); W_[..., 3] -= 255*wear; W_[..., 2] += 255*wear
         for k in range(4): W_[..., k] = gaussian_filter(W_[..., k], .7)

@@ -21,8 +21,8 @@ def sky(n):
     z = np.load(c); _S[n] = {k: z[k] for k in z}; return _S[n]
 amb = K(28,.36, 30.5,.36, 30.75,.34, 31.1,.27, 31.6,.24, 32.6,.20, 33.0,.13, 33.4,.075, 34.3,.07)                                    # mean sky light
 sun_e = K(28,7.6, 28.6,7.4, 30.3,6.8, 30.62,3.6, 30.9,2.7, 31.0,1.2, 31.02,0, 34.3,0); sun_c = P.KC(28,(255,214,168), 28.6,(255,200,146), 30.3,(255,192,134), 30.8,(255,150,84), 31,(255,120,60))
-expo = K(28,1.30, 30.5,1.40, 30.8,1.45, 31.2,1.65, 31.7,2.45, 32.6,2.75, 33.1,2.8, 33.45,2.6, 34.3,2.6); contr = K(28,1.20, 29.4,1.18, 29.9,1.02, 30.3,1.05, 30.6,1.18, 31.5,1.26, 34.3,1.2)
-shut = K(28,110, 28.45,60, 28.7,11, 29.2,14, 30.3,15, 30.5,45, 30.66,40, 30.75,8, 31.2,9, 31.5,16, 31.9,18, 34.3,18)
+expo = K(28,1.30, 30.5,1.40, 30.8,1.45, 31.2,1.65, 31.7,2.45, 32.6,2.75, 33.1,2.8, 33.45,2.6, 34.3,2.6); contr = K(28,1.20, 29.4,1.18, 29.9,1.02, 30.3,1.05, 30.6,1.22, 31.5,1.36, 32.7,1.36, 33.4,1.2, 34.3,1.2)
+shut = K(28,110, 28.45,60, 28.7,11, 29.2,11, 29.8,6.5, 30.2,6.5, 30.5,45, 30.66,40, 30.75,8, 31.2,9, 31.5,16, 31.9,18, 34.3,18)
 dust = K(28,.7, 28.6,.80, 30.4,.80, 30.7,.75, 31.2,.5, 31.6,.75, 33,.8, 34.3,.8); blue = K(28,.8, 30.4,.8, 31.2,.9, 31.6,1.5, 34.3,1.5)       # one scene unit in the canyon stands for 3.6 m of real air
 RAY = np.array([5.8, 13.5, 33.1])*1e-6
 def sun_vec(t, M): return P.sundir(t)@M.T
@@ -57,7 +57,7 @@ def tone(x, look=(1.20, 1.16)):
     x = np.asarray(x, np.float32); A = np.array([[.842479062253094,.0423282422610123,.0423756549057051],[.0784335999999992,.878468636469772,.0784336],[.0792237451477643,.0791661274605434,.879142973793104]], np.float32); v = np.maximum(x@A, 1e-10); v = np.clip((np.log2(v)+12.47393)/(4.026069+12.47393), 0, 1); v2 = v*v; v4 = v2*v2; v = 15.5*v4*v2-40.14*v4*v+31.96*v4-6.868*v2*v+.4298*v2+.1191*v-.00232; l = v@np.array([.2126,.7152,.0722], np.float32); v = np.maximum(v, 0)**look[0]; v = l[..., None]+look[1]*(v-l[..., None])
     B = np.array([[1.19687900512017,-.0528968517574562,-.0529716355144438],[-.0980208811401368,1.15190312990417,-.0980434501171241],[-.0990297440797205,-.0989611768448433,1.15107367264116]], np.float32); v = np.clip(v@B, 0, 1)**2.2; return np.where(v <= .0031308, v*12.92, 1.055*np.maximum(v, 1e-9)**(1/2.4)-.055)
 def finish(I, t, W, H, x0=0, y0=0):
-    h, w, _ = I.shape; y, x = np.mgrid[y0:y0+h, x0:x0+w]; r2 = ((x+.5)/W*2-1)**2+(((y+.5)/H*2-1)*H/W)**2; o = tone(I*float(expo(t))*(1-.075*r2)[..., None], (float(contr(t)), 1.16)); return np.clip(o*255+np.random.default_rng(int(round(t*24))).random(o.shape, np.float32), 0, 255).astype(np.uint8)
+    h, w, _ = I.shape; y, x = np.mgrid[y0:y0+h, x0:x0+w]; r2 = ((x+.5)/W*2-1)**2+(((y+.5)/H*2-1)*H/W)**2; m = np.minimum(I, 1.5).mean((0, 1)) if h == H else np.float32(.25); o = tone((I+.012*m)*float(expo(t))*(1-.075*r2)[..., None], (float(contr(t)), 1.16)); return np.clip(o*255+np.random.default_rng(int(round(t*24))).random(o.shape, np.float32), 0, 255).astype(np.uint8)
 def trace(scene, files, threads=4, quiet=False):
     r = subprocess.run([BIN, scene]+files, env=dict(os.environ, WG_THREADS=str(threads)), capture_output=True, text=True); quiet or print(r.stdout+r.stderr, flush=True); r.check_returncode()
 
@@ -67,12 +67,15 @@ def untone(rgb, t):
     from scipy.optimize import least_squares
     c = np.asarray(rgb, float)/255; r = least_squares(lambda q: tone(np.exp(q)[None].astype(np.float64), (float(contr(t)), 1.16))[0]-c, np.log([.8, .8, .8]), diff_step=.01); return np.exp(r.x)/float(expo(t))
 FOG = K(28,.03, 28.042,.012, 28.084,.006, 28.125,.003, 28.167,.0014, 28.24,0, 30.50,0, 30.542,.0021, 30.584,.0066, 30.62,.022, 30.63,.022, 30.667,.0053, 30.709,.0019, 30.75,0, 30.876,0, 30.917,.0016, 30.959,.0053, 31.0,.022, 31.042,.0053, 31.084,.0016, 31.125,0, 34.3,0)      # density per metre: it closes and opens over four frames on each side
+def low_sun():
+    """Sun for the light inside the clouds: a few degrees up, as the eye expects; on the small stand-in globe it would come from below"""
+    v = sun_vec(30.8, P.A_CANYON); v = np.array([v[0], v[1], 0.])/np.hypot(v[0], v[1]); return np.array([v[0], v[1], .045])
 def extras(t, d):
     """The cloud at both seams and the cloud banks over the sea, as extra lines for the tracer"""
     import clouds; o = []; c = CACHE+'/clouds'; os.makedirs(c, exist_ok=True); g = float(FOG(t))
     if CUT <= t < 31.6:
         nm = 'field' if t < CUT2 else 'low'; f = c+'/%s.txt' % nm
-        if not os.path.exists(f): l = (clouds.build_sea if nm == 'field' else clouds.build)(c, sun_vec(30.8, P.A_CANYON)); open(f, 'w').write(l)
+        if not os.path.exists(f): l = (clouds.build_sea if nm == 'field' else clouds.build)(c, low_sun()); open(f, 'w').write(l)
         l = open(f).read(); q = l.split(); q[1] = c+'/%s_d.npy' % nm; q[2] = c+'/%s_o.npy' % nm; s = float(K(30.6,9.0, 30.9,7.0, 31.1,2.6, 31.3,.9, 31.6,.5)(t)); a = float(amb(t)); col = P.KC(30.6,(255,190,128), 30.9,(255,150,92), 31.1,(255,120,92), 31.6,(240,110,110))(t); o.append(' '.join(q)+' %g %g %g %g %g %g 0' % (*(col*s), a*.80, a*.90, a*1.12))
     if g > 1e-5: w = untone(WHITE, t) if t < 29 else np.array([1.0, .80, .62])*float(K(30.5,1.15, 30.76,1.0, 30.9,.95, 31.0,.85, 31.1,.8)(t)); o.append('fog %.6g %.6g %.6g %.6g 1e6 2e6 0 0' % (g, *w))
     return '\n'.join(o)

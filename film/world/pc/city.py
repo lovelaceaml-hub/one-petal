@@ -49,6 +49,11 @@ def build(S, part=0, of=1):
             sk, sc = ('sl', slate*np.exp(rng.normal(0, .12))) if r[5] < .62 else ('zi', zc*.92); flat(p.difference(A), zw+.02, 'zi', zc*.9); zone(A, B1, zw+.02, z1, sk, sc)
             if B2.is_empty: flat(B1, z1, 'zi', zc)
             else: zone(B1, B2, z1, max(zw+hh, z1+.5), 'zi', zc); flat(B2, max(zw+hh, z1+.5), 'zi', zc*1.04)
+            if lod == 0 and not B2.is_empty:                             # roof lights, vents, lift housings
+                x0, y0, x1, y1 = B2.bounds; ang = np.arctan2(*(ring[0][1]-ring[0][0])[::-1]); zt_ = max(zw+hh, z1+.5)
+                for _ in range(int(min(B2.area/22, 26))):
+                    x, y = rng.uniform(x0, x1), rng.uniform(y0, y1)
+                    if B2.contains(shapely.Point(x, y).buffer(.9)): q_ = rng.random(); box(ot, x, y, zt_-.1, *((.55, .4, .28) if q_ < .5 else (.16, .16, rng.uniform(.6, 1.3)) if q_ < .8 else (rng.uniform(.7, 1.3), rng.uniform(.6, 1.1), rng.uniform(.8, 1.9))), ang, lin((58, 64, 72)) if q_ < .5 else lin((168, 160, 148))*rng.uniform(.6, 1.1))
         elif not mon and hh > 1.6 and p.area < 1500 and r[3] < .8:
             B = p.buffer(-min(4.5, np.sqrt(p.area)*.26), join_style='mitre'); kk = ('zi', zc) if r[3] < .5 else ('sl', slate) if r[3] < .68 else ('ot', tile*.8)
             if B.is_empty: flat(p, zw+.3, 'zi', zc)
@@ -81,7 +86,7 @@ def build(S, part=0, of=1):
             elif side == 1: P4 = [p(u0, v0, dep0), p(u0, v0, dep1), p(u0, v1, dep1), p(u0, v1, dep0)]                              # upright reveal
             else: P4 = [p(u0, v0, dep0), p(u1, v0, dep0), p(u1, v0, dep1), p(u0, v0, dep1)]                                         # sill or head
             z = np.zeros(len(w)); a_, b_ = (u0-uc, u1-uc) if gq else (u0, u1); y0, y1 = (v0-v0, v1-v0) if gq else (v0, v1); ww = (v1-v0) if gq else z+(side > 0); a_, b_, y0, y1, ww = [np.broadcast_to(q, len(w)) for q in (a_, b_, y0, y1, ww)]; M.quads(np.stack(P4, 1), cw if cc is None else cc, np.stack([np.stack([a_, y0, ww], -1), np.stack([b_, y0, ww], -1), np.stack([b_, y1, ww], -1), np.stack([a_, y1, ww], -1)], 1), idw if ids is None else ids)
-        rec = .30; quad(st, ua, va, uc-hw, vb); quad(st, uc+hw, va, ub, vb); quad(st, uc-hw, va, uc+hw, sill); quad(st, uc-hw, head, uc+hw, vb); quad(st, uc-hw, sill, 0, head, 0., rec, cw*.95, side=1); quad(st, uc+hw, sill, 0, head, 0., rec, cw*.95, side=1); quad(st, uc-hw, sill, uc+hw, 0, 0., rec, cw*1.05, side=2); quad(st, uc-hw, head, uc+hw, 0, 0., rec, cw*.9, side=2); quad(gl, uc-hw, sill, uc+hw, head, rec, rec, lin((200, 200, 200)), True, ids=idg)
+        rec = .30; quad(st, ua, va, uc-hw, vb); quad(st, uc+hw, va, ub, vb); quad(st, uc-hw, va, uc+hw, sill); quad(st, uc-hw, head, uc+hw, vb); quad(st, uc-hw, sill, 0, head, 0., rec, cw*.95, side=1); quad(st, uc+hw, sill, 0, head, 0., rec, cw*.95, side=1); quad(st, uc-hw, sill, uc+hw, 0, 0., rec, cw*1.05, side=2); quad(st, uc-hw, head, uc+hw, 0, 0., rec, cw*.9, side=2); quad(gl, uc-hw, sill, uc+hw, head, rec, rec, np.where(mw[:, None], .02, lin((200, 200, 200))), True, ids=idg)
         near_ = dist(A[w][:, 0], A[w][:, 1]) < 760; bal = near_ & (fl[w] >= 4) & ((fi == 1) | (fi == fl[w]-1))                     # running balconies on two floors
         w0 = w; keep = {n: v for n, v in dict(ua=ua, ub=ub, va=va, uc=uc, hw=hw, sill=sill).items()}
         def strip(m, u0, u1, v0, v1, dep, cc, M):
