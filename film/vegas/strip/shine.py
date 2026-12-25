@@ -89,39 +89,45 @@ def _vis(x, y, z, cx, cy, cz, hg, x0, y1, m, s0):
         s += st; st = min(st*1.012, 6.)
     return v
 @nb.njit(cache=True, fastmath=True, parallel=True)
+def _aim(L, L2, CA, W, H, hg, x0, y1, m, K, fog, s0, px, py, v, fl):
+    """Where each source stands in the picture while the shutter is open, how bright it is, and whether something hides it."""
+    nc = CA.shape[0]
+    for q in nb.prange(L.shape[0]):
+        fl[q] = 0.
+        if L[q, 6] <= 0: continue
+        ok = True; dm = 0.
+        for e in range(nc):
+            C = CA[e]; f = e/(nc-1); x = L[q, 0]*(1-f)+L2[q, 0]*f; y = L[q, 1]*(1-f)+L2[q, 1]*f; z = L[q, 2]*(1-f)+L2[q, 2]*f; a, b, c = x-C[0, 0], y-C[0, 1], z-C[0, 2]; Z = a*C[3, 0]+b*C[3, 1]+c*C[3, 2]
+            if Z < 25.: ok = False; break
+            px[q, e] = W*.5+(a*C[1, 0]+b*C[1, 1]+c*C[1, 2])/Z*C[4, 0]; py[q, e] = H*(.5+C[4, 2])-(a*C[2, 0]+b*C[2, 1]+c*C[2, 2])/Z*C[4, 1]; dm += math.sqrt(a*a+b*b+c*c)/nc
+        if not ok or px[q].max() < -6 or px[q].min() > W+6 or py[q].max() < -6 or py[q].min() > H+6 or dm > 26000.: continue
+        b_ = K*L[q, 6]*(CA[0, 4, 0]/dm)**2*math.exp(-dm/fog)
+        if b_ < .002: continue
+        if L[q, 0] < x0+30 or L[q, 0] > x0+hg.shape[1]*m-30 or L[q, 1] > y1-30 or L[q, 1] < y1-hg.shape[0]*m+30:
+            # out there no roofs and trees are modelled one by one, yet they hide many lamps from a low eye. The valley floor rises by about two in a hundred toward the ranges, which shows more of it: each lamp has its own angle from which it can be seen
+            u = abs(math.sin(L[q, 0]*12.9898+L[q, 1]*78.233)*43758.5453) % 1.; ta = (CA[0, 0, 2]-L[q, 2])/dm+.022; b_ *= min(max((ta/(.05*u+.001)-1.)*3.+.5, 0.), 1.)
+            if b_ < .002: continue
+        fl[q] = b_
+        for e in range(nc-1):
+            C0, C1 = CA[e], CA[e+1]; f = (e+.5)/(nc-1); x = L[q, 0]*(1-f)+L2[q, 0]*f; y = L[q, 1]*(1-f)+L2[q, 1]*f; z = L[q, 2]*(1-f)+L2[q, 2]*f
+            v[q, e] = _vis(x, y, z, .5*(C0[0, 0]+C1[0, 0]), .5*(C0[0, 1]+C1[0, 1]), .5*(C0[0, 2]+C1[0, 2]), hg, x0, y1, m, s0)
+@nb.njit(cache=True, fastmath=True, parallel=True)
+def _draw(out, col, px, py, v, fl, sig, bands):
+    """Every band of rows is drawn by one thread, so one picture is enough for all and the result does not depend on their number."""
+    H, W = out.shape[:2]; n, nc = px.shape; r = int(sig*3+1)
+    for t in nb.prange(bands):
+        j0, j1 = H*t//bands, H*(t+1)//bands
+        for q in range(n):
+            if py[q].max() < j0-r-1 or py[q].min() > j1+r+1: continue
+            for e in range(nc-1):
+                if v[q, e] <= 0: continue
+                dx, dy = px[q, e+1]-px[q, e], py[q, e+1]-py[q, e]; ln = math.sqrt(dx*dx+dy*dy); k = min(int(ln/(sig*.9))+1, 300); nrm = v[q, e]*fl[q]/((nc-1)*k)/(2*math.pi*sig*sig)
+                for i in range(k):
+                    g = (i+.5)/k; X = px[q, e]+dx*g-.5; Y = py[q, e]+dy*g-.5; ix, iy = int(math.floor(X+.5)), int(math.floor(Y+.5))
+                    if ix < -r or ix >= W+r: continue
+                    for jy in range(max(j0, iy-r), min(j1, iy+r+1)):
+                        gy = math.exp(-(jy-Y)**2/(2*sig*sig))*nrm
+                        for jx in range(max(0, ix-r), min(W, ix+r+1)): w = gy*math.exp(-(jx-X)**2/(2*sig*sig)); out[jy, jx, 0] += w*col[q, 0]; out[jy, jx, 1] += w*col[q, 1]; out[jy, jx, 2] += w*col[q, 2]
 def splat(L, L2, CA, W, H, hg, x0, y1, m, K, sig, fog, nt, s0):
     """L, L2: sources at shutter open and close. CA: cameras through the open shutter. Light arrives by the inverse square law and is spread by the lens over sig pixels; what moves draws its true path."""
-    buf = np.zeros((nt, H, W, 3), np.float32); n = L.shape[0]; nc = CA.shape[0]
-    for th in nb.prange(nt):
-        out = buf[th]; px = np.zeros(nc); py = np.zeros(nc)
-        for q in range(th, n, nt):
-            if L[q, 6] <= 0: continue
-            ok = True; dm = 0.
-            for e in range(nc):
-                C = CA[e]; f = e/(nc-1); x = L[q, 0]*(1-f)+L2[q, 0]*f; y = L[q, 1]*(1-f)+L2[q, 1]*f; z = L[q, 2]*(1-f)+L2[q, 2]*f; a, b, c = x-C[0, 0], y-C[0, 1], z-C[0, 2]; Z = a*C[3, 0]+b*C[3, 1]+c*C[3, 2]
-                if Z < 25.: ok = False; break
-                px[e] = W*.5+(a*C[1, 0]+b*C[1, 1]+c*C[1, 2])/Z*C[4, 0]; py[e] = H*(.5+C[4, 2])-(a*C[2, 0]+b*C[2, 1]+c*C[2, 2])/Z*C[4, 1]; dm += math.sqrt(a*a+b*b+c*c)/nc
-            if not ok: continue
-            if px.max() < -6 or px.min() > W+6 or py.max() < -6 or py.min() > H+6: continue
-            if dm > 26000.: continue
-            fl = K*L[q, 6]*(CA[0, 4, 0]/dm)**2*math.exp(-dm/fog)
-            if fl < .002: continue
-            if L[q, 0] < x0+30 or L[q, 0] > x0+hg.shape[1]*m-30 or L[q, 1] > y1-30 or L[q, 1] < y1-hg.shape[0]*m+30:
-                # out there no roofs and trees are modelled one by one, yet they hide many lamps from a low eye. The valley floor rises by about two in a hundred toward the ranges, which shows more of it: each lamp has its own angle from which it can be seen
-                u = abs(math.sin(L[q, 0]*12.9898+L[q, 1]*78.233)*43758.5453) % 1.; ta = (CA[0, 0, 2]-L[q, 2])/dm+.022; fl *= min(max((ta/(.05*u+.001)-1.)*3.+.5, 0.), 1.)
-                if fl < .002: continue
-            for e in range(nc-1):
-                C0, C1 = CA[e], CA[e+1]; f = (e+.5)/(nc-1); x = L[q, 0]*(1-f)+L2[q, 0]*f; y = L[q, 1]*(1-f)+L2[q, 1]*f; z = L[q, 2]*(1-f)+L2[q, 2]*f
-                v = _vis(x, y, z, .5*(C0[0, 0]+C1[0, 0]), .5*(C0[0, 1]+C1[0, 1]), .5*(C0[0, 2]+C1[0, 2]), hg, x0, y1, m, s0)
-                if v <= 0: continue
-                dx, dy = px[e+1]-px[e], py[e+1]-py[e]; ln = math.sqrt(dx*dx+dy*dy); k = min(int(ln/(sig*.9))+1, 300); nrm = v*fl/((nc-1)*k)/(2*math.pi*sig*sig); r = int(sig*3+1)
-                for i in range(k):
-                    g = (i+.5)/k; X = px[e]+dx*g-.5; Y = py[e]+dy*g-.5; ix, iy = int(math.floor(X+.5)), int(math.floor(Y+.5))
-                    if ix < -r or iy < -r or ix >= W+r or iy >= H+r: continue
-                    for jy in range(max(0, iy-r), min(H, iy+r+1)):
-                        gy = math.exp(-(jy-Y)**2/(2*sig*sig))*nrm
-                        for jx in range(max(0, ix-r), min(W, ix+r+1)): w = gy*math.exp(-(jx-X)**2/(2*sig*sig)); out[jy, jx, 0] += w*L[q, 3]; out[jy, jx, 1] += w*L[q, 4]; out[jy, jx, 2] += w*L[q, 5]
-    res = np.zeros((H, W, 3), np.float32)
-    for i in nb.prange(H):
-        for t in range(nt): res[i] += buf[t, i]
-    return res
+    n, nc = len(L), len(CA); px, py, v, fl = np.zeros((n, nc), 'f4'), np.zeros((n, nc), 'f4'), np.zeros((n, nc-1), 'f4'), np.zeros(n, 'f4'); _aim(L, L2, CA, W, H, hg, x0, y1, m, K, fog, s0, px, py, v, fl); k = fl > 0; out = np.zeros((H, W, 3), 'f4'); _draw(out, L[k, 3:6].astype('f4'), px[k], py[k], v[k], fl[k], sig, 24); return out

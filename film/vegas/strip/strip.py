@@ -30,12 +30,22 @@ def beams(t, cam):
     return np.concatenate(o)
 def points(f, w, h):
     t = f/FPS; sh = shut(t)/2/FPS; ts = np.linspace(t-sh, t+sh, 6); CA = np.stack([G.cam_rays(P.cam(x), w, h, P) for x in ts]); us = w/3840; sig = max(.62*us*1.15, .50); c = P.cam(t)['pos']; b0, b1 = beams(ts[0], c), beams(ts[-1], c)
-    L0 = np.concatenate([CT.F, b0]); L1 = np.concatenate([CT.F, b1]); K = POINT*on(t)
+    L0 = np.concatenate([CT.F, b0]).astype('f8'); L1 = np.concatenate([CT.F, b1]).astype('f8'); K = POINT*on(t)
     if t < 34.6: K *= 1.
     e = G.splat(L0, L1, CA, w, h, CT.hg, G.LX0, G.LY1, G.LM, K*1000., sig, 8500., NT, 4.)
-    s = lambda q, r: cv2.GaussianBlur(q, (0, 0), r*us) if r*us > .3 else q
-    # the glass of the lens: a tight foot and a very faint wide one, no stars
-    big = np.minimum(e, 40.); return e*.90+s(big, 3.)*.075+s(big, 14.)*.022
+    for i in range(3):                                   # the glass of the lens: a tight foot and a very faint wide one, no stars
+        b = np.minimum(e[..., i], 40.); f = lambda r: cv2.GaussianBlur(b, (0, 0), r*us) if r*us > .3 else b
+        e[..., i] *= .90; e[..., i] += f(3.)*.075; e[..., i] += f(14.)*.022
+    return e
+def lens(x, seed, grain=.0085):
+    """Softness and grain as in the church scene (scene.lens), in place, one colour at a time, because a 4K frame has to fit in 10 GB."""
+    k = W/3840; s = .55*max(k, .35); r = np.random.default_rng(seed); no = lambda blur: (lambda n: n/n.std())(cv2.GaussianBlur(r.standard_normal(x.shape[:2], dtype='f4'), (0, 0), blur) if blur else r.standard_normal(x.shape[:2], dtype='f4'))
+    if s > .2:
+        for i in range(3): x[..., i] = cv2.GaussianBlur(x[..., i], (0, 0), s)
+    l = (x[..., 0]+x[..., 1]+x[..., 2])/3; amp = grain*(.35+1.3*np.sqrt(np.clip(l, 0, 1))*(1-.55*l)); del l; g = no(.62 if k > .7 else 0)
+    if k <= .7: g *= 1.
+    for i in range(3): x[..., i] += (g+.35*no(.8))*amp
+    return np.clip(x, 0, 1, out=x)
 _inv = {}
 def unfilm(c):
     """Scene light that the film curve turns into the display colours c (rows of three)."""
@@ -56,7 +66,7 @@ def set_sky(t):
     n = nt.nodes['SkyPic']; old = n.image; im = bpy.data.images.new('sky%.4f' % t, w, h, float_buffer=True, is_data=True); im.pixels.foreach_set(p[::-1].ravel()); im.update(); im.pack(); n.image = im
     if old: bpy.data.images.remove(old)
 def frame(f):
-    t = f/FPS; levels(t); move(t); set_sky(t); CT.show([P.cam((f+u)/FPS) for u in (-.5, 0, .5)])
+    t = f/FPS; levels(t); move(t); CT.fine(f >= 858); set_sky(t); CT.show([P.cam((f+u)/FPS) for u in (-.5, 0, .5)])
     for o in (S.camera.o, S.camera.c): o.animation_data_clear()
     S.camera.q = None
     for u in (f-.5, f-.25, f, f+.25, f+.5): S.pose(P.cam(u/FPS), W, H, None, key=u)
@@ -69,16 +79,16 @@ def frame(f):
     bpy.context.scene.frame_set(f); crop = tuple(map(float, a.crop.split(','))) if a.crop else None; parts = 1 if crop or W < 2400 else 4; t1 = time.time()
     if parts == 1: q = S.shoot(W, H, SPP, crop, shut(t))
     else:
-        o = 40; q = np.zeros((H, W, 4), 'f4'); ws = np.zeros((H, W, 1), 'f4'); g = lambda x, y, m: np.minimum(np.where(x > 0, (np.arange(y-x)+.5)/(2*o), 1), np.where(y < m, (y-x-np.arange(y-x)-.5)/(2*o), 1)).clip(0, 1).astype('f4')
+        o = 40; q = np.zeros((H, W, 3), 'f4'); g = lambda x, y, m: np.minimum(np.where(x > 0, (np.arange(y-x)+.5)/(2*o), 1), np.where(y < m, (y-x-np.arange(y-x)-.5)/(2*o), 1)).clip(0, 1).astype('f4')
         for j in range(parts):
             for i in range(3):
-                x0, x1, y0, y1 = max(W*i//3-o, 0), min(W*(i+1)//3+o, W), max(H*j//parts-o, 0), min(H*(j+1)//parts+o, H); r = S.shoot(W, H, SPP, (x0/W, x1/W, y0/H, y1/H), shut(t)); k = g(y0, y1, H)[:, None, None]*g(x0, x1, W)[None, :, None]; q[y0:y1, x0:x1] += r*k; ws[y0:y1, x0:x1] += k
-        q /= ws
-    t2 = time.time(); x = q[..., :3]; e = points(f, W, H)
-    if crop: y0, x0 = int(round(crop[2]*H)), int(round(crop[0]*W)); e = e[y0:y0+q.shape[0], x0:x0+q.shape[1]]
+                x0, x1, y0, y1 = max(W*i//3-o, 0), min(W*(i+1)//3+o, W), max(H*j//parts-o, 0), min(H*(j+1)//parts+o, H); r = S.shoot(W, H, SPP, (x0/W, x1/W, y0/H, y1/H), shut(t)); k = g(y0, y1, H)[:, None, None]*g(x0, x1, W)[None, :, None]; r = r[..., :3]*k; q[y0:y1, x0:x1] += r; del r      # the ramps of neighbours add up to one
+    t2 = time.time(); x = q[..., :3].copy(); del q; e = points(f, W, H)
+    if crop: y0, x0 = int(round(crop[2]*H)), int(round(crop[0]*W)); e = e[y0:y0+x.shape[0], x0:x0+x.shape[1]]
     if a.raw: np.savez(name(f)+'.npz', x=x, e=e)
-    d = S.film(x+e)
-    d = S.lens(d.astype('f4'), W, f, .0085); S.save(name(f), d); print('frame %d %.1f s (picture %.1f, lights %.1f), peak %.2f GB' % (f, time.time()-t1, t2-t1, time.time()-t2, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e6), flush=True)
+    x += e; del e; d = np.empty_like(x)
+    for j in range(0, len(x), 180): d[j:j+180] = S.film(x[j:j+180])
+    del x; d = lens(d, f); S.save(name(f), d); print('frame %d %.1f s (picture %.1f, lights %.1f), peak %.2f GB' % (f, time.time()-t1, t2-t1, time.time()-t2, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e6), flush=True)
 _g = np.random.default_rng(8); _n = [cv2.GaussianBlur(np.tile(_g.normal(size=(256, 256)).astype('f4'), (3, 3)), (0, 0), 1.3)[256:512, 256:512] for _ in range(6)]; _n = [n/n.std() for n in _n]
 def cloud(d, t):
     """High thin cloud, torn into long streaks, on a sheet 9 km up. Dark against the glow, a little warm underneath. It is gone at both joins, where the other parts have a clear sky."""

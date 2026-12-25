@@ -28,7 +28,7 @@ class Mt(mats.T):
         u, v, _ = s.sep(s.map_uv(x0, y0, x1, y1)); w, h = e/(x1-x0), e/(y1-y0); f = lambda q, d: s.mul(s.mr(q, 0., d), s.mr(q, 1., 1.-d)); return s.mul(f(u, w), f(v, h))
     def photo(s):
         """The air photograph under the shading point, at the best size there is."""
-        a = s.pic(CACHE+'ground_wide.png', C.WIDE); a = s.mix(s.inside(*STRIP), a, s.pic(DATA+'ground_strip.jpg', STRIP)); a = s.mix(s.inside(*SAHARA), a, s.pic(DATA+'ground_sahara.jpg', SAHARA)); return a
+        a = s.pic(CACHE+'ground_wide.png', C.WIDE); a = s.mix(s.inside(*STRIP), a, s.pic(DATA+'ground_strip.jpg', STRIP)); a = s.mix(s.mul(s.inside(*SAHARA), s.par('porch')), a, s.pic(DATA+'ground_sahara.jpg', SAHARA)); return a
     def lamplight(s, up=1.):
         """Street light at this place, from the light map."""
         q = s.n('VectorMath', dict(operation='MULTIPLY_ADD'), i0=s.geo('True Normal'), i1=(1.6, 1.6, 0), i2=s.geo('Position')).outputs[0]; b = (G.LX0, G.LY0, G.LX1, G.LY1); uv = s.n('Mapping', dict(vector_type='POINT'), Vector=q, Location=(-b[0]/(b[2]-b[0]), -b[1]/(b[3]-b[1]), 0), Scale=(1/(b[2]-b[0]), 1/(b[3]-b[1]), 0)).outputs[0]
@@ -155,22 +155,28 @@ class City:
         if not (os.path.exists(f) and os.path.getmtime(f) > src and os.path.exists(CACHE+'light.png')): subprocess.check_call([sys.executable, os.path.join(HERE, 'town.py')]); log('city made %.1f s' % (time.time()-t0))      # a program of its own, so its memory is free again
         s.spots, s.edges, s.signs, s.deck, s.hs, s.HD, tl, *d = (np.load(CACHE+'city_%s.npy' % k, mmap_mode='r' if k in 'VFMAC' or k == 'UV' else None) for k in ('spots', 'edges', 'signs', 'deck', 'hs', 'HD', 'tiles', 'V', 'F', 'M', 'UV', 'C', 'A')); V, F, Mi, UV, Co, At = d
         MM = [m_wall(), m_glass(), m_plain(), m_roof(), m_roof(True), m_front('low', False), m_front('tall', True), m_plain(), m_house(), m_roof(tile=True)]
-        s.tiles = []
-        for i0, i1, v0, v1, side in tl: o = mesh('city', V[v0:v1], F[i0:i1]-v0, MM, Mi[i0:i1], UV[i0:i1], None, Co[i0:i1], At[i0:i1]); v = V[v0:v1]; s.tiles.append((o, v.min(0), v.max(0), side))
-        log('city in %.1f s, %.1f M faces, %s' % (time.time()-t0, len(Mi)/1e6, rss())); del d, V, F, Mi, UV, Co, At
+        s.tiles = [[None, V[v0:v1].min(0), V[v0:v1].max(0), side, (i0, i1, v0, v1)] for i0, i1, v0, v1, side in tl]; s.data = MM; log('city in %.1f s, %.1f M faces, %s' % (time.time()-t0, len(Mi)/1e6, rss())); del d, V, F, Mi, UV, Co, At
         (V, F, _), (V2, F2, _) = C.sheets(); mesh('ground', V, F, [m_ground()], smooth=True); mesh('land', V2, F2, [m_ground(True)], smooth=True)
         m = s.R['marks'].astype('f8'); u = np.stack([np.cos(m[:, 5]), np.sin(m[:, 5])], 1); n = np.stack([-u[:, 1], u[:, 0]], 1); q = np.stack([m[:, :2]+u*(a*m[:, 3]/2)[:, None]+n*(b*m[:, 4]/2)[:, None] for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], 1); V = np.concatenate([to_plan(q.reshape(-1, 2)), np.repeat(ground(m[:, 0], m[:, 1])-drop(m[:, 0], m[:, 1])+.09, 4)[:, None]], 1); mesh('marks', V, np.arange(len(V)).reshape(-1, 4), [m_mark()], a4=np.c_[m[:, 6], m[:, 6]*0, m[:, 6]*0, m[:, 6]*0])
         w = np.load(DATA+'lakes.npz'); v = w['v'].astype('f8'); mesh('water', np.c_[to_plan(v[:, :2]), v[:, 2]-drop(v[:, 0], v[:, 1])+.25], w['t'], [m_water()])
         s.ridge(); s.trees(PP); s.cars(PP); s.poles(PP); s.boards(); s.sources(); s.hg = s.heights(); S.quiet(); s.t = None; log('scene %.1f s, %s' % (time.time()-t0, rss()))
     def show(s, cams):
         """Squares of the city that no camera of this frame can see are left out, which saves memory. A little more than the picture stays, for reflections."""
-        for o, lo, hi, side in s.tiles:
+        V, F, Mi, UV, Co, At = (np.load(CACHE+'city_%s.npy' % k, mmap_mode='r') for k in ('V', 'F', 'M', 'UV', 'C', 'A')); MM = s.data
+        for tile in s.tiles:
+            o, lo, hi, side, (i0, i1, v0, v1) = tile
             p = np.array([(x, y) for x in (lo[0], hi[0]) for y in (lo[1], hi[1])]); seen = False
             for c in cams:
                 q = p-c['pos'][:2]; h = math.radians(c['h']); f, r = q@[math.sin(h), math.cos(h)], q@[math.cos(h), -math.sin(h)]; w = math.tan(math.radians(c['hfov']/2+9)); seen |= not ((f < -300).all() or (r-w*f > 260).all() or (-r-w*f > 260).all())
             if seen and side:                            # walls that turn their back to every camera of the frame, wherever they stand in the square
                 a = math.radians(90*(side-1)); n = np.array([(math.cos(a+x), math.sin(a+x)) for x in (-math.pi/4, 0, math.pi/4)]); seen = any(((c['pos'][:2]-p)@n.T > -2).any() for c in cams)
-            o.hide_render = not seen
+            if seen and o is None: tile[0] = mesh('city', V[v0:v1], F[i0:i1]-v0, MM, Mi[i0:i1], UV[i0:i1], None, Co[i0:i1], At[i0:i1])      # it is only in memory while it can be seen
+            elif not seen and o is not None: me = o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(me); tile[0] = None
+    def fine(s, on):
+        im = [i for i in bpy.data.images if i.name.startswith(('ground_sahara', 'none.png'))][0]; f = DATA+'ground_sahara.jpg' if on else CACHE+'none.png'
+        if not on and not os.path.exists(f): cv2.imwrite(f, np.zeros((8, 8, 3), 'u1'))
+        if im.filepath != f: im.filepath = f; im.reload()
+        VAL['porch'].outputs[0].default_value = float(on)
     def pano(s):
         """The evening sky once as a round picture, so that every frame can lay it behind the city without noise."""
         S.glow(1., 0.); S.light(1., 0., 0.); c = bpy.data.cameras.new('pano'); c.type = 'PANO'; o = bpy.data.objects.new('pano', c); bpy.context.scene.collection.objects.link(o); bpy.context.scene.camera = o; c.panorama_type = 'EQUIRECTANGULAR'; o.rotation_euler = (math.pi/2, 0, 0); cy = bpy.context.scene.cycles; d = cy.use_denoising; cy.use_denoising = False; s.sky = S.shoot(1440, 720, 16)[..., :3]; cy.use_denoising = d; bpy.data.objects.remove(o)
