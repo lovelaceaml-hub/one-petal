@@ -1,0 +1,55 @@
+# The plan
+
+Approved by the owner on 25 December 2026. The numbers live in `film/spec.py`. If this page and the code differ, the code is right.
+
+## Fixed by the owner
+- One unbroken zoom without a cut: an atom in a cherry blossom, the New Jerusalem Pangyo Temple in South Korea, a low flight past landmarks, the Las Vegas Strip, the World Mission Society Church of God in Las Vegas, out past the observable universe, back into the blossom, the name of the church.
+- A warm public invitation with few words. The church in Las Vegas is the center of it: "this is where the true invitation is".
+- The petal lands by the entrance of the church.
+- The church looks as it does today.
+- The end card has three lines: the name of the church, 6720 W Sahara Ave, Las Vegas, and "We love because he first loved us." 1 Jn 4:19. No time and no website.
+- The highest possible level of detail, in every scene. See [STANDARD.md](STANDARD.md).
+- Voices: Nora and Alexander only. One of them alone says "Come and see". The lines and the cast are in `film/music/VOICEOVER.md`.
+- The owner sees four finished 4K stills first (temple, Strip, church, final blossom), then moving clips with sound. The final film is rendered only after a yes.
+- Rendering uses cloud machines, up to 40 at GitHub at a time. The own computer of the owner is not used.
+- The coordinator merges (25 December 2026). Everything that is learned is written down here.
+
+## Format
+3840x2160, 24 frames per second, 1890 frames, 78.75 s. 64 beats per minute, 21 bars of 3.75 s, D major. The finished film is 10 bit HEVC, with a H.264 copy for places that need it.
+
+## Shot boundaries (seconds)
+0, 3.75, 7.5, 11.25, 15, 20.25, 22.5, 25.25, 28, 31, 33.75, 37.5, 45, 52.5, 57, 60, 62.5, 66.25, 69.75, 74, 78.75
+
+## Text timing (seconds)
+| Text | In | Out |
+|---|---|---|
+| Love made this. | 0.2 | 3.6 |
+| New Jerusalem Pangyo Temple, South Korea | 15.1 | 17.9 |
+| Love travels far. | 18.2 | 21.2 |
+| Las Vegas | 34.0 | 37.0 |
+| You are invited. | 47.6 | 52.1 |
+| 6720 W Sahara Ave, Las Vegas | 48.6 | 52.1 |
+| God is love. | 67.75 | 70.95 |
+| End card, all lines together | 73.5 | 78.75 |
+
+Scale bars: 1 NANOMETER, 10 MICROMETERS, 1 CENTIMETER, 10 METERS (temple only), 10,000 KILOMETERS, 100,000 LIGHT YEARS. Bring each in at 800 px or less and remove it near 120 px. No bar during the flight, at the church or after the galaxy. Labels at least 40 px, main lines at least 60 px, 8 percent in from the edges.
+
+## Pull-out curve (time, log10 of frame width in meters), monotone cubic
+45 1.380, 52.5 1.146, 53.4 1.55, 54.3 2.75, 56.25 5.7, 57.3 7.25, 58.5 7.65, 59.5 9.5, 60.65 12.1, 61.65 13.15, 62.75 15.9, 64.3 20.1, 64.9 21.2, 66.1 21.6, 67.05 23.5, 67.85 25.1, 68.75 26.5, 69.75 27.3
+
+Computed peak: 1.32 times per frame. Whole Earth 1.17 s, whole galaxy 1.04 s.
+
+## Places
+- Temple 37.3839 N, 127.1087 E. Curved front about 53 m wide, facing about 28 degrees. Seven floors above ground. Height is an estimate, solved from the official photo. Light at 07:00 to 07:30 local, sun 10 to 16 degrees up.
+- Church 36.14498 N, 115.23897 W, front faces south. Main box 44.2 x 32.6 m, about 5.8 m high. Entrance tower 18 ft wide, projecting 8 ft, starting 48 ft from the west corner. Porch 17 x 8 ft on each side. Entrance center about 14 m west and 14 m south of building center.
+- The church sits 7.33 km due west of Sahara Ave at Las Vegas Blvd.
+- Enter Las Vegas from the southeast over a ridge, heading about 320 degrees, then bend about 50 degrees left. The turn from the canyon happens in dark desert.
+- Arrival: one curve of about 1.2 km radius, lens aimed at the entrance early. Frame width 24 m easing to 14 m during the hold.
+- Sky for the pull-out: 11 April 2027 07:00 UTC. Church scene: evening of Saturday 10 April 2027, sun 4 to 6 degrees down.
+
+## Still open for the owner
+- Nora or Alexander for "Come and see". Nora is in the mix now.
+- Whether the front of the church looks right.
+- Readable credits for ESO and ESA/Hubble: the plan is about 3 quiet seconds after the last picture.
+- Whether the plan at ElevenLabs allows public use of the voices.
+- The question to GitHub Support, before the final render. See [tools/README.md](../tools/README.md).

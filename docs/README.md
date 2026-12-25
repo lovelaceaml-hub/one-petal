@@ -1,0 +1,16 @@
+# Start here
+
+| Read | When |
+| --- | --- |
+| [STATUS.md](STATUS.md) | first, every time: what is finished, what is running, what is open |
+| [WORKING-TOGETHER.md](WORKING-TOGETHER.md) | before you start: branches, messages, merging, what to write down |
+| [STANDARD.md](STANDARD.md) | before you build or judge a picture: the level of detail, the sources, the house rules |
+| [PLAN.md](PLAN.md) | when you need the plan of the film: shots, words, places, decisions of the owner |
+| [SETUP.md](SETUP.md) | on a new machine: installing, getting the data, rendering, checking |
+| [LESSONS.md](LESSONS.md) | before you repair or automate something: what went wrong and what helped |
+
+Close to the work:
+- Each scene has its own `HANDOFF.md` in its folder, for example `film/world/pc/HANDOFF.md`: how it is made, how to run it, what was measured, what is not real enough yet.
+- [tools/README.md](../tools/README.md): rendering on GitHub, the checks, the voices, the credits.
+- `film/spec.py`: clock, camera, words. The code there wins over any document.
+- `film/assets/SOURCES.csv`: every outside source with address, license and credit.
