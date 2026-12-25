@@ -9,7 +9,7 @@ FD=os.environ.get('INTER_DIR') or os.path.join(os.path.dirname(os.path.dirname(o
 for q in [] if A.plain else FONTS.values():
     if not os.path.isfile(os.path.join(FD,q)): raise SystemExit(f'The font {q} is not in the folder '+('that INTER_DIR names. Put it there, or unset INTER_DIR to use film/assets/fonts.' if os.environ.get('INTER_DIR') else 'film/assets/fonts. Get it from Git again, or name a folder that holds it with INTER_DIR.'))
 def font(kind,px): return ImageFont.truetype(os.path.join(FD,FONTS[kind]),max(8,round(px*U)))
-SS=2; GRAIN=1.0      # of 255 levels, only in the 8 bit film
+SS=2; GRAIN=1.5      # of 255 levels, a grain of its own in every colour channel, only in the 8 bit film
 def text(items,shadow=.55):
     """items: (string, font kind, px, x fraction, y fraction, anchor, tracking em). Returns premade RGBA float layers (white text alpha, soft shadow alpha)."""
     im=Image.new('L',(W*SS,H*SS),0); d=ImageDraw.Draw(im)
@@ -91,12 +91,12 @@ if __name__=='__main__':
     R=[int(x) for x in A.list.split()] if A.list else range(A.start,A.end,A.step); mp4=A.out.endswith('.mp4'); rng=np.random.default_rng(1)
     TAG='-colorspace bt709 -color_primaries bt709 -color_trc bt709'.split(); RATE='-maxrate 120M -bufsize 240M'.split(); SND=['-ss',str(A.start/spec.FPS),'-i',A.audio,'-c:a','aac','-b:a','224k','-shortest'] if A.audio else []      # the ceiling only matters at 3840x2160: a whole film stays under 1.3 GB
     def film(path,pix,*codec): return subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt',pix,'-s',f'{W}x{H}','-r',str(spec.FPS),'-i','-',*SND,'-vf','scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int',*codec,*RATE,*TAG,'-movflags','+faststart',path],stdin=subprocess.PIPE)
-    # 8 bit H.264 plays everywhere, but in smooth dark places it draws rings. Fine grain hides most of them. The master has 10 bits and needs none.
-    out=[film(A.out,'rgb24','-c:v','libx264','-preset','slow','-tune','grain','-crf','17','-aq-mode','3','-pix_fmt','yuv420p')] if mp4 else []
+    # 8 bit H.264 plays everywhere, but in smooth dark places it draws rings, in brightness and in colour. Fine grain in every colour channel dissolves both, if the colours are kept well (chromaoffset). The master has 10 bits and needs none.
+    out=[film(A.out,'rgb24','-c:v','libx264','-preset','slow','-tune','grain','-crf','18','-aq-mode','3','-chromaoffset','-8','-pix_fmt','yuv420p')] if mp4 else []
     if A.master: out.append(film(A.master,'rgb48le','-c:v','libx265','-preset','medium','-crf','15','-x265-params','log-level=error:aq-mode=3:sao=0:open-gop=0:keyint=48:min-keyint=1','-pix_fmt','yuv420p10le','-tag:v','hvc1'))
     if not mp4: os.makedirs(A.out,exist_ok=True)
     for f in R:
-        im=frame(f); n=rng.uniform(-.5,.5,im.shape[:2])[...,None]; g=rng.normal(0,GRAIN,im.shape[:2])[...,None] if mp4 else 0; eight=np.clip(im+n+g,0,255).round().astype(np.uint8)
+        im=frame(f); n=rng.uniform(-.5,.5,im.shape[:2])[...,None]; g=rng.normal(0,GRAIN,im.shape)+rng.uniform(-.5,.5,im.shape)-n if mp4 else 0; eight=np.clip(im+n+g,0,255).round().astype(np.uint8)
         if mp4: out[0].stdin.write(eight.tobytes())
         else: Image.fromarray(eight).save(f'{A.out}/{f:05d}.png')
         if A.master: out[-1].stdin.write(np.clip((im+n/4)*257,0,65535).round().astype('<u2').tobytes())

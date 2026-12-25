@@ -78,7 +78,7 @@ python tools/add_sound.py film.3840x2160.10bit.mp4 FOLDER/mix_together.wav one-p
 
 The mix holds the score too, so make it again when `score.wav` changes. An MP3 of it works as well, but sounds a little worse.
 
-At final quality the join makes each clip twice. `film.SIZE.10bit.mp4` (HEVC) has four times finer color steps, so smooth dark places show no rings: keep and upload this one. `film.SIZE.mp4` (H.264) plays everywhere, and fine grain hides most of the rings.
+At final quality the join makes each clip twice. `film.SIZE.10bit.mp4` (HEVC) has four times finer color steps, so smooth dark places stay smooth: keep and upload this one. `film.SIZE.mp4` (H.264) plays everywhere. Fine grain dissolves the rings that 8 bits would draw there.
 
 `add_sound.py` copies the picture as it is, without encoding it again. It counts the pictures and the sound that really arrive, and stops if the clip did not come down complete or if both are not equally long. It writes `one-petal.CREDITS.txt`, where the voices are named: this one belongs to the film with voices. It also names every question that is still open in `film/assets/SOURCES.csv`, for example whether the plan for the voices covers public use. Settle it before the film is shown in public. `.gitignore` hides the mix and every film, and `public_check.py` calls them a problem if they get into Git anyway.
 
