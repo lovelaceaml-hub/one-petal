@@ -116,7 +116,7 @@ class Matter:
             d = D - z + th; al = s.layer_alpha(l, D)
             if al <= .003: continue
             if l + 1 < len(LAYERS) and s.layer_alpha(l + 1, D) > .999 and D > LAYERS[l + 1][0] * 2.6: continue     # wholly hidden by the next
-            hw = d * TAN * 1.04 + 9; hl = hw * 1.03; step = float(np.clip(hw / 9, 9., 26.)); step = 2. ** np.round(np.log2(step / 9.) * 2) ** 1 * 9. if False else 13.; gz = 5.1; ns = max(2, int(th / gz))
+            hw = d * TAN * 1.04 + 9; hl = hw * 1.03; step = float(np.clip(hw / 9, 9., 26.)); step = 2. ** np.round(np.log2(step / 9.) * 2) ** 1 * 9. if False else 13.; gz = 5.1; ns = max(2, int(th / gz)); thin = []
             for q in range(ns):
                 a = np.radians(ang + spread * (2 * hs(q, l, 200) - 1)); ca, sa = np.cos(a), np.sin(a); B = 15.5; nb = int(hw / B) + 2; b = np.arange(-nb, nb); f = np.arange(5); b, f = np.meshgrid(b, f); b, f = b.ravel(), f.ravel(); sd = 250 + l * 40 + q * 3; cnt = 1 + (hs(b, 0, sd) * 3.7).astype(int); k = f < cnt; b, f, cnt = b[k], f[k], cnt[k]
                 m = int(hl / step) + 2; u = np.arange(-m, m + 1) * step; uu = u[None, :]; bb = b[:, None]; ff = f[:, None]; c = cnt[:, None]
@@ -130,11 +130,21 @@ class Matter:
                     S.append(s.strand(np.stack([uu * ca - y2 * sa, uu * sa + y2 * ca, h2], 2), s.grid('CHAIN'), CELLULOSE, l, idn, .25 + .3 * hs(b, f, sd + 36 + e), hs(b, f, sd + 38 + e)))
                 # hemicellulose: thin chains that lie along a strand, let go, cross at a slant and hold on to the next one
                 G = 17.; ng = int(hw * 1.15 / G) + 2; i, j = np.meshgrid(np.arange(-ng, ng), np.arange(-ng, ng)); i, j = i.ravel(), j.ravel(); k = hs(i, j, sd + 9) < .62; i, j = i[k], j[k]; m = 11; v = np.arange(m)[None, :] * 2.4; x0, y0 = (i + hs(i, j, sd + 10)) * G, (j + hs(i, j, sd + 11)) * G; an = a + np.where(hs(i, j, sd + 12) < .5, 1, -1) * (.15 + .75 * hs(i, j, sd + 13)); wob = .8 * n1(v / 11. + i[:, None] * 1.3, i[:, None] * 613 + j[:, None], sd + 14); an = an[:, None] + wob
-                dx, dy = np.cumsum(np.cos(an), 1) * 2.4, np.cumsum(np.sin(an), 1) * 2.4; hz = z - q * gz + .9 - 5.5 * np.abs(v / v.max() * 2 - 1) ** 6 + 1.5 * n1(v / 9. + j[:, None], i[:, None] * 613 + j[:, None], sd + 15); S.append(s.strand(np.stack([x0[:, None] + dx, y0[:, None] + dy, hz], 2), s.grid('XYLO'), TETHER, l, (hu(i, j, sd + 16) >> U(12)).astype(np.int64), .5 + .6 * hs(i, j, sd + 17), hs(i, j, sd + 18)))
+                dx, dy = np.cumsum(np.cos(an), 1) * 2.4, np.cumsum(np.sin(an), 1) * 2.4; hz = z - q * gz + .9 - 5.5 * np.abs(v / v.max() * 2 - 1) ** 6 + 1.5 * n1(v / 9. + j[:, None], i[:, None] * 613 + j[:, None], sd + 15); thin.append((q, np.stack([x0[:, None] + dx, y0[:, None] + dy, hz], 2), s.grid('XYLO'), TETHER, (hu(i, j, sd + 16) >> U(12)).astype(np.int64), .5 + .6 * hs(i, j, sd + 17), hs(i, j, sd + 18)))
                 # pectin: a loose net of single chains in the spaces between
                 G = 10.5; ng = int(hw * 1.15 / G) + 2; i, j = np.meshgrid(np.arange(-ng, ng), np.arange(-ng, ng)); i, j = i.ravel(), j.ravel(); k = hs(i, j, sd + 19) < .62; i, j = i[k], j[k]; m = 15; v = np.arange(m)[None, :] * 1.9; x0, y0 = (i + hs(i, j, sd + 20)) * G, (j + hs(i, j, sd + 21)) * G; an = hs(i, j, sd + 22)[:, None] * 6.283 + 1.9 * n1(v / 11. + i[:, None] * 1.3, i[:, None] * 613 + j[:, None], sd + 23)
-                dx, dy = np.cumsum(np.cos(an), 1) * 1.9, np.cumsum(np.sin(an), 1) * 1.9; hz = z - (q + .5) * gz - 5.0 * np.abs(v / v.max() * 2 - 1) ** 6 + 2.2 * n1(v / 9. + j[:, None], i[:, None] * 613 + j[:, None], sd + 24); S.append(s.strand(np.stack([x0[:, None] + dx, y0[:, None] + dy, hz], 2), s.grid('CHAIN'), PECTIN, l, (hu(i, j, sd + 25) >> U(12)).astype(np.int64), .8 + .8 * hs(i, j, sd + 26), hs(i, j, sd + 27)))
+                dx, dy = np.cumsum(np.cos(an), 1) * 1.9, np.cumsum(np.sin(an), 1) * 1.9; hz = z - (q + .5) * gz - 5.0 * np.abs(v / v.max() * 2 - 1) ** 6 + 2.2 * n1(v / 9. + j[:, None], i[:, None] * 613 + j[:, None], sd + 24); thin.append((q, np.stack([x0[:, None] + dx, y0[:, None] + dy, hz], 2), s.grid('CHAIN'), PECTIN, (hu(i, j, sd + 25) >> U(12)).astype(np.int64), .8 + .8 * hs(i, j, sd + 26), hs(i, j, sd + 27)))
+            keep = s.uncrossed([(P, idn) for q, P, _, _, idn, _, _ in thin if q < 3])
+            for (q, P, g, mat, idn, tw, s0), k in zip(thin, keep + [np.ones(len(t[1]), bool) for t in thin[len(keep):]]): S.append(s.strand(P[k], g, mat, l, idn[k], tw[k], s0[k]))
         return np.concatenate(S) if S else np.zeros(0, SEG)
+    @staticmethod
+    def uncrossed(sets):
+        """Two thin chains that cross steeply would read as a cross. Of each such pair the one with the larger number is left out. Only fixed places decide, so nothing pops."""
+        mid = np.concatenate([(P[:, 1:, :2] + P[:, :-1, :2]).reshape(-1, 2) / 2 for P, _ in sets]); d = np.concatenate([np.diff(P[:, :, :2], axis=1).reshape(-1, 2) for P, _ in sets]); d /= np.linalg.norm(d, axis=1)[:, None]; n0 = np.cumsum([0] + [len(P) for P, _ in sets])
+        zz = np.concatenate([(P[:, 1:, 2] + P[:, :-1, 2]).ravel() / 2 for P, _ in sets])
+        who = np.concatenate([np.repeat(np.arange(len(P)) + n0[i], P.shape[1] - 1) for i, (P, _) in enumerate(sets)]); num = np.concatenate([idn for _, idn in sets]); pr = cKDTree(mid).query_pairs(1.7, output_type='ndarray'); a, b = pr[:, 0], pr[:, 1]
+        bad = (who[a] != who[b]) & (np.abs((d[a] * d[b]).sum(1)) < .60) & (np.abs(zz[a] - zz[b]) < 4.5); A, B = who[a[bad]], who[b[bad]]; out = np.zeros(n0[-1], bool); out[np.where(num[A] > num[B], A, B)] = True
+        return [~out[n0[i]:n0[i + 1]] for i in range(len(sets))]
     @staticmethod
     def layer_alpha(l, D): return float(sm(.035, .42, np.array((D - LAYERS[l][0]) / D)))
 import ctypes
