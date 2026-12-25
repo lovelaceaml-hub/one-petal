@@ -27,6 +27,7 @@ STATE: complete, every frame renders. Not everything looks filmed yet: see "Stil
 - All 146 frames rendered once at 480x270, draft: none missing, blank or broken. Brightness steps only at the three cloud seams and in the pass under the tower.
 - Consecutive frames at 960x540, final: 700 to 709, 736 to 742, 768 to 777, 796 to 803, before the last repairs. After following the motion the canyon is steady (95 percent of the picture changes by less than 6 of 255 levels), the tower less so (10 to 15; two seeds of one frame already differ by 12, so much of it is noise at this small size). Not measured at 4K.
 - Time per 4K final frame on 4 cores: 690 182 s, 706 185 s, 722 430 s, 738 185 s, 770 280 s, 802 103 s, tracing and denoising only. Peak memory 4.05 GB. The first frame on a new machine also builds the scene.
+- Clean clone on the same machine, nothing fetched or built before: frames 722, 738 and 802 at 960x540 came out identical to the working copy. The first frame took 128 s with all downloads and the Paris scene, all three 203 s. Not tried on another machine or processor. `tools/setup_cloud.sh` was not run again after shapely was added to its list.
 - The join with Giza was not seen with the real frame 671 beside it, only the agreed plain colour.
 
 ## Still not real enough
