@@ -15,11 +15,11 @@ def sky(n):
     if not os.path.exists(c):
         import OpenEXR
         C = OpenEXR.File(SKY+n+'_puresky_8k.exr').channels(); k = list(C); a = C[k[0]].pixels if len(k) == 1 else np.stack([C[next(q for q in k if q.split('.')[-1] == w)].pixels for w in 'RGB'], -1); a = np.asarray(a, np.float32)[..., :3]; H, W, _ = a.shape; up = a[:H//2+20]; L = up[::4, ::4].sum(-1); j, i = np.unravel_index(L.argmax(), L.shape); j, i = j*4, i*4
-        v, u = np.mgrid[0:H, 0:W].astype(np.float32); el = np.pi*(.5-(v+.5)/H); az = 2*np.pi*((u+.5)/W); e0, a0 = np.pi*(.5-(j+.5)/H), 2*np.pi*(i+.5)/W; ang = np.degrees(np.arccos(np.clip(np.sin(el)*np.sin(e0)+np.cos(el)*np.cos(e0)*np.cos(az-a0), -1, 1))); ring = np.median(a[(ang > 3) & (ang < 4) & (el > 0)], 0); a = np.where((ang < 4)[..., None], np.minimum(a, ring*2.2), a); lo = a.reshape(H//64, 64, W//64, 64, 3).mean((1, 3)); w = np.cos(np.linspace(np.pi/2, -np.pi/2, lo.shape[0]))[:lo.shape[0]//2]; m = float((lo[:len(w)].mean(1)@[.2126, .7152, .0722]*w).sum()/w.sum()); j0, j1 = int(H*40/180), int(H*92/180)
+        v, u = np.mgrid[0:H, 0:W].astype(np.float32); el = np.pi*(.5-(v+.5)/H); az = 2*np.pi*((u+.5)/W); e0, a0 = np.pi*(.5-(j+.5)/H), 2*np.pi*(i+.5)/W; ang = np.degrees(np.arccos(np.clip(np.sin(el)*np.sin(e0)+np.cos(el)*np.cos(e0)*np.cos(az-a0), -1, 1))); ring = np.median(a[(ang > 3) & (ang < 4) & (el > 0)], 0); a = np.where((ang < 4)[..., None], np.minimum(a, ring*7), a); lo = a.reshape(H//64, 64, W//64, 64, 3).mean((1, 3)); w = np.cos(np.linspace(np.pi/2, -np.pi/2, lo.shape[0]))[:lo.shape[0]//2]; m = float((lo[:len(w)].mean(1)@[.2126, .7152, .0722]*w).sum()/w.sum()); j0, j1 = int(H*40/180), int(H*92/180)
         np.savez(c, lo=(lo/m).astype(np.float32), hi=(a[j0:j1]/m).astype(np.float16), suna=(i+.5)/W*360-180, sune=np.degrees(e0), e1=90-180*j0/H, e0=90-180*j1/H)
     z = np.load(c); _S[n] = {k: z[k] for k in z}; return _S[n]
 amb = K(28,.36, 30.5,.36, 30.75,.34, 31.1,.27, 31.6,.24, 32.6,.20, 33.0,.13, 33.4,.075, 34.3,.07)                                    # mean sky light
-sun_e = K(28,7.6, 28.6,7.4, 30.3,6.8, 30.7,2.6, 30.9,1.3, 31.02,0, 34.3,0); sun_c = P.KC(28,(255,214,168), 28.6,(255,200,146), 30.3,(255,192,134), 30.8,(255,150,84), 31,(255,120,60))
+sun_e = K(28,7.6, 28.6,7.4, 30.3,6.8, 30.62,6.0, 30.9,4.2, 31.0,1.5, 31.02,0, 34.3,0); sun_c = P.KC(28,(255,214,168), 28.6,(255,200,146), 30.3,(255,192,134), 30.8,(255,150,84), 31,(255,120,60))
 expo = K(28,1.30, 30.5,1.40, 30.8,1.45, 31.2,1.65, 31.7,2.1, 32.6,2.3, 33.1,2.5, 33.45,2.6, 34.3,2.6); contr = K(28,1.22, 30.6,1.22, 31.5,1.26, 34.3,1.2)
 shut = K(28,110, 28.45,60, 28.7,11, 29.2,14, 30.3,15, 30.5,45, 30.66,40, 30.75,8, 31.2,9, 31.5,16, 31.9,18, 34.3,18)
 dust = K(28,.7, 28.6,.80, 30.4,.80, 30.7,.75, 31.2,.5, 31.6,.75, 33,.8, 34.3,.8); blue = K(28,.8, 30.4,.8, 31.2,.9, 31.6,1.5, 34.3,1.5)       # one scene unit in the canyon stands for 3.6 m of real air
@@ -48,6 +48,7 @@ def frame_file(f, W, H, spp, out, d, crop=None, bounces=3, denoise=1., adapt=.01
     T += ['spp %d' % spp, 'seed %d' % (f if seed is None else seed), 'out '+out, 'tan %.7g' % np.tan(np.radians(float(spec.hfov(t)))/2), 'sun '+fv(s), 'sune '+fv(sc), 'sunsize %g' % (13. if glow > 0 else .27), 'env %s/env.npy 0 %g' % (d, float(envk(t))), 'hzenv %s/hz.npy' % d, 'sky %s/sky.npy %s %g' % (d, fv(skb), float(skyw(t))), 'dip %.7g' % np.arccos(R/(R+h)), 'local '+fv(L), 'haze %s 2400 %s %g 1 1 1 0' % (fv(r), fv(m), 700), 'bounces %d' % bounces, 'denoise %g' % denoise, 'adapt %g' % adapt, 'filter .8']
     seen = 1-float(ss_(off, 1.6, 3.0)) if t < 30.4 else 1.                                # the photograph shows its own veiled sun: ours is drawn only where both agree
     if se > -1 and glow == 0 and seen > .01: T.append('disc %s .27 %.3g' % (fv(seen*sun_c(t)/sun_c(t).max()*np.array([1, .9, .72])*float(K(28,16, 30.4,14, 30.9,7, 31.05,5)(t))), 1-.30*float(1-ss_(se, 0, 4))))
+    if nm == 'sea': T.append('seasun %g' % max(se, .4))
     sh = (float(shut(t)) if shutter is None else shutter)/360/spec.FPS; T += [cam_text(t, sh, M), extra]; p = d+'/frame.txt'; open(p, 'w').write('\n'.join(T)+'\n'); return p
 def tone(x, look=(1.20, 1.16)):
     """AgX style film response (public formula), the same as ../wg/look.py"""

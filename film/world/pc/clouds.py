@@ -43,4 +43,4 @@ def low(X, Y):                                                                  
 def build(d, sun): return deck(d, 'low', (-5200, 6600, -7600, -1100, 200., 700.), 22., 14., sun, .055, 1., low)
 def field(X, Y):                                                                     # fair weather cumulus in loose streets, with open water under the sun
     w = fbm(X/700, Y/700, 4, 600)*230; c = 1-worley((X+w)/640, (Y+w*.6)/520, 610)[..., 0]; b = fbm(X/1700, Y/1500, 4, 620); xs = 887-.16*(Y+5666); gap = np.exp(-((X-xs)/(420+.10*np.maximum(Y+5666, 0)))**2); k = ss(c+.80*b-.55*gap, .60, 1.0); big = .5+.5*fbm(X/1500, Y/1500, 3, 630); return k, 290+90*np.clip(c, 0, 1)+260*np.clip(c*k, 0, 1)*np.clip(big+.3, .3, 1.3), 265+25*b
-def build_sea(d, sun): return deck(d, 'field', (-6200, 6800, -7600, 4600, 210., 780.), 25., 15., sun, .050, .8, field)
+def build_sea(d, sun): return deck(d, 'field', (-6200, 6800, -7600, 4600, 210., 780.), 25., 15., sun, .050, .58, field)
