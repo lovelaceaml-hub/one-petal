@@ -7,6 +7,8 @@ class _Still:                                                        # stands in
     default_value = 0.
 
 
+LAWN = (1.35, 1.24, 1.25), (3.2, 3.1, .3)       # real grass against the flat tone, close by and the rise toward the far edge, where one sees the bright tips; measured on frame 305 made both ways
+
 def attach(B):
     import house, land, yard, plants, cloud
     import post, spec, film as FL, shot as SH
@@ -18,10 +20,19 @@ def attach(B):
         T_ = Matrix.Translation((-B.P0).tolist()); bl = bpy.data.collections.new('bld'); col.children.link(bl); t = time.time()
         def said(w): print('%s %.1f s' % (w, time.time() - t), flush=True)
         r = np.random.default_rng(21); M = house.build(bl); said('house'); yard.materials(M); yard.build(bl, M, r); said('site'); land.ground(bl); land.streets(bl); said('ground'); print(land.city(bl, np.random.default_rng(22)), 'buildings near, middle, far'); said('city')
-        if s.z == 2: print(land.woods(bl, plants.materials(), np.random.default_rng(23), B, s.need_z), 'trees'); said('woods')
+        if s.z: print(land.woods(bl, plants.materials(), np.random.default_rng(23), B, s.need_z), 'trees'); said('woods')
         for o in bl.objects: o.matrix_world = T_ @ o.matrix_world
         s.sc.cycles.sample_clamp_direct = 12
+        if s.z == 1: lawn_like_grass()
         s.sky_ring = ring()
+
+    def lawn_like_grass():
+        """Up to frame 305 the blurred lawn is one flat tone, from 306 on it is real grass, a little lighter. The tone goes there slowly, so that nothing jumps at the join."""
+        nt = bpy.data.materials['blurred_lawn'].node_tree; N, C = nt.nodes.new, nt.links.new; l = next(q for q in nt.links if q.to_socket.name == 'Base Color'); src, to = l.from_socket, l.to_socket
+        g, x, r = N('ShaderNodeNewGeometry'), N('ShaderNodeSeparateXYZ'), N('ShaderNodeMapRange'); r.interpolation_type = 'SMOOTHSTEP'; C(g.outputs['Position'], x.inputs[0]); C(x.outputs[1], r.inputs[0]); r.inputs[1].default_value, r.inputs[2].default_value = 11.9, 13.5
+        a, m = N('ShaderNodeVectorMath'), N('ShaderNodeVectorMath'); a.operation = 'MULTIPLY_ADD'; m.operation = 'MULTIPLY'; C(r.outputs[0], a.inputs[0]); C(a.outputs[0], m.inputs[1]); C(src, m.inputs[0]); C(m.outputs[0], to)
+        for f, near, more in ((262, (1, 1, 1), (0, 0, 0)), (B.Z2 - 1, *LAWN)):
+            for i, v in ((1, more), (2, near)): a.inputs[i].default_value = v; a.inputs[i].keyframe_insert('default_value', frame=f)
 
     def ring():
         """Colour of the sky just over the horizon for every compass direction, from the same photograph that lights the scene."""
