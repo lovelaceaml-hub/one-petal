@@ -63,7 +63,7 @@ def attach(B):
             ends = None
             if sh > 0 and not crop:
                 k = s.H / s.W; ends = [(*q[:4], math.tan(math.radians(q[4]) / 2), math.tan(math.radians(q[4]) / 2) * k) for q in (B.pose(t - sh / 48), B.pose(t + sh / 48))]
-            img = cloud.over(img, dist, (p, R, U, Fv, tx, ty), post.SUN, np.asarray(join(cl, t)), ends)
+            img = cloud.over(img, dist, (p, R, U, Fv, tx, ty), post.SUN, np.asarray(join(cl, t)), ends, s.sky_ring[int((.5 - (math.atan2(Fv[1], Fv[0]) + B.HDRI_ROT) / (2 * math.pi)) % 1. * len(s.sky_ring)) % len(s.sky_ring)] * .97)          # far cloud melts into the true colour of the horizon
         img = SH.halation(img, s.W, .018); wh = float(spec.smooth(t, B.WH0, B.WH1)); out = np.empty(img.shape, np.uint8)
         for q in range(0, len(img), 240): out[q:q + 240] = SH.to8(post.lin(FL.film(img[q:q + 240], B.ev(t)) * np.float32(255)) * (1 - wh) + cl * wh, f * 4096 + q)
         return out

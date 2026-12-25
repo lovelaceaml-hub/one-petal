@@ -29,7 +29,7 @@ def dens(A, B, x, y, z, fine):
     w = x * .883 + y * .469; s = -x * .469 + y * .883; here = ramp(w, 40., 300.) * (1. - ramp(abs(s) - .9 * w, -100., 200.))            # the bank lies to the west only
     if here <= 0.: return 0.
     b = samp(B, x / 2600. + .13, y / 2600. + .37, .31); u = samp(B, x / 900. + .6, y / 900. + .2, z / 1100.)
-    base = 232. - 46. * (u - .5) * 2. - 22. * ramp(w, 300., 700.); top = 330. + 330. * ramp(b, .30, .80) + 130. * ramp(w, 250., 900.); h = (z - base) / (top - base)
+    base = 262. - 46. * (u - .5) * 2. - 22. * ramp(w, 300., 700.); top = 330. + 330. * ramp(b, .30, .80) + 130. * ramp(w, 250., 900.); h = (z - base) / (top - base)
     if h <= 0. or h >= 1.: return 0.
     cov = -.16 + .90 * ramp(w, 90., 470.) + .55 * (b - .5) + .35 * (u - .5); shape = min(h * 5.5, 1.) * (1. - h ** 2.4); c = cov * shape + .0
     if c <= -.05: return 0.
@@ -40,7 +40,7 @@ def dens(A, B, x, y, z, fine):
 
 
 @njit(parallel=True, fastmath=True, cache=True)
-def march(dist, cam, R, U, F, tx, ty, S, A, B, sig, W, H, sunc, amb_t, amb_b, far, seed):
+def march(dist, cam, R, U, F, tx, ty, S, A, B, sig, W, H, sunc, amb_t, amb_b, far, seed, hzc):
     """Light that the cloud sends to the lens and the share of the picture that still shows through. Steps grow with distance; three orders of scattering stand in for the many real ones."""
     out = np.zeros((H, W, 5), np.float32); NS = 96
     for j in prange(H):
@@ -60,21 +60,21 @@ def march(dist, cam, R, U, F, tx, ty, S, A, B, sig, W, H, sunc, amb_t, amb_b, fa
                 od = 0.; l = 14.; e = 0.
                 for k in range(5): e += l; od += dens(A, B, px + S[0] * e, py + S[1] * e, pz + S[2] * e, False) * l; l *= 1.9
                 od *= sig; L = P0 * math.exp(-od) * .85 + P1 * math.exp(-od * .30) * .52 + P2 * math.exp(-od * .08) * .30; up = min(max((pz - 190.) / 330., 0.), 1.); k_ = .62 + .38 * up; op = 1 - math.exp(-c * sig * dt)
-                fr = amb_b[0] * (1 - up) + amb_t[0] * up; fg = amb_b[1] * (1 - up) + amb_t[1] * up; fb = amb_b[2] * (1 - up) + amb_t[2] * up; hz = math.exp(-t / 9000.)
-                cr += T * op * ((sunc[0] * L + fr) * hz + amb_t[0] * 1.05 * (1 - hz)); cg += T * op * ((sunc[1] * L + fg) * hz + amb_t[1] * 1.05 * (1 - hz)); cb += T * op * ((sunc[2] * L + fb) * hz + amb_t[2] * 1.05 * (1 - hz)); td += T * op * t; tw += T * op; T *= 1 - op
+                fr = amb_b[0] * (1 - up) + amb_t[0] * up; fg = amb_b[1] * (1 - up) + amb_t[1] * up; fb = amb_b[2] * (1 - up) + amb_t[2] * up; hz = math.exp(-t / 3200.)
+                cr += T * op * ((sunc[0] * L + fr) * hz + hzc[0] * (1 - hz)); cg += T * op * ((sunc[1] * L + fg) * hz + hzc[1] * (1 - hz)); cb += T * op * ((sunc[2] * L + fb) * hz + hzc[2] * (1 - hz)); td += T * op * t; tw += T * op; T *= 1 - op
                 if T < .004: T = 0.; break
             out[j, i, 0] = cr; out[j, i, 1] = cg; out[j, i, 2] = cb; out[j, i, 3] = 1 - T; out[j, i, 4] = td / tw if tw > 1e-4 else 2500.
     return out
 
 
 _N = None
-def over(img, dist, pose_, S, cloud, ends=None):
+def over(img, dist, pose_, S, cloud, ends=None, horizon=(.47, .47, .48)):
     """Lays the cloud over a picture in scene light. pose_: p, R, U, F, tx, ty. cloud: the colour both sides of the join share, in scene light.
     ends: the same six at shutter open and shutter close. The picture carries its own blur, the cloud gets it here, by its own distance."""
     global _N
     if _N is None: _N = noises()
     p, R, U, F, tx, ty = pose_; H, W = dist.shape; k = max(1, int(round(W / 1920))); h, w = H // k, W // k; c = np.asarray(cloud, float); d = dist[:h * k, :w * k].reshape(h, k, w, k); d = np.ascontiguousarray(maximum_filter(d.max((1, 3)), 5)).astype(np.float32)           # reach a little behind near edges, they are cut out again below
-    C = march(d, p, R, U, F, tx, ty, S, *_N, .036, w, h, c * np.array([.95, .82, .68]), c * np.array([.44, .485, .545]), c * np.array([.255, .29, .34]), 9000., 0); L = np.clip(gaussian_filter(C[..., 4], 6), 30, 9000).astype(np.float32); C = np.stack([gaussian_filter(C[..., i], .75) for i in range(4)], -1)
+    C = march(d, p, R, U, F, tx, ty, S, *_N, .036, w, h, c * np.array([.95, .82, .68]), c * np.array([.465, .49, .525]), c * np.array([.27, .29, .325]), 9000., 0, np.asarray(horizon, float)); L = np.clip(gaussian_filter(np.where(C[..., 3] < 1e-3, 2500., C[..., 4]), 6), 30, 9000).astype(np.float32); C = np.stack([gaussian_filter(C[..., i], .75) for i in range(4)], -1)
     if ends:
         from post import mblur
         a, b = ends; f = lambda X: mblur(np.ascontiguousarray(X), L, p, R, U, F, tx, ty, *a, *b); C = np.concatenate([f(C[..., :3]), f(np.repeat(C[..., 3:], 3, 2))[..., :1]], -1)
