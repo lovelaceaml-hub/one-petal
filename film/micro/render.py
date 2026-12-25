@@ -98,7 +98,7 @@ class Scene:
             A = np.radians(-55.)
             for i, (u, v, a, b, c) in enumerate(((58., -38., 2.05, 1.9, .10), (-150., -84., 1.55, .4, -.08))):
                 x, y = u - 1.6, v - .8; X, Y = x * np.cos(A) - y * np.sin(A), x * np.sin(A) + y * np.cos(A); h = max(s.L.micro_height(u + i, v + j, 6.2) for i in range(-9, 10, 3) for j in range(-6, 7, 3)); INS = np.r_[INS, inst(rotm(np.array([a]), np.array([c]), np.array([b])), np.array([[X * 1e3, Y * 1e3, Z_SKIN + (h + 11.2) * 1e3]]), s.pollen(nt), POLLEN, 20 + i, 1 - float(smooth(t, 8.9, 9.2)), 1e3)]
-        p.aS, p.zS, p.sx, p.sy = aS, Z_SKIN, 1.6, .8; p.vein = float(smooth(t, 8.2, 9.1)) / s.calm(t); p.relief = 6.2; p.skinPx = max(p.W * (D - Z_SKIN) / D / w, .02) if aS > 0 else 1.; p.skinC = v3(lin((247, 224, 231))); p.skinIn = v3((.008, .050, .026)); p.back = v3(np.array([1.0, .86, .92]) * .50)
+        p.aS, p.zS, p.sx, p.sy = aS, Z_SKIN, 1.6, .8; p.vein = .65 * float(smooth(t, 8.2, 9.1)) / s.calm(t); p.relief = 6.2; p.skinPx = max(p.W * (D - Z_SKIN) / D / w, .02) if aS > 0 else 1.; p.skinC = v3(lin((247, 224, 231))); p.skinIn = v3((.008, .050, .026)); p.back = v3(np.array([1.0, .86, .92]) * .50)
         img = np.empty((oh, ow, 3), np.float32); info = (ctypes.c_double * 8)(); P = lambda a: a.ctypes.data_as(ctypes.c_void_p)
         s.L.micro_render(ctypes.byref(p), ctypes.byref(q), P(at), len(at), P(bo), len(bo), P(INS), len(INS), P(SG), len(SG), s.mats, P(img), info)
         if v: print('  t %.2f W %.4g D %.4g | things %d bends %d | place %.1f tree %.1f skin %.1f hero %.1f light %.1f s' % (t, p.W, D, len(INS), len(SG), T1 - T0, *info[:4]), flush=True)
