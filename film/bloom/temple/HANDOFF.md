@@ -27,7 +27,7 @@ Two photographs from opposite corners were solved together: both camera places a
 
 ## Where the film differs from the place
 - The cherry tree and its lawn stand where the real street bends north, because the lens path needs them there. So the street runs on straight behind the tree. One apartment block and a few houses under the lens path are left out.
-- The garden bed plants, shrubs and lamps follow the photographs in kind, not one by one. There are no cars, signs or numbers on houses.
+- The garden bed plants, shrubs and lamps follow the photographs in kind, not one by one. The parked cars are invented. There are no numbers on houses.
 - No sea. With the real elevation it is hidden behind ridges 6 to 8 km away until the cloud has closed, and in the morning the sun stands behind a lens that looks west, so there would be no glitter.
 
 ## Measured
@@ -62,3 +62,4 @@ No invented coast, sea or glitter. The cars may stay. The other cherries stay as
 | The size of a building nobody publishes | | Solve two photographs from opposite corners together: camera places and building at once. It fitted to below one pixel |
 | Woods looked like October | Brown and rust leaves chosen for "early spring" | Few warm tones, pale green and grey twigs. Ask someone who does not know the intention |
 | A borrowed car model kept traces of markings and a plate | Seen only at 300 percent | Zoom into every borrowed model |
+| A pale pane stood in the sky above the tower in frame 456, and two reviews missed it | A 2.6 m rod, 5 cm thin, on the tower: a fast pan smears a thin upright thing into an even pane. No photograph shows the rod | Rod removed. Look at the bare sky beside tall things in fast frames, with the contrast turned up |
