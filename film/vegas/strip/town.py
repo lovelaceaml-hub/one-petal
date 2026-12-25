@@ -56,10 +56,28 @@ class Pile:
     def join(s, k):
         q = s.r.get(k, []); return [np.concatenate([np.asarray(x[i], 'f8') for x in q]) for i in range(len(q[0]))] if q else None
 def rep(a, n): return np.tile(np.asarray(a, 'f8'), (n, 1))
+@nb.njit(cache=True)
+def _weld(K, V, T):
+    n = len(K); size = 1
+    while size < n*2: size *= 2
+    tab = np.full(size, -1, np.int32); F = np.empty(n, np.int32); G = np.empty(n, np.int32); m = 0
+    for i in range(n):
+        a, b, c = K[i, 0], K[i, 1], K[i, 2]; h = ((a*73856093) ^ (b*19349663) ^ (c*83492791)) & (size-1); g = T[i//4]
+        while True:
+            j = tab[h]
+            if j < 0: tab[h] = m; V[m] = V[i]; K[m] = K[i]; G[m] = g; F[i] = m; m += 1; break
+            if G[j] == g and K[j, 0] == a and K[j, 1] == b and K[j, 2] == c: F[i] = j; break
+            h = (h+1) & (size-1)
+    return F, m
+TILE = 1500.
+def weld(d):
+    """Corners on the same centimetre become one, and the faces are put in order by squares of 1.5 km, each square a mesh of its own."""
+    c = np.floor(d['V'][::4, :2]/TILE).astype('i4')+64; T = c[:, 0]*128+c[:, 1]; o = np.argsort(T, kind='stable'); V = d['V'].reshape(-1, 4, 3)[o].reshape(-1, 3); T = T[o]; r = dict(M=d['M'][o].astype('u1'), UV=d['UV'][o], A=d['A'][o], C=np.round(np.clip(d['C'][o], 0, 1)*255).astype('u1')); d.clear(); F, m = _weld(np.round(V*100).astype('i4'), V, T); F = F.reshape(-1, 4); k = np.r_[0, np.nonzero(np.diff(T))[0]+1, len(T)]
+    v = np.r_[[F[i].min() for i in k[:-1]], m]; return dict(r, V=V[:m].copy(), F=F, tiles=np.c_[k[:-1], k[1:], v[:-1], v[1:]])
 def P3(p, z): return np.concatenate([p, z[..., None]], -1)
 def walls_flat(S, p0, p1, zb, zt, mat, a, col, z0=None):
     L = np.hypot(*(p1-p0).T); V = np.stack([P3(p0, zb), P3(p1, zb), P3(p1, zt), P3(p0, zt)], 1); z0 = zb if z0 is None else z0; o = np.zeros(len(L)); uv = np.stack([np.c_[o, zb-z0], np.c_[L, zb-z0], np.c_[L, zt-z0], np.c_[o, zt-z0]], 1); S.quads(V, mat, uv, a, col)
-def fronts(S, p0, p1, zb, zt, lk, bid, zg):
+def fronts(S, K, p0, p1, zb, zt, lk, bid, zg, deep=True):
     """A wall with real windows: every room has its opening, the depth of the wall, a pane, and a balcony where the building has them."""
     _, _, wc, kind, bw, fh, _, lit, wcol, wash, crown = lk; wash = washed(wcol, wash); L = float(np.hypot(*(p1-p0))); H = zt-zb
     if L < 2.2 or H < fh*1.05: walls_flat(S, p0[None], p1[None], np.array([zb]), np.array([zt]), 0, (bid, H, wash, 0.), wc, np.array([zg])); return
@@ -68,9 +86,12 @@ def fronts(S, p0, p1, zb, zt, lk, bid, zg):
     b, f = np.meshgrid(np.arange(nb_), np.arange(nf)); b, f = b.ravel(), f.ravel(); N = len(b); mu, m0, m1, r = ((.19, .24, .86, .30), (.035, .05, .93, .07), (.07, .03, .90, .16), (.24, .10, .93, .55))[kind]; ua, ub = w*mu, w*(1-mu); za, zc = fh*m0, fh*m1; o = p0+np.outer(b*w, u); z = zb+f*fh
     q = lambda uu, zz, d=0.: P3(o+u*uu+n*d, z+zz); rnd = np.random.default_rng((int(bid)*7919+int(abs(p0[0]*13+p0[1]*7))) % 2**31).random(N); A = np.c_[np.full(N, bid), z-zg, np.full(N, wash), np.full(N, 0.)]
     uvw = lambda *c: np.stack([np.c_[b*w+x, z-zg+y] for x, y in c], 1)
-    I = [(0, 0), (w, 0), (w, fh), (0, fh)]; J = [(ua, za), (ub, za), (ub, zc), (ua, zc)]
-    for k in range(4): k2 = (k+1) % 4; S.quads(np.stack([q(*I[k]), q(*I[k2]), q(*J[k2]), q(*J[k])], 1), 0, uvw(I[k], I[k2], J[k2], J[k]), A, wc)
-    for k in range(4): k2 = (k+1) % 4; S.quads(np.stack([q(*J[k]), q(*J[k2]), q(*J[k2], -r), q(*J[k], -r)], 1), 0, uvw(J[k], J[k2], J[k2], J[k]), A, np.array(wc)*.8)
+    J = [(ua, za), (ub, za), (ub, zc), (ua, zc)]
+    # the wall between the openings: one band over each row of windows, one pier between two windows
+    F_ = np.arange(nf); zf = zb+F_*fh; a4 = np.c_[np.full(nf, bid), zf-zg, np.full(nf, wash), np.zeros(nf)]; e0, e1 = np.broadcast_to(p0, (nf, 2)), np.broadcast_to(p1, (nf, 2)); lo = np.where(F_ == 0, zf, zf-fh+zc); K.add('band', e0, e1, lo, zf+za, np.full(nf, zg), a4, rep(wc, nf)); K.add('band', p0[None], p1[None], np.array([top-fh+zc]), np.array([top]), np.array([zg]), a4[-1:], rep(wc, 1))
+    pb, pf = np.meshgrid(np.arange(nb_+1), F_); pb, pf = pb.ravel(), pf.ravel(); x0 = np.where(pb == 0, 0, (pb-1)*w+ub); x1 = np.where(pb == nb_, L, pb*w+ua); zp = zb+pf*fh; n_ = len(pb); K.add('band', p0+np.outer(x0, u), p0+np.outer(x1, u), zp+za, zp+zc, np.full(n_, zg), np.c_[np.full(n_, bid), zp-zg, np.full(n_, wash), np.zeros(n_)], rep(wc, n_))
+    for k in (() if not deep and kind != 3 else (0, 2) if kind == 1 or not deep else (0, 1, 2, 3)):      # past 800 m the depth of a window is less than a pixel
+        k2 = (k+1) % 4; S.quads(np.stack([q(*J[k]), q(*J[k2]), q(*J[k2], -r), q(*J[k], -r)], 1), 0, uvw(J[k], J[k2], J[k2], J[k]), A, np.array(wc)*.8)
     ag = np.c_[rnd, np.full(N, lit), np.full(N, w), np.full(N, fh)]; S.quads(np.stack([q(*c, -r) for c in J], 1), 1, np.array([[c[0]/w, c[1]/fh] for c in J], 'f4')[None], ag, lk[6])
     if kind == 2:                                       # balcony: slab and glass rail
         d = 1.35; a0, a1 = w*.03, w*.97
@@ -88,10 +109,10 @@ def blocks(S, PP):
     for i in np.argsort(-H): top.setdefault(int(bidd[i]), i)
     for i in range(len(H)):
         R = [v[ro[k]:ro[k+1]] for k in range(pr[i], pr[i+1])]; T = tt[to[i]:to[i+1]].astype(int); h, g, c = float(H[i]), float(g0[i])-.0, cen[i]; b = int(bidd[i]); rnd = np.random.default_rng(abs(b)*31+7); seed = float(rnd.random()); zb = g+float(BA[i]) if BA[i] > 0 else g-1.5; zt = g+h
-        area = .5*abs(np.dot(R[0][:, 0], np.roll(R[0][:, 1], 1))-np.dot(R[0][:, 1], np.roll(R[0][:, 0], 1))); home = bool(B['home'][i]); near = D[i] < 2600; close = D[i] < 1700; bridge = b < 0 and h < 22
+        area = .5*abs(np.dot(R[0][:, 0], np.roll(R[0][:, 1], 1))-np.dot(R[0][:, 1], np.roll(R[0][:, 0], 1))); home = bool(B['home'][i]); near = D[i] < 2600; close = D[i] < 1500; bridge = b < 0 and h < 22
         lk = look(c[0], c[1], h, abs(b)); tall = h > 24 and zt-zb > 7 and not bridge; low = np.array([(.46, .38, .29), (.52, .46, .38), (.38, .31, .25), (.50, .48, .45), (.42, .30, .23)][rnd.integers(5)])*rnd.uniform(.75, 1.1)
         if kind[i]:                                      # sloped or curved roof: the measured surface, cut to the outline
-            j = zi[i]; hh, ww = B['zs'][j]; Z = (B['z'][zoff[j]:zoff[j+1]]/20.).reshape(hh, ww).astype('f4'); ox, oy = B['zo'][j]; st = max(1, int(math.ceil(math.sqrt(hh*ww/(5000 if near else 900))))); Z = Z[::st, ::st]; gy, gx = np.mgrid[0:Z.shape[0], 0:Z.shape[1]]; X = ox+gx*st; Y = oy+gy*st; m = np.zeros(Z.shape, 'u1'); q = lambda r: np.round((r-[ox, oy])/st*16).astype(np.int32); cv2.fillPoly(m, [q(r) for r in R], 1, shift=4)
+            j = zi[i]; hh, ww = B['zs'][j]; Z = (B['z'][zoff[j]:zoff[j+1]]/20.).reshape(hh, ww).astype('f4'); ox, oy = B['zo'][j]; st = max(1, int(math.ceil(math.sqrt(hh*ww/(1600 if near else 500))))); Z = Z[::st, ::st]; gy, gx = np.mgrid[0:Z.shape[0], 0:Z.shape[1]]; X = ox+gx*st; Y = oy+gy*st; m = np.zeros(Z.shape, 'u1'); q = lambda r: np.round((r-[ox, oy])/st*16).astype(np.int32); cv2.fillPoly(m, [q(r) for r in R], 1, shift=4)
             zz = g+Z; dr = drop(X, Y); W = to_plan(np.c_[X.ravel(), Y.ravel()]).reshape(X.shape+(2,)); Q = P3(W, zz-dr); k = m[:-1, :-1]&m[1:, 1:]&m[1:, :-1]&m[:-1, 1:]; jj, ii = np.nonzero(k)
             if len(jj): V = np.stack([Q[jj, ii], Q[jj, ii+1], Q[jj+1, ii+1], Q[jj+1, ii]], 1); S.quads(V, 4 if h > 24 else 3, V[..., :2], (seed, h, washed(lk[8], lk[9]), lk[10]), low)
             e = [(a_, b_) for r in R for a_, b_ in zip(r, np.roll(r, -1, 0))]; p0 = np.array([a_ for a_, _ in e]); p1 = np.array([b_ for _, b_ in e]); f = lambda p: g+bil(Z, ox-.5*st, oy+(Z.shape[0]-.5)*st, st, st, p[:, 0], 2*oy+(Z.shape[0]-1)*st-p[:, 1])[0]
@@ -102,7 +123,7 @@ def blocks(S, PP):
             p0, p1 = r, np.roll(r, -1, 0); L = np.hypot(*(p1-p0).T)
             if tall and close:
                 for a_, b_ in zip(p0, p1):
-                    if np.hypot(*(b_-a_)) > .05: fronts(S, a_, b_, zb-dz, zt_-dz, lk, seed, g-dz)
+                    if np.hypot(*(b_-a_)) > .05: fronts(S, K, a_, b_, zb-dz, zt_-dz, lk, seed, g-dz, D[i] < 800)
             else: n = len(r); K.add('wall', p0, p1, full(n, zb-dz), full(n, zt_-dz), full(n, 6 if tall else 5), rep((seed, (lk[7] if tall else (.35 if home else .8))*(not bridge), washed(lk[8], lk[9]) if tall else 0., h), n), rep(lk[2] if tall else low, n), full(n, g-dz))
             if par and near:
                 q = miter(r, .35); n = len(r); K.add('par', p0, p1, q, np.roll(q, -1, 0), full(n, zt_-dz), full(n, zt-dz), rep((seed, h, 0., 0.), n), rep(np.array(lk[2] if tall else low)*1.05, n))
@@ -114,6 +135,7 @@ def blocks(S, PP):
         if src[i] < 2 and h > 45 and top[b] == i: spots.append((*to_plan(R[0].mean(0)), zt-dz+4.5))
         if not home and area > 350 and h < 30 and BA[i] == 0: edges += [(*a_, *b_, g-dz, min(h, 7.), D[i], 1. if h > 12 else .6) for a_, b_ in zip(RP[0], np.roll(RP[0], -1, 0)) if np.hypot(*(b_-a_)) > 9]
     walls_flat(S, *K.join('wall')); p0, p1, q0, q1, z, zr, at, cc = K.join('par'); o4 = np.zeros((len(p0), 4, 2)); S.quads(np.stack([P3(p0, z), P3(p1, z), P3(q1, z), P3(q0, z)], 1), 7, o4, at, cc); S.quads(np.stack([P3(q0, z), P3(q1, z), P3(q1, zr), P3(q0, zr)], 1), 7, o4, at, cc*.8)
+    p0, p1, z0, z1, zg, at, cc = K.join('band'); walls_flat(S, p0, p1, z0, z1, 0, at, cc, zg)
     v3, mt, at, cc = K.join('cap'); S.tris(v3, mt, at, cc); q, z, w, l, h_, th, at = K.join('box'); box(S, q, z, w, l, h_, th, 7, at, (.40, .41, .42))
     return np.array(spots), np.array(edges), B['signs']
 def box(S, c, z, w, l, h, th, mat, a, col):
@@ -134,7 +156,7 @@ def houses(S, PP):
         d = dict(a=a, b=b)
         for i, j, s, t in (L1, L2): V = np.stack([f[i][m], f[j][m], d[s][m], d[t][m]], 1); S.quads(V, 9, V[..., :2], A[m], col[m])
         for i, j, s in (T1, T2): S.tris(np.stack([f[i][m], f[j][m], d[s][m]], 1), 9, A[m], col[m])
-    m = sl&(D < 2200)
+    m = sl&(D < 1300)
     for k in range(4): j = (k+1) % 4; V = np.stack([f[k][m]-[0, 0, .2], f[j][m]-[0, 0, .2], f[j][m], f[k][m]], 1); S.quads(V, 7, o4[m], A[m], col[m]*.9)
     return np.c_[c, g, th, w, l, e, r3], D
 def sheets():
@@ -144,3 +166,13 @@ def sheets():
         Z = ground(X, Y)-drop(X, Y); p = to_plan(np.c_[X.ravel(), Y.ravel()]); i = np.arange(X.size).reshape(X.shape); f = np.stack([i[1:, :-1], i[1:, 1:], i[:-1, 1:], i[:-1, :-1]], -1); f = f.reshape(-1, 4) if keep is None else f[keep]; return np.c_[p, Z.ravel()].astype('f4'), f.astype('i4'), np.c_[X.ravel(), Y.ravel()].astype('f4')
     X, Y = np.meshgrid(np.arange(GX0+40, GX1-39, 10.), np.arange(GY1-40, GY0+39, -10.)); out.append(net(X, Y))
     a = np.unique(np.round(np.concatenate([np.arange(-53900, 35900, 90.), [GX0+50, GX1-50]]), 1)); b = np.unique(np.round(np.concatenate([np.arange(-29900, 69900, 90.), [GY0+50, GY1-50]]), 1))[::-1]; X, Y = np.meshgrid(a, b); cx, cy = (X[:-1, :-1]+X[1:, 1:])/2, (Y[:-1, :-1]+Y[1:, 1:])/2; out.append(net(X, Y, ~((cx > GX0+50)&(cx < GX1-50)&(cy > GY0+50)&(cy < GY1-50)))); return out
+
+def make():
+    """Builds everything once and keeps it in cache/."""
+    import shine as G; PP = path_points(); Q = Soup(); spots, edges, signs = blocks(Q, PP); hs, HD = houses(Q, PP); d = Q.out(); Q.__init__(); d = weld(d); d.update(spots=spots, edges=edges, signs=signs, hs=hs, HD=HD); R = G.roads(); M = G.light_map(G.lamps(R), edges, R); x = (np.clip(M/20., 0, 1)**.4*255+.5).astype('u1'); p = '.%d' % os.getpid()
+    cv2.imwrite(CACHE+'light%s.png' % p, x[..., ::-1], [cv2.IMWRITE_PNG_COMPRESSION, 3]); os.replace(CACHE+'light%s.png' % p, CACHE+'light.png')
+    w = cv2.imread(DATA+'ground_wide.jpg'); cv2.imwrite(CACHE+'ground_wide.png', cv2.resize(w, None, fx=2/3, fy=2/3, interpolation=cv2.INTER_AREA), [cv2.IMWRITE_PNG_COMPRESSION, 2])
+    for k in d: g = CACHE+'city_%s.npy' % k; np.save(g+p+'.npy', d[k]); os.replace(g+p+'.npy', g)
+    open(CACHE+'city.done', 'w').write('ok')
+if __name__ == '__main__':
+    import sys; sys.path[:0] = [HERE, os.path.join(HERE, '..'), os.path.join(HERE, '..', '..')]; import town; town.make()

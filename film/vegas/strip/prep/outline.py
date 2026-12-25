@@ -68,7 +68,7 @@ if __name__=='__main__':
             if med[r]>14 and a<120: continue            # sign boards come as their own list
         elif a<9 or (ndv[r]>.6 and a<150): continue
         y,x=max(s[0].start-3,0),max(s[1].start-3,0); sl2=(slice(y,min(s[0].stop+3,H)),slice(x,min(s[1].stop+3,W))); k=(L[sl2]==r).astype('u1'); k=cv2.morphologyEx(k,cv2.MORPH_CLOSE,np.ones((3,3),'u1')); grow=(cv2.dilate(k,np.ones((5,5),'u1'))>0)&(fl[sl2]>med[r]+.2); kk=(k>0)|grow
-        curved=(dev>1.2 and a>60) or (sl>.13 and a>70 and dev>.7); kk=kk.astype('u1'); nb=(cv2.dilate(k,np.ones((5,5),'u1'))>0)&(k==0); low=fl[sl2][nb]; low=low[low<med[r]-.3]; base=0. if not len(low) else (0. if np.mean(low<2.2)>.02 else max(float(np.percentile(low,3))-1.,0.))
+        curved=((dev>1.2 and a>60) or (sl>.13 and a>70 and dev>.7)) if med[r]<24 else (dev>9 and sl>.25 and a>400); kk=kk.astype('u1'); nb=(cv2.dilate(k,np.ones((5,5),'u1'))>0)&(k==0); low=fl[sl2][nb]; low=low[low<med[r]-.3]; base=0. if not len(low) else (0. if np.mean(low<2.2)>.02 else max(float(np.percentile(low,3))-1.,0.))
         tol=.75 if a>60 else .5
         for p in rings(kk,x0+x*m,y1-y*m,m,tol,True):
             c=p.representative_point(); R,T=earcut(p); 

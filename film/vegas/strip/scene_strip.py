@@ -1,5 +1,5 @@
 """Puts the city into Blender: materials, meshes, plants, cars, sky. The sky, the lens and the film curve are those of the church scene, so both parts meet."""
-import math, os, sys, time
+import math, os, subprocess, sys, time
 import numpy as np, cv2
 HERE = os.path.dirname(os.path.abspath(__file__))
 for d in ('../..', '..', '../hd', '.'):
@@ -28,7 +28,7 @@ class Mt(mats.T):
         u, v, _ = s.sep(s.map_uv(x0, y0, x1, y1)); w, h = e/(x1-x0), e/(y1-y0); f = lambda q, d: s.mul(s.mr(q, 0., d), s.mr(q, 1., 1.-d)); return s.mul(f(u, w), f(v, h))
     def photo(s):
         """The air photograph under the shading point, at the best size there is."""
-        a = s.pic(DATA+'ground_wide.jpg', C.WIDE); a = s.mix(s.inside(*STRIP), a, s.pic(DATA+'ground_strip.jpg', STRIP)); a = s.mix(s.inside(*SAHARA), a, s.pic(DATA+'ground_sahara.jpg', SAHARA)); return a
+        a = s.pic(CACHE+'ground_wide.png', C.WIDE); a = s.mix(s.inside(*STRIP), a, s.pic(DATA+'ground_strip.jpg', STRIP)); a = s.mix(s.inside(*SAHARA), a, s.pic(DATA+'ground_sahara.jpg', SAHARA)); return a
     def lamplight(s, up=1.):
         """Street light at this place, from the light map."""
         q = s.n('VectorMath', dict(operation='MULTIPLY_ADD'), i0=s.geo('True Normal'), i1=(1.6, 1.6, 0), i2=s.geo('Position')).outputs[0]; b = (G.LX0, G.LY0, G.LX1, G.LY1); uv = s.n('Mapping', dict(vector_type='POINT'), Vector=q, Location=(-b[0]/(b[2]-b[0]), -b[1]/(b[3]-b[1]), 0), Scale=(1/(b[2]-b[0]), 1/(b[3]-b[1]), 0)).outputs[0]
@@ -60,7 +60,7 @@ def wash(t, code, h):
     i = t.m('FLOOR', code); k = t.sub(code, i); r = t.n('ValToRGB', None, Fac=t.m('DIVIDE', t.add(i, .5), 8.)); cr = r.color_ramp; cr.interpolation = 'CONSTANT'
     while len(cr.elements) < 8: cr.elements.new(.99)
     for n, c in enumerate(C.WASH): cr.elements[n].position = n/8; cr.elements[n].color = (*c, 1)
-    f = t.add(t.mul(t.m('EXPONENT', t.m('DIVIDE', h, -26.)), 1.25), .34); return t.scale(r.outputs[0], t.mul(t.mul(k, f), 9.))
+    sp = t.mr(t.noise(t.geo('Position'), .045, 2), .3, .7, .55, 1.35); f = t.add(t.mul(t.m('EXPONENT', t.m('DIVIDE', h, -19.)), 1.5), t.mul(sp, .20)); return t.scale(r.outputs[0], t.mul(t.mul(k, f), 7.5))
 def m_wall():
     t = Mt('wall'); a = t.attr('a'); bid, h, w = t.sep(a.outputs['Vector'] if hasattr(a, 'outputs') else a['Vector']); crown = a['Alpha']; col = t.attr('c')['Color']; n1 = t.noise(t.geo('Position'), .35, 4); col = t.scale(col, t.mr(n1, .3, .7, .88, 1.08)); wl = wash(t, w, h); street = t.scale(t.lamplight(.45), t.m('EXPONENT', t.m('DIVIDE', h, -11.))); L = t.mix(1., wl, street, 'ADD')
     x = t.sep(t.geo('Position')); r = t.n('ValToRGB'); band = t.m('GREATER_THAN', crown, .01); e = t.scale(t.scale(wl, .0), 0.); glow = t.scale((1., .80, .58), t.mul(crown, .55)); return t.done(col, L, t.scale(glow, band), spec=.15, rough=.8)
@@ -80,8 +80,8 @@ def m_front(name, tall):
     if tall:
         win = t.mul(t.m('LESS_THAN', t.m('ABSOLUTE', t.sub(fu, .5)), .33), t.m('LESS_THAN', t.m('ABSOLUTE', t.sub(fv, .55)), .32)); win = t.mul(win, t.m('LESS_THAN', z, t.sub(H, 1.5))); on = t.mul(win, t.m('LESS_THAN', r4, lit)); lum = t.add(.15, t.mul(t.m('POWER', r3, 2.), .9)); L = t.mix(1., wash(t, w, z), t.scale(t.lamplight(.45), t.m('EXPONENT', t.m('DIVIDE', z, -11.))), 'ADD')
     else:
-        shop = t.m('GREATER_THAN', lit, .5); wn2 = t.n('TexWhiteNoise', dict(noise_dimensions='2D'), Vector=t.vec(t.m('FLOOR', t.m('DIVIDE', u, 9.)), t.mul(seed, 317.), 0.)); front = t.mul(t.mul(shop, t.m('LESS_THAN', wn2.outputs[0], .34)), t.mul(t.m('LESS_THAN', z, 3.1), t.m('GREATER_THAN', z, .4))); mull = t.m('LESS_THAN', t.m('ABSOLUTE', t.sub(t.m('FRACT', t.m('DIVIDE', u, 1.5)), .5)), .47); front = t.mul(front, mull)
-        up = t.mul(t.m('GREATER_THAN', H, 5.2), t.m('LESS_THAN', z, t.sub(H, 1.))); pun = t.mul(t.mul(t.m('LESS_THAN', t.m('ABSOLUTE', t.sub(fu, .5)), .22), t.m('LESS_THAN', t.m('ABSOLUTE', t.sub(fv, .52)), .21)), t.m('MAXIMUM', t.sub(1., shop), t.mul(up, t.m('GREATER_THAN', t.m('FRACT', t.mul(seed, 7.7)), .5)))); win = t.m('MAXIMUM', front, t.mul(pun, t.m('LESS_THAN', r2, .8))); on = t.m('MAXIMUM', t.mul(front, .8), t.mul(pun, t.m('LESS_THAN', r4, .20))); win = t.mul(win, t.m('GREATER_THAN', lit, .01)); on = t.mul(on, t.m('GREATER_THAN', lit, .01)); lum = t.add(.22, t.mul(t.m('POWER', r3, 2.), .9)); L = t.scale(t.lamplight(.55), t.m('EXPONENT', t.m('DIVIDE', z, -7.)))
+        shop = t.m('GREATER_THAN', lit, .5); wn2 = t.n('TexWhiteNoise', dict(noise_dimensions='2D'), Vector=t.vec(t.m('FLOOR', t.m('DIVIDE', u, 9.)), t.mul(seed, 317.), 0.)); front = t.mul(t.mul(shop, t.m('LESS_THAN', wn2.outputs[0], .26)), t.mul(t.m('LESS_THAN', z, 3.1), t.m('GREATER_THAN', z, .4))); mull = t.m('LESS_THAN', t.m('ABSOLUTE', t.sub(t.m('FRACT', t.m('DIVIDE', u, 1.5)), .5)), .47); front = t.mul(front, mull)
+        up = t.mul(t.m('GREATER_THAN', H, 5.2), t.m('LESS_THAN', z, t.sub(H, 1.))); pun = t.mul(t.mul(t.m('LESS_THAN', t.m('ABSOLUTE', t.sub(fu, .5)), .22), t.m('LESS_THAN', t.m('ABSOLUTE', t.sub(fv, .52)), .21)), t.m('MAXIMUM', t.sub(1., shop), t.mul(up, t.m('GREATER_THAN', t.m('FRACT', t.mul(seed, 7.7)), .5)))); win = t.m('MAXIMUM', front, t.mul(pun, t.m('LESS_THAN', r2, .8))); on = t.m('MAXIMUM', t.mul(front, t.add(.12, t.mul(wn2.outputs[0], 1.9))), t.mul(pun, t.m('LESS_THAN', r4, .20))); win = t.mul(win, t.m('GREATER_THAN', lit, .01)); on = t.mul(on, t.m('GREATER_THAN', lit, .01)); lum = t.add(.22, t.mul(t.m('POWER', r3, 2.), .9)); L = t.scale(t.lamplight(.55), t.m('EXPONENT', t.m('DIVIDE', z, -7.)))
     c = t.mix(t.m('GREATER_THAN', r1, .6), (1., .62, .32), (1., .84, .62)); base = t.mix(t.mul(win, steep), col, (.02, .023, .027)); return t.done(base, L, t.scale(c, t.mul(t.mul(on, steep), lum)), spec=.3, rough=t.sub(.85, t.mul(win, .7)))
 def m_house():
     t = Mt('house'); a = t.attr('a'); seed, lit, _ = t.sep(a['Vector']); H = a['Alpha']; col = t.attr('c')['Color']; u, z, _ = t.sep(t.n('UVMap').outputs[0]); cu = t.m('DIVIDE', u, 3.7); cv = t.m('DIVIDE', z, 2.95); fu, fv = t.m('FRACT', cu), t.m('FRACT', cv); wn = t.n('TexWhiteNoise', dict(noise_dimensions='4D'), Vector=t.vec(t.m('FLOOR', cu), t.m('FLOOR', cv), t.m('FLOOR', t.mul(t.sep(t.geo('True Normal'))[0], 3.))), W=t.mul(seed, 733.)); r1, r2, r3 = t.rgb(wn.outputs[1]); r4 = wn.outputs[0]
@@ -129,7 +129,7 @@ def mesh(name, V, F, mats_, M=None, UV=None, A=None, col=None, a4=None, smooth=F
     if smooth: me.polygons.foreach_set('use_smooth', np.ones(n, bool))
     if UV is not None: u = me.uv_layers.new(name='UVMap'); u.data.foreach_set('uv', np.asarray(UV, 'f4').ravel())
     if a4 is not None: at = me.attributes.new('a', 'FLOAT_COLOR', 'FACE'); at.data.foreach_set('color', np.asarray(a4, 'f4').ravel())
-    if col is not None: at = me.attributes.new('c', 'BYTE_COLOR', 'FACE'); at.data.foreach_set('color', np.c_[col, np.ones(n)].astype('f4').ravel())
+    if col is not None: at = me.attributes.new('c', 'BYTE_COLOR', 'FACE'); at.data.foreach_set('color', np.c_[(np.asarray(col)/255. if np.asarray(col).dtype == np.uint8 else col), np.ones(n)].astype('f4').ravel())
     me.update(calc_edges=False)
     for m in mats_: me.materials.append(m)
     o = bpy.data.objects.new(name, me); (coll or bpy.context.scene.collection).objects.link(o); return o
@@ -142,27 +142,42 @@ def scatter(name, lib, p, rot, scl, idx):
     def at(k, ty): a = N('GeometryNodeInputNamedAttribute'); a.data_type = ty; a.inputs['Name'].default_value = k; return a.outputs[0]
     L(at('idx', 'INT'), q.inputs['Instance Index']); e = N('ShaderNodeCombineXYZ'); L(at('rot', 'FLOAT'), e.inputs[2]); L(e.outputs[0], q.inputs['Rotation']); L(at('scl', 'FLOAT_VECTOR'), q.inputs['Scale']); L(q.outputs[0], u.inputs[0]); md = o.modifiers.new('scatter', 'NODES'); md.node_group = g; return o
 def library(name): c = bpy.data.collections.new(name); return c
+def rss(): return '%.1f GB' % (int(open('/proc/self/statm').read().split()[1])*4096/1e9)
 class City:
     def __init__(s, threads, log=print):
-        t0 = time.time(); s.R = G.roads(); PP = C.path_points(); f = CACHE+'city.npz'; src = max(os.path.getmtime(os.path.join(HERE, x)) for x in ('town.py', 'shine.py'))
+        t0 = time.time(); s.R = G.roads(); PP = C.path_points(); f = CACHE+'city.done'; src = max(os.path.getmtime(os.path.join(HERE, x)) for x in ('town.py', 'shine.py'))
         s.par = S.reset(threads); Mt.PARS = s.par; S.world(); s.pano(); S.camera(); s.L = G.lamps(s.R)
-        if not (os.path.exists(f) and os.path.getmtime(f) > src and os.path.exists(CACHE+'light.png')):
-            Q = C.Soup(); spots, edges, signs = C.blocks(Q, PP); hs, HD = C.houses(Q, PP); d = Q.out(); d.update(spots=spots, edges=edges, signs=signs, hs=hs, HD=HD); M = G.light_map(s.L, edges, s.R); x = (np.clip(M/ENC, 0, 1)**.4*255+.5).astype('u1'); cv2.imwrite(CACHE+'light.%d.png' % os.getpid(), x[..., ::-1], [cv2.IMWRITE_PNG_COMPRESSION, 3]); os.replace(CACHE+'light.%d.png' % os.getpid(), CACHE+'light.png'); g = f+'.%d.npz' % os.getpid(); np.savez(g, **d); os.replace(g, f); del Q, M, x; log('city made %.1f s' % (time.time()-t0))
-        d = dict(np.load(f)); s.spots, s.edges, s.signs, s.hs, s.HD = (d.pop(k) for k in ('spots', 'edges', 'signs', 'hs', 'HD'))
+        if not (os.path.exists(f) and os.path.getmtime(f) > src and os.path.exists(CACHE+'light.png')): subprocess.check_call([sys.executable, os.path.join(HERE, 'town.py')]); log('city made %.1f s' % (time.time()-t0))      # a program of its own, so its memory is free again
+        s.spots, s.edges, s.signs, s.hs, s.HD, tl, *d = (np.load(CACHE+'city_%s.npy' % k, mmap_mode='r' if k in 'VFMAC' or k == 'UV' else None) for k in ('spots', 'edges', 'signs', 'hs', 'HD', 'tiles', 'V', 'F', 'M', 'UV', 'C', 'A')); V, F, Mi, UV, Co, At = d
         MM = [m_wall(), m_glass(), m_plain(), m_roof(), m_roof(True), m_front('low', False), m_front('tall', True), m_plain(), m_house(), m_roof(tile=True)]
-        mesh('city', d['V'], np.arange(len(d['V'])).reshape(-1, 4), MM, d['M'], d['UV'], None, d['C'], d['A']); log('city in %.1f s, %.1f M faces' % (time.time()-t0, len(d['M'])/1e6)); del d
+        s.tiles = []
+        for i0, i1, v0, v1 in tl: o = mesh('city', V[v0:v1], F[i0:i1]-v0, MM, Mi[i0:i1], UV[i0:i1], None, Co[i0:i1], At[i0:i1]); v = V[v0:v1]; s.tiles.append((o, v.min(0), v.max(0)))
+        log('city in %.1f s, %.1f M faces, %s' % (time.time()-t0, len(Mi)/1e6, rss())); del d, V, F, Mi, UV, Co, At
         (V, F, _), (V2, F2, _) = C.sheets(); mesh('ground', V, F, [m_ground()], smooth=True); mesh('land', V2, F2, [m_ground(True)], smooth=True)
         m = s.R['marks'].astype('f8'); u = np.stack([np.cos(m[:, 5]), np.sin(m[:, 5])], 1); n = np.stack([-u[:, 1], u[:, 0]], 1); q = np.stack([m[:, :2]+u*(a*m[:, 3]/2)[:, None]+n*(b*m[:, 4]/2)[:, None] for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], 1); V = np.concatenate([to_plan(q.reshape(-1, 2)), np.repeat(ground(m[:, 0], m[:, 1])-drop(m[:, 0], m[:, 1])+.09, 4)[:, None]], 1); mesh('marks', V, np.arange(len(V)).reshape(-1, 4), [m_mark()], a4=np.c_[m[:, 6], m[:, 6]*0, m[:, 6]*0, m[:, 6]*0])
-        s.ridge(); s.trees(PP); s.cars(PP); s.poles(PP); s.boards(); s.sources(); s.hg = s.heights(); S.quiet(); s.t = None; log('scene %.1f s' % (time.time()-t0))
+        s.ridge(); s.trees(PP); s.cars(PP); s.poles(PP); s.boards(); s.sources(); s.hg = s.heights(); S.quiet(); s.t = None; log('scene %.1f s, %s' % (time.time()-t0, rss()))
+    def show(s, cams):
+        """Squares of the city that no camera of this frame can see are left out, which saves memory. A little more than the picture stays, for reflections."""
+        for o, lo, hi in s.tiles:
+            p = np.array([(x, y) for x in (lo[0], hi[0]) for y in (lo[1], hi[1])]); seen = False
+            for c in cams:
+                q = p-c['pos'][:2]; h = math.radians(c['h']); f, r = q@[math.sin(h), math.cos(h)], q@[math.cos(h), -math.sin(h)]; w = math.tan(math.radians(c['hfov']/2+9)); seen |= not ((f < -300).all() or (r-w*f > 260).all() or (-r-w*f > 260).all())
+            o.hide_render = not seen
     def pano(s):
         """The evening sky once as a round picture, so that every frame can lay it behind the city without noise."""
         S.glow(1., 0.); S.light(1., 0., 0.); c = bpy.data.cameras.new('pano'); c.type = 'PANO'; o = bpy.data.objects.new('pano', c); bpy.context.scene.collection.objects.link(o); bpy.context.scene.camera = o; c.panorama_type = 'EQUIRECTANGULAR'; o.rotation_euler = (math.pi/2, 0, 0); cy = bpy.context.scene.cycles; d = cy.use_denoising; cy.use_denoising = False; s.sky = S.shoot(1440, 720, 16)[..., :3]; cy.use_denoising = d; bpy.data.objects.remove(o)
     def ridge(s):
         """The dark crest the world scene comes over."""
-        h = math.radians(P.RIDGE_HEAD); f, r = np.array([math.sin(h), math.cos(h)]), np.array([math.cos(h), -math.sin(h)]); A = np.concatenate([np.linspace(-3000, -400, 80), np.linspace(-390, 800, 240)]); B = np.linspace(-5900, 5900, 900); a, b = np.meshgrid(A, B); X, Y = P.CREST[0]+a*f[0]+b*r[0], P.CREST[1]+a*f[1]+b*r[1]
-        pr = np.where(a < 0, .5+.5*np.cos(np.pi*np.clip(a/3000, -1, 0)), .5+.5*np.cos(np.pi*np.clip(a/760, 0, 1))); top = P.CREST_H+5*np.sin(b/410+.6)+3*np.sin(b/173+2); g = np.random.default_rng(5); no = sum(cv2.resize(g.normal(size=(int(900/k)+2, int(320/k)+2)).astype('f4'), (320, 900), interpolation=cv2.INTER_CUBIC)*w for k, w in ((60, 7.), (24, 4.), (9, 2.), (3, .8))); z0 = -86.; Z = z0+(top-z0)*pr*np.clip(1.15-np.abs(b)/5200, 0, 1)+no*np.clip(pr*3, 0, 1)*np.clip(np.abs(a)/150, .12, 1); Z = np.where(pr < .015, z0-20, Z); i = np.arange(X.size).reshape(X.shape); q = np.stack([i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:]], -1).reshape(-1, 4)[:, ::-1]; s.rd = mesh('ridge', np.stack([X, Y, Z], -1).reshape(-1, 3), q, [m_ridge()], smooth=True)
+        A = np.concatenate([np.linspace(-3000, -400, 80), np.linspace(-390, 800, 240)]); a, b = np.meshgrid(A, np.linspace(-5900, 5900, 900)); h = math.radians(P.RIDGE_HEAD); X = P.CREST[0]+a*math.sin(h)+b*math.cos(h); Y = P.CREST[1]+a*math.cos(h)-b*math.sin(h); Z = s.crest(X, Y)
+        i = np.arange(X.size).reshape(X.shape); q = np.stack([i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:]], -1).reshape(-1, 4)[:, ::-1]; mesh('ridge', np.stack([X, Y, Z], -1).reshape(-1, 3), q, [m_ridge()], smooth=True)
+    def crest(s, X, Y):
+        """Height of the crest at plan metres X, Y, far below the ground where there is none."""
+        h = math.radians(P.RIDGE_HEAD); a = (X-P.CREST[0])*math.sin(h)+(Y-P.CREST[1])*math.cos(h); b = (X-P.CREST[0])*math.cos(h)-(Y-P.CREST[1])*math.sin(h)
+        pr = np.where(a < 0, .5+.5*np.cos(np.pi*np.clip(a/3000, -1, 0)), .5+.5*np.cos(np.pi*np.clip(a/760, 0, 1))); top = P.CREST_H+5*np.sin(b/410+.6)+3*np.sin(b/173+2); g = np.random.default_rng(5); no = 0
+        for w, k in ((160., 7.), (64., 4.), (26., 2.), (9., .8)): t = g.normal(size=(256, 256)).astype('f4'); no = no+k*cv2.remap(t, ((a/w) % 254).astype('f4'), ((b/w) % 254).astype('f4'), cv2.INTER_CUBIC, borderMode=cv2.BORDER_WRAP)
+        z0 = -86.; Z = z0+(top-z0)*pr*np.clip(1.15-np.abs(b)/5200, 0, 1)+no*np.clip(pr*3, 0, 1)*np.clip(np.abs(a)/150, .12, 1); return np.where(pr < .015, z0-20, Z)
     def trees(s, PP):
-        lib = library('trees'); W = m_leaf('wood', (.10, .075, .055), (.16, .125, .09), True); G_ = [m_leaf('leaf0', (.055, .075, .030), (.10, .115, .050)), m_leaf('leaf1', (.040, .060, .030), (.075, .090, .045)), m_leaf('leaf2', (.070, .085, .040), (.11, .12, .065))]; K = [plants.broad(1), plants.broad(2, squash=1.05), plants.broad(3, squash=.65), plants.broad(4, squash=.9), plants.broad(5, squash=1.2), plants.broad(6, pine=True), plants.palm(7), plants.palm(8), plants.palm(9, False)]
+        lib = library('trees'); W = m_leaf('wood', (.10, .075, .055), (.16, .125, .09), True); G_ = [m_leaf('leaf0', (.085, .110, .048), (.15, .165, .075)), m_leaf('leaf1', (.065, .090, .048), (.115, .135, .070)), m_leaf('leaf2', (.10, .12, .058), (.16, .17, .095))]; K = [plants.broad(1), plants.broad(2, squash=1.05), plants.broad(3, squash=.65), plants.broad(4, squash=.9), plants.broad(5, squash=1.2), plants.broad(6, pine=True), plants.palm(7), plants.palm(8), plants.palm(9, False)]
         for i, (q, l) in enumerate(K): mesh('t%02d' % i, q.reshape(-1, 3), np.arange(len(q)*4).reshape(-1, 4), [W, G_[1 if i in (1, 5) else (2 if i > 5 else 0)]], l, coll=lib)
         T = np.load(DATA+'trees.npz')['t'].astype('f8'); x, y, h, r, nd, pm = T.T; D = C.dist_path(T[:, :2], PP); g = np.random.default_rng(31); n = len(T); z = ground(x, y)-drop(x, y); u = g.random(n); idx = np.where(pm > .5, np.where(u < .8, 6+(u*20).astype(int) % 2, 8), np.where((h > 9) & (r < h*.26), 5, (u*4.99).astype(int))); sc_ = np.where(pm[:, None] > .5, np.c_[h/.98, h/.98, h/.98]*np.where(h > 13, 1., 1.)[:, None], np.c_[r*2.35, r*2.35*g.uniform(.85, 1.15, n), np.maximum(h, 2.)]); far = np.clip(1-(D-2500)/9000, .35, 1); k = g.random(n) < np.maximum(far, .7); s.T = np.c_[to_plan(T[:, :2]), z, h, r][k]
         # the scan only covers the ground near the flight. Beyond it trees stand as thickly as inside, on every lot
@@ -192,4 +207,4 @@ class City:
         for i in np.argsort(B['h']):
             r = v[B['ro'][B['pr'][i]]:B['ro'][B['pr'][i]+1]]; w = px(r)
             if w.min() > 0 and w[:, 0].max() < G.LW*16 and w[:, 1].max() < G.LH*16: cv2.fillPoly(h, [w], float(B['h'][i]), shift=4)
-        return g+h
+        q = max(1, 4); r = cv2.resize(s.crest(X[::q, ::q], Y[::q, ::q]).astype('f4'), (G.LW, G.LH), interpolation=cv2.INTER_LINEAR); return np.maximum(g+h, r)

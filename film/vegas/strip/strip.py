@@ -14,12 +14,12 @@ if not todo: print('nothing to do'); sys.exit()
 os.makedirs(a.out, exist_ok=True); SPP = a.spp or dict(draft=8, final=64 if W < 2500 else 28)[a.quality]
 import scene_strip as SC, shine as G; S, VAL = SC.S, SC.VAL; bpy = SC.bpy
 # ---- light over time: dusk over the city, a little deeper as the camera sinks toward the church, where the next part starts
-def amb(t): return float(mix(.27, .078, smooth(t, 37.2, 41.6))*mix(.25, 1., smooth(t, 33.75, 34.3)))
+def amb(t): return float(mix(.40, .10, smooth(t, 37.4, 41.8))*mix(.25, 1., smooth(t, 33.75, 34.3)))
 def on(t): return float(smooth(t, 33.8, 34.25))         # the lamps behind the crest
-POOL, CITY, POINT = .085, .42, .0032
+POOL, CITY, POINT = .15, .80, .0036
 def shut(t): return .4-.10*float(smooth(t, 41.5, 41.9))
 def levels(t):
-    S.glow(1., 0.); S.light(amb(t), 0., 0.); VAL['pool'].outputs[0].default_value = POOL*on(t); VAL['city'].outputs[0].default_value = CITY*on(t); VAL['air'].outputs[0].default_value = amb(t)*.55
+    S.glow(1., 0.); S.light(amb(t), 0., 0.); VAL['pool'].outputs[0].default_value = POOL*on(t); VAL['city'].outputs[0].default_value = CITY*on(t)*float(mix(1., .55, smooth(t, 38.5, 41.6))); VAL['air'].outputs[0].default_value = amb(t)*.55
 def move(t):
     p, z, u = CT.tr.at(t); k = CT.cn; me = CT.co.data; me.vertices.foreach_set('co', np.c_[p, z+.06][k].astype('f4').ravel()); me.attributes['rot'].data.foreach_set('value', np.arctan2(u[:, 1], u[:, 0])[k].astype('f4')); me.update(); CT.co.update_tag()
 def beams(t, cam):
@@ -35,13 +35,27 @@ def points(f, w, h):
     s = lambda q, r: cv2.GaussianBlur(q, (0, 0), r*us) if r*us > .3 else q
     # the glass of the lens: a tight foot and a very faint wide one, no stars
     big = np.minimum(e, 40.); return e*.90+s(big, 3.)*.075+s(big, 14.)*.022
-def sky_join(d, al, t, w, h, crop):
+_inv = {}
+def unfilm(c):
+    """Scene light that the film curve turns into the display colours c (rows of three)."""
+    x = np.maximum(c, .004).astype('f4')**2.2*.4
+    for _ in range(90): x = np.clip(x*((c+.002)/(S.film(x[None])[0]+.002))**.9, 1e-6, 40)
+    return x
+def sky_join(sky0, t, h, w, crop):
     """At the join the sky takes the colours both sides agreed on, spec.C, on the picture itself."""
-    k = float(1-smooth(t, 33.95, 35.6))
-    if k <= 0: return d
-    c = P.cam(t); y = (np.arange(h)+.5)/h; f = .5/np.tan(np.radians(c['hfov']/2))*w/h; el = np.degrees(np.arctan((.5+c['s']-y)/f))-c['p']; top, low, mid = (np.array(q, 'f4')/255 for q in (spec.C['dusk_top'], spec.C['dusk_low'], (70, 58, 78))); e = np.maximum(el, 0); g = np.exp(-(e/2.35)**1.0)[:, None]; m = np.exp(-(e/9.)**1.5)[:, None]; sky = (top*(1-m)+mid*m)*(1-g)+low*g; sky = sky[:, None].astype('f4'); q = al*k; return d*(1-q)+sky*q
+    k = float(1-smooth(t, 33.95, 36.4))
+    if k <= 0: return sky0
+    c = P.cam(t); y0, y1 = (crop[2], crop[3]) if crop else (0, 1); y = y0+(np.arange(h)+.5)/h*(y1-y0); f = .5/np.tan(np.radians(c['hfov']/2))*W/H; el = np.degrees(np.arctan((.5+c['s']-y)/f))-c['p']; top, low, mid = (np.array(q, 'f4')/255 for q in (spec.C['dusk_top'], spec.C['dusk_low'], (70, 58, 78))); e = np.maximum(el, 0); g = np.exp(-e/2.35)[:, None]; m = np.exp(-(e/9.)**1.5)[:, None]
+    row = unfilm(((top*(1-m)+mid*m)*(1-g)+low*g).astype('f4'))[:, None]; return np.exp(np.log(sky0+1e-5)*(1-k)+np.log(row+1e-5)*k).astype('f4')
+def set_sky(t):
+    """The sky the camera sees, laid behind the city inside the render, so that roofs and ranges have clean edges against it."""
+    h, w = H//4, W//4; p = np.ones((h, w, 4), 'f4'); p[..., :3] = sky_join(SKY(t, None, (h, w)), t, h, w, None); nt = bpy.context.scene.world.node_tree
+    if 'SkyPic' not in nt.nodes:
+        n = nt.nodes.new('ShaderNodeTexImage'); n.name = 'SkyPic'; n.extension = 'EXTEND'; n.interpolation = 'Linear'; nt.links.new(nt.nodes.new('ShaderNodeTexCoord').outputs['Window'], n.inputs[0]); b = nt.nodes.new('ShaderNodeBackground'); nt.links.new(n.outputs[0], b.inputs[0]); m = nt.nodes.new('ShaderNodeMixShader'); nt.links.new(nt.nodes.new('ShaderNodeLightPath').outputs['Is Camera Ray'], m.inputs[0]); nt.links.new(S.world.bg.outputs[0], m.inputs[1]); nt.links.new(b.outputs[0], m.inputs[2]); nt.links.new(m.outputs[0], [q for q in nt.nodes if q.type == 'OUTPUT_WORLD'][0].inputs[0])
+    n = nt.nodes['SkyPic']; old = n.image; im = bpy.data.images.new('sky%.4f' % t, w, h, float_buffer=True, is_data=True); im.pixels.foreach_set(p[::-1].ravel()); im.update(); im.pack(); n.image = im
+    if old: bpy.data.images.remove(old)
 def frame(f):
-    t = f/FPS; levels(t); move(t)
+    t = f/FPS; levels(t); move(t); set_sky(t); CT.show([P.cam((f+u)/FPS) for u in (-.5, 0, .5)])
     for o in (S.camera.o, S.camera.c): o.animation_data_clear()
     S.camera.q = None
     for u in (f-.5, f-.25, f, f+.25, f+.5): S.pose(P.cam(u/FPS), W, H, None, key=u)
@@ -59,16 +73,15 @@ def frame(f):
             for i in range(2):
                 x0, x1, y0, y1 = max(W*i//2-o, 0), min(W*(i+1)//2+o, W), max(H*j//parts-o, 0), min(H*(j+1)//parts+o, H); r = S.shoot(W, H, SPP, (x0/W, x1/W, y0/H, y1/H), shut(t)); k = g(y0, y1, H)[:, None, None]*g(x0, x1, W)[None, :, None]; q[y0:y1, x0:x1] += r*k; ws[y0:y1, x0:x1] += k
         q /= ws
-    t2 = time.time(); al = 1-np.clip(q[..., 3:], 0, 1); x = q[..., :3]+al*SKY(t, crop, q.shape); e = points(f, W, H)
+    t2 = time.time(); x = q[..., :3]; e = points(f, W, H)
     if crop: y0, x0 = int(round(crop[2]*H)), int(round(crop[0]*W)); e = e[y0:y0+q.shape[0], x0:x0+q.shape[1]]
-    if a.raw: np.savez(name(f)+'.npz', x=x, e=e, al=al)
+    if a.raw: np.savez(name(f)+'.npz', x=x, e=e)
     d = S.film(x+e)
-    if not crop: d = sky_join(d, al, t, W, H, crop)
     d = S.lens(d.astype('f4'), W, f, .0085); S.save(name(f), d); print('frame %d %.1f s (picture %.1f, lights %.1f), peak %.2f GB' % (f, time.time()-t1, t2-t1, time.time()-t2, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e6), flush=True)
 def SKY(t, crop, sh):
     c = P.cam(t); R, U, Fw = P.basis(c); fx = .5/np.tan(np.radians(c['hfov']/2)); x0, x1, y0, y1 = crop or (0, 1, 0, 1); h, w = sh[:2]; u = (x0+(np.arange(w)+.5)/w*(x1-x0)-.5)/fx; v = -(y0+(np.arange(h)+.5)/h*(y1-y0)-.5-c['s'])/(fx*W/H); d = Fw+u[None, :, None]*R+v[:, None, None]*U; d /= np.linalg.norm(d, axis=-1, keepdims=True)
-    az = np.degrees(np.arctan2(d[..., 0], d[..., 1])); el = np.degrees(np.arcsin(d[..., 2])); s = np.concatenate([CT.sky[:, -8:], CT.sky, CT.sky[:, :8]], 1).astype('f4'); return cv2.remap(s, ((az/360+.5) % 1*1440+7.5).astype('f4'), ((.5-el/180)*720-.5).astype('f4'), cv2.INTER_CUBIC)*np.float32(amb(t))
-CT = SC.City(NT); sc = bpy.context.scene; cy = sc.cycles; sc.render.film_transparent = True
+    az = np.degrees(np.arctan2(d[..., 0], d[..., 1])); el = np.degrees(np.arcsin(d[..., 2])); s = np.concatenate([CT.sky[:, -8:], CT.sky, CT.sky[:, :8]], 1).astype('f4'); return cv2.remap(s, ((az/360+.5) % 1*1440+7.5).astype('f4'), ((.5-el/180)*720-.5).astype('f4'), cv2.INTER_CUBIC)*np.float32(amb(t)*float(mix(.55, 1., smooth(t, 38.5, 41.6))))
+CT = SC.City(NT); sc = bpy.context.scene; cy = sc.cycles; sc.render.film_transparent = False
 cy.max_bounces = 3; cy.diffuse_bounces = 1; cy.glossy_bounces = 2; cy.transmission_bounces = 0; cy.transparent_max_bounces = 4; cy.use_adaptive_sampling = False; cy.use_light_tree = False; cy.sample_clamp_indirect = 2.; cy.sample_clamp_direct = 0.; cy.denoising_prefilter = 'FAST'; cy.pixel_filter_type = 'BLACKMAN_HARRIS'; cy.filter_width = 1.5; bpy.context.preferences.edit.keyframe_new_interpolation_type = 'LINEAR'
-S.camera.c.clip_start = 2.; S.camera.c.clip_end = 150000.
+cy.debug_use_compact_bvh = True; S.camera.c.clip_start = 2.; S.camera.c.clip_end = 150000.
 for f in todo: frame(f)
