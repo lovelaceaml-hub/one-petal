@@ -5,7 +5,7 @@ import argparse, collections, csv, json, os, re, struct, sys
 import kit, data                 # kit comes first: it says what to do when a package is missing
 import numpy as np
 spec = kit.spec
-MACHINES = 14                    # at most this many at once: the account's limit of 20 is shared with other work
+MACHINES = 40                    # at most this many at once, as the owner asked on 25 December 2026. How many GitHub really gives at a time depends on the plan of the account: the others wait in line
 JOB_HOURS = 1.7                  # planned length of the longest job. Frames may then take 3 times as long as measured: tools/job.py stops itself at 5.3 hours, and GitHub stops a job at 6
 FRAME_HOURS = 4.5                # only for a single very slow frame: the most that its job may be planned for
 JOBS = 256                       # GitHub takes no more for one start. A larger request gets longer jobs
@@ -70,7 +70,8 @@ def balance(todo, cost, setup, machines):
     for s in todo:                                           # an estimate never refuses a frame: it gets a job of its own and may take as long as a job can
         if n := sum(cost[s] + setup[s] > limit): kit.say('Warning: %d frames of %s are expected to take up to %.1f hours each. Each gets a job of its own.' % (n, s, max(cost[s]) / 3600))
         cost[s] = np.minimum(cost[s], limit - setup[s])
-    least = max(max(max(cost[s]) + setup[s] for s in todo), 60); most = JOB_HOURS * 3600
+    pair = lambda c: max([*np.add(c[1:], c[:-1]), max(c)])     # room for two neighbouring frames: the first frame of a job is never timed, so a job with one frame teaches the next plan nothing
+    most = JOB_HOURS * 3600; least = max(max(max(cost[s]) + setup[s] for s in todo), min(max(pair(cost[s]) + setup[s] for s in todo), most), 60)
     for room in [*np.geomspace(min(least, most), most, 40), *np.arange(most + 180, limit + 1, 180)]:
         if room > most and best: break                       # longer jobs only when GitHub would not take so many short ones
         jobs = []

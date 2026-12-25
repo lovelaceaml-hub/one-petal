@@ -1,0 +1,48 @@
+# Paris, ocean, Grand Canyon, plateau: frames 672 to 818 (28.0 to 34.1 s)
+
+STATE: complete, every frame renders. Not everything looks filmed yet: see "Still not real enough". Command, from the project folder: `python film/world/render.py --start 672 --end 818 --step 1 --size 3840x2160 --out DIR --quality final --threads 4`
+
+## How it is made
+- `film.py` is started by `../render.py` in its own process. The first call fetches Embree, Open Image Denoise, 14 scans and 3 sky photographs (CC0, about 1 GB, every file checked against `tools/sources.csv`), compiles `pc.cpp` and builds the scene files in `cache/` (about 3 minutes, 3 GB).
+- `pc.cpp` is `../wg/wg.cpp` with additions: water with a wave spectrum, riveted iron, zinc, slate, cut stone, window glass, survey rock with its formations, a visible sun, haze light of its own.
+- `look.py` holds light, sky, haze, exposure, shutter and cloud over time.
+- `eiffel.py` tower, `city.py` buildings, `land.py` ground, river, bridges, trees, cars, `canyon.py` canyon, plants, ocean, `clouds.py`, `waves.py`.
+- `prep_paris.py` and `prep_canyon.py` made the two files in `data/` from the open downloads. They are not needed for a render.
+
+## What is real
+- Tower: outer profile measured from the lidar survey, platforms at 57.6, 115.7 and 276 m, top at 324 m. Lattice, belts, arch ornament after photographs. The names on the fascia are left out. No lamps.
+- City: 161,000 real outlines with their heights, roof tops from lidar near the tower, real ground plan, trees where the survey sees them. Windows, dormers, chimneys and cars are placed by rule. Churches are plain low roofs, so no spires.
+- Canyon: USGS survey near 36.10 N 112.16 W, 1 m near the path, 4 m and 10 m farther out, colour from the NAIP air photograph with its sunlight taken out. **One scene unit stands for 3.6 real metres**, so that the approved path fits between river and rim. The flight looks towards compass 220. No survey was moved or joined with another place. Beyond 13 km the plateau is made by rule.
+- The survey is roughened: steep ground gets broken faces of a few metres by rule (`carve`), because a survey from above sees walls edge on. Plants stand where the photograph is dark, the low scrub is scattered.
+- The end is the real plateau behind the South Rim with juniper and low scrub, not a creosote plain with washes.
+
+## Joins
+- 28.0 s (frame 672): plain colour (238, 233, 226), the same as `WHITE` in `../wg/look.py`. Height 892, speed 6507 m/s, heading -17.2 degrees, from `path.py`. The picture is free from frame 678. It comes out over Paris: the short piece of open sea before the city is not shown.
+- 30.62 s: Paris gives way to the ocean inside a cloud (frames 733 to 737, fully closed at 735). 31.0 s: the ocean gives way to the canyon inside a second cloud (742 to 746, fully closed at 744).
+- 33.55 to 33.95 s: the sky has the colours of `join_sky`, taken from `../../vegas/flight.py`, and the glow starts at the plateau's own horizon. Compared with frames 806 and 814 of `../../vegas/flight.py` at 640x360: the sky agrees within about 20 of 255 levels in the rows measured. The land goes dark over the join, because Las Vegas opens on dark ground.
+- `path.py` and `spec.py` are unchanged.
+
+## Checked and not checked (25 December 2026)
+- Reviewed twice by fresh agents against photographs. First: five stills "nearly", 802 "no". Second: 690, 706, 722, 770 "nearly", 738 and 802 "no". Repairs followed both times. **The last repairs were looked at by the builder only.**
+- All 146 frames rendered once at 480x270, draft: none missing, blank or broken. Brightness steps only at the three cloud seams and in the pass under the tower.
+- Consecutive frames at 960x540, final: 700 to 709, 736 to 742, 768 to 777, 796 to 803, before the last repairs. After following the motion the canyon is steady (95 percent of the picture changes by less than 6 of 255 levels), the tower less so (10 to 15; two seeds of one frame already differ by 12, so much of it is noise at this small size). Not measured at 4K.
+- Time per 4K final frame on 4 cores: 690 182 s, 706 185 s, 722 430 s, 738 185 s, 770 280 s, 802 103 s, tracing and denoising only. Peak memory 4.05 GB. The first frame on a new machine also builds the scene.
+- Clean clone on the same machine, nothing fetched or built before: frames 722, 738 and 802 at 960x540 came out identical to the working copy. The first frame took 128 s with all downloads and the Paris scene, all three 203 s. Not tried on another machine or processor. `tools/setup_cloud.sh` was not run again after shapely was added to its list.
+- The join with Giza was not seen with the real frame 671 beside it, only the agreed plain colour.
+
+## Still not real enough
+1. 690: the large modern buildings at lower left stay plain, with repeated windows.
+2. 802: the cliffs are soft at 100 percent, the forest at lower left is very dark.
+3. 770: the smooth slope at lower left lacks gullies and boulders; the river is flat, its rapids barely show, a faint line crosses it at the bottom edge.
+4. 722 and 706: cars stand too close at the far end of the bridge. The platform's underside shows few beams.
+5. 738: the bank of cloud along the horizon is rather even.
+6. Tower: no stairs, no lift cabins, no names on the fascia. The halls on the first floor are plain dark glass.
+
+## For the coordinator: the petal
+With the numbers in `spec.py` the petal lies on the tower from about frame 709 to 719 (29.5 to 30.0 s): on the left leg, then on the belt under the first floor. Before that, and from about 721, it is in open sky, and at 722 it floats well inside the arch. The picture cannot make room there. An x of about .26 or less would clear the tower at frame 714 (read from a small picture), but around frame 718 ironwork fills nearly the whole frame, so no place is clear. Simplest: leave it, since the petal is nearer than the tower.
+
+## Changed outside this folder
+`film/world/render.py` (one block: frames from 672 on go to `pc/film.py`, the old Blender code below it is no longer reached and can go), `tools/setup_cloud.sh` and `tools/lock/world.txt` (shapely 2.2.0), `tools/sources.csv`, `film/assets/SOURCES.csv`, `.gitignore` and `tools/gitignore.txt`.
+
+## For the wg builder
+`npy()` in `../wg/wg.cpp` maps a file exactly to its size. Embree reads a few bytes past the end of a vertex buffer, so it can crash when a file ends near a page border. `npy()` in `pc.cpp` maps one more page behind it.

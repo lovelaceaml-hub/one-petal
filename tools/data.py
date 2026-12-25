@@ -14,11 +14,11 @@ py = lambda folder, code: [sys.executable, '-c', "import os,sys; sys.path[:0]=[%
 PACKS = {                         # make: used only while the section's render.py has no --prepare. files: what a render job opens. git: small data that nothing here can make again
     'bloom': dict(make=py('film/bloom', "import bloom,ptex,cherry,flora,grove; ptex.ensure(flora.NP,os.cpu_count()); cherry.bark_small(grove.ASSETS); cherry.tree_data(); bloom.sky_file('2k'); bloom.sky_file('4k')"),
                   files=['film/bloom/cache/*'], leave=['*.so', '*.tmp']),
-    'world': dict(git=['wg/data_giza.npz', 'wg/data_wall_line.json', 'data/eiffel.json'], make=py('film/world/wg', "import film; film.ready()"),
+    'world': dict(git=['wg/data_giza.npz', 'wg/data_wall_line.json', 'pc/data/paris.npz', 'pc/data/canyon.npz'], make=py('film/world/wg', "import film,subprocess; film.ready(); subprocess.run([sys.executable,'film/world/pc/film.py','--prepare'],check=True)"),
                   files=['film/world/**/cache/**', 'film/world/ext/*/include/**', 'film/world/ext/*/lib/**', 'film/world/ext/*/doc/*.txt'], leave=['*.pkl', '*/wall_land.npz', '*/shots/*', '*test/*', '*/wt/*', '*/numba/*']),
     'vegas': dict(git=['data/%s.npz' % n for n in ('city', 'dem_150m', 'lidar_half_metre', 'map_to_plan', 'cars', 'trees_640m', 'night_lamps')], make=[], files=['film/vegas/hd/cache/*'], leave=['*.tmp*']),
     'cosmos': dict(files=['film/cosmos/data/' + f for f in '''city.bin cloud.bin gals.f32 glow.bin halosA.f32 halosB.f32 lamps.npy land.bin minor.npy moon.bin mw.f16 mwstars.f32 mwsun.u8 near.f16 sky.json sprites.f16 sprites.txt stars.npy webA.bin webB.bin
-                          mercury.bin venus.bin mars.bin jupiter.bin saturn.bin uranus.bin neptune.bin ring.bin night_L[0-9].npy night_L1[0-9].npy'''.split()], leave=['*.tmp*'], hand='tools/cosmos.pack.json',      # by name, because nobody but the maker has seen this folder
+                          mercury.bin venus.bin mars.bin jupiter.bin saturn.bin uranus.bin neptune.bin ring.bin night_L[0-9].npy night_L1[0-9].npy top_L[0-9].npy relief.npy slope.bin'''.split()], leave=['*.tmp*'], hand='tools/cosmos.pack.json',      # by name, because nobody but the maker has seen this folder
                    why='The free machines cannot make it: film/cosmos/prep/build.py makes it from public sources, but by its own note it needs 25 GB of disk, and GitHub promises 14. On the machine that has film/cosmos/data, run "python tools/data.py prepare cosmos" and commit tools/cosmos.pack.json.')}
 by_hand = lambda name: 'hand' in PACKS.get(name, {})
 full = lambda p: os.path.join(ROOT, p)
@@ -31,10 +31,6 @@ def gaps(name):
     out = ['no %s for %s' % (w, r['file']) for r in rows(name) for k, w in (('download', 'address'), ('sha256', 'checksum')) if not (r.get(k) or '').strip()]
     git = ['film/%s/%s' % (name, f) for f in PACKS[name].get('git', [])]; have = kit.in_git(*git) if git else []
     out += ['not in Git: %s. Nothing can make it again. Look at .gitignore' % f for f in git if f not in have]
-    if name == 'world' and "outlines('giza')" in open(full('film/world/sets.py')).read():                  # that the file lies on this disk says nothing about other machines
-        g = 'film/world/data/giza.json'; clean = os.path.exists(full(g)) and sha(full(g))[:8] not in public_check.NEVER
-        if clean and not kit.in_git(g): out.append('%s no longer holds the outlines that must not be published, but Git does not hold it, so no other machine has it. A line of .gitignore hides it. Take the line "%s" out of tools/gitignore.txt, copy that file over .gitignore (cp tools/gitignore.txt .gitignore), then "git add %s", and give it a line in film/assets/SOURCES.csv' % (g, g, g))
-        elif not clean: out.append('The old pyramid scene in film/world/sets.py still reads %s, which holds outlines that must not be published. Its owner has to finish the new scene, or take those outlines out of the file, first' % g)
     if by_hand(name) and not os.path.exists(full(PACKS[name]['hand'])): out.append(PACKS[name]['why'])
     return out
 

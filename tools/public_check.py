@@ -59,7 +59,9 @@ def blocks_of(b):
 def inside(b):
     """What a picture, a sound or a table of numbers says besides its content: the kinds of personal data, and all its text."""
     kinds, text = [], b''
-    if b[:6] == b'\x93NUMPY': return [], b.replace(b'\0', b'') if re.search(rb'[<>|=][US]\d', b[:1024]) else b''                # words in a table take four bytes a letter
+    if b[:6] == b'\x93NUMPY':                                                                                             # the head names the kind of table. Colours that follow it can look like a name of a kind by chance
+        head = b[:10 + struct.unpack('<H', b[8:10])[0]] if b[6:7] == b'\1' else b[:12 + struct.unpack('<I', b[8:12].ljust(4, b'\0'))[0]]
+        return [], b.replace(b'\0', b'') if re.search(rb"[<>|=][US]\d|[|]O", head) else b''                                  # words in a table take four bytes a letter; O is a table of anything
     for k, d in blocks_of(b):
         if k in (b'tEXt', b'zTXt', b'iTXt') and not d.startswith(b'Software\0'):
             kinds.append('text')
@@ -128,7 +130,7 @@ def faults(name, b, binary=None):
     if b[:2] in (b'\xff\xfe', b'\xfe\xff') and binary is None: b = b.decode('utf-16', 'ignore').encode()
     binary = noise(b) if binary is None else binary; kinds, own = inside(b) if binary else ([], b''); out = ['personal data inside the picture (%s)' % ', '.join(kinds)] if kinds else []
     runs = lambda n, d: b'\n'.join(re.findall(rb'[ -~]{%d,}' % n, d)).decode(); t = b.decode('utf8', 'ignore') if not binary else runs(12, b) + '\n' + runs(4, own) + '\n' + runs(4, own.replace(b'\0', b''))
-    real = lambda v: not binary or sum(abs(ord(p) - ord(q)) for p, q in zip(v, v[1:])) > 6 * len(v)                    # a smooth gray picture can spell a key by chance, but its letters change slowly
+    real = lambda v: not binary or all(sum(abs(ord(p) - ord(q)) for p, q in zip(v, v[n:])) > slow * (len(v) - n) for n, slow in ((1, 6), (3, 1), (4, 1)))      # a picture can spell a key by chance, but there the letters change slowly (gray), or one colour comes again and again, every third or fourth letter the same. A key does neither
     for k, r in RULES.items():
         if any(k != 'key' or real(m[0]) for m in re.finditer(SURE.get(k, r) if binary else r, notes(t) if k == 'email' and name.endswith('.py') else t)): out.append(k)
     if binary and 'email' not in out and re.search(RULES['email'], runs(4, own)): out.append('email')
