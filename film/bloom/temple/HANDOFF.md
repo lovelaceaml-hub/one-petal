@@ -1,6 +1,5 @@
 # The temple and the departure (frames 312 to 549)
-
-STATE: not finished. See the list at the end.
+State: in review. Five final stills are rendered with the repaired code, the second independent review and the check of consecutive frames are running.
 
 ## What is here
 | File | What it makes |
@@ -31,16 +30,31 @@ Two photographs from opposite corners were solved together: both camera places a
 - The garden bed plants, shrubs and lamps follow the photographs in kind, not one by one. There are no cars, signs or numbers on houses.
 - No sea. With the real elevation it is hidden behind ridges 6 to 8 km away until the cloud has closed, and in the morning the sun stands behind a lens that looks west, so there would be no glitter.
 
-## Measured, looked at, not checked
-- Measured at 3840x2160, final, 4 cores, with the code before the first review: 408 519 s, 372 579 s, 348 609 s, 456 496 s, 492 598 s. Peak memory 7.4 GB.
-- First independent review done: 15 faults, no forbidden shapes, readable plates or brands. Passing: gate, main shape, light, upper glass, forecourt pines. None of the five stills passed fully.
-- Repairs seen in a test frame of 408 at 1920x1080: spring colours of the woods, slimmer letters, no roof house over an edge, base wall, pots, kerb, signs and bins.
-- Repairs written, not looked at yet: cars, air on the far ridge (492), shape and edges of the clouds, lawn (372, 348), manhole under a lane mark, solid lintel over the doors, roof edge corner.
-- Consecutive frames 400 to 409 at 960x540, before the repairs: house steady, slight movement in far leaves. To be repeated.
+## Measured
+3840x2160, final, 4 cores, all five from one version: 408 582 s, 372 596 s, 348 603 s, 456 455 s, 492 608 s. Peak memory 7.6 GB. The scene takes about 45 s to build.
 
-## Open points
-- This session cannot send messages to the coordinator. State and questions stand here.
-- The brief asks for a coast, sea and glitter. They are left out, for the reason above. Say so if an invented coast is wanted anyway.
-- Not done: five final stills with the repaired code, second and last review.
-- The cars come from `film/vegas/data/cars.npz` (CC BY 4.0, credited there): this scene needs that file in the checkout.
-- The other cherries still come from `bloom.py` (FAR_TREES, moved to the verge). The newer tree of the blossom builder is not used yet.
+## Looked at, and by whom
+- First independent review, before the repairs: 15 faults, none of the five stills passed fully. No forbidden shape, plate or brand.
+- Repaired and looked at by the builder: woods in April colours, slimmer letters, cars without plates, kerb, base wall, pots, signs, lintel without crossing bars, far ridge, cloud edges, lawn. The roof edge corner was rendered but not looked at closely.
+- Consecutive frames 400 to 409 at 960x540, before the repairs: house steady, slight movement in far leaves. Being repeated, with 505 to 514.
+- Not rendered: the frames between the stills at full size. The join to the blossom frames (305 to 306) and to the world flight (22.3 to 22.7 s) was not looked at.
+
+## Decided by the coordinator
+No invented coast, sea or glitter. The cars may stay. The other cherries stay as they are.
+
+## Not real enough yet
+- Trunks and ground of the woods go soft at 100 percent.
+- Far buildings share a few wall colours and window patterns.
+- Leaves of the woods and grass are single blades only near the house, farther away the ground is a scanned photograph.
+
+## Lessons
+| What happened | Why | What helps |
+| --- | --- | --- |
+| Frames took ten times too long | A haze shader in every material looked up the sky at each hit | Lay the air over the finished light, by the depth of each pixel. One frame fell from 47 s to 5 s |
+| White grain on glass that no denoiser setting removed | It was not in the render. The averaged distance (mist) is noisy behind glass and went into the haze | Use the plain depth pass. Save each layer alone before turning knobs |
+| A band like a river along the far ridge, three wrong guesses | Rays that met no cloud had cloud distance 0, so the blur treated them as 30 m away | Print the numbers of a few pixels through each step. It took two minutes |
+| Hard edges with blur made from depth | Things in front cannot spread over what is behind them | Open the shutter in the render. When only the lens moves it costs little |
+| Memory above 12 GB | 15 single pines with every needle, and windows modelled 2 km away | Six pines used several times, tens of thousands of trees as copies, drawn windows beyond 950 m |
+| The size of a building nobody publishes | | Solve two photographs from opposite corners together: camera places and building at once. It fitted to below one pixel |
+| Woods looked like October | Brown and rust leaves chosen for "early spring" | Few warm tones, pale green and grey twigs. Ask someone who does not know the intention |
+| A borrowed car model kept traces of markings and a plate | Seen only at 300 percent | Zoom into every borrowed model |
