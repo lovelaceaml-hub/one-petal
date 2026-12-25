@@ -39,7 +39,9 @@ def trim(): # hand memory freed after the build back to the system
     import gc,ctypes; gc.collect()
     try: ctypes.CDLL('libc.so.6').malloc_trim(0)
     except OSError: pass
-sec=__import__(a.section); t0=time.time(); S=sec.Section(a,RW,RH,FR); r0=rss(); trim(); print('build %.1f s, memory %.2f to %.2f GB'%(time.time()-t0,r0,rss()),flush=True); ts=[]; cs=[]
+sec=__import__(a.section)
+if a.section=='bloom': import temple; temple.attach(sec)                      # the temple and the departure live in their own folder
+t0=time.time(); S=sec.Section(a,RW,RH,FR); r0=rss(); trim(); print('build %.1f s, memory %.2f to %.2f GB'%(time.time()-t0,r0,rss()),flush=True); ts=[]; cs=[]
 if a.save_blend: S.save(a.save_blend)
 for f in FR:
     t=time.time(); c=time.process_time(); save(f,S.frame(f)); ts.append(time.time()-t); cs.append(time.process_time()-c); print('frame %d wall %.2f s cpu %.2f s'%(f,ts[-1],cs[-1]),flush=True)

@@ -1,0 +1,68 @@
+"""Connects the parts to the section "bloom" and finishes the pictures of its last stretch: air, cloud, motion blur, film."""
+import bpy, math, os, time, numpy as np
+from mathutils import Matrix
+
+
+class _Still:                                                        # stands in for the haze value of the simple version: the air is now laid over the finished light, see air()
+    default_value = 0.
+
+
+def attach(B):
+    import house, land, yard, plants, cloud
+    import post, spec, film as FL, shot as SH
+    B.FAR_TREES = ((58., -48., 1.7, .80), (76., -52., 3.6, .86))        # the other cherries stand on the verge of the street, not inside the house
+    B.haze = lambda m: _Still()
+    first = B.Section.frame
+
+    def temple(s, col):
+        T_ = Matrix.Translation((-B.P0).tolist()); bl = bpy.data.collections.new('bld'); col.children.link(bl); t = time.time()
+        def said(w): print('%s %.1f s' % (w, time.time() - t), flush=True)
+        r = np.random.default_rng(21); M = house.build(bl); said('house'); yard.materials(M); yard.build(bl, M, r); said('site'); land.ground(bl); land.streets(bl); said('ground'); print(land.city(bl, np.random.default_rng(22)), 'buildings near, middle, far'); said('city')
+        if s.z == 2: print(land.woods(bl, plants.materials(), np.random.default_rng(23), B, s.need_z), 'trees'); said('woods')
+        for o in bl.objects: o.matrix_world = T_ @ o.matrix_world
+        s.sc.cycles.sample_clamp_direct = 60
+        if s.z == 2: s.sc.cycles.denoising_quality = 'BALANCED'                 # the finer setting takes the grain of the glass in the guide pictures for real
+        s.sky_ring = ring()
+
+    def ring():
+        """Colour of the sky just over the horizon for every compass direction, from the same photograph that lights the scene."""
+        im = bpy.data.images.load(B.sky_file('2k'), check_existing=True); w, h = im.size; a = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(a); a = a.reshape(h, w, 4)[int(h * .512):int(h * .535), :, :3].mean(0)
+        from scipy.ndimage import gaussian_filter1d; return np.stack([gaussian_filter1d(a[:, k], w / 40, mode='wrap') for k in range(3)], 1) * B.SKY_E
+
+    def rays(p, U3, H, W, tx, ty, rows):
+        R, U, F = U3; a = ((np.arange(W) + .5) / W * 2 - 1) * tx; b = (1 - (np.arange(H)[rows] + .5) / H * 2) * ty; d = F + a[None, :, None] * R + b[:, None, None] * U; return d / np.linalg.norm(d, axis=2, keepdims=True)
+
+    def air(s, img, dist, p, U3, tx, ty, t):
+        """Morning haze: thickest in the valley, half as thick 260 m higher. Exact along each ray."""
+        H, W = dist.shape; hs = 380.; L0 = 6800. - 1500. * float(spec.smooth(t, 19.8, 21.4)); n = len(s.sky_ring)
+        for q in range(0, H, 128):
+            rows = slice(q, q + 128); d = rays(p, U3, H, W, tx, ty, rows); D = np.minimum(dist[rows], 6e4); D = np.where(dist[rows] > 27000, 6e4, D); dz = d[..., 2]; k = dz / hs; kd = np.clip(k * D, -30, 30); od = math.exp(-max(p[2], 0) / hs) / L0 * np.where(np.abs(kd) < 1e-3, D, -np.expm1(-kd) / np.where(np.abs(k) < 1e-9, 1e-9, k)); T = np.exp(-np.clip(od, 0, 20)); sky = dist[rows] > 27000; T = np.where(sky, np.maximum(T, .25 + .75 * np.clip(dz / .20, 0, 1)), T)[..., None].astype(np.float32)
+            az = np.arctan2(d[..., 1], d[..., 0]) + 0.; v = np.array([math.cos(B.HDRI_ROT), math.sin(B.HDRI_ROT)]); u = (.5 - (az + B.HDRI_ROT) / (2 * math.pi)) % 1. * n; i = u.astype(int) % n; f = (u - np.floor(u))[..., None]; c = s.sky_ring[i] * (1 - f) + s.sky_ring[(i + 1) % n] * f; img[rows] = img[rows] * T + (c * .97).astype(np.float32) * (1 - T)
+        return img
+
+    def grab(sh):
+        """Like the shared one, but with the plain depth of the first surface: the averaged distance is grainy behind glass."""
+        sh.sc.render.filepath = sh.tmp; bpy.ops.render.render(write_still=True); fn = sh.tmp if os.path.exists(sh.tmp) else sh.tmp + '.exr'; e = post.read_exr(fn); os.remove(fn); g = lambda *n: next(v for k, v in e.items() if k.endswith(n))
+        o = np.stack([g('Combined.R'), g('Combined.G'), g('Combined.B'), g('Combined.A'), np.minimum(g('Depth.Z', 'Depth.V'), 3e4) / sh.mist], -1); q = o[..., :3]; q[:2] = q[2]; q[-2:] = q[-3]; q[:, :2] = q[:, 2:3]; q[:, -2:] = q[:, -3:-2]; return o
+
+    def frame(s, f):
+        t = f / 24
+        if B.zone(f) < 2 or t >= B.WH1: return first(s, f)
+        if B.zone(f) != s.z: s.start(B.zone(f))
+        s.sc.view_layers[0].use_pass_z = True; s.shoot.grab = lambda: grab(s.shoot); a = s.a; sh = getattr(a, 'shutter', .5); inside = f <= B.MB1 and sh > 0; s.sc.render.use_motion_blur = inside; s.live['petal0'].hide_render = t >= B.GV.HAND1 - 1e-6
+        img, dist, _ = s.shoot.shoot(f); img = np.minimum(img.astype(np.float32), 24.); dist = dist.astype(np.float32); p, R, U, Fv, hf, foc, ap = B.pose(t); tx = math.tan(math.radians(hf) / 2); ty = tx * s.H / s.W; H, W = dist.shape; p_ = p; crop = getattr(a, 'crop', None)
+        if crop: x, y, w, h = crop; Fv = Fv + R * ((2 * x + w - 1) * tx) + U * ((1 - 2 * y - h) * ty); tx *= w; ty *= h          # a crop is a smaller window in the same view
+        img = air(s, img, dist, p, (R, U, Fv), tx, ty, t); cl = post.lin(spec.C['cloud'])
+        if t > 19.4: img = cloud.over(img, dist, (p, R, U, Fv, tx, ty), t, post.SUN, np.asarray(join(cl, t)), True)
+        if not inside and sh > 0 and not crop:
+            c, d = B.pose(t - sh / 48), B.pose(t + sh / 48); ta, tb = (math.tan(math.radians(q[4]) / 2) for q in (c, d)); k = s.H / s.W; img = post.mblur(img, dist, p, R, U, Fv, tx, ty, *c[:4], ta, ta * k, *d[:4], tb, tb * k)
+        img = SH.halation(img, s.W, .018); wh = float(spec.smooth(t, B.WH0, B.WH1)); out = np.empty(img.shape, np.uint8)
+        for q in range(0, len(img), 240): out[q:q + 240] = SH.to8(post.lin(FL.film(img[q:q + 240], B.ev(t)) * np.float32(255)) * (1 - wh) + cl * wh, f * 4096 + q)
+        return out
+
+    def join(cl, t): # the scene light that the film turns into the colour both sides of the join share
+        k = round(B.ev(t), 4)
+        if k not in _J: _J[k] = FL.solve(spec.C['cloud'], k)
+        return _J[k]
+    _J = {}
+    B.Section.temple = temple; B.Section.frame = frame
