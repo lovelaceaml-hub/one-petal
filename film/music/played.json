@@ -1,0 +1,2680 @@
+[
+{
+"stem": "piano",
+"midi": 66,
+"written": 1.875,
+"roll": 0,
+"played": 1.8713913085863594,
+"vel": 0.277,
+"root": 66,
+"layer": 10,
+"trim": -0.2
+},
+{
+"stem": "piano",
+"midi": 71,
+"written": 2.34375,
+"roll": 0,
+"played": 2.341263087057587,
+"vel": 0.296,
+"root": 72,
+"layer": 10,
+"trim": 0.2
+},
+{
+"stem": "piano",
+"midi": 69,
+"written": 2.8125,
+"roll": 0,
+"played": 2.819700085900496,
+"vel": 0.323,
+"root": 69,
+"layer": 12,
+"trim": -0.9
+},
+{
+"stem": "piano",
+"midi": 76,
+"written": 3.75,
+"roll": 0,
+"played": 3.747803973795254,
+"vel": 0.319,
+"root": 75,
+"layer": 11,
+"trim": 0.3
+},
+{
+"stem": "piano",
+"midi": 55,
+"written": 11.25,
+"roll": 0.0,
+"played": 11.242606394828675,
+"vel": 0.198,
+"root": 54,
+"layer": 5,
+"trim": 0.9
+},
+{
+"stem": "piano",
+"midi": 62,
+"written": 11.25,
+"roll": 0.03,
+"played": 11.27821714351287,
+"vel": 0.19,
+"root": 63,
+"layer": 5,
+"trim": -0.1
+},
+{
+"stem": "piano",
+"midi": 57,
+"written": 13.125,
+"roll": 0.0,
+"played": 13.120042275175885,
+"vel": 0.2,
+"root": 57,
+"layer": 5,
+"trim": 1.6
+},
+{
+"stem": "piano",
+"midi": 64,
+"written": 13.125,
+"roll": 0.03,
+"played": 13.159329002393294,
+"vel": 0.189,
+"root": 63,
+"layer": 5,
+"trim": -0.1
+},
+{
+"stem": "piano",
+"midi": 38,
+"written": 15.0,
+"roll": 0.0,
+"played": 15.00288862370587,
+"vel": 0.374,
+"root": 39,
+"layer": 13,
+"trim": 0.7
+},
+{
+"stem": "piano",
+"midi": 50,
+"written": 15.0,
+"roll": 0.035,
+"played": 15.03584959789081,
+"vel": 0.295,
+"root": 51,
+"layer": 10,
+"trim": -0.3
+},
+{
+"stem": "piano",
+"midi": 57,
+"written": 15.0,
+"roll": 0.07,
+"played": 15.066107622641733,
+"vel": 0.307,
+"root": 57,
+"layer": 11,
+"trim": 0.2
+},
+{
+"stem": "piano",
+"midi": 66,
+"written": 15.0,
+"roll": 0.10500000000000001,
+"played": 15.103377262339954,
+"vel": 0.344,
+"root": 66,
+"layer": 12,
+"trim": 0.5
+},
+{
+"stem": "piano",
+"midi": 50,
+"written": 16.875,
+"roll": 0.0,
+"played": 16.87776296878111,
+"vel": 0.246,
+"root": 48,
+"layer": 8,
+"trim": 0.2
+},
+{
+"stem": "piano",
+"midi": 59,
+"written": 16.875,
+"roll": 0.03,
+"played": 16.896734644326628,
+"vel": 0.211,
+"root": 60,
+"layer": 6,
+"trim": -1.6
+},
+{
+"stem": "piano",
+"midi": 67,
+"written": 16.875,
+"roll": 0.06,
+"played": 16.93328841272753,
+"vel": 0.261,
+"root": 66,
+"layer": 9,
+"trim": -0.0
+},
+{
+"stem": "piano",
+"midi": 66,
+"written": 17.8125,
+"roll": 0,
+"played": 17.812579450249093,
+"vel": 0.358,
+"root": 66,
+"layer": 13,
+"trim": -0.3
+},
+{
+"stem": "piano",
+"midi": 71,
+"written": 18.28125,
+"roll": 0,
+"played": 18.286059675121873,
+"vel": 0.378,
+"root": 72,
+"layer": 13,
+"trim": -0.5
+},
+{
+"stem": "piano",
+"midi": 40,
+"written": 18.75,
+"roll": 0.0,
+"played": 18.745233347550776,
+"vel": 0.258,
+"root": 39,
+"layer": 9,
+"trim": -0.3
+},
+{
+"stem": "piano",
+"midi": 55,
+"written": 18.75,
+"roll": 0.03,
+"played": 18.78207628023668,
+"vel": 0.276,
+"root": 54,
+"layer": 9,
+"trim": 1.0
+},
+{
+"stem": "piano",
+"midi": 69,
+"written": 18.75,
+"roll": 0,
+"played": 18.75283854015042,
+"vel": 0.428,
+"root": 69,
+"layer": 13,
+"trim": 1.4
+},
+{
+"stem": "piano",
+"midi": 76,
+"written": 19.6875,
+"roll": 0,
+"played": 19.692418017647515,
+"vel": 0.404,
+"root": 75,
+"layer": 13,
+"trim": 0.4
+},
+{
+"stem": "piano",
+"midi": 42,
+"written": 20.625,
+"roll": 0,
+"played": 20.63215881672145,
+"vel": 0.221,
+"root": 42,
+"layer": 6,
+"trim": -0.3
+},
+{
+"stem": "piano",
+"midi": 57,
+"written": 20.625,
+"roll": 0,
+"played": 20.625985891090615,
+"vel": 0.282,
+"root": 57,
+"layer": 10,
+"trim": 0.8
+},
+{
+"stem": "piano",
+"midi": 62,
+"written": 20.9375,
+"roll": 0,
+"played": 20.934320389263693,
+"vel": 0.187,
+"root": 60,
+"layer": 5,
+"trim": -2.2
+},
+{
+"stem": "piano",
+"midi": 66,
+"written": 21.25,
+"roll": 0,
+"played": 21.24752974846496,
+"vel": 0.189,
+"root": 66,
+"layer": 5,
+"trim": 0.4
+},
+{
+"stem": "piano",
+"midi": 69,
+"written": 21.5625,
+"roll": 0,
+"played": 21.570839965685288,
+"vel": 0.242,
+"root": 69,
+"layer": 8,
+"trim": -0.6
+},
+{
+"stem": "piano",
+"midi": 69,
+"written": 21.875,
+"roll": 0,
+"played": 21.870591149150634,
+"vel": 0.187,
+"root": 69,
+"layer": 5,
+"trim": -0.9
+},
+{
+"stem": "piano",
+"midi": 69,
+"written": 22.1875,
+"roll": 0,
+"played": 22.18357427617737,
+"vel": 0.196,
+"root": 69,
+"layer": 6,
+"trim": -1.5
+},
+{
+"stem": "piano",
+"midi": 43,
+"written": 22.5,
+"roll": 0,
+"played": 22.495297410385273,
+"vel": 0.308,
+"root": 42,
+"layer": 11,
+"trim": -0.3
+},
+{
+"stem": "piano",
+"midi": 59,
+"written": 22.5,
+"roll": 0,
+"played": 22.50357884594821,
+"vel": 0.293,
+"root": 60,
+"layer": 10,
+"trim": -1.8
+},
+{
+"stem": "piano",
+"midi": 71,
+"written": 22.5,
+"roll": 0.012,
+"played": 22.511572081204356,
+"vel": 0.327,
+"root": 69,
+"layer": 12,
+"trim": -0.8
+},
+{
+"stem": "piano",
+"midi": 62,
+"written": 22.8125,
+"roll": 0,
+"played": 22.81776228736535,
+"vel": 0.195,
+"root": 63,
+"layer": 5,
+"trim": 0.2
+},
+{
+"stem": "piano",
+"midi": 67,
+"written": 23.125,
+"roll": 0,
+"played": 23.123318819491658,
+"vel": 0.211,
+"root": 66,
+"layer": 6,
+"trim": 0.1
+},
+{
+"stem": "piano",
+"midi": 69,
+"written": 23.4375,
+"roll": 0,
+"played": 23.443463201673055,
+"vel": 0.252,
+"root": 69,
+"layer": 9,
+"trim": -0.9
+},
+{
+"stem": "piano",
+"midi": 71,
+"written": 23.75,
+"roll": 0,
+"played": 23.74680120408986,
+"vel": 0.222,
+"root": 72,
+"layer": 7,
+"trim": -0.6
+},
+{
+"stem": "piano",
+"midi": 69,
+"written": 24.0625,
+"roll": 0,
+"played": 24.063777573010675,
+"vel": 0.219,
+"root": 69,
+"layer": 7,
+"trim": -1.0
+},
+{
+"stem": "piano",
+"midi": 67,
+"written": 24.375,
+"roll": 0,
+"played": 24.37862863375552,
+"vel": 0.245,
+"root": 69,
+"layer": 8,
+"trim": -0.5
+},
+{
+"stem": "piano",
+"midi": 69,
+"written": 24.6875,
+"roll": 0,
+"played": 24.692871447298813,
+"vel": 0.216,
+"root": 69,
+"layer": 6,
+"trim": -0.5
+},
+{
+"stem": "piano",
+"midi": 62,
+"written": 25.0,
+"roll": 0,
+"played": 24.99943266621839,
+"vel": 0.213,
+"root": 63,
+"layer": 6,
+"trim": 0.4
+},
+{
+"stem": "piano",
+"midi": 45,
+"written": 25.3125,
+"roll": 0,
+"played": 25.312321900419438,
+"vel": 0.281,
+"root": 45,
+"layer": 10,
+"trim": 1.2
+},
+{
+"stem": "piano",
+"midi": 61,
+"written": 25.3125,
+"roll": 0,
+"played": 25.311018802812185,
+"vel": 0.321,
+"root": 60,
+"layer": 11,
+"trim": -2.0
+},
+{
+"stem": "piano",
+"midi": 73,
+"written": 25.3125,
+"roll": 0.012,
+"played": 25.32136860919287,
+"vel": 0.317,
+"root": 72,
+"layer": 11,
+"trim": -0.1
+},
+{
+"stem": "piano",
+"midi": 64,
+"written": 25.625,
+"roll": 0,
+"played": 25.630376736658384,
+"vel": 0.231,
+"root": 63,
+"layer": 7,
+"trim": 0.2
+},
+{
+"stem": "piano",
+"midi": 69,
+"written": 25.9375,
+"roll": 0,
+"played": 25.93656261244633,
+"vel": 0.22,
+"root": 69,
+"layer": 7,
+"trim": -0.9
+},
+{
+"stem": "piano",
+"midi": 71,
+"written": 26.25,
+"roll": 0,
+"played": 26.246742993433806,
+"vel": 0.251,
+"root": 72,
+"layer": 8,
+"trim": 0.2
+},
+{
+"stem": "piano",
+"midi": 73,
+"written": 26.5625,
+"roll": 0,
+"played": 26.5704692172776,
+"vel": 0.238,
+"root": 75,
+"layer": 7,
+"trim": 0.6
+},
+{
+"stem": "piano",
+"midi": 71,
+"written": 26.875,
+"roll": 0,
+"played": 26.87351630131116,
+"vel": 0.241,
+"root": 69,
+"layer": 8,
+"trim": -0.7
+},
+{
+"stem": "piano",
+"midi": 69,
+"written": 27.1875,
+"roll": 0,
+"played": 27.193424915191517,
+"vel": 0.276,
+"root": 69,
+"layer": 10,
+"trim": -0.8
+},
+{
+"stem": "piano",
+"midi": 71,
+"written": 27.5,
+"roll": 0,
+"played": 27.497912532704714,
+"vel": 0.219,
+"root": 72,
+"layer": 6,
+"trim": -0.0
+},
+{
+"stem": "piano",
+"midi": 64,
+"written": 27.8125,
+"roll": 0,
+"played": 27.810064269510672,
+"vel": 0.228,
+"root": 66,
+"layer": 7,
+"trim": 0.0
+},
+{
+"stem": "piano",
+"midi": 47,
+"written": 28.125,
+"roll": 0,
+"played": 28.12222572233993,
+"vel": 0.303,
+"root": 48,
+"layer": 11,
+"trim": 0.6
+},
+{
+"stem": "piano",
+"midi": 62,
+"written": 28.125,
+"roll": 0,
+"played": 28.12824523403503,
+"vel": 0.339,
+"root": 60,
+"layer": 12,
+"trim": -2.1
+},
+{
+"stem": "piano",
+"midi": 78,
+"written": 28.125,
+"roll": 0.012,
+"played": 28.141017038469947,
+"vel": 0.342,
+"root": 78,
+"layer": 12,
+"trim": -1.9
+},
+{
+"stem": "piano",
+"midi": 66,
+"written": 28.4375,
+"roll": 0,
+"played": 28.435865066000208,
+"vel": 0.253,
+"root": 66,
+"layer": 9,
+"trim": -0.4
+},
+{
+"stem": "piano",
+"midi": 69,
+"written": 28.75,
+"roll": 0,
+"played": 28.745204730040815,
+"vel": 0.249,
+"root": 69,
+"layer": 8,
+"trim": -0.3
+},
+{
+"stem": "piano",
+"midi": 73,
+"written": 29.0625,
+"roll": 0,
+"played": 29.062288018114856,
+"vel": 0.267,
+"root": 72,
+"layer": 9,
+"trim": -0.0
+},
+{
+"stem": "piano",
+"midi": 76,
+"written": 29.375,
+"roll": 0,
+"played": 29.377333301666347,
+"vel": 0.246,
+"root": 75,
+"layer": 8,
+"trim": 0.3
+},
+{
+"stem": "piano",
+"midi": 73,
+"written": 29.6875,
+"roll": 0,
+"played": 29.6866356070187,
+"vel": 0.252,
+"root": 72,
+"layer": 8,
+"trim": 0.3
+},
+{
+"stem": "piano",
+"midi": 61,
+"written": 30.0,
+"roll": 0,
+"played": 30.003137661855114,
+"vel": 0.242,
+"root": 60,
+"layer": 8,
+"trim": -1.7
+},
+{
+"stem": "piano",
+"midi": 64,
+"written": 30.312500000000004,
+"roll": 0,
+"played": 30.307171368304022,
+"vel": 0.184,
+"root": 63,
+"layer": 4,
+"trim": 1.0
+},
+{
+"stem": "piano",
+"midi": 69,
+"written": 30.624999999999996,
+"roll": 0,
+"played": 30.630533949488637,
+"vel": 0.188,
+"root": 69,
+"layer": 5,
+"trim": -0.8
+},
+{
+"stem": "piano",
+"midi": 43,
+"written": 30.9375,
+"roll": 0,
+"played": 30.932147161474962,
+"vel": 0.223,
+"root": 45,
+"layer": 6,
+"trim": 1.4
+},
+{
+"stem": "piano",
+"midi": 59,
+"written": 30.9375,
+"roll": 0,
+"played": 30.939032567402002,
+"vel": 0.241,
+"root": 57,
+"layer": 8,
+"trim": 1.0
+},
+{
+"stem": "piano",
+"midi": 71,
+"written": 30.9375,
+"roll": 0.012,
+"played": 30.957461689247445,
+"vel": 0.273,
+"root": 72,
+"layer": 10,
+"trim": -0.7
+},
+{
+"stem": "piano",
+"midi": 62,
+"written": 31.250000000000004,
+"roll": 0,
+"played": 31.25113335993418,
+"vel": 0.164,
+"root": 63,
+"layer": 4,
+"trim": -0.3
+},
+{
+"stem": "piano",
+"midi": 66,
+"written": 31.562499999999996,
+"roll": 0,
+"played": 31.558446424163424,
+"vel": 0.179,
+"root": 66,
+"layer": 4,
+"trim": 0.7
+},
+{
+"stem": "piano",
+"midi": 71,
+"written": 31.875,
+"roll": 0,
+"played": 31.87791411865296,
+"vel": 0.207,
+"root": 69,
+"layer": 6,
+"trim": -1.0
+},
+{
+"stem": "piano",
+"midi": 71,
+"written": 32.1875,
+"roll": 0,
+"played": 32.190903155595464,
+"vel": 0.183,
+"root": 72,
+"layer": 4,
+"trim": 0.0
+},
+{
+"stem": "piano",
+"midi": 71,
+"written": 32.5,
+"roll": 0,
+"played": 32.4995003595874,
+"vel": 0.178,
+"root": 69,
+"layer": 4,
+"trim": 0.5
+},
+{
+"stem": "piano",
+"midi": 58,
+"written": 32.8125,
+"roll": 0,
+"played": 32.81437281075815,
+"vel": 0.221,
+"root": 57,
+"layer": 7,
+"trim": 1.0
+},
+{
+"stem": "piano",
+"midi": 64,
+"written": 33.125,
+"roll": 0,
+"played": 33.12386787313084,
+"vel": 0.16,
+"root": 63,
+"layer": 3,
+"trim": 0.7
+},
+{
+"stem": "piano",
+"midi": 67,
+"written": 33.4375,
+"roll": 0,
+"played": 33.434151488097285,
+"vel": 0.16,
+"root": 66,
+"layer": 3,
+"trim": 1.5
+},
+{
+"stem": "piano",
+"midi": 42,
+"written": 33.75,
+"roll": 0.0,
+"played": 33.75514624410121,
+"vel": 0.213,
+"root": 42,
+"layer": 5,
+"trim": 0.4
+},
+{
+"stem": "piano",
+"midi": 57,
+"written": 33.75,
+"roll": 0.03,
+"played": 33.78153709377709,
+"vel": 0.17,
+"root": 57,
+"layer": 4,
+"trim": 1.2
+},
+{
+"stem": "piano",
+"midi": 66,
+"written": 33.75,
+"roll": 0.06,
+"played": 33.81738976940637,
+"vel": 0.21,
+"root": 66,
+"layer": 6,
+"trim": 0.1
+},
+{
+"stem": "piano",
+"midi": 69,
+"written": 35.625,
+"roll": 0,
+"played": 35.62224073497249,
+"vel": 0.213,
+"root": 69,
+"layer": 6,
+"trim": -0.6
+},
+{
+"stem": "piano",
+"midi": 59,
+"written": 37.5,
+"roll": 0.0,
+"played": 37.50273349864713,
+"vel": 0.178,
+"root": 60,
+"layer": 4,
+"trim": -1.5
+},
+{
+"stem": "piano",
+"midi": 66,
+"written": 37.5,
+"roll": 0.03,
+"played": 37.529645371853654,
+"vel": 0.187,
+"root": 66,
+"layer": 5,
+"trim": 0.3
+},
+{
+"stem": "piano",
+"midi": 66,
+"written": 39.375,
+"roll": 0,
+"played": 39.368477554175406,
+"vel": 0.251,
+"root": 66,
+"layer": 8,
+"trim": 0.5
+},
+{
+"stem": "piano",
+"midi": 71,
+"written": 39.84375,
+"roll": 0,
+"played": 39.83929329342472,
+"vel": 0.25,
+"root": 72,
+"layer": 8,
+"trim": 0.2
+},
+{
+"stem": "piano",
+"midi": 69,
+"written": 40.3125,
+"roll": 0,
+"played": 40.31658229980595,
+"vel": 0.269,
+"root": 69,
+"layer": 9,
+"trim": -0.2
+},
+{
+"stem": "piano",
+"midi": 76,
+"written": 41.25,
+"roll": 0,
+"played": 41.25112537920132,
+"vel": 0.305,
+"root": 78,
+"layer": 11,
+"trim": -2.3
+},
+{
+"stem": "piano",
+"midi": 74,
+"written": 45.0,
+"roll": 0,
+"played": 45.0,
+"vel": 0.361,
+"root": 75,
+"layer": 13,
+"trim": -0.8
+},
+{
+"stem": "piano",
+"midi": 43,
+"written": 46.40625,
+"roll": 0.0,
+"played": 46.40996179512351,
+"vel": 0.131,
+"root": 42,
+"layer": 2,
+"trim": 0.4
+},
+{
+"stem": "piano",
+"midi": 50,
+"written": 46.40625,
+"roll": 0.03,
+"played": 46.43288090874246,
+"vel": 0.151,
+"root": 51,
+"layer": 3,
+"trim": -1.4
+},
+{
+"stem": "piano",
+"midi": 59,
+"written": 46.40625,
+"roll": 0.06,
+"played": 46.46971162018399,
+"vel": 0.154,
+"root": 60,
+"layer": 3,
+"trim": -1.3
+},
+{
+"stem": "piano",
+"midi": 67,
+"written": 46.40625,
+"roll": 0.09,
+"played": 46.508250000000004,
+"vel": 0.201,
+"root": 66,
+"layer": 5,
+"trim": 1.1
+},
+{
+"stem": "piano",
+"midi": 42,
+"written": 47.8125,
+"roll": 0.0,
+"played": 47.81801050842503,
+"vel": 0.134,
+"root": 42,
+"layer": 3,
+"trim": -2.3
+},
+{
+"stem": "piano",
+"midi": 50,
+"written": 47.8125,
+"roll": 0.03,
+"played": 47.84224692666612,
+"vel": 0.162,
+"root": 51,
+"layer": 4,
+"trim": -2.7
+},
+{
+"stem": "piano",
+"midi": 57,
+"written": 47.8125,
+"roll": 0.06,
+"played": 47.88022041182796,
+"vel": 0.171,
+"root": 57,
+"layer": 3,
+"trim": 3.4
+},
+{
+"stem": "piano",
+"midi": 66,
+"written": 47.8125,
+"roll": 0.09,
+"played": 47.90973134370946,
+"vel": 0.199,
+"root": 66,
+"layer": 5,
+"trim": 1.0
+},
+{
+"stem": "piano",
+"midi": 40,
+"written": 49.6875,
+"roll": 0.0,
+"played": 49.68590711829042,
+"vel": 0.143,
+"root": 42,
+"layer": 3,
+"trim": -1.6
+},
+{
+"stem": "piano",
+"midi": 52,
+"written": 49.6875,
+"roll": 0.03,
+"played": 49.715798563061426,
+"vel": 0.172,
+"root": 51,
+"layer": 4,
+"trim": -2.0
+},
+{
+"stem": "piano",
+"midi": 59,
+"written": 49.6875,
+"roll": 0.06,
+"played": 49.73968415004293,
+"vel": 0.192,
+"root": 57,
+"layer": 5,
+"trim": 1.2
+},
+{
+"stem": "piano",
+"midi": 64,
+"written": 49.6875,
+"roll": 0.09,
+"played": 49.78314947970858,
+"vel": 0.219,
+"root": 66,
+"layer": 6,
+"trim": 0.5
+},
+{
+"stem": "piano",
+"midi": 38,
+"written": 51.5625,
+"roll": 0.0,
+"played": 51.55629688837376,
+"vel": 0.125,
+"root": 36,
+"layer": 2,
+"trim": 0.6
+},
+{
+"stem": "piano",
+"midi": 50,
+"written": 51.5625,
+"roll": 0.03,
+"played": 51.59752624203499,
+"vel": 0.151,
+"root": 48,
+"layer": 3,
+"trim": 0.1
+},
+{
+"stem": "piano",
+"midi": 57,
+"written": 51.5625,
+"roll": 0.06,
+"played": 51.61815857750119,
+"vel": 0.175,
+"root": 57,
+"layer": 4,
+"trim": 1.5
+},
+{
+"stem": "piano",
+"midi": 66,
+"written": 51.5625,
+"roll": 0.09,
+"played": 51.648227291166904,
+"vel": 0.203,
+"root": 66,
+"layer": 6,
+"trim": -0.3
+},
+{
+"stem": "piano",
+"midi": 50,
+"written": 54.375,
+"roll": 0.0,
+"played": 54.373072142815154,
+"vel": 0.172,
+"root": 51,
+"layer": 5,
+"trim": -2.9
+},
+{
+"stem": "piano",
+"midi": 57,
+"written": 54.375,
+"roll": 0.03,
+"played": 54.40553371871349,
+"vel": 0.14,
+"root": 57,
+"layer": 2,
+"trim": 4.8
+},
+{
+"stem": "piano",
+"midi": 62,
+"written": 54.375,
+"roll": 0.06,
+"played": 54.437636924491365,
+"vel": 0.167,
+"root": 63,
+"layer": 3,
+"trim": 1.2
+},
+{
+"stem": "piano",
+"midi": 40,
+"written": 56.25,
+"roll": 0.0,
+"played": 56.25379638571836,
+"vel": 0.182,
+"root": 39,
+"layer": 4,
+"trim": -0.5
+},
+{
+"stem": "piano",
+"midi": 55,
+"written": 56.25,
+"roll": 0.03,
+"played": 56.27649318958393,
+"vel": 0.157,
+"root": 54,
+"layer": 3,
+"trim": 1.4
+},
+{
+"stem": "piano",
+"midi": 62,
+"written": 56.25,
+"roll": 0.06,
+"played": 56.31232723202513,
+"vel": 0.189,
+"root": 60,
+"layer": 5,
+"trim": -2.1
+},
+{
+"stem": "piano",
+"midi": 42,
+"written": 58.125,
+"roll": 0.0,
+"played": 58.12578079563849,
+"vel": 0.231,
+"root": 42,
+"layer": 7,
+"trim": -0.6
+},
+{
+"stem": "piano",
+"midi": 57,
+"written": 58.125,
+"roll": 0.03,
+"played": 58.15038592731387,
+"vel": 0.176,
+"root": 57,
+"layer": 4,
+"trim": 1.5
+},
+{
+"stem": "piano",
+"midi": 62,
+"written": 58.125,
+"roll": 0.06,
+"played": 58.19342869568624,
+"vel": 0.197,
+"root": 63,
+"layer": 5,
+"trim": 0.3
+},
+{
+"stem": "piano",
+"midi": 69,
+"written": 58.125,
+"roll": 0.09,
+"played": 58.227000000000004,
+"vel": 0.219,
+"root": 69,
+"layer": 7,
+"trim": -0.9
+},
+{
+"stem": "piano",
+"midi": 43,
+"written": 60.0,
+"roll": 0,
+"played": 59.996933254926006,
+"vel": 0.231,
+"root": 42,
+"layer": 7,
+"trim": -0.5
+},
+{
+"stem": "piano",
+"midi": 59,
+"written": 60.0,
+"roll": 0,
+"played": 59.9990708911011,
+"vel": 0.262,
+"root": 60,
+"layer": 9,
+"trim": -1.6
+},
+{
+"stem": "piano",
+"midi": 62,
+"written": 60.31249999999999,
+"roll": 0,
+"played": 60.31982135638058,
+"vel": 0.204,
+"root": 63,
+"layer": 6,
+"trim": -0.1
+},
+{
+"stem": "piano",
+"midi": 67,
+"written": 60.62500000000001,
+"roll": 0,
+"played": 60.62229478618356,
+"vel": 0.182,
+"root": 69,
+"layer": 4,
+"trim": 0.7
+},
+{
+"stem": "piano",
+"midi": 71,
+"written": 60.9375,
+"roll": 0,
+"played": 60.93697868002145,
+"vel": 0.199,
+"root": 72,
+"layer": 5,
+"trim": -0.4
+},
+{
+"stem": "piano",
+"midi": 67,
+"written": 61.24999999999999,
+"roll": 0,
+"played": 61.252495103907854,
+"vel": 0.21,
+"root": 66,
+"layer": 6,
+"trim": 0.1
+},
+{
+"stem": "piano",
+"midi": 62,
+"written": 61.56250000000001,
+"roll": 0,
+"played": 61.560269753708965,
+"vel": 0.23,
+"root": 60,
+"layer": 7,
+"trim": -1.7
+},
+{
+"stem": "piano",
+"midi": 45,
+"written": 61.875,
+"roll": 0,
+"played": 61.87772270104656,
+"vel": 0.25,
+"root": 45,
+"layer": 8,
+"trim": 1.3
+},
+{
+"stem": "piano",
+"midi": 57,
+"written": 61.875,
+"roll": 0,
+"played": 61.87600874686994,
+"vel": 0.292,
+"root": 57,
+"layer": 10,
+"trim": 1.2
+},
+{
+"stem": "piano",
+"midi": 64,
+"written": 62.18749999999999,
+"roll": 0,
+"played": 62.18078577968693,
+"vel": 0.215,
+"root": 63,
+"layer": 6,
+"trim": 0.5
+},
+{
+"stem": "piano",
+"midi": 69,
+"written": 62.50000000000001,
+"roll": 0,
+"played": 62.50106581570806,
+"vel": 0.239,
+"root": 69,
+"layer": 8,
+"trim": -0.8
+},
+{
+"stem": "piano",
+"midi": 73,
+"written": 62.8125,
+"roll": 0,
+"played": 62.81577842904415,
+"vel": 0.231,
+"root": 72,
+"layer": 7,
+"trim": -0.2
+},
+{
+"stem": "piano",
+"midi": 69,
+"written": 63.12499999999999,
+"roll": 0,
+"played": 63.12824057468486,
+"vel": 0.233,
+"root": 69,
+"layer": 6,
+"trim": 0.4
+},
+{
+"stem": "piano",
+"midi": 64,
+"written": 63.43750000000001,
+"roll": 0,
+"played": 63.441273877488015,
+"vel": 0.249,
+"root": 63,
+"layer": 8,
+"trim": 0.1
+},
+{
+"stem": "piano",
+"midi": 47,
+"written": 63.75,
+"roll": 0,
+"played": 63.74594864508186,
+"vel": 0.327,
+"root": 45,
+"layer": 12,
+"trim": 1.1
+},
+{
+"stem": "piano",
+"midi": 62,
+"written": 63.75,
+"roll": 0,
+"played": 63.73802553542774,
+"vel": 0.367,
+"root": 63,
+"layer": 13,
+"trim": 0.6
+},
+{
+"stem": "piano",
+"midi": 66,
+"written": 64.0625,
+"roll": 0,
+"played": 64.06614553006068,
+"vel": 0.27,
+"root": 66,
+"layer": 9,
+"trim": 0.3
+},
+{
+"stem": "piano",
+"midi": 69,
+"written": 64.375,
+"roll": 0,
+"played": 64.38059521680562,
+"vel": 0.27,
+"root": 69,
+"layer": 9,
+"trim": -0.1
+},
+{
+"stem": "piano",
+"midi": 74,
+"written": 64.6875,
+"roll": 0,
+"played": 64.69745939914804,
+"vel": 0.273,
+"root": 75,
+"layer": 9,
+"trim": 0.6
+},
+{
+"stem": "piano",
+"midi": 69,
+"written": 65.0,
+"roll": 0,
+"played": 65.00067663394663,
+"vel": 0.292,
+"root": 69,
+"layer": 10,
+"trim": -0.1
+},
+{
+"stem": "piano",
+"midi": 66,
+"written": 65.3125,
+"roll": 0,
+"played": 65.30496253047684,
+"vel": 0.288,
+"root": 66,
+"layer": 10,
+"trim": 0.3
+},
+{
+"stem": "piano",
+"midi": 49,
+"written": 65.625,
+"roll": 0,
+"played": 65.62688432796499,
+"vel": 0.347,
+"root": 48,
+"layer": 12,
+"trim": 1.2
+},
+{
+"stem": "piano",
+"midi": 61,
+"written": 65.625,
+"roll": 0,
+"played": 65.62731152631017,
+"vel": 0.415,
+"root": 63,
+"layer": 13,
+"trim": 1.9
+},
+{
+"stem": "piano",
+"midi": 64,
+"written": 65.9375,
+"roll": 0,
+"played": 65.9385208644918,
+"vel": 0.307,
+"root": 66,
+"layer": 11,
+"trim": 0.1
+},
+{
+"stem": "piano",
+"midi": 69,
+"written": 66.25,
+"roll": 0,
+"played": 66.25223612771816,
+"vel": 0.309,
+"root": 69,
+"layer": 11,
+"trim": -0.5
+},
+{
+"stem": "piano",
+"midi": 66,
+"written": 66.5625,
+"roll": 0,
+"played": 66.55982888804995,
+"vel": 0.316,
+"root": 66,
+"layer": 11,
+"trim": 0.4
+},
+{
+"stem": "piano",
+"midi": 76,
+"written": 66.5625,
+"roll": 0,
+"played": 66.56252502928494,
+"vel": 0.319,
+"root": 75,
+"layer": 11,
+"trim": 0.3
+},
+{
+"stem": "piano",
+"midi": 78,
+"written": 66.5625,
+"roll": 0,
+"played": 66.55373184528216,
+"vel": 0.326,
+"root": 78,
+"layer": 11,
+"trim": -1.6
+},
+{
+"stem": "piano",
+"midi": 69,
+"written": 66.875,
+"roll": 0,
+"played": 66.8743568354048,
+"vel": 0.328,
+"root": 69,
+"layer": 12,
+"trim": -0.7
+},
+{
+"stem": "piano",
+"midi": 71,
+"written": 67.03125,
+"roll": 0,
+"played": 67.03443328045738,
+"vel": 0.335,
+"root": 69,
+"layer": 12,
+"trim": -0.5
+},
+{
+"stem": "piano",
+"midi": 83,
+"written": 67.03125,
+"roll": 0,
+"played": 67.03756971956437,
+"vel": 0.369,
+"root": 84,
+"layer": 13,
+"trim": -1.3
+},
+{
+"stem": "piano",
+"midi": 64,
+"written": 67.1875,
+"roll": 0,
+"played": 67.1880491462046,
+"vel": 0.32,
+"root": 63,
+"layer": 11,
+"trim": 0.7
+},
+{
+"stem": "piano",
+"midi": 38,
+"written": 67.5,
+"roll": 0.0,
+"played": 67.49689092864774,
+"vel": 0.312,
+"root": 39,
+"layer": 11,
+"trim": 0.7
+},
+{
+"stem": "piano",
+"midi": 45,
+"written": 67.5,
+"roll": 0.012,
+"played": 67.5157072413631,
+"vel": 0.25,
+"root": 45,
+"layer": 9,
+"trim": 0.6
+},
+{
+"stem": "piano",
+"midi": 50,
+"written": 67.5,
+"roll": 0.024,
+"played": 67.52592849078216,
+"vel": 0.248,
+"root": 51,
+"layer": 8,
+"trim": -0.7
+},
+{
+"stem": "piano",
+"midi": 57,
+"written": 67.5,
+"roll": 0.036000000000000004,
+"played": 67.5407735831588,
+"vel": 0.302,
+"root": 57,
+"layer": 11,
+"trim": 0.1
+},
+{
+"stem": "piano",
+"midi": 62,
+"written": 67.5,
+"roll": 0,
+"played": 67.5009081952228,
+"vel": 0.378,
+"root": 60,
+"layer": 13,
+"trim": -1.7
+},
+{
+"stem": "piano",
+"midi": 69,
+"written": 67.5,
+"roll": 0,
+"played": 67.50380725866535,
+"vel": 0.352,
+"root": 69,
+"layer": 13,
+"trim": -0.7
+},
+{
+"stem": "piano",
+"midi": 81,
+"written": 67.5,
+"roll": 0,
+"played": 67.49897015085425,
+"vel": 0.367,
+"root": 81,
+"layer": 13,
+"trim": -0.5
+},
+{
+"stem": "piano",
+"midi": 66,
+"written": 67.8125,
+"roll": 0,
+"played": 67.81250181042974,
+"vel": 0.312,
+"root": 66,
+"layer": 12,
+"trim": -0.6
+},
+{
+"stem": "piano",
+"midi": 62,
+"written": 68.125,
+"roll": 0,
+"played": 68.128964495359,
+"vel": 0.342,
+"root": 63,
+"layer": 12,
+"trim": 0.7
+},
+{
+"stem": "piano",
+"midi": 45,
+"written": 68.4375,
+"roll": 0.0,
+"played": 68.43660614701493,
+"vel": 0.271,
+"root": 45,
+"layer": 10,
+"trim": 0.8
+},
+{
+"stem": "piano",
+"midi": 52,
+"written": 68.4375,
+"roll": 0.012,
+"played": 68.45017402619274,
+"vel": 0.22,
+"root": 51,
+"layer": 6,
+"trim": -0.9
+},
+{
+"stem": "piano",
+"midi": 57,
+"written": 68.4375,
+"roll": 0.024,
+"played": 68.45793023629206,
+"vel": 0.242,
+"root": 57,
+"layer": 8,
+"trim": 1.0
+},
+{
+"stem": "piano",
+"midi": 61,
+"written": 68.4375,
+"roll": 0.036000000000000004,
+"played": 68.4729715521148,
+"vel": 0.282,
+"root": 60,
+"layer": 10,
+"trim": -2.2
+},
+{
+"stem": "piano",
+"midi": 64,
+"written": 68.4375,
+"roll": 0,
+"played": 68.43518685997492,
+"vel": 0.353,
+"root": 63,
+"layer": 12,
+"trim": 1.1
+},
+{
+"stem": "piano",
+"midi": 76,
+"written": 68.4375,
+"roll": 0,
+"played": 68.43299055854959,
+"vel": 0.385,
+"root": 75,
+"layer": 13,
+"trim": -0.1
+},
+{
+"stem": "piano",
+"midi": 88,
+"written": 68.4375,
+"roll": 0,
+"played": 68.43695141222338,
+"vel": 0.375,
+"root": 87,
+"layer": 13,
+"trim": -3.1
+},
+{
+"stem": "piano",
+"midi": 69,
+"written": 68.75,
+"roll": 0,
+"played": 68.75029462134364,
+"vel": 0.32,
+"root": 69,
+"layer": 11,
+"trim": -0.2
+},
+{
+"stem": "piano",
+"midi": 64,
+"written": 69.0625,
+"roll": 0,
+"played": 69.06444658599595,
+"vel": 0.332,
+"root": 66,
+"layer": 12,
+"trim": 0.1
+},
+{
+"stem": "piano",
+"midi": 43,
+"written": 69.375,
+"roll": 0.0,
+"played": 69.37524780535789,
+"vel": 0.253,
+"root": 42,
+"layer": 8,
+"trim": -0.4
+},
+{
+"stem": "piano",
+"midi": 50,
+"written": 69.375,
+"roll": 0.012,
+"played": 69.38110305356228,
+"vel": 0.196,
+"root": 48,
+"layer": 5,
+"trim": 0.4
+},
+{
+"stem": "piano",
+"midi": 59,
+"written": 69.375,
+"roll": 0.024,
+"played": 69.40361045709668,
+"vel": 0.271,
+"root": 57,
+"layer": 9,
+"trim": 1.2
+},
+{
+"stem": "piano",
+"midi": 74,
+"written": 69.375,
+"roll": 0,
+"played": 69.38214703342169,
+"vel": 0.362,
+"root": 72,
+"layer": 13,
+"trim": -1.0
+},
+{
+"stem": "piano",
+"midi": 86,
+"written": 69.375,
+"roll": 0,
+"played": 69.37798719121957,
+"vel": 0.332,
+"root": 87,
+"layer": 12,
+"trim": -3.0
+},
+{
+"stem": "piano",
+"midi": 66,
+"written": 72.1875,
+"roll": 0,
+"played": 72.19255566912368,
+"vel": 0.266,
+"root": 66,
+"layer": 9,
+"trim": 0.2
+},
+{
+"stem": "piano",
+"midi": 71,
+"written": 72.65625,
+"roll": 0,
+"played": 72.66225705353816,
+"vel": 0.283,
+"root": 72,
+"layer": 10,
+"trim": -0.3
+},
+{
+"stem": "piano",
+"midi": 55,
+"written": 73.125,
+"roll": 0.0,
+"played": 73.11786185021909,
+"vel": 0.159,
+"root": 57,
+"layer": 3,
+"trim": 2.7
+},
+{
+"stem": "piano",
+"midi": 59,
+"written": 73.125,
+"roll": 0.03,
+"played": 73.15546028375671,
+"vel": 0.166,
+"root": 60,
+"layer": 4,
+"trim": -2.2
+},
+{
+"stem": "piano",
+"midi": 69,
+"written": 73.125,
+"roll": 0,
+"played": 73.13051856301719,
+"vel": 0.272,
+"root": 69,
+"layer": 9,
+"trim": -0.1
+},
+{
+"stem": "piano",
+"midi": 57,
+"written": 74.0625,
+"roll": 0.0,
+"played": 74.06015202993704,
+"vel": 0.169,
+"root": 57,
+"layer": 4,
+"trim": 1.1
+},
+{
+"stem": "piano",
+"midi": 61,
+"written": 74.0625,
+"roll": 0.03,
+"played": 74.0932745819995,
+"vel": 0.163,
+"root": 60,
+"layer": 3,
+"trim": -0.7
+},
+{
+"stem": "piano",
+"midi": 76,
+"written": 74.0625,
+"roll": 0,
+"played": 74.06401225513125,
+"vel": 0.278,
+"root": 78,
+"layer": 10,
+"trim": -2.3
+},
+{
+"stem": "piano",
+"midi": 38,
+"written": 75.0,
+"roll": 0.0,
+"played": 74.9960582467124,
+"vel": 0.187,
+"root": 39,
+"layer": 5,
+"trim": -1.1
+},
+{
+"stem": "piano",
+"midi": 45,
+"written": 75.0,
+"roll": 0.028,
+"played": 75.02677763358594,
+"vel": 0.149,
+"root": 45,
+"layer": 3,
+"trim": 0.5
+},
+{
+"stem": "piano",
+"midi": 57,
+"written": 75.0,
+"roll": 0.056,
+"played": 75.04948770211705,
+"vel": 0.153,
+"root": 57,
+"layer": 3,
+"trim": 2.3
+},
+{
+"stem": "piano",
+"midi": 62,
+"written": 75.0,
+"roll": 0.084,
+"played": 75.08075635455045,
+"vel": 0.154,
+"root": 63,
+"layer": 3,
+"trim": 0.3
+},
+{
+"stem": "piano",
+"midi": 66,
+"written": 75.0,
+"roll": 0.112,
+"played": 75.11675748368705,
+"vel": 0.175,
+"root": 66,
+"layer": 4,
+"trim": 0.4
+},
+{
+"stem": "piano",
+"midi": 74,
+"written": 75.0,
+"roll": 0.02,
+"played": 75.02558294857586,
+"vel": 0.268,
+"root": 75,
+"layer": 10,
+"trim": -0.6
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 20.625,
+"played": 20.624810731151374
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 20.9375,
+"played": 20.93660541856637
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 21.5625,
+"played": 21.555720766432923
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 21.875,
+"played": 21.883732856005892
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 22.5,
+"played": 22.50251357705708
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 22.8125,
+"played": 22.811912005192877
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 23.4375,
+"played": 23.43440205698713
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 23.75,
+"played": 23.745274935814116
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 24.375,
+"played": 24.37657746959442
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 24.6875,
+"played": 24.688255153866614
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 25.3125,
+"played": 25.30836320263688
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 25.625,
+"played": 25.625314616333302
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 26.25,
+"played": 26.25569517134737
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 26.5625,
+"played": 26.559562082996653
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 27.1875,
+"played": 27.184610124882372
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 27.5,
+"played": 27.502665053808897
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 28.125,
+"played": 28.12492160753134
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 28.4375,
+"played": 28.440093554887977
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 29.0625,
+"played": 29.064622699370187
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 29.375,
+"played": 29.37580229401391
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 30.0,
+"played": 30.002775699051444
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 30.312500000000004,
+"played": 30.314499623997744
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 30.9375,
+"played": 30.936086996137394
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 31.250000000000004,
+"played": 31.244324654194553
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 31.875,
+"played": 31.867419512682567
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 32.1875,
+"played": 32.18316644056352
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 32.8125,
+"played": 32.81573836839598
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 33.125,
+"played": 33.12853755836045
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 33.75,
+"played": 33.75509830420364
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 34.0625,
+"played": 34.06223372019378
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 34.6875,
+"played": 34.69285134053733
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 35.0,
+"played": 34.99203610909319
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 35.625,
+"played": 35.62104240910243
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 35.9375,
+"played": 35.9293273812722
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 36.5625,
+"played": 36.563796555468635
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 36.875,
+"played": 36.87585814114171
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 37.5,
+"played": 37.4959115204286
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 37.8125,
+"played": 37.81090477474391
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 38.4375,
+"played": 38.44354532667566
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 38.75,
+"played": 38.75207130749607
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 58.125,
+"played": 58.12840408510777
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 58.4375,
+"played": 58.4360314158517
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 59.0625,
+"played": 59.06420002913139
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 59.375,
+"played": 59.37391303542991
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 60.0,
+"played": 60.0000879428551
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 60.31249999999999,
+"played": 60.31205851944185
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 60.9375,
+"played": 60.93316676925392
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 61.24999999999999,
+"played": 61.253090185080474
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 61.875,
+"played": 61.877506229299
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 62.18749999999999,
+"played": 62.185283397759484
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 62.8125,
+"played": 62.816314516035256
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 63.12499999999999,
+"played": 63.12536054116993
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 63.75,
+"played": 63.750545774908765
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 64.0625,
+"played": 64.0601855205011
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 64.6875,
+"played": 64.68973937091228
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 65.0,
+"played": 64.99987159911095
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 65.625,
+"played": 65.618037137291
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 65.9375,
+"played": 65.9431300297029
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 66.5625,
+"played": 66.57047061059137
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 66.875,
+"played": 66.86950311418938
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 67.5,
+"played": 67.50098576702622
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 67.8125,
+"played": 67.81142278276566
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 68.4375,
+"played": 68.43693901425515
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 68.75,
+"played": 68.74555176326926
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 69.375,
+"played": 69.37875354183454
+},
+{
+"stem": "pulse",
+"what": "heart",
+"written": 69.6875,
+"played": 69.69241546047647
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 20.15625,
+"played": 20.152226093983526
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 20.625,
+"played": 20.62678760025965
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 21.25,
+"played": 21.2511798093604
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 21.875,
+"played": 21.87545189507275
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 22.1875,
+"played": 22.18350169336492
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 22.5,
+"played": 22.504280627691525
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 23.125,
+"played": 23.128594096711453
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 23.75,
+"played": 23.744296121448556
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 24.0625,
+"played": 24.059673818248374
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 23.90625,
+"played": 23.908260024226834
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 24.53125,
+"played": 24.534103899285192
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 25.15625,
+"played": 25.155939677221284
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 25.46875,
+"played": 25.468908939352062
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 25.3125,
+"played": 25.315938095133408
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 25.9375,
+"played": 25.944175225866314
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 26.5625,
+"played": 26.56412214156135
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 26.875,
+"played": 26.873498751014477
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 26.71875,
+"played": 26.722230239865723
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 27.34375,
+"played": 27.34786516948116
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 27.96875,
+"played": 27.964554857080465
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 28.28125,
+"played": 28.281627369744683
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 28.125,
+"played": 28.127261180444265
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 28.75,
+"played": 28.74863281426514
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 29.375,
+"played": 29.384303941690746
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 29.6875,
+"played": 29.686133757891113
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 29.53125,
+"played": 29.527592993872393
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 30.156249999999996,
+"played": 30.162315744098997
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 30.781250000000004,
+"played": 30.779251488343363
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 31.093749999999996,
+"played": 31.095506773974066
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 30.9375,
+"played": 30.94260389617324
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 31.562499999999996,
+"played": 31.558646328591948
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 32.1875,
+"played": 32.18844148233235
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 32.5,
+"played": 32.50703703017024
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 60.0,
+"played": 60.002987006854845
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 60.62500000000001,
+"played": 60.62342725524732
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 61.24999999999999,
+"played": 61.25240431220657
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 61.56250000000001,
+"played": 61.56826012507341
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 61.875,
+"played": 61.87053267492993
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 62.50000000000001,
+"played": 62.492064572432895
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 63.12499999999999,
+"played": 63.122775336014335
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 63.43750000000001,
+"played": 63.43871491722365
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 63.75,
+"played": 63.74037478520811
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 64.375,
+"played": 64.37894767091933
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 65.0,
+"played": 65.00685206859825
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 65.3125,
+"played": 65.31622365821869
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 65.625,
+"played": 65.62600434430456
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 66.25,
+"played": 66.25194265408753
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 66.875,
+"played": 66.87114940761042
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 67.1875,
+"played": 67.18988407708488
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 67.5,
+"played": 67.49544240342553
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 68.125,
+"played": 68.12380840827447
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 68.75,
+"played": 68.75482501784754
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 69.0625,
+"played": 69.05853005666835
+},
+{
+"stem": "pulse",
+"what": "hand drum",
+"written": 69.375,
+"played": 69.37607366791138
+}
+]

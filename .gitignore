@@ -1,0 +1,32 @@
+# large or rebuilt files
+film/assets/**
+!film/assets/SOURCES.csv
+!film/assets/fonts/
+!film/assets/fonts/**
+**/cache/
+**/build/
+**/__pycache__/
+*.exr
+*.blend1
+*.npz
+film/stills/
+frames/
+# working pictures that may sit beside reference photographs
+film/**/sheets/
+film/**/checks/
+film/**/contact*
+one-petal-plan.html
+*.log
+# bundled libraries and big data: fetched or rebuilt by script
+film/*/ext/
+film/*/data_simple/
+film/**/*.bin
+film/music/stems/
+film/music/score_synth.wav
+one-petal-score-draft.mp3
+one-petal-voice-*.mp3
+# notes for the makers, and voice recordings (kept off the public page)
+BUILD-NOTES.md
+film/music/voice/original/
+film/cosmos/data/
+film/**/old_simple/

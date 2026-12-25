@@ -1,0 +1,392 @@
+{
+ "bpm": 64,
+ "beat_seconds": 0.9375,
+ "key": "D major",
+ "phrase": [
+  "F#4",
+  "B4",
+  "A4",
+  "E5",
+  "D5"
+ ],
+ "cues": [
+  {
+   "time": 1.875,
+   "frame": 45,
+   "beat": 2.0,
+   "kind": "phrase",
+   "what": "opening, note 1 of 5"
+  },
+  {
+   "time": 2.3438,
+   "frame": 56,
+   "beat": 2.5,
+   "kind": "phrase",
+   "what": "opening, note 2 of 5"
+  },
+  {
+   "time": 2.8125,
+   "frame": 68,
+   "beat": 3.0,
+   "kind": "phrase",
+   "what": "opening, note 3 of 5"
+  },
+  {
+   "time": 3.75,
+   "frame": 90,
+   "beat": 4.0,
+   "kind": "phrase",
+   "what": "opening, note 4 of 5"
+  },
+  {
+   "time": 3.75,
+   "frame": 90,
+   "beat": 4.0,
+   "kind": "event",
+   "what": "music sinks under water"
+  },
+  {
+   "time": 9.4,
+   "frame": 226,
+   "beat": 10.027,
+   "kind": "event",
+   "what": "clear air"
+  },
+  {
+   "time": 11.25,
+   "frame": 270,
+   "beat": 12.0,
+   "kind": "event",
+   "what": "petal lets go: strings open, flutter close by"
+  },
+  {
+   "time": 15.0,
+   "frame": 360,
+   "beat": 16.0,
+   "kind": "event",
+   "what": "temple: first full harmony, D"
+  },
+  {
+   "time": 17.8125,
+   "frame": 428,
+   "beat": 19.0,
+   "kind": "phrase",
+   "what": "temple, note 1 of 5"
+  },
+  {
+   "time": 18.2812,
+   "frame": 439,
+   "beat": 19.5,
+   "kind": "phrase",
+   "what": "temple, note 2 of 5"
+  },
+  {
+   "time": 18.75,
+   "frame": 450,
+   "beat": 20.0,
+   "kind": "phrase",
+   "what": "temple, note 3 of 5"
+  },
+  {
+   "time": 19.6875,
+   "frame": 472,
+   "beat": 21.0,
+   "kind": "phrase",
+   "what": "temple, note 4 of 5"
+  },
+  {
+   "time": 20.1562,
+   "frame": 484,
+   "beat": 21.5,
+   "kind": "event",
+   "what": "first soft hand drum"
+  },
+  {
+   "time": 20.625,
+   "frame": 495,
+   "beat": 22.0,
+   "kind": "event",
+   "what": "calm pulse begins"
+  },
+  {
+   "time": 22.5,
+   "frame": 540,
+   "beat": 24.0,
+   "kind": "event",
+   "what": "Great Wall: harmony lifts to G"
+  },
+  {
+   "time": 25.3125,
+   "frame": 608,
+   "beat": 27.0,
+   "kind": "event",
+   "what": "Giza: lifts to A"
+  },
+  {
+   "time": 28.125,
+   "frame": 675,
+   "beat": 30.0,
+   "kind": "event",
+   "what": "Paris: lifts to B minor, high F sharp"
+  },
+  {
+   "time": 29.8,
+   "frame": 715,
+   "beat": 31.787,
+   "kind": "event",
+   "what": "gentle pass under the tower arch"
+  },
+  {
+   "time": 30.0,
+   "frame": 720,
+   "beat": 32.0,
+   "kind": "event",
+   "what": "harmony turns tender"
+  },
+  {
+   "time": 32.8125,
+   "frame": 788,
+   "beat": 35.0,
+   "kind": "event",
+   "what": "last of the sun: G minor sixth"
+  },
+  {
+   "time": 33.75,
+   "frame": 810,
+   "beat": 36.0,
+   "kind": "event",
+   "what": "the Strip: hand drum gone"
+  },
+  {
+   "time": 35.6,
+   "frame": 854,
+   "beat": 37.973,
+   "kind": "event",
+   "what": "basses gone"
+  },
+  {
+   "time": 38.4,
+   "frame": 922,
+   "beat": 40.96,
+   "kind": "event",
+   "what": "pulse gone"
+  },
+  {
+   "time": 39.375,
+   "frame": 945,
+   "beat": 42.0,
+   "kind": "phrase",
+   "what": "leaving the Strip, note 1 of 5, left open"
+  },
+  {
+   "time": 39.8438,
+   "frame": 956,
+   "beat": 42.5,
+   "kind": "phrase",
+   "what": "leaving the Strip, note 2 of 5, left open"
+  },
+  {
+   "time": 40.3125,
+   "frame": 968,
+   "beat": 43.0,
+   "kind": "phrase",
+   "what": "leaving the Strip, note 3 of 5, left open"
+  },
+  {
+   "time": 41.25,
+   "frame": 990,
+   "beat": 44.0,
+   "kind": "phrase",
+   "what": "leaving the Strip, note 4 of 5, left open"
+  },
+  {
+   "time": 41.25,
+   "frame": 990,
+   "beat": 44.0,
+   "kind": "event",
+   "what": "only two string lines left"
+  },
+  {
+   "time": 43.6,
+   "frame": 1046,
+   "beat": 46.507,
+   "kind": "event",
+   "what": "strings gone, evening air and crickets only"
+  },
+  {
+   "time": 45.0,
+   "frame": 1080,
+   "beat": 48.0,
+   "kind": "event",
+   "what": "THE FIFTH NOTE, alone: petal lands"
+  },
+  {
+   "time": 46.4062,
+   "frame": 1114,
+   "beat": 49.5,
+   "kind": "event",
+   "what": "quiet chord 1"
+  },
+  {
+   "time": 47.8125,
+   "frame": 1148,
+   "beat": 51.0,
+   "kind": "event",
+   "what": "quiet chord 2"
+  },
+  {
+   "time": 49.6875,
+   "frame": 1192,
+   "beat": 53.0,
+   "kind": "event",
+   "what": "quiet chord 3"
+  },
+  {
+   "time": 51.5625,
+   "frame": 1238,
+   "beat": 55.0,
+   "kind": "event",
+   "what": "quiet chord 4"
+  },
+  {
+   "time": 52.5,
+   "frame": 1260,
+   "beat": 56.0,
+   "kind": "event",
+   "what": "slow breath in, lift"
+  },
+  {
+   "time": 53.4,
+   "frame": 1282,
+   "beat": 56.96,
+   "kind": "event",
+   "what": "low strings wake"
+  },
+  {
+   "time": 58.125,
+   "frame": 1395,
+   "beat": 62.0,
+   "kind": "event",
+   "what": "pulse returns"
+  },
+  {
+   "time": 60.0,
+   "frame": 1440,
+   "beat": 64.0,
+   "kind": "event",
+   "what": "hand drum returns, G"
+  },
+  {
+   "time": 66.5625,
+   "frame": 1598,
+   "beat": 71.0,
+   "kind": "phrase",
+   "what": "widest view, note 1 of 5"
+  },
+  {
+   "time": 67.0312,
+   "frame": 1609,
+   "beat": 71.5,
+   "kind": "phrase",
+   "what": "widest view, note 2 of 5"
+  },
+  {
+   "time": 67.5,
+   "frame": 1620,
+   "beat": 72.0,
+   "kind": "phrase",
+   "what": "widest view, note 3 of 5"
+  },
+  {
+   "time": 67.5,
+   "frame": 1620,
+   "beat": 72.0,
+   "kind": "event",
+   "what": "widest view: full D major"
+  },
+  {
+   "time": 68.4375,
+   "frame": 1642,
+   "beat": 73.0,
+   "kind": "phrase",
+   "what": "widest view, note 4 of 5"
+  },
+  {
+   "time": 69.375,
+   "frame": 1665,
+   "beat": 74.0,
+   "kind": "phrase",
+   "what": "widest view, note 5 of 5"
+  },
+  {
+   "time": 69.375,
+   "frame": 1665,
+   "beat": 74.0,
+   "kind": "event",
+   "what": "fifth note in full, everything starts to leave it"
+  },
+  {
+   "time": 70.3,
+   "frame": 1687,
+   "beat": 74.987,
+   "kind": "event",
+   "what": "one high note left"
+  },
+  {
+   "time": 71.25,
+   "frame": 1710,
+   "beat": 76.0,
+   "kind": "event",
+   "what": "held breath"
+  },
+  {
+   "time": 72.1875,
+   "frame": 1732,
+   "beat": 77.0,
+   "kind": "phrase",
+   "what": "last blossom, note 1 of 5"
+  },
+  {
+   "time": 72.6562,
+   "frame": 1744,
+   "beat": 77.5,
+   "kind": "phrase",
+   "what": "last blossom, note 2 of 5"
+  },
+  {
+   "time": 73.125,
+   "frame": 1755,
+   "beat": 78.0,
+   "kind": "phrase",
+   "what": "last blossom, note 3 of 5"
+  },
+  {
+   "time": 74.0625,
+   "frame": 1778,
+   "beat": 79.0,
+   "kind": "phrase",
+   "what": "last blossom, note 4 of 5"
+  },
+  {
+   "time": 75.0,
+   "frame": 1800,
+   "beat": 80.0,
+   "kind": "phrase",
+   "what": "last blossom, note 5 of 5"
+  },
+  {
+   "time": 75.0,
+   "frame": 1800,
+   "beat": 80.0,
+   "kind": "event",
+   "what": "last chord"
+  },
+  {
+   "time": 78.55,
+   "frame": 1885,
+   "beat": 83.787,
+   "kind": "event",
+   "what": "silence"
+  }
+ ]
+}

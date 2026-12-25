@@ -1,0 +1,55 @@
+time,frame,beat,kind,what
+1.875,45,2.0,phrase,"opening, note 1 of 5"
+2.3438,56,2.5,phrase,"opening, note 2 of 5"
+2.8125,68,3.0,phrase,"opening, note 3 of 5"
+3.75,90,4.0,phrase,"opening, note 4 of 5"
+3.75,90,4.0,event,music sinks under water
+9.4,226,10.027,event,clear air
+11.25,270,12.0,event,"petal lets go: strings open, flutter close by"
+15.0,360,16.0,event,"temple: first full harmony, D"
+17.8125,428,19.0,phrase,"temple, note 1 of 5"
+18.2812,439,19.5,phrase,"temple, note 2 of 5"
+18.75,450,20.0,phrase,"temple, note 3 of 5"
+19.6875,472,21.0,phrase,"temple, note 4 of 5"
+20.1562,484,21.5,event,first soft hand drum
+20.625,495,22.0,event,calm pulse begins
+22.5,540,24.0,event,Great Wall: harmony lifts to G
+25.3125,608,27.0,event,Giza: lifts to A
+28.125,675,30.0,event,"Paris: lifts to B minor, high F sharp"
+29.8,715,31.787,event,gentle pass under the tower arch
+30.0,720,32.0,event,harmony turns tender
+32.8125,788,35.0,event,last of the sun: G minor sixth
+33.75,810,36.0,event,the Strip: hand drum gone
+35.6,854,37.973,event,basses gone
+38.4,922,40.96,event,pulse gone
+39.375,945,42.0,phrase,"leaving the Strip, note 1 of 5, left open"
+39.8438,956,42.5,phrase,"leaving the Strip, note 2 of 5, left open"
+40.3125,968,43.0,phrase,"leaving the Strip, note 3 of 5, left open"
+41.25,990,44.0,phrase,"leaving the Strip, note 4 of 5, left open"
+41.25,990,44.0,event,only two string lines left
+43.6,1046,46.507,event,"strings gone, evening air and crickets only"
+45.0,1080,48.0,event,"THE FIFTH NOTE, alone: petal lands"
+46.4062,1114,49.5,event,quiet chord 1
+47.8125,1148,51.0,event,quiet chord 2
+49.6875,1192,53.0,event,quiet chord 3
+51.5625,1238,55.0,event,quiet chord 4
+52.5,1260,56.0,event,"slow breath in, lift"
+53.4,1282,56.96,event,low strings wake
+58.125,1395,62.0,event,pulse returns
+60.0,1440,64.0,event,"hand drum returns, G"
+66.5625,1598,71.0,phrase,"widest view, note 1 of 5"
+67.0312,1609,71.5,phrase,"widest view, note 2 of 5"
+67.5,1620,72.0,phrase,"widest view, note 3 of 5"
+67.5,1620,72.0,event,widest view: full D major
+68.4375,1642,73.0,phrase,"widest view, note 4 of 5"
+69.375,1665,74.0,phrase,"widest view, note 5 of 5"
+69.375,1665,74.0,event,"fifth note in full, everything starts to leave it"
+70.3,1687,74.987,event,one high note left
+71.25,1710,76.0,event,held breath
+72.1875,1732,77.0,phrase,"last blossom, note 1 of 5"
+72.6562,1744,77.5,phrase,"last blossom, note 2 of 5"
+73.125,1755,78.0,phrase,"last blossom, note 3 of 5"
+74.0625,1778,79.0,phrase,"last blossom, note 4 of 5"
+75.0,1800,80.0,phrase,"last blossom, note 5 of 5"
+75.0,1800,80.0,event,last chord
+78.55,1885,83.787,event,silence
