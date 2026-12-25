@@ -33,7 +33,7 @@ def render(frames, W, H, out, quality='final', threads=4, spp=0, verbose=False):
         tmp = tempfile.mkdtemp(prefix='pc_', dir=os.environ.get('PC_TMP') or None)
         try:
             L = []
-            for f in F: d = '%s/%d' % (tmp, f); os.makedirs(d); L.append(look.frame_file(f, W, H, spp or q['spp'], d+'/o.npy', d, denoise=q['denoise'], adapt=q['adapt'], bounces=q['bounces'], extra=look.extras(f/spec.FPS, d)))
+            for f in F: d = '%s/%d' % (tmp, f); os.makedirs(d); L.append(look.frame_file(f, W, H, spp or int(q['spp']*(1.4 if quality == 'final' and s == 'paris' else 1)), d+'/o.npy', d, denoise=q['denoise'], adapt=q['adapt'], bounces=q['bounces'], extra=look.extras(f/spec.FPS, d)))
             p = subprocess.Popen([look.BIN, CACHE+'/%s/scene.txt' % s]+L, env=dict(os.environ, WG_THREADS=str(threads)), stdout=None if verbose else subprocess.DEVNULL)
             for f in F:
                 o = '%s/%d/o.npy' % (tmp, f)

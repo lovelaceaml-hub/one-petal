@@ -17,9 +17,14 @@ STATE: see the last section. Command, from the project folder: `python film/worl
 
 ## Joins
 - 28.0 s (frame 672): plain colour (238, 233, 226), the same as `WHITE` in `../wg/look.py`. Height 892, speed 6507 m/s, heading -17.2 degrees, from `path.py`. The picture is free from frame 678. It comes out over Paris: the short piece of open sea before the city is not shown.
-- 30.62 s: Paris gives way to the ocean inside a cloud (frames 733 to 736). 31.0 s: the ocean gives way to the canyon inside a second cloud (743 to 745).
-- 33.55 to 33.95 s: the sky has the colours of `join_sky`, taken from `../../vegas/flight.py`, corrected so that they come out right after the film response.
+- 30.62 s: Paris gives way to the ocean inside a cloud (frames 733 to 737, fully closed at 735). 31.0 s: the ocean gives way to the canyon inside a second cloud (742 to 746, fully closed at 744).
+- 33.55 to 33.95 s: the sky has the colours of `join_sky`, taken from `../../vegas/flight.py`, and the glow starts at the plateau's own horizon. Compared with frames 806 and 814 of `../../vegas/flight.py` at 640x360: the sky agrees within about 20 of 255 levels in the rows measured. The land goes dark over the join, because Las Vegas opens on dark ground.
 - `path.py` and `spec.py` are unchanged.
+
+## Checked and not checked (25 December 2026)
+- Consecutive frames at 960x540, final quality: 700 to 709, 736 to 742, 768 to 777. After following the motion, the canyon changes by 6 of 255 levels at the 95th percentile between frames, the tower pictures by 10 to 17. Two seeds of the same tower frame differ by 12 at the 95th percentile, so much of that is sampling noise at this small size. Paris now gets 40 percent more samples. Not measured again since.
+- The whole range 672 to 818 was never rendered in one go. The traveling petal over the tower was not looked at.
+- Time and memory per 4K final frame on 4 cores, with other jobs running beside it: 1.2 to 6.4 minutes, at most 4.0 GB. Paris will take longer with the added samples.
 
 ## Changed outside this folder
 `film/world/render.py` (one block: frames from 672 on go to `pc/film.py`, the old Blender code below it is no longer reached), `tools/setup_cloud.sh` and `tools/lock/world.txt` (shapely 2.2.0), `tools/sources.csv`, `film/assets/SOURCES.csv`, `.gitignore` and `tools/gitignore.txt`.
