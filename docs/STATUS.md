@@ -15,6 +15,7 @@ Last change: 25 December 2026, about 21:00 UTC, by the coordinator.
 | Ending | 70.9 to 78.75 s | First moving clip made and reviewed. In repair |
 | Petal, words, scale bars, joining | whole film | Works, also in 10 bit. The petal at the church is in repair |
 | Sound | whole film | Music and both voices are mixed. Nobody has judged the voices by ear except the owner |
+| Media for the owner | | First package handed over on 25 December 2026: 4 clips, 24 stills, previews, sound. The automatic way into Google Drive is not set up yet |
 | Rendering on GitHub | | Works with up to 40 machines. Small runs only |
 
 ## Next

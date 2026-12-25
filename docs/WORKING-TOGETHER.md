@@ -2,13 +2,13 @@
 
 One session coordinates, brings the parts together and merges. Each builder has one scene, one branch and one pull request.
 
-| Part | Folder | Branch |
+| Part | Folder | Branch and pull request |
 | --- | --- | --- |
-| Coordination, render kit, joining, sound, documents | `tools/`, `film/assemble/`, `film/music/`, `docs/` | `world-flight`, `project-docs` |
-| Atoms to petal skin, 0 to 9.5 s | `film/micro/` | `scene-atoms` |
-| Pangyo Temple, frames 312 to 549 | `film/bloom/temple/` | `scene-temple` |
-| Paris to the Grand Canyon, frames 672 to 818 | `film/world/pc/` | `scene-paris-canyon` |
-| Las Vegas from the air, 33.4 to 41.8 s | `film/vegas/strip/` | `scene-strip` |
+| Coordination, render kit, joining, sound, documents | `tools/`, `film/assemble/`, `film/music/`, `docs/` | `world-flight`, [4](https://github.com/lovelaceaml-hub/one-petal/pull/4), and `project-docs` |
+| Atoms to petal skin, 0 to 9.5 s | `film/micro/` | `scene-atoms`, [8](https://github.com/lovelaceaml-hub/one-petal/pull/8) |
+| Pangyo Temple, frames 312 to 549 | `film/bloom/temple/` | `scene-temple`, [6](https://github.com/lovelaceaml-hub/one-petal/pull/6) |
+| Paris to the Grand Canyon, frames 672 to 818 | `film/world/pc/` | `scene-paris-canyon`, inside [4](https://github.com/lovelaceaml-hub/one-petal/pull/4) |
+| Las Vegas from the air, 33.4 to 41.8 s | `film/vegas/strip/` | `scene-strip`, [7](https://github.com/lovelaceaml-hub/one-petal/pull/7) |
 | Blossom and ending, church, Great Wall and Giza | `film/bloom/`, `film/vegas/`, `film/world/wg/` | built beside the coordinator, pushed by the coordinator |
 
 ## Messages
@@ -32,6 +32,12 @@ The coordinator merges when all of this is true:
 - pictures of the scene were looked at at full size, the joins to its neighbors too,
 - `HANDOFF.md` of the scene and the documents here are up to date,
 - nothing in it needs a decision of the owner that is still open.
+
+## Clips, pictures and sound
+- The owner wants every clip, still and other medium of the film in a private folder of their Google Drive. The coordinator brings them there. Until the way there is set up, they are handed over in packages.
+- None of it goes into this repository. Pictures and clips without voices may lie in the draft releases, which only people with write access see. Anything with voices stays off GitHub altogether.
+- Builders: say in the pull request which finished frames are worth keeping and with which command they were made. The coordinator renders or fetches them.
+- Name files so that a person understands them: time in the film, frame number, what it shows.
 
 ## Writing it down
 In the same push as the work, not later:
