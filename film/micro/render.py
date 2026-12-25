@@ -80,7 +80,7 @@ class Scene:
         # one key from the upper left, a wide soft sky. The light turns with the lens
         cr, sr = np.cos(p.roll), np.sin(p.roll); Lx, Ly, Lz = -.50, .55, float(curve(t, (0, .80), (5.6, .72), (6.6, .56), (7.6, .56), (8.6, .75))); k = np.array([Lx * cr + Ly * sr, -Lx * sr + Ly * cr, Lz]); p.keyDir = v3(k / np.linalg.norm(k))
         p.key = v3(np.array([1.0, .93, .88]) * 1.5); p.skyUp = v3(np.array([1.0, .90, .90]) * .95); p.skyMid = v3(np.array([.95, .62, .68]) * .62); p.skyLow = v3(np.array([.80, .30, .42]) * .42); p.keySoft = float(curve(t, (0, .22), (5.6, .22), (6.2, .32))); p.wrap = float(curve(t, (0, .35), (5.4, .30), (6., .15)))
-        g = float(smooth(t, 1.2, 4.2)); wall = float(smooth(t, 4.2, 5.2)); fc, fe = mix(lin((92, 36, 56)), lin((198, 104, 132)), g), mix(lin((52, 20, 36)), lin((156, 72, 102)), g); p.fogC = v3(mix(fc, lin((206, 128, 146)), wall)); p.fogE = v3(mix(fe, lin((190, 112, 134)), wall))
+        g = float(smooth(t, 1.2, 4.2)); wall = float(smooth(t, 4.2, 5.2)); fc, fe = mix(lin((112, 46, 70)), lin((198, 104, 132)), g), mix(lin((82, 36, 56)), lin((156, 72, 102)), g); p.fogC = v3(mix(fc, lin((206, 128, 146)), wall)); p.fogE = v3(mix(fe, lin((190, 112, 134)), wall))
         p.fog0 = D * float(curve(t, (0, 1.02), (4.3, 1.02), (4.8, .55), (5.6, .5), (5.9, 1.2))); p.fogL = D * float(curve(t, (0, .20), (1.2, .5), (2.2, 1.0), (3.2, 1.1), (4., .85), (4.8, .50), (5.7, .55))); p.aoR = min(.9 * D, float(curve(t, (0, .8), (3, 1.2), (4.2, 5), (5.2, 14), (5.7, 30)))); p.aoR = mix(p.aoR, .16 * max(D - Z_SKIN, 0), aS)
         p.nLay = len(LAYERS); p.layA = (F * 8)(*alphas); at, bo = s.hero(t); T0 = time.time(); INS = np.zeros(0, INST); SG = np.zeros(0, SEG)
         if D < 125 and .35 < t: INS = s.M.sap(t, D)
