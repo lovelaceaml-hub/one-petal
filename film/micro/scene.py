@@ -30,7 +30,7 @@ TAN = np.tan(np.radians(25.))                         # half the lens angle, 50 
 R_ISO = dict(C=.113, N=.108, O=.107, H=.062, S=.125, P=.125, K=.15)   # radius of the drawn surface of equal density around one atom, nm
 ATOL = .026                                           # fall off of the density, nm
 # height of the top, thickness, direction of the strands on screen at the end (degrees), spread within the layer
-LAYERS = [(56., 9., 128, 9), (114., 22., 98, 8), (236., 34., 134, 9), (520., 60., 108, 9)]
+LAYERS = [(94., 22., 126, 13), (236., 36., 106, 13), (520., 60., 127, 12)]
 
 
 class Matter:
@@ -47,10 +47,10 @@ class Matter:
     def grid(s, k):
         if k not in s.g:
             el, X = s.M[k]; per = 1.038 if k in ('CELL', 'CHAIN', 'XYLO') else 0.; big = k in ('AQP', 'CSC', 'PUMP'); vx = .055 if big else .016 if k in ('HOH', 'ION') else .024
-            grow = 1.50 if per else 1.15 if big else 1.0         # these have no hydrogens in the file: each carbon is drawn as a united atom
+            grow = 1.72 if per else 1.15 if big else 1.0         # these have no hydrogens in the file: each carbon is drawn as a united atom
             A = np.c_[X, [R_ISO[e] * grow for e in el]].astype(np.float32); A[:, 0] %= per if per else 1e9; s.g[k] = -1
             if not per: A[:, 0] = X[:, 0]
-            A = np.ascontiguousarray(A); s.g[k] = s.lib.micro_grid(A.ctypes.data, len(A), F(vx), F(ATOL), F(per), s.nt)
+            A = np.ascontiguousarray(A); s.g[k] = s.lib.micro_grid(A.ctypes.data, len(A), F(vx), F(.052 if per else ATOL), F(per), s.nt)
         return s.g[k]
 
     # ---------------------------------------------------------------- the sap
@@ -86,7 +86,7 @@ class Matter:
     def sheet(s, x, y, t): return s.Z_MEM + 1.5 * n2(x / 21. + .3, y / 21. + t * .10, 71) + .5 * n2(x / 8., y / 8. + t * .2, 72)
     def membrane(s, t, D):
         d = D - s.Z_MEM; hw = d * TAN * 1.05 + 5; S = []
-        cut = d * TAN * 1.12 * (1 - float(sm(47, 69, np.array(D))))                           # while the lens rises out of it, the sheet is open in the middle and shows its two halves; then it closes
+        cut = d * TAN * 1.12 * (1 - float(sm(50, 86, np.array(D))))                           # while the lens rises out of it, the sheet is open in the middle and shows its two halves; then it closes
         def alpha(x, y, z): r = np.hypot(x - .8, y + .5); an = np.arctan2(y + .5, x - .8); r = r * (1 + .20 * np.sin(an * 2 + .7) + .13 * np.sin(an * 3 + 2.1) + .06 * np.sin(an * 7)); a = sm(cut - .45, cut + .45, r) if cut > .05 else 1.; return a * sm(.05, .30, (D - z) / D)
         C = 12.5; q = np.arange(-int(hw / C) - 2, int(hw / C) + 2); a, b = np.meshgrid(q, q); a, b = a.ravel(), b.ravel(); k = (hs(a, b, 80) < .72); a, b = a[k], b[k]; x, y = (a + .5 + .42 * (hs(a, b, 81) - .5)) * C, (b + .5 + .42 * (hs(a, b, 82) - .5)) * C; kind = hs(a, b, 83); foot = [[], []]
         for nme, m, lo, hi in (('AQP', PROT_A, 0, .5), ('PUMP', PROT_B, .5, .80), ('CSC', PROT_C, .80, 1)):
@@ -116,7 +116,7 @@ class Matter:
             if l + 1 < len(LAYERS) and s.layer_alpha(l + 1, D) > .999 and D > LAYERS[l + 1][0] * 2.6: continue     # wholly hidden by the next
             hw = d * TAN * 1.04 + 9; hl = hw * 1.03; step = float(np.clip(hw / 9, 9., 26.)); step = 2. ** np.round(np.log2(step / 9.) * 2) ** 1 * 9. if False else 13.; gz = 5.1; ns = max(2, int(th / gz))
             for q in range(ns):
-                a = np.radians(ang + spread * (2 * hs(q, l, 200) - 1)); ca, sa = np.cos(a), np.sin(a); B = 15.5; nb = int(hw / B) + 2; b = np.arange(-nb, nb); f = np.arange(5); b, f = np.meshgrid(b, f); b, f = b.ravel(), f.ravel(); sd = 210 + l * 40 + q * 3; cnt = 1 + (hs(b, 0, sd) * 3.7).astype(int); k = f < cnt; b, f, cnt = b[k], f[k], cnt[k]
+                a = np.radians(ang + spread * (2 * hs(q, l, 200) - 1)); ca, sa = np.cos(a), np.sin(a); B = 15.5; nb = int(hw / B) + 2; b = np.arange(-nb, nb); f = np.arange(5); b, f = np.meshgrid(b, f); b, f = b.ravel(), f.ravel(); sd = 250 + l * 40 + q * 3; cnt = 1 + (hs(b, 0, sd) * 3.7).astype(int); k = f < cnt; b, f, cnt = b[k], f[k], cnt[k]
                 m = int(hl / step) + 2; u = np.arange(-m, m + 1) * step; uu = u[None, :]; bb = b[:, None]; ff = f[:, None]; c = cnt[:, None]
                 y = (bb + .5 + .5 * (hs(bb, 1, sd) - .5)) * B + 7.5 * n1(uu / 118. + bb * 7.3, bb, sd + 1) + 9 * n1(uu / 260., 0, sd + 1000)
                 loose = sm(-.25, .75, n1(uu / 74. + bb * 3.1 + ff * 1.7, bb * 8 + ff, sd + 2))                                  # strands leave their bundle and join it again
@@ -131,6 +131,6 @@ class Matter:
                 dx, dy = np.cumsum(np.cos(an), 1) * 1.9, np.cumsum(np.sin(an), 1) * 1.9; hz = z - (q + .5) * gz + 2.6 * n1(v / 5. + j[:, None], i[:, None] * 613 + j[:, None], sd + 24); S.append(s.strand(np.stack([x0[:, None] + dx, y0[:, None] + dy, hz], 2), s.grid('CHAIN'), PECTIN, l, (hu(i, j, sd + 25) >> U(12)).astype(np.int64), .8 + .8 * hs(i, j, sd + 26), hs(i, j, sd + 27)))
         return np.concatenate(S) if S else np.zeros(0, SEG)
     @staticmethod
-    def layer_alpha(l, D): return float(sm(.045, .34, np.array((D - LAYERS[l][0]) / D)))
+    def layer_alpha(l, D): return float(sm(.035, .42, np.array((D - LAYERS[l][0]) / D)))
 import ctypes
 F = ctypes.c_float

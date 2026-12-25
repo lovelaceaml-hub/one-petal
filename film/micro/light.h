@@ -6,9 +6,9 @@ struct World{const Par&P;const Scene&S;const Field*F;const Mat*M;V kx,ky;
 static inline void basis(V n,V&a,V&b){a=nrm(cross(fabsf(n.z)<.9f?V{0,0,1}:V{1,0,0},n));b=cross(n,a);}
 static inline V cosray(V n,float a,float b){V x,y;basis(n,x,y);float r=sqrtf(a),f=b*2*PI;return nrm(x*(r*cosf(f))+y*(r*sinf(f))+n*sqrtf(max(0.f,1-a)));}
 struct Surf{V p,n,c,thin;float spec,glow;bool skin;float dist;V emit;};
-static void matSurf(const World&W,const Hit&h,V o,V d,Surf&s){const Scene&S=W.S;int m,id;if(h.prim<S.nI){m=S.I[h.prim].mat;id=S.I[h.prim].id;}else{const Seg&q=S.S[h.prim-S.nI];m=q.mat;id=q.id;}const Mat&M=W.M[m];s.p=o+d*h.t;s.n=h.n;s.skin=false;s.dist=h.t;s.emit={0,0,0};
+static void matSurf(const World&W,const Hit&h,V o,V d,Surf&s,bool fine){const Scene&S=W.S;int m,id;if(h.prim<S.nI){m=S.I[h.prim].mat;id=S.I[h.prim].id;}else{const Seg&q=S.S[h.prim-S.nI];m=q.mat;id=q.id;}const Mat&M=W.M[m];s.p=o+d*h.t;s.n=h.n;s.skin=false;s.dist=h.t;s.emit={0,0,0};
  float v=hs(id,3,71)-.5f,v2=hs(id,4,71)-.5f;s.c=M.c*(1+.20f*v);s.c.y*=1+.07f*v2;s.c.z*=1+.05f*v2;s.thin=M.thin;s.spec=M.spec;s.glow=M.glow;
- if(M.grain>0){V q=h.loc*(1/M.gs);float g=n3(q,id&15)+.6f*n3(q*2.2f,(id&15)+3)+.4f*n3(q*4.7f,(id&15)+5);s.c=s.c*(1+M.grain*g);float e=.35f;V b{n3(q*2.2f+V{e,0,0},1)-n3(q*2.2f-V{e,0,0},1),n3(q*2.2f+V{0,e,0},1)-n3(q*2.2f-V{0,e,0},1),n3(q*2.2f+V{0,0,e},1)-n3(q*2.2f-V{0,0,e},1)};s.n=nrm(s.n+b*(M.grain*.55f));if(dot(s.n,d)>0)s.n=nrm(s.n-d*(1.02f*dot(s.n,d)));}}
+ if(fine&&M.grain>0&&h.t*W.P.W/(W.P.D*W.P.w)<M.gs*.7f){V q=h.loc*(1/M.gs);float g=n3(q,id&15)+.6f*n3(q*2.2f,(id&15)+3)+.4f*n3(q*4.7f,(id&15)+5);s.c=s.c*(1+M.grain*g);float e=.35f;V b{n3(q*2.2f+V{e,0,0},1)-n3(q*2.2f-V{e,0,0},1),n3(q*2.2f+V{0,e,0},1)-n3(q*2.2f-V{0,e,0},1),n3(q*2.2f+V{0,0,e},1)-n3(q*2.2f-V{0,0,e},1)};s.n=nrm(s.n+b*(M.grain*.55f));if(dot(s.n,d)>0)s.n=nrm(s.n-d*(1.02f*dot(s.n,d)));}}
 static void skinSurf(const World&W,V og,V dg,float t,Surf&s,bool full){const Field&F=*W.F;const Par&P=W.P;V g=og+dg*t;V n=F.normal(g.x,g.y);s.n=F.dirW(n);s.skin=true;s.dist=t*F.px;int i=(int)cl(g.x+.5f,0,F.w-1),j=(int)cl(g.y+.5f,0,F.h-1);const uint8_t*a=&F.A[((size_t)j*F.w+i)*4];float tone=a[1]/255.f-.5f,rd=a[2]/255.f,e=a[0]/25.f;s.spec=.035f;s.emit={0,0,0};
  s.c=P.skinC*(1+.07f*tone);s.thin=P.skinC;s.glow=.25f;if(a[3]==1){s.c={.80f,.66f,.54f};s.glow=.15f;return;}if(a[3]==2){s.c={.93f,.80f,.55f};s.thin={1.f,.90f,.70f};s.glow=.35f;s.spec=.02f;return;}
  if(!full)return;float u,v;F.uv(g.x,g.y,u,v);
@@ -27,18 +27,18 @@ extern "C" void micro_render(const Par*pp,const HP*hp,const float*at,int na,cons
  double c2=omp_get_wtime();VF H;if(hp->bright>0)cloud(P,*hp,at,na,bo,nb,H);double c3=omp_get_wtime();
  World W{P,S,F.get(),M,{},{}};basis(P.keyDir,W.kx,W.ky);const int spp=P.spp;VF B((size_t)P.ow*P.oh*10);const float g1=.7548776662f,g2=.5698402910f;V hvec=nrm(P.keyDir+V{0,0,1});(void)hvec;
  #pragma omp parallel for schedule(dynamic,2) num_threads(P.nt)
- for(int yo=0;yo<P.oh;yo++)for(int xo=0;xo<P.ow;xo++){int x=xo+P.ox,y=yo+P.oy;V acc{0,0,0};uint32_t rs=hu(x,y,P.seed*977+3);float o[12];for(int q=0;q<12;q++){o[q]=(x&8191)*.7548776662f+(y&8191)*.5698402910f*(q&1?-1.f:1.f)+hs(q,P.seed,811)+(q>>1)*.381966f*((x*(1+q)+y*(q+3))&7);o[q]-=floorf(o[q]);}(void)rs;uint32_t hh[6];for(auto&q:hh)q=hu(x&3,y&3,(int)(&q-hh)*7+1);double sm1=0,sm2=0;V fa{0,0,0},fn{0,0,0};
+ for(int yo=0;yo<P.oh;yo++)for(int xo=0;xo<P.ow;xo++){int x=xo+P.ox,y=yo+P.oy;V acc{0,0,0};uint32_t rs=hu(x,y,P.seed*977+3);float o[12];for(int q=0;q<12;q++){o[q]=(x&8191)*.7548776662f+(y&8191)*.5698402910f*(q&1?-1.f:1.f)+hs(q,P.seed,811)+(q>>1)*.381966f*((x*(1+q)+y*(q+3))&7);o[q]+=.45f*r01(rs);o[q]-=floorf(o[q]);}uint32_t hh[6];for(auto&q:hh)q=hu(x&3,y&3,(int)(&q-hh)*7+1);double sm1=0,sm2=0;V fa{0,0,0},fn{0,0,0};
   size_t pi=(size_t)yo*P.ow+xo;float ha=H.empty()?0:H[pi*4+3];int ns=ha>.995f?max(1,spp/8):spp;
-  for(int s=0;s<ns;s++){auto D2=[&](int k,float&a,float&b){float q=perm(s,hh[k],spp,1.f);a=o[2*k]+q*g1;b=o[2*k+1]+q*g2;a-=floorf(a);b-=floorf(b);};float a,b,c,d,e,f,g,k,m,q2,r,r2;D2(0,a,b);D2(1,c,d);D2(2,e,f);D2(3,g,k);D2(4,m,q2);D2(5,r,r2);uint32_t ry=hu(x,y,s*613+P.seed*7+5)>>4;ry=(ry&~0xffffu)|(uint32_t)(f*65535.f);
+  for(int s=0;s<ns;s++){if(s==4&&ns>=8&&sm2*.25-sm1*sm1*.0625<.0009*sm1*sm1*.0625+.00002){ns=4;break;}auto D2=[&](int k,float&a,float&b){float q=perm(s,hh[k],spp,1.f);a=o[2*k]+q*g1;b=o[2*k+1]+q*g2;a-=floorf(a);b-=floorf(b);};float a,b,c,d,e,f,g,k,m,q2,r,r2;D2(0,a,b);D2(1,c,d);D2(2,e,f);D2(3,g,k);D2(4,m,q2);D2(5,r,r2);uint32_t ry=hu(x,y,s*613+P.seed*7+5)>>4;ry=(ry&~0xffffu)|(uint32_t)(f*65535.f);
    float tt=(e-.5f)*P.shut,WW=P.W*powf(P.W1/P.W,tt),DD=P.D*powf(P.D1/P.D,tt),ro=P.roll+(P.roll1-P.roll)*tt,cr=cosf(ro),sr=sinf(ro);float X=((x+a)/w-.5f)*WW,Y=-((y+b)-h*.5f)/w*WW;V dir{X*cr+Y*sr,-X*sr+Y*cr,-DD};float df=P.df*DD/P.D,A=2*P.ap*WW*df/DD,lr=A*sqrtf(c),la=d*2*PI;V O{lr*cosf(la),lr*sinf(la),DD};V T=V{0,0,DD}+dir*(df/DD);dir=nrm(T-O);
    float vg=cl(hypotf((x+.5f)/w-.5f,((y+.5f)-h*.5f)/w*1.2f)/.62f);V fog=mixv(P.fogC,P.fogE,vg*vg*(3-2*vg));Hit ht;bool hit=trace(S,P,O,dir,1e9f,ht,ry,false);Surf sf;float ts=1e30f;bool sk=false;V og,dg;
    if(F&&(P.aS>.999f||(hu(77,(int)ry,9)&0xffff)*(1.f/65536)<P.aS)){og=F->toG(O,P.zS);dg=F->dirG(dir);if(F->hit(og,dg,(hit?ht.t:1e30f)/F->px,ts))sk=true;}
-   auto put=[&](V c,V al,V nn){acc=acc+c;fa=fa+al;fn=fn+nn;float q=(c.x+c.y+c.z)/(al.x+al.y+al.z+.06f);sm1+=q;sm2+=(double)q*q;};if(!hit&&!sk){put(fog,fog,dir*-1);continue;}if(sk){skinSurf(W,og,dg,ts,sf,true);sf.p=O+dir*(ts*F->px);}else matSurf(W,ht,O,dir,sf);
+   auto put=[&](V c,V al,V nn){acc=acc+c;fa=fa+al;fn=fn+nn;float q=(c.x+c.y+c.z)/(al.x+al.y+al.z+.06f);sm1+=q;sm2+=(double)q*q;};if(!hit&&!sk){put(fog,fog,dir*-1);continue;}if(sk){skinSurf(W,og,dg,ts,sf,true);sf.p=O+dir*(ts*F->px);}else matSurf(W,ht,O,dir,sf,true);
    float dist=sf.dist,tr=expf(-max(0.f,dist-P.fog0)/P.fogL);if(tr<.012f){put(fog,fog,dir*-1);continue;}
    float eps=sf.skin?F->px*.6f:max(.012f,dist*2.5e-5f);V n=sf.n,po=sf.p+n*eps;V L=W.keyRay(g,k);float nl=dot(n,L),wr=P.wrap,li=max(0.f,(nl+wr)/(1+wr)),sh=0;if(li>0){V ps=nl>0?po:po+n*(eps*1.0f);sh=nl>-.0f||!sf.skin?(W.shadow(ps,nl>.02f?L:nrm(L+n*(.03f-nl)),P.aoR*2.2f,ry)?0.f:1.f):0;}
    V ed=cosray(n,m,q2),E;Hit h2;float t2;bool b1=trace(S,P,po,ed,P.aoR,h2,ry,false);bool b2=false;V og2,dg2;if(F&&P.aS>.5f){og2=F->toG(po,P.zS);dg2=F->dirG(ed);b2=F->hit(og2,dg2,(b1?h2.t:P.aoR)/F->px,t2);}
    if(b2){Surf z;skinSurf(W,og2,dg2,t2,z,false);V pz=po+ed*(t2*F->px)+z.n*eps;float zl=max(0.f,(dot(z.n,P.keyDir)+wr)/(1+wr));if(zl>0){zl*=W.shadow(pz,P.keyDir,P.aoR*2,ry)?0.f:1.f;}E=z.c*(P.key*zl+W.sky(z.n)*.55f)+P.back*(.35f);}
-   else if(b1){Surf z;matSurf(W,h2,po,ed,z);float zl=max(0.f,(dot(z.n,P.keyDir)+wr)/(1+wr));if(zl>0){if(s&1)zl*=.5f;else zl*=W.shadow(z.p+z.n*eps,P.keyDir,P.aoR*1.5f,ry)?0.f:1.f;}E=z.c*(P.key*zl+W.sky(z.n)*.55f);}
+   else if(b1){Surf z;matSurf(W,h2,po,ed,z,false);float zl=max(0.f,(dot(z.n,P.keyDir)+wr)/(1+wr));if(zl>0){if(s&1)zl*=.5f;else zl*=W.shadow(z.p+z.n*eps,P.keyDir,P.aoR*1.5f,ry)?0.f:1.f;}E=z.c*(P.key*zl+W.sky(z.n)*.55f);}
    else E=W.sky(ed);
    float nv=max(0.f,-dot(n,dir)),rim=1-nv;rim*=rim;V body=mixv(sf.c,sf.thin,cl(sf.glow*rim*1.6f));V LL=P.key*(li*sh)+E;V col=body*LL;{float q=cl((LL.x+LL.y+LL.z)*(sf.skin?.27f:.30f),.08f,1.3f);col=sf.skin?col*V{powf(q,-.12f),powf(q,.42f),powf(q,.16f)}:col*V{powf(q,-.08f),powf(q,.16f),powf(q,.04f)};}
    col=col+sf.thin*P.key*(sf.glow*.20f*rim*(.35f+.65f*sh));                                  // thin edges let the key through
@@ -46,7 +46,11 @@ extern "C" void micro_render(const Par*pp,const HP*hp,const float*at,int na,cons
    if(sf.skin)col=col*.74f+sf.emit;put(col*tr+fog*(1-tr),(sf.skin?body*.74f+sf.emit:body)*tr+fog*(1-tr),n);}
   float ik=1.f/ns;acc=acc*ik;fa=fa*ik;fn=fn*ik;float var=ns>1?(float)max(0.,(sm2*ik-sm1*ik*sm1*ik)/(ns-1)):1.f;float*b=&B[pi*10];b[0]=acc.x/(fa.x+.02f);b[1]=acc.y/(fa.y+.02f);b[2]=acc.z/(fa.z+.02f);b[3]=fa.x;b[4]=fa.y;b[5]=fa.z;b[6]=fn.x;b[7]=fn.y;b[8]=fn.z;b[9]=var;}
  // what is left of the sampling noise is evened out only among points that agree in colour, slope and light; fine relief and grain stay
- int ow=P.ow,oh=P.oh;for(int pass=0;pass<P.clean;pass++){VF Q(B.size());int st=1+pass;
+ int ow=P.ow,oh=P.oh;if(P.clean>1){VF Q(B);
+  #pragma omp parallel for num_threads(P.nt)
+  for(int y=1;y<oh-1;y++)for(int x=1;x<ow-1;x++){size_t p=((size_t)y*ow+x)*10;for(int k=0;k<6;k++){float v[8];int n=0;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++)if(i||j)v[n++]=B[p+((ptrdiff_t)j*ow+i)*10+k];std::sort(v,v+8);Q[p+k]=cl(B[p+k],v[1],v[6]);}}
+  B.swap(Q);} // a lone point far from all its neighbours is chance, not detail
+ for(int pass=0;pass<P.clean;pass++){VF Q(B.size());int st=1+pass;
   #pragma omp parallel for schedule(dynamic,8) num_threads(P.nt)
   for(int y=0;y<oh;y++)for(int x=0;x<ow;x++){const float*p=&B[((size_t)y*ow+x)*10];float*o=&Q[((size_t)y*ow+x)*10];float v=0,vw=0;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){int X=min(max(x+i,0),ow-1),Y=min(max(y+j,0),oh-1);v+=B[((size_t)Y*ow+X)*10+9];vw++;}v/=vw;float ks=1.f/(2.2f*2.2f*v*2+1e-5f);float s[6]={0,0,0,0,0,0},w=0,w2=0;float la=p[3]+p[4]+p[5];
    for(int j=-2;j<=2;j++)for(int i=-2;i<=2;i++){int X=x+i*st,Y=y+j*st;if(X<0||Y<0||X>=ow||Y>=oh)continue;const float*q=&B[((size_t)Y*ow+X)*10];float dc=0,dn=0,da=0;for(int k=0;k<3;k++){float a=q[k]-p[k];dc+=a*a;a=q[6+k]-p[6+k];dn+=a*a;a=q[3+k]-p[3+k];da+=a*a;}

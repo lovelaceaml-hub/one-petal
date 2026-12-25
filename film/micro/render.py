@@ -73,8 +73,8 @@ class Scene:
         t = f / spec.FPS; p = Par(); W = lambda x: float(spec.W_small(x)) * 1e9; D_ = lambda x: W(x) / 2 / np.tan(np.radians(float(spec.hfov(x))) / 2); roll = lambda x: np.pi / 2 * float(smooth(x, 3.75, 7.5)); ox, oy, ow, oh = crop or (0, 0, w, h)
         p.w, p.h, p.spp, p.nt, p.seed, p.hspp, p.ox, p.oy, p.ow, p.oh = w, h, spp, nt, f, hspp, ox, oy, ow, oh; p.clean = 1 if spp >= 24 else 2; p.W, p.D, p.W1, p.D1, p.roll, p.roll1 = W(t), D_(t), W(t + 1 / 24), D_(t + 1 / 24), roll(t), roll(t + 1 / 24); p.shut = shutter; D = p.D
         # focus: the hero, then the layer that was just left behind, then the skin
-        zc = [z for z, *_ in LAYERS]; lz = 0.; alphas = [Matter.layer_alpha(l, D) for l in range(len(LAYERS))]; aS = float(sm(.03, .24, np.array((D - Z_SKIN) / D)))
-        mem = float(sm(42, 66, np.array(D))); z = lz * (1 - mem) + 36 * mem
+        zc = [z for z, *_ in LAYERS]; lz = 0.; alphas = [Matter.layer_alpha(l, D) for l in range(len(LAYERS))]; aS = float(sm(.025, .34, np.array((D - Z_SKIN) / D)))
+        mem = float(sm(40, 60, np.array(D))); z = lz * (1 - mem) + 36 * mem
         for l, a in enumerate(alphas): z = mix(z, LAYERS[l][0] - .25 * LAYERS[l][1], a)
         z = mix(z, Z_SKIN + (0 if D < 4000 else 2000 * float(sm(4e3, 3e4, np.array(D)))), aS); p.df = D - z; p.ap = float(curve(t, (0, .030), (1.4, .022), (3.5, .017), (4.3, .015), (5.2, .010), (5.75, .0035), (6.4, .0035), (7.2, .005), (9.5, .005)))
         # one key from the upper left, a wide soft sky. The light turns with the lens
@@ -87,8 +87,8 @@ class Scene:
         hv = 1 - float(sm(34., 48., np.array(p.W)))   # from about 40 nm on the hero is one molecule among the others
         if hv < 1:
             X = s.X - s.X.mean(0); R = s.pose(t); INS = np.r_[INS, inst(R[None], (s.X.mean(0) @ R.T)[None], s.M.grid('PIG'), HERO, 5, 1 - hv)]
-        if 34.6 < D < 210: INS = np.r_[INS, s.M.membrane(t, D)]
-        if D > 57 and aS < .999: SG = s.M.wall(D, t)
+        if 34.6 < D < 260: INS = np.r_[INS, s.M.membrane(t, D)]
+        if D > 94 and aS < .999: SG = s.M.wall(D, t)
         T1 = time.time(); q = HP(); q.W = p.W; m = float(smooth(t, 1.0, 2.3)); q.cloud, q.surf = 1 - m, m; q.sig = mix(20., 26., m); q.t = t; q.q0 = -.62; q.noise = mix(.50, .55, m); q.amb = mix(.62, .95, m); q.bright = 1.25 if hv > 0 else 0.
         half = min(1.55, p.W * .58 + .16 * p.ap * 40); hh = min(1.25, p.W * .58 * h / w + .16 * p.ap * 40)
         bx = np.array([half, hh if p.roll == 0 else half, .62]); mn, mx = (at[:, :3].min(0) - .19), (at[:, :3].max(0) + .19); q.box0, q.box1 = v3(np.maximum(-bx, mn)), v3(np.minimum(bx, mx))
