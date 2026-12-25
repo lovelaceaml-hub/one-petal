@@ -13,6 +13,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 if todo[0] < 672:
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'wg')); import film; film.render([f for f in todo if f < film.END], W, H, a.out, a.quality, a.threads or 2, a.spp, a.verbose); todo = [f for f in todo if f >= film.END]
     if not todo: sys.exit(0)
+import subprocess                                                                        # from 672 on: pc/film.py, a path tracer too, in its own process because its modules share names with wg
+sys.exit(subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pc', 'film.py'), '--frames', ','.join(map(str, todo)), '--size', a.size, '--out', a.out, '--quality', a.quality, '--threads', str(a.threads), '--spp', str(a.spp)]+(['--verbose'] if a.verbose else [])).returncode)
 import bpy
 from PIL import Image
 from path import *
