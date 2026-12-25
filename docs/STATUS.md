@@ -15,6 +15,7 @@ Last change: 25 December 2026, about 21:00 UTC, by the coordinator.
 | Ending | 70.9 to 78.75 s | First moving clip made and reviewed. In repair |
 | Petal, words, scale bars, joining | whole film | Works, also in 10 bit. The petal at the church is in repair |
 | Sound | whole film | Music and both voices are mixed. Nobody has judged the voices by ear except the owner |
+| Media for the owner | | First package handed over on 25 December 2026: 4 clips, 24 stills, previews, sound. The automatic way into Google Drive is not set up yet |
 | Rendering on GitHub | | Works with up to 40 machines. Small runs only |
 
 ## Next
@@ -22,7 +23,7 @@ Last change: 25 December 2026, about 21:00 UTC, by the coordinator.
 2. Bring in the atoms, the temple and the Strip when each is ready, and check their joins.
 3. Render the blossom, church and ending clips again after their repairs.
 4. Show the owner four finished 4K stills, then clips with sound.
-5. The final film, after a yes of the owner. It is planned at about 176 machine hours at 4K, an estimate, and needs the answer of GitHub Support first.
+5. The final film, after a yes of the owner. It is planned at about 202 machine hours at 4K, an estimate that already holds the measured times of the opening, and needs the answer of GitHub Support first.
 
 ## Known faults across scenes
 - The light dips shortly between 41.5 and 41.8 s, where the city meets the church. The church should start a little brighter.
