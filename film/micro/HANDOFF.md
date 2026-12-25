@@ -29,7 +29,7 @@ Extra: `--list 10,60`, `--spp N`, `--crop x,y,w,h` (parts of the frame, for a cl
 | Light | one key, soft sky, one bounce, true shadows, depth of field and shutter | all colors. In life nothing here has color except through the pigment |
 
 ## Changes to what was approved
-Zoom, camera and join colors are unchanged. The mean color of the frame follows one steady curve through the approved means, so passing layers no longer make it jump. The shutter is open for 0.14 of a frame, shorter than before (0.21 to each side), to keep detail while the zoom is fast.
+Zoom, camera and join colors are unchanged. The mean color of the frame follows one steady curve through the approved means, so passing layers no longer make it jump. The shutter is open for 0.09 of a frame, shorter than before (0.21 to each side), to keep detail while the zoom is fast.
 Pollen fades out from 8.9 to 9.2 s, because film/bloom has none.
 
 ## References that were looked at (none is in the repository)

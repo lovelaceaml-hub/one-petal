@@ -9,9 +9,9 @@ struct Surf{V p,n,c,thin;float spec,glow;bool skin;float dist;V emit;};
 static void matSurf(const World&W,const Hit&h,V o,V d,Surf&s,bool fine){const Scene&S=W.S;int m,id;if(h.prim<S.nI){m=S.I[h.prim].mat;id=S.I[h.prim].id;}else{const Seg&q=S.S[h.prim-S.nI];m=q.mat;id=q.id;}const Mat&M=W.M[m];s.p=o+d*h.t;s.n=h.n;s.skin=false;s.dist=h.t;s.emit={0,0,0};
  float v=hs(id,3,71)-.5f,v2=hs(id,4,71)-.5f;s.c=M.c*(1+.20f*v);s.c.y*=1+.07f*v2;s.c.z*=1+.05f*v2;s.thin=M.thin;s.spec=M.spec;s.glow=M.glow;
  if(fine&&M.grain>0&&h.t*W.P.W/(W.P.D*W.P.w)<M.gs*.7f){V q=h.loc*(1/M.gs);float g=n3(q,id&15)+.6f*n3(q*2.2f,(id&15)+3)+.4f*n3(q*4.7f,(id&15)+5);s.c=s.c*(1+M.grain*g);float e=.35f;V b{n3(q*2.2f+V{e,0,0},1)-n3(q*2.2f-V{e,0,0},1),n3(q*2.2f+V{0,e,0},1)-n3(q*2.2f-V{0,e,0},1),n3(q*2.2f+V{0,0,e},1)-n3(q*2.2f-V{0,0,e},1)};s.n=nrm(s.n+b*(M.grain*.55f));if(dot(s.n,d)>0)s.n=nrm(s.n-d*(1.02f*dot(s.n,d)));}}
-static void skinSurf(const World&W,V og,V dg,float t,Surf&s,bool full){const Field&F=*W.F;const Par&P=W.P;V g=og+dg*t;V n=F.normal(g.x,g.y);s.n=F.dirW(n);s.skin=true;s.dist=t*F.px;int i=(int)cl(g.x+.5f,0,F.w-1),j=(int)cl(g.y+.5f,0,F.h-1);const uint8_t*a=&F.A[((size_t)j*F.w+i)*4];float tone=a[1]/255.f-.5f,rd=a[2]/255.f,e=a[0]/25.f;s.spec=.035f;s.emit={0,0,0};
+static void skinSurf(const World&W,V og,V dg,float t,Surf&s,bool full){const Field&F=*W.F;const Par&P=W.P;V g=og+dg*t;V n=F.normal(g.x,g.y);s.n=F.dirW(n);s.skin=true;s.dist=t*F.px;int i=(int)cl(g.x+.5f,0,F.w-1),j=(int)cl(g.y+.5f,0,F.h-1);const uint8_t*a=&F.A[((size_t)j*F.w+i)*4];float tone=a[1]/255.f-.5f,rd=a[2]/255.f,e=a[0]/25.f;s.spec=.055f;s.emit={0,0,0};
  s.c=P.skinC*(1+.07f*tone);s.thin=P.skinC;s.glow=.25f;if(a[3]==1){s.c={.84f,.68f,.60f};s.glow=.15f;return;}if(a[3]==2){s.c={.93f,.80f,.55f};s.thin={1.f,.90f,.70f};s.glow=.35f;s.spec=.02f;return;}
- if(!full)return;float u,v;F.uv(g.x,g.y,u,v);
+ if(a[3]==3){s.c=s.c*V{1.03f,1.005f,.955f};s.spec=.085f;}if(!full)return;float u,v;F.uv(g.x,g.y,u,v);
  // what lies under the clear cuticle: light from below comes up through the sap with its pigment; seen through the bent ray, so the inside shifts against the surface
  float depth=5.5f;V r=dg;float bend=.62f;float gx=-n.x*.25f+r.x*bend,gy=-n.y*.25f+r.y*bend;float X=gx*depth,Y=gy*depth,du=X*F.ca+Y*F.sa,dv=-X*F.sa+Y*F.ca;Cell c=cell(u+du,v+dv);float in=sm(.4f,4.2f,c.e);
  float path=in*(6.f+1.15f*min(c.e,8.f)),dn=.75f+.5f*hs(c.id,8,5);V ab{expf(-path*P.skinIn.x*dn),expf(-path*P.skinIn.y*dn),expf(-path*P.skinIn.z*dn)};
@@ -46,7 +46,7 @@ extern "C" void micro_render(const Par*pp,const HP*hp,const float*at,int na,cons
    if(sf.skin)col=col*.74f+sf.emit;put(col*tr+fog*(1-tr),(sf.skin?body*.74f+sf.emit:body)*tr+fog*(1-tr),n);}
   float ik=1.f/ns;acc=acc*ik;fa=fa*ik;fn=fn*ik;float var=ns>1?(float)max(0.,(sm2*ik-sm1*ik*sm1*ik)/(ns-1)):1.f;float*b=&B[pi*10];b[0]=acc.x/(fa.x+.02f);b[1]=acc.y/(fa.y+.02f);b[2]=acc.z/(fa.z+.02f);b[3]=fa.x;b[4]=fa.y;b[5]=fa.z;b[6]=fn.x;b[7]=fn.y;b[8]=fn.z;b[9]=var;}
  // what is left of the sampling noise is evened out only among points that agree in colour, slope and light; fine relief and grain stay
- int ow=P.ow,oh=P.oh;{const int a=P.clean>1?1:0;VF Q(B);
+ int ow=P.ow,oh=P.oh;{const int a=1;VF Q(B);
   #pragma omp parallel for num_threads(P.nt)
   for(int y=1;y<oh-1;y++)for(int x=1;x<ow-1;x++){size_t p=((size_t)y*ow+x)*10;for(int k=0;k<6;k++){float v[8];int n=0;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++)if(i||j)v[n++]=B[p+((ptrdiff_t)j*ow+i)*10+k];std::sort(v,v+8);Q[p+k]=cl(B[p+k],v[a],v[7-a]);}}
   B.swap(Q);} // a lone point far from all its neighbours is chance, not detail

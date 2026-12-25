@@ -51,7 +51,7 @@ class Matter:
             A = np.c_[X, [R_ISO[e] * grow for e in el]].astype(np.float32); A[:, 0] %= per if per else 1e9; s.g[k] = -1
             if not per: A[:, 0] = X[:, 0]
             if k == 'CELL':                            # hydrogen bonds hold neighbouring chains together: the density there closes the gaps to shallow grooves
-                x = np.arange(0, 1.037, .1298); mid = [((q - (n - 1) / 2 + .5) * .82, (r - 2.5) * .39) for r, n in enumerate((2, 3, 4, 4, 3, 2)) for q in range(n - 1)] + [((q - (n - 1) / 2) * .80, (r - 2.5) * .37) for r, n in enumerate((2, 3, 4, 4, 3, 2)) for q in range(n)]; A = np.r_[A, np.array([(a, y, z, .285) for y, z in mid for a in x], np.float32)]
+                x = np.arange(0, 1.037, .1298); mid = [((q - (n - 1) / 2 + .5) * .82, (r - 2.5) * .39) for r, n in enumerate((2, 3, 4, 4, 3, 2)) for q in range(n - 1)] + [((q - (n - 1) / 2) * .80, (r - 2.5) * .37) for r, n in enumerate((2, 3, 4, 4, 3, 2)) for q in range(n)]; A = np.r_[A, np.array([(a, y, z, .345) for y, z in mid for a in x], np.float32)]
             A = np.ascontiguousarray(A); s.g[k] = s.lib.micro_grid(A.ctypes.data, len(A), F(vx), F(.052 if per else ATOL), F(per), s.nt)
         return s.g[k]
 
@@ -65,12 +65,12 @@ class Matter:
         q = np.concatenate(out) if out else np.zeros((0, 6)); return q[:, :3].astype(np.int64), q[:, 3:]
     def sap(s, t, D, top=29.):
         zlow = -min(26., 2.2 + 1.5 * D); hs3 = lambda I, q, c: hs(I[:, 0], I[:, 1], I[:, 2] * 13 + c + q * 100)
-        S = []; near = lambda P: sm(.10, .40, (D - P[:, 2]) / D)
+        S = []; near = lambda P: sm(.24, .52, (D - P[:, 2]) / D)
         def free(P, r):                                # the hero keeps clear water about it, and a clear way to the lens
             rho = np.hypot(P[:, 0] + .2, P[:, 1] + .05); z = P[:, 2]; keep = np.where(z > -1.0 - r, rho > 1.75 + r + np.maximum(z, 0) * .16, True); return keep & (P[:, 2] < top)
         def move(I, P, k, amp): q = [hs3(I, k, 30 + i) * 6.283 for i in range(3)]; return P + amp * np.stack([np.sin(t * 1.3 + q[0]), np.sin(t * 1.1 + q[1]), np.sin(t * .9 + q[2])], 1)
         def turn(I, k, w): q = [hs3(I, k, 40 + i) for i in range(3)]; return rotm(q[0] * 6.283 + w * t * (q[1] - .5), np.arcsin(2 * q[1] - 1) + .25 * w * np.sin(t + q[2] * 6), q[2] * 6.283 + w * t * (q[0] - .5))
-        front = lambda P: np.where(P[:, 2] > -.6, .16, 1.)
+        front = lambda P: np.where(P[:, 2] > -.6, .12, 1.)
         I, P = s.lattice(4.3, zlow, top + 4, D, 1, 1.5); P = move(I, P, 1, .35); k = free(P, .95) & (hs3(I, 1, 9) < np.where(P[:, 2] > -.6, .42, .9)) & (P[:, 2] < top - 1); I, P = I[k], P[k]; kind = hs3(I, 1, 10); big = P
         for nme, lo, hi in (('PIG', 0, .5), ('PIG2', .5, .8), ('PIG3', .8, 1)): k = (kind >= lo) & (kind < hi); S.append(inst(turn(I, 1, .5)[k], P[k], s.grid(nme), PIGMENT, hu(I[k, 0], I[k, 1], I[k, 2]) >> U(8), near(P[k])))
         tree = cKDTree(big) if len(big) else None; clear = lambda P, r: tree.query(P, distance_upper_bound=r)[0] > r if tree is not None and len(P) else np.ones(len(P), bool)
@@ -123,13 +123,16 @@ class Matter:
                 y = (bb + .5 + .5 * (hs(bb, 1, sd) - .5)) * B + 7.5 * n1(uu / 118. + bb * 7.3, bb, sd + 1) + 9 * n1(uu / 260., 0, sd + 1000)
                 loose = sm(-.25, .75, n1(uu / 74. + bb * 3.1 + ff * 1.7, bb * 8 + ff, sd + 2))                                  # strands leave their bundle and join it again
                 y = y + (ff - (c - 1) / 2) * (3.55 + 2.6 * loose) + 1.6 * loose * n1(uu / 41. + ff * 5.1, bb * 8 + ff, sd + 4)
-                h = z - (q + .55) * gz + 1.25 * n1(uu / 57. + bb * 2.7, bb * 8 + ff, sd + 5) + 1.0 * (ff % 2) * loose - .8 * (hs(bb, ff, sd + 6) - .5)
-                P = np.stack([uu * ca - y * sa, uu * sa + y * ca, h], 2); idn = (hu(b, f, sd) >> U(12)).astype(np.int64); S.append(s.strand(P, s.grid('CELL'), CELLULOSE, l, idn, .012 + .012 * hs(b, f, sd + 7), hs(b, f, sd + 8) * 1.038))
+                h = z - (q + .55) * gz + 1.25 * n1(uu / 57. + bb * 2.7, bb * 8 + ff, sd + 5) + 1.0 * (ff % 2) * loose - .8 * (hs(bb, ff, sd + 6) - .5); y = y + .75 * n1(uu / 31. + ff * 2.3 + bb, bb * 8 + ff, sd + 28); h = h + .55 * n1(uu / 27. + ff * 4.1 + bb, bb * 8 + ff, sd + 29)
+                P = np.stack([uu * ca - y * sa, uu * sa + y * ca, h], 2); idn = (hu(b, f, sd) >> U(12)).astype(np.int64); S.append(s.strand(P, s.grid('CELL'), CELLULOSE, l, idn, .012 + .030 * hs(b, f, sd + 7), hs(b, f, sd + 8) * 1.038))
+                for e in range(2):                     # loose chains on the outside of a strand: no strand is a perfect crystal, its skin is disordered
+                    ph = 6.283 * hs(bb, ff, sd + 30 + e) + 2.6 * n1(uu / 46. + bb + ff * 3.7, bb * 8 + ff, sd + 32 + e); lift = 1 + .22 * np.maximum(0, n1(uu / 19. + bb * 1.9 + ff, bb * 8 + ff, sd + 34 + e)); y2, h2 = y + 1.86 * lift * np.cos(ph), h + 1.42 * lift * np.sin(ph)
+                    S.append(s.strand(np.stack([uu * ca - y2 * sa, uu * sa + y2 * ca, h2], 2), s.grid('CHAIN'), CELLULOSE, l, idn, .25 + .3 * hs(b, f, sd + 36 + e), hs(b, f, sd + 38 + e)))
                 # hemicellulose: thin chains that lie along a strand, let go, cross at a slant and hold on to the next one
                 G = 17.; ng = int(hw * 1.15 / G) + 2; i, j = np.meshgrid(np.arange(-ng, ng), np.arange(-ng, ng)); i, j = i.ravel(), j.ravel(); k = hs(i, j, sd + 9) < .62; i, j = i[k], j[k]; m = 11; v = np.arange(m)[None, :] * 2.4; x0, y0 = (i + hs(i, j, sd + 10)) * G, (j + hs(i, j, sd + 11)) * G; an = a + np.where(hs(i, j, sd + 12) < .5, 1, -1) * (.15 + .75 * hs(i, j, sd + 13)); wob = .9 * n1(v / 7. + i[:, None] * 1.3, i[:, None] * 613 + j[:, None], sd + 14); an = an[:, None] + wob
                 dx, dy = np.cumsum(np.cos(an), 1) * 2.4, np.cumsum(np.sin(an), 1) * 2.4; hz = z - q * gz + .9 + 1.7 * n1(v / 6. + j[:, None], i[:, None] * 613 + j[:, None], sd + 15); S.append(s.strand(np.stack([x0[:, None] + dx, y0[:, None] + dy, hz], 2), s.grid('XYLO'), TETHER, l, (hu(i, j, sd + 16) >> U(12)).astype(np.int64), .5 + .6 * hs(i, j, sd + 17), hs(i, j, sd + 18)))
                 # pectin: a loose net of single chains in the spaces between
-                G = 10.5; ng = int(hw * 1.15 / G) + 2; i, j = np.meshgrid(np.arange(-ng, ng), np.arange(-ng, ng)); i, j = i.ravel(), j.ravel(); k = hs(i, j, sd + 19) < .80; i, j = i[k], j[k]; m = 9; v = np.arange(m)[None, :] * 1.9; x0, y0 = (i + hs(i, j, sd + 20)) * G, (j + hs(i, j, sd + 21)) * G; an = hs(i, j, sd + 22)[:, None] * 6.283 + 2.2 * n1(v / 5. + i[:, None] * 1.3, i[:, None] * 613 + j[:, None], sd + 23)
+                G = 10.5; ng = int(hw * 1.15 / G) + 2; i, j = np.meshgrid(np.arange(-ng, ng), np.arange(-ng, ng)); i, j = i.ravel(), j.ravel(); k = hs(i, j, sd + 19) < .62; i, j = i[k], j[k]; m = 15; v = np.arange(m)[None, :] * 1.9; x0, y0 = (i + hs(i, j, sd + 20)) * G, (j + hs(i, j, sd + 21)) * G; an = hs(i, j, sd + 22)[:, None] * 6.283 + 2.2 * n1(v / 5. + i[:, None] * 1.3, i[:, None] * 613 + j[:, None], sd + 23)
                 dx, dy = np.cumsum(np.cos(an), 1) * 1.9, np.cumsum(np.sin(an), 1) * 1.9; hz = z - (q + .5) * gz + 2.6 * n1(v / 5. + j[:, None], i[:, None] * 613 + j[:, None], sd + 24); S.append(s.strand(np.stack([x0[:, None] + dx, y0[:, None] + dy, hz], 2), s.grid('CHAIN'), PECTIN, l, (hu(i, j, sd + 25) >> U(12)).astype(np.int64), .8 + .8 * hs(i, j, sd + 26), hs(i, j, sd + 27)))
         return np.concatenate(S) if S else np.zeros(0, SEG)
     @staticmethod

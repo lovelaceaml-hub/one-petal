@@ -29,12 +29,12 @@ static float grains(float u,float v,float L,float p,int s,float flat){int i0=(in
 static float nod(float u,float v,float L,int s){float x=u/L,y=v/L,x1=x,y1=y;x+=.20f*n2(x1*1.9f,y1*1.9f,s+40)+.07f*n2(x1*5.3f,y1*5.3f,s+41);y+=.20f*n2(x1*1.9f+7,y1*1.9f,s+42)+.07f*n2(x1*5.3f+7,y1*5.3f,s+43);int i0=(int)floorf(x),j0=(int)floorf(y);float b=0;for(int j=j0-1;j<=j0+1;j++)for(int i=i0-1;i<=i0+1;i++){uint32_t h=hu(i,j,s);float dx=x-i-.12f-(h&1023)*(.76f/1023),dy=y-j-.12f-((h>>10)&1023)*(.76f/1023),r=.42f+.48f*((h>>20)&1023)*(1.f/1023),q=1-(dx*dx+dy*dy)/(r*r);if(q>0){float e=r*q*sqrtf(q);e*=e;b+=e*e;}}return sqrtf(sqrtf(b+1e-9f))*L;}
 struct SkO{float h;uint8_t e,tone,ridge,kind;};
 static SkO skin(float u,float v,float px,float relief,float pol){ // px: size of one picture point in um. relief: how high the domes stand
- Cell c=cell(u,v);float er=c.e*c.e/(c.e+.55f),x=cl(er/9.2f),q=1-(1-x)*(1-x);float dome=relief*(.86f+.28f*hs(c.id,2,5))*(.45f*q+.55f*sqrtf(q+.0009f)-.0165f);
- float h=dome+.5f*n2(u*(1/11.f),v*(1/6.f),131)*sm(0.f,5.f,c.e);float pr=1.08f+.10f*n2(u*(1/60.f),v*(1/40.f),132)*0;float mag,co=folds(u,v+.05f*n2(u*.9f,v*.9f,133),pr,.62f,mag,300);
+ Cell c=cell(u,v);float er=c.e*c.e/(c.e+.55f),x=cl(er/9.2f),q=1-(1-x)*(1-x);float dome=relief*(.86f+.28f*hs(c.id,2,5))*(.45f*q+.55f*sqrtf(q+.014f)-.065f);
+ float h=dome+.5f*n2(u*(1/11.f),v*(1/6.f),131)*sm(0.f,5.f,c.e);float pr=1.08f+.10f*n2(u*(1/60.f),v*(1/40.f),132)*0;float mag,ang=(hs(c.id,14,5)-.5f)*.50f,fu=c.cu*cosf(ang)+c.cv*sinf(ang)+(c.id%97)*31.f,fv=c.cv*cosf(ang)-c.cu*sinf(ang)+(c.id%89)*29.f,co=folds(fu,fv+.05f*n2(u*.9f,v*.9f,133),pr,.70f,mag,300);
  float fd=expf(-2.2f*px*px/(pr*pr)*6);float rm=sm(.15f,2.6f,c.e)*(.80f+.25f*n2(u*.13f,v*.21f,124))*(.35f+.65f*sm(.05f,.45f,mag));
  float am=.40f*(.75f+.5f*hs(c.id,7,5));float cr=.5f+.5f*co;cr=cr*sqrtf(sqrtf(cr+1e-6f));                    // rounded crest, open valley
  // short cross wrinkles that tie neighbouring folds together
- float wr2=0;if(px<.12f){float m2,c2=folds(v*1.0f+.35f*u+17,u*.8f-.1f*v,.62f,1.6f,m2,340);wr2=.055f*(.5f+.5f*c2)*sm(.2f,.7f,m2)*(1-.6f*cr)*expf(-px*px*90);}
+ float wr2=0;if(px<.12f){float m2,c2=folds(v*1.0f+.35f*u+17,u*.8f-.1f*v,.62f,1.6f,m2,340);wr2=.026f*(.5f+.5f*c2)*sm(.2f,.7f,m2)*(1-.6f*cr)*expf(-px*px*90);}
  h+=rm*(am*(.40f+(cr-.40f)*fd)+wr2);
  int kind=0;float g=0;const float pa=.5f+.5f*n2(u*.31f+5,v*.37f,151),pb=.5f+.5f*n2(u*.9f,v*1.1f,152);                                   // wax grains, in patches
  float wu=u+.05f*n2(u*6.1f,v*6.7f,153)+.018f*n2(u*17.f,v*19.f,154),wv=v+.05f*n2(u*6.3f+9,v*6.5f,155)+.018f*n2(u*18.f+5,v*17.f,156);        // ragged outlines
@@ -42,7 +42,7 @@ static SkO skin(float u,float v,float px,float relief,float pol){ // px: size of
  if(px<.06f)g=max(g,grains(wu,wv,.215f,.10f+.70f*pa*pb,1420,.60f)*sm(.06f,.02f,px));
  if(px<.025f)g=max(g,grains(wu,wv,.098f,.10f+.75f*pb*pb,440,.65f)*sm(.025f,.008f,px));
  if(px<.012f)g=max(g,.9f*grains(u,v,.047f,.22f+.35f*pa,460,.65f)*sm(.012f,.004f,px));
- h+=g;float ro=.65f+.55f*n2(u*2.3f,v*2.9f,157)+.35f*sm(0.f,.03f,g);
+ h+=g;float ro=(.60f+.50f*n2(u*2.3f,v*2.9f,157))*(1-.45f*cr*rm)+.25f*sm(0.f,.03f,g);if(g>.006f)kind=3;
  if(px<.12f)h+=.16f*(.5f+.5f*pa)*nod(wu,wv,.31f,469)*sm(.12f,.05f,px);if(px<.045f)h+=.30f*ro*nod(wu,wv,.105f,470)*sm(.045f,.014f,px);if(px<.02f)h+=.42f*ro*nod(wu+3,wv,.041f,471)*sm(.02f,.006f,px);if(px<.008f)h+=.50f*nod(u,v,.0165f,472)*sm(.008f,.0025f,px);if(px<.0032f)h+=.45f*nod(u+u*.1f,v,.0066f,473)*sm(.0032f,.001f,px);
  float l=.45f;for(int o=0;o<9&&l>2.2f*px;o++,l*=.52f)h+=(o<2?.075f:.105f)*l*n2(u/l+o*13,v/l-o*7,160+o)*sm(2.2f,5.f,l/px);                                        // the uneven cuticle itself, down to a few nanometres
  {const float L=21;int i0=(int)floorf(u/L),j0=(int)floorf(v/L);for(int j=j0-1;j<=j0+1;j++)for(int i=i0-1;i<=i0+1;i++)if(hs(i,j,500)<.42f){float dx=u-(i+hs(i,j,501))*L,dy=v-(j+hs(i,j,502))*L;if(fabsf(dx)+fabsf(dy)>7||(i+hs(i,j,501))*(i+hs(i,j,501))*L*L+(j+hs(i,j,502))*(j+hs(i,j,502))*L*L<49)continue; // dust, none on the axis
@@ -57,7 +57,7 @@ extern "C" int micro_pollen(float vx,int nt){auto G=std::make_unique<Grid>();con
  #pragma omp parallel for schedule(dynamic,2) num_threads(nt)
  for(int k=0;k<G->nz;k++)for(int j=0;j<G->ny;j++)for(int i=0;i<G->nx;i++){V p=G->o+V{i*vx,j*vx,k*vx};float X=p.x/a,q=sqrtf(X*X+(p.y*p.y+p.z*p.z)/(b*b)),rad=hypotf(p.y,p.z),an=atan2f(p.z,p.y),d=(q-1)*b*(.72f+.28f*(1-X*X>0?sqrtf(max(0.f,1-X*X)):0));
   if(d>-3.5f&&d<1.2f){float f=0;for(int c=0;c<3;c++){float t=an-(1.1f+c*2.0944f);t-=2*PI*floorf(t/(2*PI)+.5f);float w=t*max(rad,2.f);f=max(f,expf(-w*w/(1.0f+1.1f*max(0.f,1-X*X)))*sm(.97f,.70f,fabsf(X)));}
-   float m,S=an*b*(.55f+.45f*sqrtf(max(0.f,1-X*X))),wv=folds(p.x*.95f+2.5f*n2(an*1.1f+7,X*2.3f,520),S+2.0f*n2(X*2.0f,an*.9f+3,521),.86f,.55f,m,360);d+=2.4f*f-(1-.8f*f)*(.60f*sm(.02f,.3f,m)*(wv*.5f+.5f)+.04f*n3(p*2.3f,31)+.12f*n3(p*.21f,32));}
+   float m,S=an*b*(.55f+.45f*sqrtf(max(0.f,1-X*X))),wv=folds(p.x*.95f+2.5f*n2(an*1.1f+7,X*2.3f,520),S+2.0f*n2(X*2.0f,an*.9f+3,521),.66f,.95f,m,360);d+=2.4f*f-(1-.92f*f)*(.34f*sm(.02f,.3f,m)*(wv*.5f+.5f)-.16f*sm(.45f,.8f,n3(p*2.1f,33))*(1-wv)*.5f+.03f*n3(p*2.3f,31)+.30f*n3(p*.16f,32));}
   G->d[((size_t)k*G->ny+j)*G->nx+i]=d*.8f;}
  GR.push_back(std::move(G));return (int)GR.size()-1;}
 extern "C" float micro_height(float u,float v,float relief){return skin(u,v,.05f,relief,0).h-skin(1.6f,.8f,.0002f,relief,0).h;}
