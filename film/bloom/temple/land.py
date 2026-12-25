@@ -66,7 +66,7 @@ def city(col, r):
         for p, e, l in zip(P, E, L):
             if l < 1.2 or det == 0: nb = max(1, round(l / 3.2)) if l > 4 else 0; A.add([(*p, z - 6), (*(p + e), z - 6), (*(p + e), z + H), (*p, z + H)], [(0, 1, 2, 3)], 'far', c, [(0, -6 / fh), (nb, -6 / fh), (nb, nf), (0, nf)] if nb else [(0, 0)] * 4); continue
             bay = 3.5 if kind == 1 else r.uniform(2.6, 3.6); nb = max(1, int(round(l / bay))); u = e / nb; blank = r.random(nb) < (.18 if kind == 2 else .08); base = np.array([.165, .112, .088]) if kind == 1 else c; gable = kind == 1 and l < 13.5; sort = np.where(np.arange(nb) % 3 == 1, 1, np.where((np.arange(nb) % 3 == 2) & (nb > 3), 2, 0)) if kind == 1 else np.full(nb, r.integers(3) if r.random() < .6 else 0)
-            plain = kind == 1 and det == 2 and d > 60
+            plain = kind == 1 and det == 2 and d > 100
             if plain: # as such blocks have it: long sides with living rooms behind one band of balcony glass, short sides mostly plain wall
                 if l > 13.5: sort = np.where((np.arange(nb) % 4 == 3) & (nb > 4), 2, 3); blank = blank & (sort == 2)
                 else: blank = np.arange(nb) != (nb > 3) if nb > 1 else blank; sort = np.full(nb, 2)
@@ -143,14 +143,14 @@ def woods(col, M, r, B, frames_):
         for k, (kind, n) in enumerate(seeds):
             for s in range(n): A = Mesh(list(M)); (P.wildpine(A, 50 + 7 * k + s, fine) if kind == 'wpine' else P.tree(A, 10 * k + s, kind, fine)); o.append((kind, A.build('%s_%d_%g' % (kind, s, fine), M)))
         return o
-    full = variants(1., (('oak', 4), ('oakdry', 2), ('fresh', 3), ('bare', 3), ('birch', 2), ('cherry', 1), ('wpine', 3))); lite = variants(.22, (('oak', 3), ('oakdry', 1), ('fresh', 2), ('bare', 1), ('birch', 1), ('cherry', 1), ('wpine', 2))); share = dict(oak=.27, oakdry=.02, fresh=.23, bare=.28, birch=.07, cherry=.006, wpine=.124)
-    def spread(step, d0, d1, vs, name, city_=False):
+    full = variants(1., (('oak', 4), ('oakdry', 2), ('fresh', 3), ('bare', 3), ('birch', 2), ('cherry', 1), ('wpine', 3))); share = dict(oak=.27, oakdry=.02, fresh=.23, bare=.28, birch=.07, cherry=.006, wpine=.124)
+    def spread(step, d0, d1, vs, name, city_=False, bare=1.):
         rad = d1 + 10; g = np.arange(-rad, rad, step); X, Y = np.meshgrid(g, g, indexing='ij'); X = X + np.where(np.arange(len(g)) % 2, step / 2, 0)[None] + r.uniform(-.42, .42, X.shape) * step; Y = Y + r.uniform(-.42, .42, X.shape) * step; X, Y = X.ravel(), Y.ravel(); D = np.hypot(X, Y); k = (D >= d0) & (D < d1) & ((D < 520) | (X * .55 + Y * .84 > .05 * D)); X, Y, D = X[k], Y[k], D[k]; C = cover(X, Y); near_ = (X > -34) & (X < 66) & (Y > -78) & (Y < 56)
         p = np.where(C == 1, .97, np.where(C == 2, .20, np.where((C == 7) | (C == 0), np.where(D < 420, .80, .42), 0))); p = np.where(D > 4000, 0, p); k = (r.random(len(X)) < p) & ~near_ & ~((X > -170) & (X < 100) & (np.abs(Y - road(X)) < 13)); X, Y, C = X[k], Y[k], C[k]
         if city_: k = far_from_houses(X, Y); X, Y, C = X[k], Y[k], C[k]
-        kinds = [v[0] for v in vs]; w = np.array([share[q] / kinds.count(q) for q in kinds]); lump = np.sin(X / 61.) * np.cos(Y / 47.) + np.sin((X + Y) / 97.); pick = r.choice(len(vs), len(X), p=w / w.sum()); pn = [i for i, q in enumerate(kinds) if q == 'wpine']; pick = np.where((lump > .75) & (r.random(len(X)) < .6), r.choice(pn, len(X)), pick)
+        kinds = [v[0] for v in vs]; w = np.array([share[q] * (bare if q == 'bare' else 1.) / kinds.count(q) for q in kinds]); lump = np.sin(X / 61.) * np.cos(Y / 47.) + np.sin((X + Y) / 97.); pick = r.choice(len(vs), len(X), p=w / w.sum()); pn = [i for i, q in enumerate(kinds) if q == 'wpine']; pick = np.where((lump > .75) & (r.random(len(X)) < .6), r.choice(pn, len(X)), pick)
         s = r.uniform(.72, 1.18, len(X)) * np.where(C == 1, 1., .72); scatter(col, name, [v[1] for v in vs], np.c_[X, Y, height(X, Y) - .2], np.c_[r.normal(0, .05, (len(X), 2)), r.uniform(0, 6.283, len(X))], np.c_[s * r.uniform(.88, 1.12, len(X)), s * r.uniform(.88, 1.12, len(X)), s], pick); return len(X)
-    n = [spread(5.4, 0, 620, full, 'wood_near', True), spread(7.2, 620, 2300, lite, 'wood_mid', True), spread(15., 2300, 4000, lite, 'wood_far')]; return n
+    n = [spread(5.4, 0, 620, full, 'wood_near', True), spread(5.8, 620, 2300, full, 'wood_mid', True, .3), spread(10., 2300, 4000, full, 'wood_far', False, .3)]; return n
 def road(x): return np.interp(x, [-250, -150, -100, -65, -40, -20, 0, 20, 45, 66, 84, 97], [-92, -69, -57, -46, -37, -31, -28.5, -28.5, -29.5, -31, -36, -52])
 def far_from_houses(X, Y):
     """No tree inside a wall: trees stand at least three metres from every outline."""

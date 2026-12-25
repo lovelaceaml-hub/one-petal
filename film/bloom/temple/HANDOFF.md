@@ -63,3 +63,7 @@ No invented coast, sea or glitter. The cars may stay. The other cherries stay as
 | Woods looked like October | Brown and rust leaves chosen for "early spring" | Few warm tones, pale green and grey twigs. Ask someone who does not know the intention |
 | A borrowed car model kept traces of markings and a plate | Seen only at 300 percent | Zoom into every borrowed model |
 | A pale pane stood in the sky above the tower in frame 456, and two reviews missed it | A 2.6 m rod, 5 cm thin, on the tower: a fast pan smears a thin upright thing into an even pane. No photograph shows the rod | Rod removed. Look at the bare sky beside tall things in fast frames, with the contrast turned up |
+| Near towers looked like pine cones at 492 | A grid of windows on every narrow wall, smeared by the turn of the lens | Look at the same frame with `--shutter 0` first. The walls were fine, the pattern was the trouble: plain end walls, glass in bands on the long sides |
+| Hills in the middle distance looked like a model | Beyond 620 m thin trees stood wide apart and the ground showed through | The same full trees as near the house, as copies. No more memory, and it looks like woods |
+| Background jumped at 306 | Two ways to build the same place on both sides of a join: no woods and a flat lawn before it | Render one frame in both ways (move `Z2` by one) and subtract. Put the missing things in before the join, let tones run over many frames |
+| Lost renders | Two renders at once went over the memory of 16 GB | One render at a time |
