@@ -1,116 +1,126 @@
 #!/usr/bin/env python3
-"""One Petal, part "micro" (0 to 9.5 s): one atom of the petal's pigment, out to the petal skin.
-render.py --start F0 --end F1 --step K --size 640x360 --out DIR [--threads 4]"""
-import argparse, ctypes, json, os, subprocess, sys, time
+"""One Petal, part "micro" (0 to 9.5 s): one atom of the petal's pigment, out to the petal skin. How it is made: HANDOFF.md
+render.py --start F0 --end F1 --step K --size 640x360 --out DIR [--quality draft|final] [--threads 4] [--spp N]
+--crop x,y,w,h (fractions) renders a part of the picture for a close look, --shutter 0 a still without motion blur."""
+import argparse, ctypes, os, subprocess, sys, time
 import numpy as np
 from PIL import Image
 os.environ.setdefault('OMP_WAIT_POLICY', 'passive')   # sleep, do not spin, when the cores are shared
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.dirname(HERE))
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.dirname(HERE)]
 import spec
+from scene import *
 smooth, mix = spec.smooth, spec.mix
+SRC = ('micro.cpp', 'skin.h', 'cloud.h', 'light.h')
 
 
 def lib():
-    src, so = os.path.join(HERE, 'micro.cpp'), os.path.join(HERE, 'build', 'libmicro.so')
-    if not os.path.exists(so) or os.path.getmtime(so) < os.path.getmtime(src):
-        os.makedirs(os.path.dirname(so), exist_ok=True)
-        tmp = f'{so}.{os.getpid()}'
-        subprocess.check_call(['g++', '-O3', '-march=native', '-ffast-math', '-fopenmp', '-shared', '-fPIC', '-o', tmp, src])
-        os.replace(tmp, so)
+    so = os.path.join(HERE, 'build', 'libmicro.so'); src = [os.path.join(HERE, f) for f in SRC]
+    if not os.path.exists(so) or os.path.getmtime(so) < max(map(os.path.getmtime, src)):
+        os.makedirs(os.path.dirname(so), exist_ok=True); tmp = f'{so}.{os.getpid()}'
+        # AVX2 on every machine, never more: so a machine with AVX-512 makes the same picture
+        subprocess.check_call(['g++', '-std=c++17', '-O3', '-march=x86-64-v3', '-ffast-math', '-fopenmp', '-shared', '-fPIC', '-o', tmp, src[0]]); os.replace(tmp, so)
     return ctypes.CDLL(so)
 
 
-F, I = ctypes.c_float, ctypes.c_int
-class Par(ctypes.Structure):
-    _pack_ = 4
-    _fields_ = [(n, I) for n in ('w', 'h', 'ss', 'nt')] + [(n, F) for n in (
-        't', 'W', 'D', 'roll', 'df', 'ap', 'heroAmp', 'heroSig', 'sapFade', 'fogL', 'contrast', 'vein', 'normTo', 'zoomRate', 'rollRate', 'noiseAmp', 'zMem', 'zSurf')] + [
-        ('nRope', I), ('zRope', F * 8), ('aRope', F * 8), ('bgC', F * 3), ('bgE', F * 3), ('glow', F * 3), ('petal', F * 3), ('near', F * 3), ('expT', F), ('expK', F), ('zTop', F), ('seed', I)]
+I, V3 = ctypes.c_int, F * 3
+def struct(name, spec_): return type(name, (ctypes.Structure,), dict(_pack_=4, _fields_=[(n, ty) for ty, names in spec_ for n in names.split()]))
+Par = struct('Par', [(I, 'w h spp nt seed hspp ox oy ow oh clean'), (F, 'W D W1 D1 roll roll1 df ap shut horW'), (V3, 'key keyDir skyUp skyMid skyLow fogC fogE'), (F, 'fog0 fogL keySoft aoR wrap'), (I, 'nLay'), (F * 8, 'layA'), (F, 'aS zS sx sy contrast vein skinPx relief pol'), (V3, 'skinC skinIn back target'), (F, 'expK normK pull')])
+HP = struct('HP', [(F, 'W cloud surf grainK t sig q0 noise amb bright'), (V3, 'box0 box1 deep rose peach cream'), (I, 'npt'), (F, 'ptK')])
+Mat = struct('Mat', [(V3, 'c thin'), (F, 'spec glow grain gs')])
 
 
-def lin(c):
-    c = np.asarray(c, float) / 255
-    return np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
+def lin(c): c = np.asarray(c, float) / 255; return np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
+def unlin(c): return np.where(c <= .0031308, 12.92 * c, 1.055 * np.maximum(c, 0) ** (1 / 2.4) - .055) * 255
+def v3(a): return V3(*[float(x) for x in a])
+def curve(t, *P):                                     # one steady curve through (time, value) points
+    from scipy.interpolate import PchipInterpolator; x, y = zip(*P); return PchipInterpolator(x, np.array(y, float))(np.clip(t, x[0], x[-1]))
 
 
-# heights above the hero atom, nanometres
-Z_SAP_TOP, Z_MEM, Z_SKIN = 30., 34., 900.
-ROPES = [(62., 126), (97., 112), (150., 128), (235., 114), (365., 130), (560., 118)]   # height, angle in degrees on screen at the end
-
-
-def molecule():
-    m = json.load(open(os.path.join(HERE, 'molecule_posed.json')))          # made by pose_molecule.py from the science data
-    return m['elements'], np.array(m['xyz'], float)
-
-
-def rot(ax, ay, az):
-    cx, sx, cy, sy, cz, sz = np.cos(ax), np.sin(ax), np.cos(ay), np.sin(ay), np.cos(az), np.sin(az)
-    return np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]]) @ np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]) @ np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]])
+Z_SKIN = 900.
+# mean colour of the frame, sRGB: the approved colours of this part, joined by one steady curve so that no passing layer makes the picture jump
+MEAN = [(0, (108, 59, 68)), (.75, (114, 62, 71)), (1.4, (146, 90, 94)), (2.25, (150, 90, 98)), (3.0, (164, 88, 110)), (3.75, (190, 104, 128)), (4.25, (204, 124, 142)), (4.8, (216, 156, 166)), (5.4, (222, 176, 183)), (6.0, (226, 181, 194)), (6.6, (226, 185, 198)), (7.2, (222, 180, 193)), (7.6, (221, 179, 193)), (8.1, (223, 186, 199)), (8.5, (226, 194, 206)), (8.75, (229, 204, 215)), (8.98, (233, 216, 224)), (9.5, (233, 216, 224))]
+MATS = {  # body, colour of thin edges, shine, light passing through, grain, size of the grain nm
+    HERO: ((240, 118, 134), (255, 190, 190), .05, .55, .05, .05), PIGMENT: ((204, 62, 104), (255, 156, 170), .05, .60, .05, .05), WATER: ((196, 112, 136), (246, 190, 200), .06, .70, 0, .1), SUGAR: ((240, 160, 162), (255, 216, 212), .045, .55, .05, .05),
+    ION: ((252, 184, 156), (255, 228, 208), .06, .5, .04, .05), ACID: ((232, 140, 122), (255, 204, 186), .05, .55, .05, .05), HEAD: ((236, 166, 172), (255, 222, 218), .04, .50, .05, .05), PROT_A: ((206, 104, 138), (255, 186, 196), .035, .45, .06, .07),
+    PROT_B: ((226, 136, 122), (255, 212, 192), .035, .45, .06, .07), PROT_C: ((184, 112, 152), (244, 190, 212), .035, .45, .06, .07), CELLULOSE: ((246, 208, 208), (255, 236, 234), .03, .50, .05, .05), TETHER: ((234, 164, 172), (255, 218, 218), .035, .55, .05, .05), PECTIN: ((218, 142, 166), (252, 204, 214), .03, .60, .05, .05)}
 
 
 class Scene:
-    def __init__(s):
-        s.L = lib()
-        s.el, s.X = molecule()
-        s.r = np.linalg.norm(s.X, axis=1)
-        s.sig = np.array([dict(C=.046, O=.044, H=.028)[e] for e in s.el]); s.amp = np.array([dict(C=1., O=1.12, H=.26)[e] for e in s.el])
-        Y = s.X - s.X.mean(0); s.at = np.c_[Y, s.sig * .95, s.amp * .95][[i for i, e in enumerate(s.el) if e != 'H']].astype(np.float32)
-        P = s.at[:, :3].astype(float); idx = [0]                                    # ten well spread stand in points
-        for _ in range(9): idx.append(int(np.argmax(np.min(((P[:, None] - P[idx]) ** 2).sum(2), 1))))
-        c = P[idx]
-        for _ in range(8):
-            k = np.argmin(((P[:, None] - c) ** 2).sum(2), 1); c = np.array([P[k == j].mean(0) for j in range(10)])
-        n = np.array([(k == j).sum() for j in range(10)]); sg = .105
-        s.clu = np.c_[c, np.full(10, sg), n * .95 * (.0435 / sg) ** 2].astype(np.float32)
-        assert s.L.micro_par_size() == ctypes.sizeof(Par)
+    def __init__(s, nt=4):
+        s.L = lib(); s.L.micro_grid.argtypes = [ctypes.c_void_p, I, F, F, F, I]; s.L.micro_par_size.argtypes = [I]
+        for k, T in enumerate((Par, HP)): assert s.L.micro_par_size(k) == ctypes.sizeof(T), (k, s.L.micro_par_size(k), ctypes.sizeof(T))
+        assert s.L.micro_par_size(2) == INST.itemsize and s.L.micro_par_size(3) == SEG.itemsize and s.L.micro_par_size(4) == ctypes.sizeof(Mat)
+        s.M = Matter(s.L, nt); s.mats = (Mat * len(MATS))(*[Mat(v3(lin(a)), v3(lin(b)), c, d, e, g) for a, b, c, d, e, g in (MATS[k] for k in range(len(MATS)))])
+        X = s.X = s.M.hero_X; s.el = s.M.hero_el; s.r = np.linalg.norm(X, axis=1); D = np.linalg.norm(X[:, None] - X[None], axis=2); H = s.el == 'H'; lim = np.where(H[:, None] | H[None], .125, .175)
+        s.bonds = [(a, b) for a in range(len(X)) for b in range(a + 1, len(X)) if D[a, b] < lim[a, b]]; s.nb = [[] for _ in X]
+        for a, b in s.bonds: s.nb[a].append(b); s.nb[b].append(a)
+        s.nor = np.zeros_like(X)                       # ring plane at every flat (three armed) carbon
+        for a in range(len(X)):
+            if s.el[a] == 'C' and len(s.nb[a]) == 3: q = X[s.nb[a]] - X[a]; n = np.cross(q[0] - q[1], q[2] - q[1]); n /= np.linalg.norm(n); s.nor[a] = n if abs(q[0] @ n) < .02 else 0
 
+    def pose(s, t): return rot(np.radians(-10 + 5 * np.sin(t * .8)), np.radians(10 + 7 * np.sin(t * .6 + 1)), np.radians(17 + 3 * t))
     def hero(s, t):
-        """The hero molecule: one cloud first, then its neighbours, nearest first."""
-        breath = np.sin(2 * np.pi * t / spec.BAR - .6)
-        k = mix(1.24, .90, smooth(t, .8, 2.8)) * (1 + .035 * breath * (1 - smooth(t, 2.5, 3.6)))
-        A = np.array([smooth(t, .30 + .9 * r, 1.85 + .75 * r) for r in s.r]); A[10] = 1
-        R = rot(np.radians(-10 + 5 * np.sin(t * .8)), np.radians(10 + 7 * np.sin(t * .6 + 1)), np.radians(17 + 3 * t))
-        a = s.amp * A; a[10] = mix(1.25, 1., smooth(t, .8, 2.6))
-        return np.c_[s.X @ R.T, s.sig * k, a].astype(np.float32)
+        """The hero molecule: one bonded atom first, then its neighbours, nearest first. Every atom trembles about its place as warm atoms do (about 6 pm)."""
+        A = np.array([mix(.27 if r < .16 else 0., 1., smooth(t, .30 + .9 * r, 1.75 + .75 * r)) for r in s.r]); A[10] = 1; n = np.arange(len(s.X))[:, None]; w = 5.2 + 3.0 * hs(n, np.arange(3)[None], 700); ph = 6.283 * hs(n, np.arange(3)[None], 701)
+        X = s.X + np.where(s.el == 'H', .0075, .0045)[:, None] * np.sin(w * t + ph) * (n != 10); R = s.pose(t); Y = X @ R.T; kind = np.array([dict(C=0, O=1, H=2)[e] for e in s.el])
+        at = np.c_[Y, kind, A, s.nor @ R.T].astype(np.float32); bo = [np.r_[(Y[a] + Y[b]) / 2, (Y[b] - Y[a]) / np.linalg.norm(Y[b] - Y[a]), (.05 if 'H' in (s.el[a], s.el[b]) else .24) * min(A[a], A[b])] for a, b in s.bonds]
+        return np.ascontiguousarray(at), np.ascontiguousarray(np.array(bo, np.float32))
 
-    def par(s, t, w, h, nt, ss, f):
-        W = float(spec.W_small(t)) * 1e9; tan = np.tan(np.radians(float(spec.hfov(t))) / 2); D = W / 2 / tan
-        W1 = float(spec.W_small(t + 1 / spec.FPS)) * 1e9
-        roll = lambda x: np.pi / 2 * float(smooth(x, 3.75, 7.5))
-        p = Par(); p.w, p.h, p.ss, p.nt = w, h, ss, nt
-        p.t, p.W, p.D, p.roll = t, W, D, roll(t)
-        # focus: the hero, then always the layer just left behind, then the petal skin
-        near = mix(1., .42, float(smooth(t, 3.95, 4.55))); skin = max(0., 1 - Z_SKIN / D); p.df = D * (max(near, skin) if t < 6.6 else skin)
-        p.ap = mix(.030, .026, float(smooth(t, 0, 4)))
-        p.heroAmp = (1 + .06 * np.sin(2 * np.pi * t / spec.BAR)); p.heroSig = 1
-        p.sapFade = .85 * float(smooth(t, 1.7, 3.3)); p.fogL = mix(9., 42., float(smooth(t, 2.6, 4.2)))
-        p.contrast = float(mix(1., .17, smooth(t, 7.5, 9.0)) * mix(1, .6, smooth(t, 9.0, 9.5))); p.vein = float(smooth(t, 8.2, 9.1)); p.normTo = float(smooth(t, 7.9, 8.8))
-        p.zoomRate = np.log(W1 / W); p.rollRate = roll(t + 1 / spec.FPS) - roll(t); p.noiseAmp = mix(.13, .05, float(smooth(t, 1, 3)))
-        p.zMem, p.zSurf, p.zTop, p.seed = Z_MEM, Z_SKIN, Z_SAP_TOP, f
-        Y = lambda c: float(lin(c) @ (.2126, .7152, .0722)); e = lambda a, b: float(smooth(t, a, b))   # one steady brightness curve while layers pass
-        p.expT = mix(mix(mix(Y((198, 108, 132)), Y((224, 177, 181)), e(4.10, 4.58)), Y((221, 178, 185)), e(4.7, 5.7)), Y((228, 187, 200)), e(5.6, 6.3)); p.expK = .88 * e(4.1, 4.35) * (1 - e(6.2, 6.6))
-        p.nRope = len(ROPES); p.zRope = (F * 8)(*[z for z, _ in ROPES]); p.aRope = (F * 8)(*[np.radians(a) for _, a in ROPES])
-        g = float(smooth(t, 1.2, 4.2))
-        p.bgC = (F * 3)(*mix(lin((92, 36, 56)), lin((198, 112, 138)), g)); p.bgE = (F * 3)(*mix(lin((52, 20, 36)), lin((158, 78, 106)), g))
-        p.glow = (F * 3)(*lin(spec.C['glow'])); p.petal = (F * 3)(*lin(spec.C['petal'])); p.near = (F * 3)(*mix(lin((237, 203, 213)), lin(spec.C['petal']), float(smooth(t, 6.7, 8.8))))
-        return p
+    def frame(s, f, w, h, nt=4, spp=32, hspp=8, shutter=.09, crop=None, v=False, gain=None):
+        t = f / spec.FPS; p = Par(); W = lambda x: float(spec.W_small(x)) * 1e9; D_ = lambda x: W(x) / 2 / np.tan(np.radians(float(spec.hfov(x))) / 2); roll = lambda x: np.pi / 2 * float(smooth(x, 3.75, 7.5)); ox, oy, ow, oh = crop or (0, 0, w, h)
+        p.w, p.h, p.spp, p.nt, p.seed, p.hspp, p.ox, p.oy, p.ow, p.oh = w, h, spp, nt, f, hspp, ox, oy, ow, oh; p.clean = 1 if spp >= 12 else 2; p.W, p.D, p.W1, p.D1, p.roll, p.roll1 = W(t), D_(t), W(t + 1 / 24), D_(t + 1 / 24), roll(t), roll(t + 1 / 24); p.shut = shutter; D = p.D
+        # focus: the hero, then the layer that was just left behind, then the skin
+        zc = [z for z, *_ in LAYERS]; lz = 0.; alphas = [Matter.layer_alpha(l, D) for l in range(len(LAYERS))]; aS = float(sm(.025, .34, np.array((D - Z_SKIN) / D)))
+        mem = float(sm(35, 80, np.array(D))); z = lz * (1 - mem) + 36 * mem
+        for l, a in enumerate(alphas): z = mix(z, LAYERS[l][0] - .25 * LAYERS[l][1], a)
+        z = mix(z, Z_SKIN + (0 if D < 4000 else 2000 * float(sm(4e3, 3e4, np.array(D)))), aS); p.df = D - z; p.ap = float(curve(t, (0, .030), (1.4, .015), (2.2, .0062), (3.0, .0085), (3.5, .012), (4.3, .014), (5.2, .010), (5.75, .0035), (6.4, .0035), (7.2, .005), (9.5, .005)))
+        # one key from the upper left, a wide soft sky. The light turns with the lens
+        cr, sr = np.cos(p.roll), np.sin(p.roll); Lx, Ly, Lz = -.50, .55, float(curve(t, (0, .80), (5.6, .72), (6.6, .56), (7.6, .56), (8.6, .75))); k = np.array([Lx * cr + Ly * sr, -Lx * sr + Ly * cr, Lz]); p.keyDir = v3(k / np.linalg.norm(k))
+        p.key = v3(np.array([1.0, .93, .88]) * 1.5); p.skyUp = v3(np.array([1.0, .90, .90]) * .95); p.skyMid = v3(np.array([.95, .62, .68]) * .62); p.skyLow = v3(np.array([.80, .30, .42]) * .42); p.keySoft = float(curve(t, (0, .22), (5.6, .22), (6.2, .32))); p.wrap = float(curve(t, (0, .35), (5.4, .30), (6., .15)))
+        g = float(smooth(t, 1.2, 4.2)); wall = float(smooth(t, 4.2, 5.2)); fc, fe = mix(lin((112, 46, 70)), lin((198, 104, 132)), g), mix(lin((82, 36, 56)), lin((156, 72, 102)), g); p.fogC = v3(mix(fc, lin((206, 128, 146)), wall)); p.fogE = v3(mix(fe, lin((190, 112, 134)), wall))
+        p.fog0 = D * float(curve(t, (0, 1.02), (4.3, 1.02), (4.8, .55), (5.6, .5), (5.9, 1.2))); p.fogL = D * float(curve(t, (0, .20), (1.2, .5), (2.2, 1.0), (3.2, 1.1), (4., .85), (4.8, .50), (5.7, .55))); p.aoR = min(.9 * D, float(curve(t, (0, .8), (3, 1.2), (4.2, 5), (5.2, 14), (5.7, 30)))); p.aoR = mix(p.aoR, .16 * max(D - Z_SKIN, 0), aS)
+        p.nLay = len(LAYERS); p.layA = (F * 8)(*alphas); at, bo = s.hero(t); T0 = time.time(); INS = np.zeros(0, INST); SG = np.zeros(0, SEG)
+        if D < 125 and .35 < t: INS = s.M.sap(t, D)
+        hv = 1 - float(sm(9., 16., np.array(p.W)))   # from about 12 nm on the hero is one molecule among the others
+        if hv < 1:
+            X = s.X - s.X.mean(0); R = s.pose(t); INS = np.r_[INS, inst(R[None], (s.X.mean(0) @ R.T)[None], s.M.grid('PIG'), HERO, 5, min(1., 2 - 2 * hv))]
+        if 34.6 < D < 260: INS = np.r_[INS, s.M.membrane(t, D)]
+        if D > 94 and aS < .999: SG = s.M.wall(D, t)
+        T1 = time.time(); q = HP(); q.W = p.W; q.grainK = min(1., 2 * hv); m = float(smooth(t, 1.0, 2.3)); q.cloud, q.surf = 1 - m, m; q.sig = mix(20., 26., m); q.t = t; q.q0 = -.62; q.noise = mix(.50, .55, m); q.amb = mix(.62, 1.2, m); q.bright = 1.25 if hv > 0 else 0.
+        half = min(1.55, p.W * .58 + .16 * p.ap * 40); hh = min(1.25, p.W * .58 * h / w + .16 * p.ap * 40)
+        bx = np.array([half, hh if p.roll == 0 else half, .62]); mn, mx = (at[:, :3].min(0) - .19), (at[:, :3].max(0) + .19); q.box0, q.box1 = v3(np.maximum(-bx, mn)), v3(np.minimum(bx, mx))
+        q.deep, q.rose, q.peach, q.cream = (v3(lin(c)) for c in ((172, 70, 122), (242, 144, 184), (255, 176, 164), (255, 218, 202))); q.npt = int(1.5e6 * (.5012 / p.W) ** 2 * (1 - float(smooth(t, 2.4, 3.6)))); q.ptK = 2.1 * (1 - .45 * m) * (1 - float(smooth(t, 2.4, 3.6)))
+        # the skin
+        p.aS, p.zS, p.sx, p.sy = aS, Z_SKIN, 1.6, .8; p.vein = .65 * float(smooth(t, 8.2, 9.1)) / s.calm(t); p.relief = 6.2; p.skinPx = max(p.W * (D - Z_SKIN) / D / w, .02) if aS > 0 else 1.; p.skinC = v3(lin((247, 224, 231))); p.skinIn = v3((.008, .050, .026)); p.back = v3(np.array([1.0, .86, .92]) * .50)
+        img = np.empty((oh, ow, 3), np.float32); info = (ctypes.c_double * 8)(); P = lambda a: a.ctypes.data_as(ctypes.c_void_p)
+        s.L.micro_render(ctypes.byref(p), ctypes.byref(q), P(at), len(at), P(bo), len(bo), P(INS), len(INS), P(SG), len(SG), s.mats, P(img), info)
+        if v: print('  t %.2f W %.4g D %.4g | things %d bends %d | place %.1f tree %.1f skin %.1f hero %.1f light %.1f s' % (t, p.W, D, len(INS), len(SG), T1 - T0, *info[:4]), flush=True)
+        return s.finish(img, t, f, gain)
 
-    def frame(s, f, w, h, nt=4, ss=2):
-        t = f / spec.FPS; g = int(np.ceil(w * .0125)) * 2; W, HH = w + 2 * g, h + 2 * g; p = s.par(t, W, HH, nt, ss, f)   # g: a guard band, so the motion smear has real picture past the edge
-        p.W *= W / w; p.ap *= w / W; H = np.ascontiguousarray(s.hero(t)); out = np.empty((HH, W, 3), np.uint8); m = (ctypes.c_double * 3)()
-        P = lambda a: a.ctypes.data_as(ctypes.c_void_p)
-        s.L.micro_render(ctypes.byref(p), P(H), len(H), P(s.at), len(s.at), P(s.clu), len(s.clu), P(out), m)
-        out = out[g:g + h, g:g + w]; return out, out.reshape(-1, 3).mean(0)
+    @staticmethod
+    def calm(t): return float(curve(t, (7.5, 1.), (8.3, .97), (8.75, .74), (9.0, .22), (9.5, .15)))
+    def finish(s, img, t, f, gain=None):
+        target = lin(curve(t, *MEAN)); lum = np.array([.2126, .7152, .0722]); m = img.reshape(-1, 3).mean(0, dtype=float); e = (target @ lum) / (m @ lum); col = float(smooth(t, 4.2, 6.0)) * .55 + .45 * float(smooth(t, 7.7, 8.8)); fresh = gain is None; s.gain = gain = e * ((target / m) / e) ** col if fresh else gain
+        img = img * gain.astype(np.float32); k = s.calm(t)      # the relief calms down to what the blossom scene shows at the join
+        if k < 1: mean = img.reshape(-1, 3).mean(0); img = mean + (img - mean) * k
+        def tone(x): a = .72; x = np.maximum(x, 0); return np.where(x < a, x, a + (1 - a) * (1 - np.exp(-(x - a) / (1 - a))))
+        if fresh:                                      # the soft shoulder takes a little light away: give it back, so the mean is met exactly
+            s.gain2 = np.ones(3)
+            for _ in range(3): m = tone(img * s.gain2.astype(np.float32)).reshape(-1, 3).mean(0, dtype=float); e = (target @ lum) / (m @ lum); s.gain2 *= e * ((target / m) / e) ** col
+        img = tone(img * s.gain2.astype(np.float32)); o = unlin(img); g = np.random.default_rng(f); o += (g.random(o.shape, np.float32) - g.random(o.shape, np.float32)) * .5
+        return np.clip(o + .5, 0, 255).astype(np.uint8)
 
 
 if __name__ == '__main__':
-    a = argparse.ArgumentParser(); a.add_argument('--start', type=int, default=0); a.add_argument('--end', type=int, default=spec.fr(9.5)); a.add_argument('--step', type=int, default=1)
-    a.add_argument('--size', default='640x360'); a.add_argument('--out', required=True); a.add_argument('--threads', type=int, default=4); a.add_argument('--ss', type=int, default=2); a.add_argument('-v', action='store_true')
-    a = a.parse_args(); w, h = map(int, a.size.lower().split('x')); os.makedirs(a.out, exist_ok=True); S = Scene()
-    for f in range(a.start, a.end, a.step):
+    a = argparse.ArgumentParser(); a.add_argument('--start', type=int, default=0); a.add_argument('--end', type=int, default=spec.fr(9.5)); a.add_argument('--step', type=int, default=1); a.add_argument('--list')
+    a.add_argument('--size', default='640x360'); a.add_argument('--out', required=True); a.add_argument('--threads', type=int, default=4); a.add_argument('--quality', choices=['draft', 'final'], default='final'); a.add_argument('--spp', type=int, default=0); a.add_argument('--shutter', type=float, default=.09); a.add_argument('--crop'); a.add_argument('-v', action='store_true')
+    a = a.parse_args(); w, h = map(int, a.size.lower().split('x')); os.makedirs(a.out, exist_ok=True); S = None; rays = lambda f: a.spp or (6 if a.quality == 'draft' else 8 if f < 108 else 9 if f < 136 else 40)      # matter is slow and gets fewer rays, the skin is quick and gets more
+    for f in ([int(x) for x in a.list.split(',')] if a.list else range(a.start, a.end, a.step)):
         fn = os.path.join(a.out, '%05d.png' % f)
         if os.path.exists(fn): continue
-        t0 = time.time(); im, m = S.frame(f, w, h, a.threads, a.ss); t1 = time.time()
+        spp = rays(f); S = S or Scene(a.threads); t0 = time.time(); crop = gain = None
+        if a.crop: q = [float(x) for x in a.crop.split(',')]; crop = (int(q[0] * w), int(q[1] * h), int(q[2] * w), int(q[3] * h)); S.frame(f, 256, 144, a.threads, 6, 2); gain = S.gain    # the light of the whole frame decides
+        im = S.frame(f, w, h, a.threads, spp, 8 if a.quality == 'final' else 2, a.shutter, crop, a.v, gain); t1 = time.time()
         tmp = fn + '.%d.tmp' % os.getpid(); Image.fromarray(im).save(tmp, 'PNG', compress_level=4); os.replace(tmp, fn)
-        if a.v: print('%05d t=%.2f %.2fs mean %.0f %.0f %.0f' % (f, f / spec.FPS, t1 - t0, *m), flush=True)
+        if a.v: print('%05d %.1f s, mean %s' % (f, t1 - t0, im.reshape(-1, 3).mean(0).round(1)), flush=True)
+    if a.v: import resource; print('peak memory %.2f GB' % (resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1048576))

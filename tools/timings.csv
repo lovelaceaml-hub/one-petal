@@ -13,9 +13,14 @@ world,data,,1100,assumed
 vegas,data,,900,assumed
 vegas-plates,setup,,600,assumed
 vegas-plates,data,3840x2160,7500,assumed
-micro,20,1920x1080,2,measured
-micro,110,1920x1080,5,measured
-micro,200,1920x1080,7,measured
+micro,10,3840x2160,1200,measured
+micro,60,3840x2160,1960,measured
+micro,96,3840x2160,1900,measured
+micro,110,960x540,180,scaled
+micro,118,3840x2160,2290,measured
+micro,150,3840x2160,800,measured
+micro,185,3840x2160,760,measured
+micro,210,3840x2160,810,measured
 bloom,214,1280x720,250,assumed
 bloom,252,1280x720,267,scaled
 bloom,264,1280x720,329,scaled

@@ -9,6 +9,9 @@ Newest first within each part. One row each: what happened, why, what helps.
 | The petal showed double for four frames as it came loose | A dissolve between two pictures of the same thing | The scene renders the petal itself until both show the same outline and light, then hand over in one frame |
 | The petal looked like a shell a metre wide at the church | Its size was set by the picture, not by the place | Size and shadow come from its real place in the scene. It has to touch the ground |
 | A sharp object in front of a moving scene looks pasted on | It had no blur of its own | Give every layer the shutter of the scene behind it |
+| The petal slid like a sticker although it moved | Its shape changed by only about one percent per frame, and a push to the side did not bend it | The sideways push also turns, leans and folds it. Measure where it holds still, then look at that second frame by frame |
+| A gray double edge around the moving petal | The blur counted the turning and bending, not the way it travels over the picture | Count the travel too, with steps of at most 1.5 pixels |
+| Clouds between two places flickered, though every single picture was beautiful | The place between them stood for four frames only | Write down the mean brightness of every frame. No step above about 12 of 255 levels, and every place stays for at least half a second |
 | Words covered the emblem of the church | They were placed before the final camera was there | Place words with the finished picture, and check them at each moment of their time |
 | Drawn scenes looked "clearly computer made" though each part was good | All lamps the same brightness, all surfaces equally clean, light that changes in the wrong direction | Compare whole pictures with photographs at 100 percent, by someone who did not build them |
 | The night in the scene became dusk | Two parts of one scene used different clocks | One clock for sun and sky, from `spec.py` |
@@ -27,13 +30,18 @@ Newest first within each part. One row each: what happened, why, what helps.
 | --- | --- | --- |
 | A run stopped before the first picture: "key" and "email" in tables of colors | Color numbers spelled them by chance, and the check looked for the kind of a table beyond its head | Fixed on 25 December 2026. Look at the actual match before changing a check, and test that a real key is still found |
 | A test failed on GitHub and never at home | It depended on the timing of a few seconds | Tests wait for an event, not for a clock |
+| A repaired test went on failing in other pull requests | The repair lay in one large open pull request | Bring a repair that concerns everyone to `main` at once, in a small pull request of its own |
 | One stopped data step made 18 jobs fail | They all need that data | Read the first failure only. The others follow from it |
 | Results could not be stored for a while | GitHub allows a limited number of calls an hour | The kit packs several frames in one file and waits when it is told to |
+| A joined clip had plain dark pictures in the middle | Frames that are missing are filled with a flat color, so that a test does not stop | Count the frames of each part before joining, and delete filled pictures before joining again |
+| One job of a run took three times as long as the others | Setting up the machine took 18 minutes, the pictures themselves did not | Look at the steps of the job before stopping it |
 | Commands through GitHub's GraphQL were refused from a cloud session | The connection allows only the REST part | Use `gh api repos/OWNER/REPOSITORY/...` |
 
 ## Working together
 | What happened | Why | What helps |
 | --- | --- | --- |
-| Builders could not answer the coordinator | Sessions started by another one cannot send messages back | Comments in the pull request of the branch. See [WORKING-TOGETHER.md](WORKING-TOGETHER.md) |
+| Builders could not answer the coordinator | Sessions started by another one cannot send messages back | Comments in the pull request of the branch. All sessions share one GitHub account, and GitHub does not wake the coordinator for comments of its own account, so a watcher looks for them. See [WORKING-TOGETHER.md](WORKING-TOGETHER.md) |
+| Direct messages to some builders were refused | A cloud session may not write into another one that has, or once had, the owner's computer attached | Comments in the pull request, agreed with the owner. Attach the owner's computer to one session only |
+| Every scene branch clashed in `film/assets/SOURCES.csv` | Each one adds lines at the end of the same list | Join it with Git's `union` merge, then check that no line was lost: `echo 'film/assets/SOURCES.csv merge=union' >> .git/info/attributes` in your own copy |
 | Notes lay only on one temporary machine | They were kept out of Git because they held private paths | Clean documents here, in the same push as the work |
 | Two people changed the same file | A shared file without an owner | One owner for each folder, small changes to shared files, named in the pull request |
