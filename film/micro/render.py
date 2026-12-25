@@ -121,7 +121,7 @@ class Scene:
 if __name__ == '__main__':
     a = argparse.ArgumentParser(); a.add_argument('--start', type=int, default=0); a.add_argument('--end', type=int, default=spec.fr(9.5)); a.add_argument('--step', type=int, default=1); a.add_argument('--list')
     a.add_argument('--size', default='640x360'); a.add_argument('--out', required=True); a.add_argument('--threads', type=int, default=4); a.add_argument('--quality', choices=['draft', 'final'], default='final'); a.add_argument('--spp', type=int, default=0); a.add_argument('--shutter', type=float, default=.09); a.add_argument('--crop'); a.add_argument('-v', action='store_true')
-    a = a.parse_args(); w, h = map(int, a.size.lower().split('x')); os.makedirs(a.out, exist_ok=True); S = None; rays = lambda f: a.spp or (6 if a.quality == 'draft' else 8 if f < 108 else 12 if f < 136 else 40)      # matter is slow and gets fewer rays, the skin is quick and gets more
+    a = a.parse_args(); w, h = map(int, a.size.lower().split('x')); os.makedirs(a.out, exist_ok=True); S = None; rays = lambda f: a.spp or (6 if a.quality == 'draft' else 8 if f < 108 else 9 if f < 136 else 40)      # matter is slow and gets fewer rays, the skin is quick and gets more
     for f in ([int(x) for x in a.list.split(',')] if a.list else range(a.start, a.end, a.step)):
         fn = os.path.join(a.out, '%05d.png' % f)
         if os.path.exists(fn): continue
