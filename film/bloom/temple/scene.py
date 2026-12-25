@@ -21,7 +21,6 @@ def attach(B):
         if s.z == 2: print(land.woods(bl, plants.materials(), np.random.default_rng(23), B, s.need_z), 'trees'); said('woods')
         for o in bl.objects: o.matrix_world = T_ @ o.matrix_world
         s.sc.cycles.sample_clamp_direct = 60
-        if s.z == 2: s.sc.cycles.denoising_quality = 'BALANCED'                 # the finer setting takes the grain of the glass in the guide pictures for real
         s.sky_ring = ring()
 
     def ring():
@@ -34,12 +33,13 @@ def attach(B):
 
     def air(s, img, dist, p, U3, tx, ty, t):
         """Morning haze: thickest in the valley, half as thick 260 m higher. Exact along each ray."""
-        from scipy.ndimage import median_filter, uniform_filter
+        from scipy.ndimage import median_filter, minimum_filter, uniform_filter
         H, W = dist.shape; hs = 380.; L0 = 6800. - 1500. * float(spec.smooth(t, 19.8, 21.4)); n = len(s.sky_ring); T = np.empty((H, W), np.float32)
         for q in range(0, H, 128):
-            rows = slice(q, q + 128); d = rays(p, U3, H, W, tx, ty, rows); D = np.minimum(dist[rows], 6e4); k = d[..., 2] / hs; kd = np.clip(k * D, -30, 30); od = math.exp(-max(p[2], 0) / hs) / L0 * np.where(np.abs(kd) < 1e-3, D, -np.expm1(-kd) / np.where(np.abs(k) < 1e-9, 1e-9, k)); T[rows] = np.where(dist[rows] > 27000, 1., np.exp(-np.clip(od, 0, 20)))            # the photograph of the sky already holds its own haze
+            rows = slice(q, q + 128); d = rays(p, U3, H, W, tx, ty, rows); D = dist[rows]; k = d[..., 2] / hs; kd = np.clip(k * D, -30, 30); od = math.exp(-max(p[2], 0) / hs) / L0 * np.where(np.abs(kd) < 1e-3, D, -np.expm1(-kd) / np.where(np.abs(k) < 1e-9, 1e-9, k)); T[rows] = np.where(dist[rows] > 80000, 1., np.exp(-np.clip(od, 0, 20)))            # the photograph of the sky already holds its own haze
         if T.min() < .95: # with the shutter open the distance at a moving edge is one chance sample: far edges take the middle value around them, near branches keep their own
-            b = max(1, W // 960); h_, w_ = H // b * b, W // b * b; m = median_filter(np.median(T[:h_, :w_].reshape(H // b, b, W // b, b).transpose(0, 2, 1, 3).reshape(H // b, W // b, b * b), 2), 7); m = uniform_filter(m, 5); m = np.pad(np.kron(m, np.ones((b, b), np.float32)), ((0, H - h_), (0, W - w_)), 'edge'); v = np.abs(T - uniform_filter(T, 3 * b)) > .018; e = np.clip(uniform_filter(v.astype(np.float32), 7 * b) * 4, 0, 1); T = T * (1 - e) + m * e
+            b = max(1, W // 960); h_, w_ = H // b * b, W // b * b; L = np.median(T[:h_, :w_].reshape(H // b, b, W // b, b).transpose(0, 2, 1, 3).reshape(H // b, W // b, b * b), 2); L = np.where(L > .999, minimum_filter(L, 17), L); m = median_filter(L, 7);           # sky close to a ridge takes the air of the ridge, so the ridge fades evenly up to its edge
+            m = uniform_filter(m, 5); m = np.pad(np.kron(m, np.ones((b, b), np.float32)), ((0, H - h_), (0, W - w_)), 'edge'); v = np.abs(T - uniform_filter(T, 3 * b)) > .018; e = np.clip(uniform_filter(v.astype(np.float32), 7 * b) * 4, 0, 1); T = T * (1 - e) + m * e
         for q in range(0, H, 128):
             rows = slice(q, q + 128); d = rays(p, U3, H, W, tx, ty, rows); u = (.5 - (np.arctan2(d[..., 1], d[..., 0]) + B.HDRI_ROT) / (2 * math.pi)) % 1. * n; i = u.astype(int) % n; f = (u - np.floor(u))[..., None]; c = s.sky_ring[i] * (1 - f) + s.sky_ring[(i + 1) % n] * f; x = T[rows][..., None]; img[rows] = img[rows] * x + (c * .97).astype(np.float32) * (1 - x)
         return img
@@ -47,7 +47,7 @@ def attach(B):
     def grab(sh):
         """Like the shared one, but with the plain depth of the first surface: the averaged distance is grainy behind glass."""
         sh.sc.render.filepath = sh.tmp; bpy.ops.render.render(write_still=True); fn = sh.tmp if os.path.exists(sh.tmp) else sh.tmp + '.exr'; e = post.read_exr(fn); os.remove(fn); g = lambda *n: next(v for k, v in e.items() if k.endswith(n))
-        o = np.stack([g('Combined.R'), g('Combined.G'), g('Combined.B'), g('Combined.A'), np.minimum(g('Depth.Z', 'Depth.V'), 3e4) / sh.mist], -1); q = o[..., :3]; q[:2] = q[2]; q[-2:] = q[-3]; q[:, :2] = q[:, 2:3]; q[:, -2:] = q[:, -3:-2]; return o
+        o = np.stack([g('Combined.R'), g('Combined.G'), g('Combined.B'), g('Combined.A'), np.minimum(g('Depth.Z', 'Depth.V'), 9e4) / sh.mist], -1); q = o[..., :3]; q[:2] = q[2]; q[-2:] = q[-3]; q[:, :2] = q[:, 2:3]; q[:, -2:] = q[:, -3:-2]; return o
 
     def frame(s, f):
         t = f / 24
@@ -59,7 +59,7 @@ def attach(B):
         img, dist, _ = s.shoot.shoot(f); img = np.minimum(img.astype(np.float32), 24.); dist = dist.astype(np.float32); p, R, U, Fv, hf, foc, ap = B.pose(t); tx = math.tan(math.radians(hf) / 2); ty = tx * s.H / s.W; H, W = dist.shape; crop = getattr(a, 'crop', None)
         if crop: x, y, w, h = crop; Fv = Fv + R * ((2 * x + w - 1) * tx) + U * ((1 - 2 * y - h) * ty); tx *= w; ty *= h          # a crop is a smaller window in the same view
         img = air(s, img, dist, p, (R, U, Fv), tx, ty, t); cl = post.lin(spec.C['cloud'])
-        if t > 19.4:
+        if t > 14.:                                                     # from the first frame that shows the sky of the west, so no cloud can appear from nowhere
             ends = None
             if sh > 0 and not crop:
                 k = s.H / s.W; ends = [(*q[:4], math.tan(math.radians(q[4]) / 2), math.tan(math.radians(q[4]) / 2) * k) for q in (B.pose(t - sh / 48), B.pose(t + sh / 48))]

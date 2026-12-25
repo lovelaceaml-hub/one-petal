@@ -20,12 +20,12 @@ def slant(x): x = np.asarray(x, float); return np.where(x < 0, np.interp(x, [-26
 
 
 def materials():
-    M = dict(blue=glass('t_blue', (.16, .30, .46), (.62, .84, 1.), .30, .012), green=glass('t_green', (.36, .66, .60), (.66, .95, .90), .17, .03), clear=glass('t_clear', (.62, .74, .72), (.90, .97, 1.), .11, .02), lobby=glass('t_lobby', (.55, .66, .62), (.90, .97, .95), .15, .02),
-             bar=solid('t_bar', (.74, .75, .76), .42, .45, vary=.05, streak=.10), panel=solid('t_panel', (.60, .62, .64), .36, .5, .15, vary=.04, streak=.14), fascia=solid('t_fascia', (.62, .65, .68), .22, .5, .75, vary=.05, streak=.08), soffit=solid('t_soffit', (.44, .445, .46), .5, .4, .3, vary=.05),
+    M = dict(blue=glass('t_blue', (.20, .37, .57), (.62, .84, 1.), .34, .012), green=glass('t_green', (.46, .78, .71), (.66, .95, .90), .19, .04), clear=glass('t_clear', (.62, .74, .72), (.90, .97, 1.), .11, .02), lobby=glass('t_lobby', (.55, .66, .62), (.90, .97, .95), .15, .02),
+             bar=solid('t_bar', (.74, .75, .76), .42, .45, vary=.05, streak=.10), panel=solid('t_panel', (.60, .62, .64), .36, .5, .15, vary=.04, streak=.14), fascia=solid('t_fascia', (.52, .55, .58), .34, .5, .35, vary=.05, streak=.08), soffit=solid('t_soffit', (.44, .445, .46), .5, .4, .3, vary=.05),
              dark=solid('t_dark', (.030, .034, .040), .45, .4, vary=.1), seal=solid('t_seal', (.012, .013, .015), .7, .2), steel=solid('t_steel', (.55, .56, .57), .28, .5, .9, vary=.05), fin=solid('t_fin', (.46, .455, .46), .42, .45, .3, vary=.05, streak=.12),
-             tan=granite('t_tan', (.222, .157, .115), (.292, .218, .166), (.085, .060, .047), .34, 48., .45, .07, .12), red=granite('t_red', (.115, .052, .046), (.165, .080, .070), (.05, .025, .025), .3), white=granite('t_white', (.37, .37, .36), (.50, .495, .48), (.17, .17, .17), .5, 60., .35, .06, .20), step=granite('t_step', (.35, .35, .34), (.46, .46, .445), (.16, .16, .16), .62, 60., .3, .08, .10),
+             tan=granite('t_tan', (.222, .157, .115), (.292, .218, .166), (.085, .060, .047), .34, 48., .45, .07, .12), red=granite('t_red', (.115, .052, .046), (.165, .080, .070), (.05, .025, .025), .3), white=granite('t_white', (.395, .395, .385), (.465, .46, .45), (.30, .30, .30), .5, 90., .35, .05, .14), step=granite('t_step', (.35, .35, .34), (.46, .46, .445), (.16, .16, .16), .62, 60., .3, .08, .10),
              conc=solid('t_conc', (.62, .61, .60), .78, .2, vary=.09, scale=.5, streak=.30, bump=.002), plaster=solid('t_plaster', (.76, .755, .74), .8, .2, vary=.06, streak=.22, bump=.002), roof=solid('t_roof', (.50, .505, .50), .85, .15, vary=.16, scale=.25), beige=solid('t_beige', (.56, .50, .42), .8, .2, vary=.07, streak=.2),
-             gold=solid('t_gold', (.52, .36, .13), .30, .5, .85, vary=.05), letter=solid('t_letter', (.88, .88, .87), .35, .5, vary=.02), side=solid('t_side', (.34, .35, .36), .5, .4, .4), slab=solid('t_slab', (.42, .42, .41), .85, .2), ceil=solid('t_ceil', (.62, .61, .58), .9, .1, vary=.03), wall=solid('t_wall', (.50, .475, .43), .9, .1, vary=.06), carpet=solid('t_carpet', (.16, .15, .145), .95, .05),
+             gold=solid('t_gold', (.52, .36, .13), .30, .5, .85, vary=.05), letter=solid('t_letter', (.88, .88, .87), .35, .5, vary=.02), side=solid('t_side', (.55, .56, .57), .5, .4, .4), slab=solid('t_slab', (.42, .42, .41), .85, .2), ceil=solid('t_ceil', (.62, .61, .58), .9, .1, vary=.03), wall=solid('t_wall', (.50, .475, .43), .9, .1, vary=.06), carpet=solid('t_carpet', (.16, .15, .145), .95, .05),
              blind=solid('t_blind', (.60, .60, .575), .85, .1, vary=.03), wood=solid('t_wood', (.34, .20, .10), .5, .3, vary=.15), plant=solid('t_plant', (.05, .09, .03), .7, .2), lamp=glow('t_lamp', (1., .86, .68), 2.4), frost=glass('t_frost', (.80, .86, .86), (.9, .95, .95), .10, .35))
     return M
 
@@ -33,7 +33,7 @@ def materials():
 def pane(A, p0, p1, z00, z10, z01, z11, m, r, n=5, warp=1., ajar=0.):
     """One pane of glass, flat to within a millimetre or two. The bow and the tilt are what makes each pane mirror the city a little differently."""
     g = .011; d = norm(p1 - p0); N = np.array([d[1], -d[0], 0.]); L = np.linalg.norm(p1 - p0); u = np.linspace(0, 1, n); U, V = np.meshgrid(u, u, indexing='ij'); X = g + U * (L - 2 * g); f = X / L
-    lo = z00 + (z10 - z00) * f + g; hi = z01 + (z11 - z01) * f - g; Z = lo + (hi - lo) * V; H = max(z01 - z00, .3); s = r.normal(.0009, .0010) * warp * min(H, L) / 1.3; a, b = r.normal(0, .0020, 2) * warp; c = r.normal(0, .0005) * warp
+    lo = z00 + (z10 - z00) * f + g; hi = z01 + (z11 - z01) * f - g; Z = lo + (hi - lo) * V; H = max(z01 - z00, .3); s = r.normal(.0009, .0010) * warp * min(H, L) / 1.3; a, b = r.normal(0, .0013, 2) * warp; c = r.normal(0, .0005) * warp
     o = s * (1 - (2 * U - 1) ** 2) * (1 - (2 * V - 1) ** 2) * 1.0 + a * (U - .5) * L + b * (V - .5) * H + c * (2 * U - 1) * (2 * V - 1); o = o + ajar * (1 - V) * H
     P = np.array([p0[0], p0[1], 0.]) + X[..., None] * np.array([d[0], d[1], 0.]) + o[..., None] * N; P[..., 2] = Z; i = np.arange(n - 1)[:, None] * n; j = np.arange(n - 1)[None]
     A.add(P.reshape(-1, 3), np.stack([i + j, i + n + j, i + n + j + 1, i + j + 1], -1).reshape(-1, 4), m, np.full(3, r.uniform(.93, 1.05)), np.stack([U, V], -1), True)
@@ -58,7 +58,7 @@ def front(A, r):
     for i in range(NP + 1): # mullions: a dark box behind each joint and the black seal in it
         x = XE[i]; o = out(x); ps = arc(x); top = ROW[2] if abs(x) < CUT - .1 else ROW[0]
         for a, b in ([(FOOT, top)] if not PX0 < x < PX1 else [(PTOP - .2, top)]):
-            c = np.array([*ps, 0.]); A.beam(c - o * .10 + [0, 0, a], c - o * .10 + [0, 0, b], .055, .16, 'dark', up=o); A.beam(c - o * .008 + [0, 0, a], c - o * .008 + [0, 0, b], .024, .008, 'seal', up=o)
+            c = np.array([*ps, 0.]); A.beam(c - o * .10 + [0, 0, a], c - o * .10 + [0, 0, b], .055, .16, 'dark', up=o); A.beam(c - o * .008 + [0, 0, a], c - o * .008 + [0, 0, b], .024, .008, 'seal', up=o); a < 5 and A.beam(c + o * .012 + [0, 0, a], c + o * .012 + [0, 0, float(slant(x))], .05, .03, 'dark', up=o)
     prof = [(-.12, -.075), (.13, -.075), (.15, -.055), (.15, .06), (.13, .075), (-.12, .075)]
     for k, z in enumerate(ROW):
         for i in range(NP):
@@ -162,7 +162,7 @@ def portal(A, r):
     # steps: sixteen, wider than the gate at the foot, each tread of several stones with a rounded nose
     n = 16; h = 2.8 / n; tr = .36; y0 = -3.5
     for i in range(n):
-        ya = y0 + i * tr; z = (i + 1) * h; w0, w1 = (OX0 + .02, OX1 - .02) if ya > PF - .35 else (OX0 - 1.15 + i * .02, OX1 + .9 - i * .05); q = np.linspace(w0, w1, int((w1 - w0) / 1.5) + 1); q[1:-1] += r.normal(0, .12, len(q) - 2)
+        ya = y0 + i * tr; z = (i + 1) * h; w0, w1 = (OX0 + .02, OX1 - .02) if ya > PF - .35 else (OX0 - 1.15 + i * .02, OX1 + .93); q = np.linspace(w0, w1, int((w1 - w0) / 1.5) + 1); q[1:-1] += r.normal(0, .12, len(q) - 2)
         for a, b in zip(q[:-1], q[1:]):
             t = np.ones(3) * r.normal(1, .05); P = [(a + .003, ya, z - .035), (a + .003, ya + .012, z), (a + .003, ya + tr + .03, z), (a + .003, ya + tr + .03, z - h - .02), (a + .003, ya + .03, z - h - .02), (a + .003, ya + .03, z - .035)]; V = np.array(P + [(b - .003, *p[1:]) for p in P]); k = np.arange(6); A.add(V, np.stack([k, k + 6, (k + 1) % 6 + 6, (k + 1) % 6], 1)[:, ::-1], 'step', t); A.box((a, ya + .032, z - h), (b, ya + .05, z - .034), 'step', t * .97)
     yb = y0 + n * tr; A.slabs([OX0, yb, 2.8], [1, 0, 0], [0, 1, 0], np.linspace(0, OX1 - OX0, 9), np.linspace(0, 8.1 - yb, 5), 'step', .006, .05, tone, 'seal')
@@ -177,10 +177,10 @@ def portal(A, r):
     q = np.linspace(OX0, OX1, 9)
     for i, (a, b) in enumerate(zip(q[:-1], q[1:])):
         for x in (a + .035, b - .035): A.box((x - .035, yd - .05, 2.8), (x + .035, yd + .05, 5.55), 'gold')
-        A.box((a, yd - .05, 2.8), (b, yd + .05, 2.95), 'gold'); A.box((a, yd - .05, 4.95), (b, yd + .05, 5.05), 'gold'); pane(A, np.array([a, yd]), np.array([b, yd]), 2.95, 2.95, 5.5, 5.5, 'clear', r, 3, .5)
+        A.box((a, yd - .05, 2.8), (b, yd + .05, 2.95), 'gold'); A.box((a, yd - .05, 4.75), (b, yd + .05, 5.55), 'gold'); pane(A, np.array([a, yd]), np.array([b, yd]), 2.95, 2.95, 5.5, 5.5, 'clear', r, 3, .5)
         if 0 < i < 7: xx = b - .12 if i % 2 else a + .12; A.tube([(xx, yd - .11, 3.35), (xx, yd - .11, 4.55)], .018, 'gold', 6)
     A.box((OX0, 13., 2.7), (OX1, 13.2, 7.), 'wall', (.9, .8, .65)); A.box((OX0, yd, 2.72), (OX1, 13., 2.79), 'step', (.6, .55, .5))
-    for x in np.linspace(OX0 + 1, OX1 - 1, 4): A.add([(x - .5, 9.5, 6.9), (x + .5, 9.5, 6.9), (x + .5, 10.2, 6.9), (x - .5, 10.2, 6.9)], [(0, 1, 2, 3)], 'lamp')
+    for x in np.linspace(OX0 + .8, OX1 - .8, 6): A.add([(x - .5, 9.5, 6.9), (x + .5, 9.5, 6.9), (x + .5, 10.2, 6.9), (x - .5, 10.2, 6.9)], [(0, 1, 2, 3)], 'lamp')
 
 
 def foot(A, r):
@@ -205,12 +205,14 @@ def roofs(A, r):
     P = []
     for a, b in zip(Q[:-1], Q[1:]): n = max(1, int(round(np.linalg.norm(b - a) / 2.7))); P += [a + (b - a) * k / n for k in range(n)]
     P = np.array(P + [Q[-1]])
-    for a, b in zip(P[:-1], P[1:]): # edge: a bright metal strip between two dark lines, seams every 2.7 m
-        d = norm(b - a); n = np.array([d[1], -d[0]]); e = .008; a_, b_ = a + d * e, b - d * e
-        A.beam([*(a_ - n * .06), zt - .17], [*(b_ - n * .06), zt - .17], .12, .30, 'fascia', np.ones(3) * r.uniform(.94, 1.04)); A.beam([*(a - n * .08), zt + .005], [*(b - n * .08), zt + .005], .22, .035, 'dark'); A.beam([*(a - n * .08), zt - .34], [*(b - n * .08), zt - .34], .2, .03, 'dark')
-        for k, (o0, o1) in enumerate(((.02, 1.45), (1.47, 2.9))):
-            for u0, u1 in ((0, .16), (.17, .995)): L = np.linalg.norm(b - a); pts = [a + d * u * L - n * o for u, o in ((u0, o0), (u1, o0), (u1, o1), (u0, o1))]; A.add([(*p, zt - .36) for p in pts], [(3, 2, 1, 0)], 'soffit', np.ones(3) * r.uniform(.95, 1.04)); A.add([(*p, zt - .02) for p in pts], [(0, 1, 2, 3)], 'bar')
-        A.add([(*(a - n * .05), zt - .345), (*(b - n * .05), zt - .345), (*(b - n * 2.9), zt - .345), (*(a - n * 2.9), zt - .345)], [(3, 2, 1, 0)], 'seal'); A.beam([*(a - n * 2.9), zt - .2], [*(b - n * 2.9), zt - .2], .06, .36, 'bar')
+    dn = lambda a, b: (lambda d: np.array([d[1], -d[0]]))(norm(b - a)); ns = [dn(a, b) for a, b in zip(P[:-1], P[1:])]; nv = [ns[0]] + [(p + q) / (1 + p @ q) for p, q in zip(ns[:-1], ns[1:])] + [ns[-1]]            # outward at each corner, mitred, so the strips meet without a gap
+    for k_, (a, b) in enumerate(zip(P[:-1], P[1:])): # edge: a metal strip between two dark lines, seams every 2.7 m
+        na, nb = nv[k_], nv[k_ + 1]; L = np.linalg.norm(b - a); pt = lambda u, o: (a - na * o) * (1 - u) + (b - nb * o) * u; tone = np.ones(3) * r.uniform(.96, 1.03)
+        def strip(o0, o1, z0, z1, m, c=(1, 1, 1), e=0.): q = [pt(e, o0), pt(1 - e, o0), pt(1 - e, o1), pt(e, o1)]; A.add([(*p, z) for z in (z0, z1) for p in q], BOXF, m, c)
+        strip(0, .12, zt - .32, zt - .02, 'fascia', tone, .003); strip(-.03, .2, zt - .02, zt + .02, 'dark'); strip(-.02, .2, zt - .36, zt - .32, 'dark'); strip(2.88, 2.94, zt - .38, zt, 'bar')
+        A.add([(*pt(0, .05), zt - .345), (*pt(1, .05), zt - .345), (*pt(1, 2.9), zt - .345), (*pt(0, 2.9), zt - .345)], [(3, 2, 1, 0)], 'seal'); A.add([(*pt(0, .1), zt - .01), (*pt(1, .1), zt - .01), (*pt(1, 2.9), zt - .01), (*pt(0, 2.9), zt - .01)], [(0, 1, 2, 3)], 'bar')
+        for o0, o1 in ((.02, 1.45), (1.47, 2.9)):
+            for u0, u1 in ((.004, .16), (.17, .996)): A.add([(*pt(u, o), zt - .36) for u, o in ((u0, o0), (u1, o0), (u1, o1), (u0, o1))], [(3, 2, 1, 0)], 'soffit', np.ones(3) * r.uniform(.95, 1.04))
     fy = lambda x: np.interp(x, Q[1:, 0], Q[1:, 1]) + 2.8
     for x in np.arange(-15.2, 26.8, 2.72): A.box((x - .52, fy(x), zt - .42), (x + .52, back, zt - .04), 'bar'); A.box((x - .53, fy(x), zt - .44), (x + .53, back, zt - .42), 'soffit')
     A.box((-20.5, back, zt - .55), (26.7, back + 1.15, zt + .02), 'bar'); A.box((-20.5, back + .02, zt - .57), (26.7, back + 1.13, zt - .55), 'soffit')
@@ -225,7 +227,7 @@ def roofs(A, r):
     for (a, b) in (((-23., 9.), (-13.6, 9.)), ((-13.6, 9.), (-13.6, 15.)), ((-23., 15.), (-23., 9.)), ((-13.6, 15.), (-23., 15.))):
         a, b = np.array(a), np.array(b); q = [a + (b - a) * i / k for i in range(k + 1)]
         for i in range(k):
-            for u, v in ((0, 1.9), (1.9, 3.7), (3.7, 5.6)): pane(A, q[i], q[i + 1], zd + u, zd + u, zd + v, zd + v, 'green', r, 3)
+            for u, v in ((0, 1.9), (1.9, 3.7), (3.7, 5.6)): pane(A, q[i], q[i + 1], zd + u, zd + u, zd + v, zd + v, 'blue', r, 3)
         for p in q: A.beam([*p, zd], [*p, gz], .1, .14, 'bar')
         for z in (1.9, 3.7): A.beam([*a, zd + z], [*b, zd + z], .14, .1, 'bar')
     A.box((-13.5, 11.05, zd), (-2.2, 17., 39.23), 'plaster'); A.slabs([-13.5, 11.03, zd], [1, 0, 0], [0, 0, 1], np.linspace(0, 11.3, 8), np.linspace(0, 39.2 - zd, 4), 'panel', .015, .02, None, 'seal')       # lift room: the foot of the tower stays hidden behind it, so tower and roof edge never cross in the open
@@ -238,7 +240,8 @@ def roofs(A, r):
     # the hall: lower, wide, pale roof, two groups of white steel frames over the light wells
     zh = 19.; hx0, hx1, hy0, hy1 = -13., 29., 15., 50.; A.box((hx0, hy0, 0), (hx1, hy1, zh), 'plaster'); A.box((hx0 + .3, hy0 + .3, zh), (hx1 - .3, hy1 - .3, zh + .04), 'roof', (1.12, 1.12, 1.1)); parapet(hx0, hy0, hx1, hy1, zh, 1.1); A.box((1.5, 48.6, zh), (17.5, 50.2, zh + 3.2), 'beige')
     A.slabs([hx1 + .06, hy0, 0], [0, 1, 0], [0, 0, 1], np.linspace(0, hy1 - hy0, 24), np.linspace(0, zh, 14), 'panel', .02, .05, lambda i, j: np.ones(3) * r.uniform(.95, 1.04), 'seal')
-    for y in np.arange(hy0 + 1.4, hy1, 4.1): A.box((hx1 + .1, y - .35, 0), (hx1 + .85, y + .35, zh + 1.2), 'panel')
+    for y in np.arange(hy0 + .5, hy1, 3.2): A.box((hx1 + .1, y - .38, 0), (hx1 + 1.5, y + .38, zh + 1.2), 'panel'); A.box((hx1 + .08, y + .5, 1.), (hx1 + .12, y + 2.7, zh - .6), 'dark')
+    A.slabs([X1 + .7, hy0 - .06, 0], [1, 0, 0], [0, 0, 1], [0, .85, 1.7], np.linspace(0, zh, 14), 'panel', .02, .05, None, 'seal')
     for x0, x1, nx in ((-12., .8, 5), (18.2, 28.4, 4)):
         for x in np.linspace(x0, x1, nx + 1): A.box((x - .16, 26.5, zh + 1.7), (x + .16, 48.4, zh + 2.1), 'bar')
         for y in np.linspace(26.7, 48.2, 5): A.box((x0 - .2, y - .5, zh + 1.6), (x1 + .2, y + .5, zh + 2.15), 'bar')
@@ -263,7 +266,7 @@ def ends(A, r):
 
 def letters(col, M):
     """The signs, spelled as on the building: white faces, grey sides, set off the wall on pins that throw a shadow."""
-    F = [bpy.data.fonts.load(os.path.join(DATA, n)) for n in ('NotoSansKR-ExtraBold-sign.ttf', 'OpenSans-Bold-sign.ttf')]
+    F = [bpy.data.fonts.load(os.path.join(DATA, n)) for n in ('NotoSansKR-sign.ttf', 'OpenSans-sign.ttf')]
     def sign(name, body, font, x0, x1, z, h, depth, off, curved, squeeze=1.):
         cu = bpy.data.curves.new(name, 'FONT'); cu.body = body; cu.font = font; cu.size = 1.; cu.extrude = .5; cu.bevel_depth = 0; cu.resolution_u = 6; o = bpy.data.objects.new(name, cu); bpy.context.scene.collection.objects.link(o); me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o)
         n = len(me.vertices); V = np.empty(n * 3, np.float32); me.vertices.foreach_get('co', V); V = V.reshape(-1, 3).astype(float); V[:, 0] -= V[:, 0].min(); V[:, 1] -= V[:, 1].min(); ky = h / V[:, 1].max()
@@ -275,7 +278,7 @@ def letters(col, M):
         else: P = np.c_[Y, PF - D, Z]
         me.vertices.foreach_set('co', P.astype(np.float32).ravel()); me.materials.clear(); me.materials.append(M['letter']); me.materials.append(M['side']); m = len(me.polygons); nz = np.empty(m * 3, np.float32); me.polygons.foreach_get('normal', nz); c = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT'); c.data.foreach_set('color', np.ones(n * 4, np.float32)); me.update(); me.polygons.foreach_get('normal', nz); nz = nz.reshape(-1, 3); me.polygons.foreach_set('material_index', (np.abs(nz[:, 1]) < .8).astype(np.int32)); me.polygons.foreach_set('use_smooth', np.zeros(m, bool)); me.update(); o = bpy.data.objects.new(name, me); col.objects.link(o); return Y
     ko = '하나님의교회 세계복음선교협회'
-    sign('sign_ko', ko, F[0], -13.0, 13.0, 33.66, 1.28, .14, .16, True); sign('sign_www', 'www.watv.org', F[1], -5.85, 6.1, 31.88, 1.22, .13, .16, True, 1.05); sign('gate_ko', ko, F[0], -5.72, 6.08, 12.70, .72, .08, .05, False, 1.1); sign('gate_en', 'WORLD MISSION SOCIETY CHURCH OF GOD', F[1], -5.72, 6.08, 12.14, .42, .08, .05, False, 1.1)
+    sign('sign_ko', ko, F[0], -13.0, 13.0, 33.72, 1.18, .07, .10, True); sign('sign_www', 'www.watv.org', F[1], -5.85, 6.1, 31.94, 1.12, .07, .10, True, 1.05); sign('gate_ko', ko, F[0], -5.72, 6.08, 12.70, .70, .05, .04, False, 1.1); sign('gate_en', 'WORLD MISSION SOCIETY CHURCH OF GOD', F[1], -5.72, 6.08, 12.14, .41, .05, .04, False, 1.1)
 
 
 def build(col):

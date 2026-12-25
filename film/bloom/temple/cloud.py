@@ -29,12 +29,12 @@ def dens(A, B, x, y, z, fine):
     w = x * .883 + y * .469; s = -x * .469 + y * .883; b = samp(B, x / 2600. + .13, y / 2600. + .37, .31); u = samp(B, x / 900. + .6, y / 900. + .2, z / 1100.)
     base = 232. - 46. * (u - .5) * 2. - 22. * ramp(w, 300., 700.); top = 330. + 330. * ramp(b, .30, .80) + 130. * ramp(w, 250., 900.); h = (z - base) / (top - base)
     if h <= 0. or h >= 1.: return 0.
-    cov = -.16 + .90 * ramp(w, 90., 470.) + .55 * (b - .5) + .35 * (u - .5); shape = min(h * 5.5, 1.) * (1. - h ** 2.4); c = cov * shape + .0
+    cov = -.70 + 1.44 * ramp(w, 40., 470.) + .55 * (b - .5) + .35 * (u - .5); shape = min(h * 5.5, 1.) * (1. - h ** 2.4); c = cov * shape + .0
     if c <= -.05: return 0.
     a = samp(A, x / 520., y / 520., z / 430.); d = c * 1.20 + (a - .64) * 1.25
     if d <= 0.: return 0.
-    if fine: e = samp(A, x / 131. + .3, y / 131., z / 118.); f = samp(A, x / 37., y / 37. + .5, z / 35.); d -= (1. - .72 * min(d * 1.25, 1.)) * ((1 - e) * .46 + (1 - f) * .30)
-    return min(max(d * 2.6, 0.), 1.)
+    if fine: e = samp(A, x / 131. + .3, y / 131., z / 118.); f = samp(A, x / 37., y / 37. + .5, z / 35.); d -= (1. - .72 * min(d * 1.25, 1.)) * ((1 - e) * .56 + (1 - f) * .40)
+    return min(max(d * 1.7, 0.), 1.) ** 1.25
 
 
 @njit(parallel=True, fastmath=True, cache=True)
@@ -72,10 +72,10 @@ def over(img, dist, pose_, S, cloud, ends=None):
     global _N
     if _N is None: _N = noises()
     p, R, U, F, tx, ty = pose_; H, W = dist.shape; k = max(1, int(round(W / 1920))); h, w = H // k, W // k; c = np.asarray(cloud, float); d = dist[:h * k, :w * k].reshape(h, k, w, k); d = np.ascontiguousarray(np.median(d.transpose(0, 2, 1, 3).reshape(h, w, k * k), 2)).astype(np.float32)
-    C = march(d, p, R, U, F, tx, ty, S, *_N, .030, w, h, c * np.array([.95, .82, .68]), c * np.array([.44, .485, .545]), c * np.array([.255, .29, .34]), 9000., 0); L = np.clip(gaussian_filter(C[..., 4], 6), 30, 9000).astype(np.float32); C = np.stack([gaussian_filter(C[..., i], .75) for i in range(4)], -1)
+    C = march(d, p, R, U, F, tx, ty, S, *_N, .036, w, h, c * np.array([.95, .82, .68]), c * np.array([.44, .485, .545]), c * np.array([.255, .29, .34]), 9000., 0); L = np.clip(gaussian_filter(C[..., 4], 6), 30, 9000).astype(np.float32); C = np.stack([gaussian_filter(C[..., i], .75) for i in range(4)], -1)
     if ends:
         from post import mblur
         a, b = ends; f = lambda X: mblur(np.ascontiguousarray(X), L, p, R, U, F, tx, ty, *a, *b); C = np.concatenate([f(C[..., :3]), f(np.repeat(C[..., 3:], 3, 2))[..., :1]], -1)
     y = np.clip((np.arange(H) + .5) / k - .5, 0, h - 1.001); x = np.clip((np.arange(W) + .5) / k - .5, 0, w - 1.001); j, i = y.astype(int), x.astype(int); v, u = (y - j)[:, None, None].astype(np.float32), (x - i)[None, :, None].astype(np.float32)
-    for q in range(0, H, 256): s = slice(q, q + 256); A = (C[j[s]][:, i] * (1 - u) + C[j[s]][:, i + 1] * u) * (1 - v[s]) + (C[j[s] + 1][:, i] * (1 - u) + C[j[s] + 1][:, i + 1] * u) * v[s]; img[s] = img[s] * (1 - A[..., 3:]) + A[..., :3]
+    for q in range(0, H, 256): s = slice(q, q + 256); A = (C[j[s]][:, i] * (1 - u) + C[j[s]][:, i + 1] * u) * (1 - v[s]) + (C[j[s] + 1][:, i] * (1 - u) + C[j[s] + 1][:, i + 1] * u) * v[s]; g = np.clip((dist[s] / np.maximum(L[j[s]][:, i], 1.) - .3) / .4, 0, 1)[..., None]; A = A * g; img[s] = img[s] * (1 - A[..., 3:]) + A[..., :3]            # what stands before the cloud keeps its clean edge
     return img

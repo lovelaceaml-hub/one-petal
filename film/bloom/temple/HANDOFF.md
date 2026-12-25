@@ -32,13 +32,15 @@ Two photographs from opposite corners were solved together: both camera places a
 - No sea. With the real elevation it is hidden behind ridges 6 to 8 km away until the cloud has closed, and in the morning the sun stands behind a lens that looks west, so there would be no glitter.
 
 ## Measured, looked at, not checked
-- Measured: 4K final on 4 cores, frame 408 456 s and frame 456 388 s, before grass, leaves and more trees were added. New times are being measured. Peak memory 6.7 GB in frames of 960x540, not measured at 4K yet.
-- Looked at beside photographs by the builder: 408, 372, 456, 492 and the cloud frames 508 to 528. The lens is fully in cloud from frame 528 (22.0 s).
-- Consecutive frames 400 to 409 at 960x540: house steady, slight movement in far leaves. 505 to 514 were rendered, only a few of them looked at.
-- Not done: the five final stills with the newest code, the independent review.
+- Measured at 3840x2160, final, 4 cores, with the code before the first review: 408 519 s, 372 579 s, 348 609 s, 456 496 s, 492 598 s. Peak memory 7.4 GB.
+- First independent review done: 15 faults, no forbidden shapes, readable plates or brands. Passing: gate, main shape, light, upper glass, forecourt pines. None of the five stills passed fully.
+- Repairs seen in a test frame of 408 at 1920x1080: spring colours of the woods, slimmer letters, no roof house over an edge, base wall, pots, kerb, signs and bins.
+- Repairs written, not looked at yet: cars, air on the far ridge (492), shape and edges of the clouds, lawn (372, 348), manhole under a lane mark, solid lintel over the doors, roof edge corner.
+- Consecutive frames 400 to 409 at 960x540, before the repairs: house steady, slight movement in far leaves. To be repeated.
 
 ## Open points
 - This session cannot send messages to the coordinator. State and questions stand here.
 - The brief asks for a coast, sea and glitter. They are left out, for the reason above. Say so if an invented coast is wanted anyway.
-- Still weak: tree trunks and ground go soft at 100 percent, far buildings share a few wall tones, the reservoir of the map west of the house is drawn as grass because it is covered.
+- Not done: five final stills with the repaired code, second and last review.
+- The cars come from `film/vegas/data/cars.npz` (CC BY 4.0, credited there): this scene needs that file in the checkout.
 - The other cherries still come from `bloom.py` (FAR_TREES, moved to the verge). The newer tree of the blossom builder is not used yet.
