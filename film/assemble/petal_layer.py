@@ -52,8 +52,9 @@ def pose(t,t0,V=None):
     V=body(t) if V is None else V; kb.data.foreach_set('co',(V*1e-3).astype(np.float32).ravel()); me.update_tag(); me.update(); o.rotation_quaternion=orient(t); a,b=PM.place(t) or (0,0,1),PM.place(t0) or (0,0,1); o.location=((a[0]-b[0])/b[2]*S,-(a[1]-b[1])*9/16/b[2]*S,0) if t0<52.5 else (0,0,0)
 SHUT=.5/spec.FPS                                       # the shutter is open for half of the time of a picture
 def smear(t,n):
-    """Pictures to add up for one frame, so that its fastest point moves no more than about 2 pixels from one to the next."""
-    a,b=[(body(q)[::97]@np.array(orient(q).to_matrix()).T)[:,:2] for q in (t-SHUT/2,t+SHUT/2)]; d=np.abs(b-a).max()*1e-3*n/(1.5*S); return int(np.clip(math.ceil(d/2.),1,12 if A.quality=='final' else 4))
+    """Pictures to add up for one frame, so that its fastest point moves no more than about 1.5 pixels from one to the next."""
+    at=lambda q: (PM.place(q) or PM.place(t))[:2]; w=PM.place(t)[2]
+    a,b=[(body(q)[::97]@np.array(orient(q).to_matrix()).T)[:,:2]*1e-3+np.array([(at(q)[0]-at(t)[0])/w*S,-(at(q)[1]-at(t)[1])*9/16/w*S]) for q in (t-SHUT/2,t+SHUT/2)]; d=np.hypot(*(b-a).T).max()*n/(1.5*S); return int(np.clip(math.ceil(d/1.5),1,20 if A.quality=='final' else 4))      # the way it travels counts as well as turning and bending
 shoot=SH.Shooter(sc,0)
 for f in ([int(x) for x in A.list.replace(',',' ').split()] if A.list else range(A.start,A.end,A.step)):
     t=f/spec.FPS; p=spec.petal(t); fn=f'{A.out}/{f:05d}.png'

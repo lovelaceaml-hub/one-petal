@@ -19,28 +19,30 @@ def _run():
     t = np.arange(T0, T1 + 1.5 / HZ, 1 / HZ); dt = 1 / HZ
     go = spec.smooth(t, T0, T0 + 1.5); live = go * (1 - spec.smooth(t, REST0, REST1)); gust = np.clip(.5 + .5 * noise(t, 1, .23), 0, 1.15)
     # the swing: faster and wider in a gust, almost still between gusts
-    ph = np.cumsum(2 * np.pi * (.27 + .27 * gust)) * dt; am = np.radians(30 + 34 * np.clip(.5 + .5 * noise(t, 2, .31), 0, 1)); s = np.sin(ph + .30 * np.sin(ph) + .25 * noise(t, 3, .5)); th = am * np.tanh(1.25 * s) / math.tanh(1.25)
+    ph = np.cumsum(2 * np.pi * (.31 + .31 * gust)) * dt; am = np.radians(30 + 34 * np.clip(.5 + .5 * noise(t, 2, .31), 0, 1)); s = np.sin(ph + .30 * np.sin(ph) + .25 * noise(t, 3, .5)); th = am * np.tanh(1.25 * s) / math.tanh(1.25)
     over = sum(d * 2 * np.pi * spec.smooth(t, c - w / 2, c + w / 2) for c, w, d in OVER)
     th = (th * (1 - .55 * sum(bump(t, c, w / 2.6) for c, w, d in OVER)) + np.radians(7) * noise(t, 4, .9)) * live      # the swing rests while it turns over
-    yaw = np.radians(35) + (np.radians(34) * noise(t, 5, .17) + np.radians(12) * noise(t, 6, .55)) * live; tilt = np.radians(-24 + 22 * noise(t, 7, .21) + 9 * noise(t, 8, .7)) * live; beta = np.radians(38 * noise(t, 9, .13)) + .25
+    # the step to the left that keeps clear of the Eiffel Tower: a gust carries it, so it leans over, and the air presses into it
+    side = -.150 * bump(t, 29.62, .42) * live; vs = np.gradient(side, dt); push_s = np.gradient(vs, dt); th = th + np.radians(105) * vs * live
+    yaw = np.radians(35) + (np.radians(34) * noise(t, 5, .17) + np.radians(12) * noise(t, 6, .55) - np.radians(48) * vs) * live; tilt = np.radians(-24 + 22 * noise(t, 7, .21) + 9 * noise(t, 8, .7)) * live; beta = np.radians(38 * noise(t, 9, .13)) + .25
     # air against the face of the petal: the fall, the swing, and small eddies
     sp = np.gradient(ph, dt) * np.cos(ph); w = np.gradient(th + over, dt); air = (.55 * np.cos(th + over) + .20 * sp * np.sin(th) + .13 * w) * live; fast = np.clip(.35 + .20 * np.abs(sp) + .09 * np.abs(w) + .35 * gust, 0, 1.6) * live
-    push = dict(long=.62 * air + .34 * noise(t, 20, .5) * live, cup=.42 * np.abs(air) + .26 * noise(t, 21, .42) * live, twist=.085 * w * np.sin(beta + .6) + .44 * noise(t, 22, .38) * live, tip=.020 * np.gradient(w, dt) + .55 * noise(t, 23, .8) * fast)
+    push = dict(long=.80 * air + .56 * noise(t, 20, .62) * live + .30 * push_s, cup=.52 * np.abs(air) + .42 * noise(t, 21, .55) * live + .9 * np.abs(vs), twist=.095 * w * np.sin(beta + .6) + .58 * noise(t, 22, .50) * live - 1.1 * vs, tip=.022 * np.gradient(w, dt) + .64 * noise(t, 23, .95) * fast)
     # let go: the free end lifts first, before the petal leaves
     push['long'] = push['long'] - .75 * bump(t, T0 + .42, .22); push['tip'] = push['tip'] - .55 * bump(t, T0 + .62, .2); push['twist'] = push['twist'] + .30 * bump(t, T0 + .7, .25)
     # it touches down: the last air under it is pressed out
     push['long'] = push['long'] + .35 * bump(t, 44.75, .16); push['cup'] = push['cup'] + .22 * bump(t, 44.85, .16)
     out = {}
-    for n, f, z in (('long', 1.35, .32), ('cup', 1.6, .36), ('twist', 1.15, .30), ('tip', 2.0, .26)):
+    for n, f, z in (('long', 1.5, .30), ('cup', 1.75, .34), ('twist', 1.3, .28), ('tip', 2.1, .26)):
         q = np.zeros(len(t)); x = v = 0.; k = (2 * np.pi * f) ** 2; c = 2 * z * 2 * np.pi * f; P = push[n]
         for i in range(len(t)): v += dt * (k * (P[i] - x) - c * v); x += dt * v; q[i] = x
         out[n] = q
-    lim = dict(long=1.15, cup=.95, twist=.80, tip=.95); out = {n: lim[n] * np.tanh(q / lim[n]) for n, q in out.items()}
-    ph2 = np.cumsum(2 * np.pi * (.8 + 1.0 * fast)) * dt; breeze = spec.smooth(t, 45.2, 46.) * (.5 + .5 * noise(t, 30, .4)); out.update(ripple=.10 * fast + .018 * breeze, wave=ph2)
+    lim = dict(long=1.30, cup=1.05, twist=.90, tip=.88); out = {n: lim[n] * np.tanh(q / lim[n]) for n, q in out.items()}
+    ph2 = np.cumsum(2 * np.pi * (.8 + 1.0 * fast)) * dt; breeze = spec.smooth(t, 45.2, 46.) * (.5 + .5 * noise(t, 30, .4)); out.update(ripple=.125 * fast + .018 * breeze, wave=ph2)
     # drift over the picture, in widths of the frame: out at the ends of a swing, low in the middle
     dx = (.034 * s * (.6 + .5 * gust) + .020 * noise(t, 40, .19)) * live; dy = (.024 * (.5 - s * s) * (.6 + .5 * gust) + .022 * noise(t, 41, .24)) * live
     off = spec.smooth(t, 11.8, 13.) / np.maximum(go, 1e-9); dx, dy = dx * off, dy * off                       # until about 11.75 s it is still between the stamens
-    dx = dx - .150 * bump(t, 29.62, .42) * live                                                           # keeps clear of the Eiffel Tower while it fills the picture
+    dx = dx + side                                                                                        # keeps clear of the Eiffel Tower while it fills the picture
     big = 1 + (.075 * noise(t, 42, .27)) * live
     return dict(t=t, th=th, over=over, yaw=yaw, tilt=tilt, beta=beta, dx=dx, dy=dy, big=big, live=live, go=go, **out)
 D = _run()
