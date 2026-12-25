@@ -1,5 +1,5 @@
 # Las Vegas from the air, 33.4 to 41.8 s
-State: not finished. All frames render. Two independent reviews are done and repaired, the repairs were looked at by the builder only. Final stills of the newest version are rendering, 850 is done.
+State: not finished. All frames render. Two independent reviews are done and repaired, the repairs were looked at by the builder only. The five final stills are done. The clip of the whole flight for the check of every frame is rendering, then an outside look follows.
 How it was set up, how it works and how to do it again: [HOWTO.md](HOWTO.md).
 
 ## Command
@@ -15,7 +15,17 @@ How it was set up, how it works and how to do it again: [HOWTO.md](HOWTO.md).
 - `film/assets/SOURCES.csv`: lines for `vegas/strip/data/`.
 
 ## Measured
-Final quality, 3840x2160, 4 cores, one frame alone after the city is made. Newest version: frame 850 417 s and a peak of 9.88 GB. Before the smaller city in memory it was 365 s and 11.5 GB. The other stills follow. Making the city once per machine: about 60 s.
+Final quality, 3840x2160, 28 samples, 4 cores, one frame alone after the city is made:
+
+| Frame | Seconds | Peak memory |
+| --- | --- | --- |
+| 826 | 399 | 10.22 GB |
+| 850 | 417 | 9.88 GB |
+| 906 | 336 | 6.34 GB |
+| 962 | 330 | 5.40 GB |
+| 1002 | 331 | 5.12 GB |
+
+After that the walls were grouped in eight directions instead of four, which loads 10 to 12 percent fewer faces in the early frames and leaves the picture the same. Measured at 3840x2160 with only 2 samples: frame 802, the heaviest, 9.75 GB, and 826 9.69 GB. Making the city once per machine: about 55 s.
 
 ## Reviews
 1. First review: 826, 850 and 906 failed. Ground too bright and brown, no real highlights, all rooms alike, no haze on the ranges. All repaired.
@@ -46,6 +56,6 @@ The dark crest at 33.4 to 34.2 s does not exist at that place. It belongs to the
 | A solid white band at the horizon | Outside the modelled area nothing hid the lamps | Give each far lamp its own angle from which it is seen |
 | The lake was black | The filled ground lay above the water | Press the ground down under mapped water |
 | A seam in the cloud | The noise picture repeated one pixel early | Test the join of every repeating picture with numbers |
-| Memory over 10 GB. Smaller picture parts saved only 0.5 GB | The city itself was the load, not the picture | One mesh for each square and each direction, and load only what the camera can see |
+| Memory over 10 GB. Smaller picture parts saved only 0.5 GB | The city itself was the load, not the picture | One mesh for each square and each of eight directions, and load only what the camera can see |
 | Two heavy jobs at once were killed | One frame of this scene takes most of the memory | One render at a time. Test from a copy of the folder, so the code can change meanwhile |
 | A preparation script could no longer run from nothing | Its download line was lost when it was copied from the work folder | Keep the scripts in the project from the start, with one file that runs all steps in order |

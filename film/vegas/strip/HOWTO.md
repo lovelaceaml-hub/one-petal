@@ -47,7 +47,7 @@ For another place change: the box and the centre in `common.py`, `lidar_index.py
 ## 5. The program
 | File | What is in it |
 | --- | --- |
-| `town.py` | The city as arrays. `LOOK`: how the known towers look (colour, kind of front, size of a room, share of lit rooms, flood light). `fronts`: walls with modelled windows. `weld`: squares of 750 m, walls apart by direction |
+| `town.py` | The city as arrays. `LOOK`: how the known towers look (colour, kind of front, size of a room, share of lit rooms, flood light). `fronts`: walls with modelled windows. `weld`: squares of 750 m, walls apart by eight directions |
 | `shine.py` | Lamps, the light map (inverse square law, one kernel for each height of lamp), traffic, small sources, and drawing them as streaks along their true path |
 | `plants.py` | Trees, palms, lamp posts |
 | `scene_strip.py` | Materials and the Blender scene. `m_glass`: a room behind each window. `show`: loads only what the frame can see |

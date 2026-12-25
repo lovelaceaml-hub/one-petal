@@ -1,5 +1,5 @@
 """Puts the city into Blender: materials, meshes, plants, cars, sky. The sky, the lens and the film curve are those of the church scene, so both parts meet."""
-import math, os, subprocess, sys, time
+import ctypes, math, os, subprocess, sys, time
 import numpy as np, cv2
 HERE = os.path.dirname(os.path.abspath(__file__))
 for d in ('../..', '..', '../hd', '.'):
@@ -169,9 +169,12 @@ class City:
             for c in cams:
                 q = p-c['pos'][:2]; h = math.radians(c['h']); f, r = q@[math.sin(h), math.cos(h)], q@[math.cos(h), -math.sin(h)]; w = math.tan(math.radians(c['hfov']/2+9)); seen |= not ((f < -300).all() or (r-w*f > 260).all() or (-r-w*f > 260).all())
             if seen and side:                            # walls that turn their back to every camera of the frame, wherever they stand in the square
-                a = math.radians(90*(side-1)); n = np.array([(math.cos(a+x), math.sin(a+x)) for x in (-math.pi/4, 0, math.pi/4)]); seen = any(((c['pos'][:2]-p)@n.T > -2).any() for c in cams)
+                a = math.radians(45*(side-1)); n = np.array([(math.cos(a+x), math.sin(a+x)) for x in (-math.pi/8, 0, math.pi/8)]); seen = any(((c['pos'][:2]-p)@n.T > -2).any() for c in cams)
             if seen and o is None: tile[0] = mesh('city', V[v0:v1], F[i0:i1]-v0, MM, Mi[i0:i1], UV[i0:i1], None, Co[i0:i1], At[i0:i1])      # it is only in memory while it can be seen
             elif not seen and o is not None: me = o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(me); tile[0] = None
+        del V, F, Mi, UV, Co, At
+        try: ctypes.CDLL('libc.so.6').malloc_trim(0)     # give back what is free, a 4K frame needs it
+        except (OSError, AttributeError): pass
     def fine(s, on):
         im = [i for i in bpy.data.images if i.name.startswith(('ground_sahara', 'none.png'))][0]; f = DATA+'ground_sahara.jpg' if on else CACHE+'none.png'
         if not on and not os.path.exists(f): cv2.imwrite(f, np.zeros((8, 8, 3), 'u1'))
