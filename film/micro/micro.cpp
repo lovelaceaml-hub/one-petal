@@ -1,185 +1,110 @@
 // One Petal, part "micro": atom to petal skin. Plain C++ and OpenMP, no libraries.
-// Every layer sits at its own height z above the hero atom and is filtered by its own blur, so it melts past the lens.
-// Units: nanometres for the sap, membrane and cellulose; micrometres for the petal skin. The hero atom is the origin.
+// One world in nanometres, the hero atom at the origin, the lens above it on the z axis looking down.
+//   matter   every molecule, lipid, protein and cellulose strand is a surface of equal electron density, kept as a distance grid made from its real atoms
+//   skin     the cuticle and the cells are one true relief, traced as a surface, never a shaded picture
+//   hero     the pigment molecule itself is a real cloud: its density is marched and lit from within
+// Light: one soft key, a soft sky, shadows and one bounce. Lens and shutter are sampled, so blur is real depth of field and real motion.
 #include <cmath>
 #include <cstdint>
 #include <cstring>
 #include <vector>
 #include <algorithm>
+#include <memory>
+#include <immintrin.h>
 #include <omp.h>
-using std::min; using std::max;
+using std::min; using std::max; typedef std::vector<float> VF;
 static const float PI=3.14159265f;
 static inline float cl(float x,float a=0,float b=1){return x<a?a:(x>b?b:x);}
 static inline float sm(float a,float b,float x){x=cl((x-a)/(b-a));return x*x*(3-2*x);}
 static inline float mixf(float a,float b,float t){return a+(b-a)*t;}
+struct V{float x,y,z;};
+static inline V operator+(V a,V b){return{a.x+b.x,a.y+b.y,a.z+b.z};} static inline V operator-(V a,V b){return{a.x-b.x,a.y-b.y,a.z-b.z};} static inline V operator*(V a,float s){return{a.x*s,a.y*s,a.z*s};} static inline V operator*(V a,V b){return{a.x*b.x,a.y*b.y,a.z*b.z};}
+static inline float dot(V a,V b){return a.x*b.x+a.y*b.y+a.z*b.z;} static inline V cross(V a,V b){return{a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x};} static inline float len(V a){return sqrtf(dot(a,a));} static inline V nrm(V a){return a*(1/max(len(a),1e-20f));}
+static inline V mixv(V a,V b,float t){return a*(1-t)+b*t;}
 static inline uint32_t hu(int x,int y,int z){uint32_t h=(uint32_t)x*374761393u+(uint32_t)y*668265263u+(uint32_t)z*1274126177u;h=(h^(h>>13))*1103515245u;h^=h>>16;h*=0x85ebca6bu;return h^(h>>13);}
-static inline float hs(int x,int y,int z){return (hu(x,y,z)&0xffffff)*(1.f/16777215.f);}
-static inline float n2(float x,float y,int s){ // value noise, -1..1
- float X=floorf(x),Y=floorf(y),u=x-X,v=y-Y;int i=(int)X,j=(int)Y;u=u*u*u*(u*(u*6-15)+10);v=v*v*v*(v*(v*6-15)+10);
+static inline float hs(int x,int y,int z){return (hu(x,y,z)&0xffffff)*(1.f/16777216.f);}
+static inline float n2(float x,float y,int s){float X=floorf(x),Y=floorf(y),u=x-X,v=y-Y;int i=(int)X,j=(int)Y;u=u*u*u*(u*(u*6-15)+10);v=v*v*v*(v*(v*6-15)+10);
  float a=hs(i,j,s),b=hs(i+1,j,s),c=hs(i,j+1,s),d=hs(i+1,j+1,s);return 2*((a+(b-a)*u)*(1-v)+(c+(d-c)*u)*v)-1;}
 static inline float n1(float x,int k,int s){float X=floorf(x),u=x-X;int i=(int)X;u=u*u*(3-2*u);return 2*mixf(hs(i,k,s),hs(i+1,k,s),u)-1;}
-static inline float Phi(float x){return .5f+.5f*tanhf(1.18f*x);} // close to the normal cumulative curve
-struct C3{float r,g,b;};
-static inline C3 operator*(C3 a,float s){return{a.r*s,a.g*s,a.b*s};} static inline C3 operator+(C3 a,C3 b){return{a.r+b.r,a.g+b.g,a.b+b.b};}
-static inline C3 mixc(C3 a,C3 b,float t){return a*(1-t)+b*t;}
-static inline float toLin(float c){c/=255.f;return c<=.04045f?c/12.92f:powf((c+.055f)/1.055f,2.4f);}
-static inline C3 S3(float r,float g,float b){return{toLin(r),toLin(g),toLin(b)};}
+static inline float n3(V p,int s){float X=floorf(p.x),Y=floorf(p.y),Z=floorf(p.z),u=p.x-X,v=p.y-Y,w=p.z-Z;int i=(int)X,j=(int)Y,k=(int)Z*57+s*7919;u=u*u*(3-2*u);v=v*v*(3-2*v);w=w*w*(3-2*w);
+ auto L=[&](int q){return mixf(mixf(hs(i,j,q),hs(i+1,j,q),u),mixf(hs(i,j+1,q),hs(i+1,j+1,q),u),v);};return 2*mixf(L(k),L(k+57),w)-1;}
+// ------------------------------------------------------------------ distance grids of molecules
+struct Grid{int nx,ny,nz;float vx,ivx;V o,lo,hi;bool per;VF d;
+ inline float at(V p)const{float x=(p.x-o.x)*ivx,y=(p.y-o.y)*ivx,z=(p.z-o.z)*ivx;int i,i1;
+  if(per){x-=floorf(x/nx)*nx;i=(int)x;if(i>=nx)i=0;i1=i+1==nx?0:i+1;}else{x=cl(x,0,nx-1.001f);i=(int)x;i1=i+1;}
+  y=cl(y,0,ny-1.001f);z=cl(z,0,nz-1.001f);int j=(int)y,k=(int)z;x-=i;y-=j;z-=k;if(x>1)x=1;const float*a=&d[((size_t)k*ny+j)*nx],*b=a+nx,*c=a+(size_t)nx*ny,*e=c+nx;
+  float p0=a[i]+(a[i1]-a[i])*x,p1=b[i]+(b[i1]-b[i])*x,p2=c[i]+(c[i1]-c[i])*x,p3=e[i]+(e[i1]-e[i])*x;p0+=(p1-p0)*y;p2+=(p3-p2)*y;return p0+(p2-p0)*z;}};
+static std::vector<std::unique_ptr<Grid>>GR;
+extern "C" int micro_grid_clear(){GR.clear();return 0;}
+// at: x y z r of every atom (nm). The density of an atom falls off as exp(-distance/k), so -k log(sum) is the distance to the surface of equal density.
+extern "C" int micro_grid(const float*at,int n,float vx,float k,float period,int nt){auto G=std::make_unique<Grid>();V lo{1e9f,1e9f,1e9f},hi{-1e9f,-1e9f,-1e9f};float R=0;
+ for(int a=0;a<n;a++){const float*q=at+a*4;lo={min(lo.x,q[0]),min(lo.y,q[1]),min(lo.z,q[2])};hi={max(hi.x,q[0]),max(hi.y,q[1]),max(hi.z,q[2])};R=max(R,q[3]);}
+ float m=R+1.2f*k+2.5f*vx;lo=lo-V{m,m,m};hi=hi+V{m,m,m};G->per=period>0;if(G->per){lo.x=0;hi.x=period;G->nx=(int)lroundf(period/vx);vx=period/G->nx;}else G->nx=(int)ceilf((hi.x-lo.x)/vx)+1;
+ G->ny=(int)ceilf((hi.y-lo.y)/vx)+1;G->nz=(int)ceilf((hi.z-lo.z)/vx)+1;G->vx=vx;G->ivx=1/vx;G->o=lo;G->lo=lo;G->hi=hi;G->d.assign((size_t)G->nx*G->ny*G->nz,0.f);
+ const float cut=R+9*k;std::vector<std::vector<int>>bin(G->nz);
+ #pragma omp parallel for schedule(dynamic,1) num_threads(nt)
+ for(int z=0;z<G->nz;z++){float pz=lo.z+z*vx;for(int a=0;a<n;a++){const float*q=at+a*4;float dz=pz-q[2];if(fabsf(dz)>cut)continue;for(int im=G->per?-1:0;im<=(G->per?1:0);im++){float ax=q[0]+im*period,rr=sqrtf(max(0.f,cut*cut-dz*dz));
+   int j0=max(0,(int)ceilf((q[1]-rr-lo.y)/vx)),j1=min(G->ny-1,(int)floorf((q[1]+rr-lo.y)/vx)),i0=max(0,(int)ceilf((ax-rr-lo.x)/vx)),i1=min(G->nx-1,(int)floorf((ax+rr-lo.x)/vx));
+   for(int j=j0;j<=j1;j++){float dy=lo.y+j*vx-q[1],s=dy*dy+dz*dz;float*o=&G->d[((size_t)z*G->ny+j)*G->nx];float r=q[3],ik=1/k;
+    #pragma omp simd
+    for(int i=i0;i<=i1;i++){float dx=lo.x+i*vx-ax;o[i]+=expf((r-sqrtf(s+dx*dx))*ik);}}}}}
+ #pragma omp parallel for num_threads(nt)
+ for(size_t i=0;i<G->d.size();i++)G->d[i]=G->d[i]>1e-4f?-k*logf(G->d[i]):9.2f*k;
+ GR.push_back(std::move(G));return (int)GR.size()-1;}
 #pragma pack(push,4)
-struct Par{int w,h,ss,nt;                       // picture size, supersampling, threads
- float t,W,D,roll;                              // seconds, frame width nm at the hero, camera height nm, turn left to do (rad)
- float df,ap;                                   // focus distance nm, aperture blur as a fraction of frame width
- float heroAmp,heroSig,sapFade,fogL;            // hero brightness, hero cloud width scale, other molecules, sap clarity nm
- float contrast,vein,normTo;                    // petal skin relief, vein strength, pull of the frame mean to the join colour
- float zoomRate,rollRate,noiseAmp;              // per frame change for motion blur; cloud texture
- float zMem,zSurf;int nRope;float zRope[8],aRope[8];
- float bgC[3],bgE[3],glow[3],petal[3],near[3];float expT,expK;          // linear colours
- float zTop;int seed;};
+struct Inst{float R[9];V p;float s;int g,mat,id;float a;};                  // local = R^T (world - p) / s
+struct Seg{V a,b,ta,tb;float s0,tw0,tw1;int g,mat,lay,id;};               // one bend of a strand: Hermite curve from a to b
+struct Mat{V c,thin;float spec,glow,grain,gs;};                          // body colour, colour of thin edges, shine, light passing through, fine grain and its size
+struct Par{int w,h,spp,nt,seed,hspp,ox,oy,ow,oh,clean;                       // size of the whole picture, and the part of it that is made
+
+ float W,D,W1,D1,roll,roll1,df,ap,shut,horW;                             // frame width and lens height in nm now and one frame on, turn, focus, blur as a fraction of the frame, shutter
+ V key,keyDir;V skyUp,skyMid,skyLow,fogC,fogE;float fog0,fogL,keySoft,aoR,wrap; // light
+ int nLay;float layA[8];                                                  // how solid each layer of the wall is, while it passes the lens
+ float aS,zS,sx,sy,contrast,vein,skinPx,relief,pol; V skinC,skinIn,back;    // skin
+ V target;float expK,normK,pull;};
+struct HP{float W,cloud,surf,grainK,t,sig,q0,noise,amb,bright;V box0,box1;V deep,rose,peach,cream;int npt;float ptK;};
 #pragma pack(pop)
-// ------------------------------------------------------------------ soft light points
-static inline void splat(float*b,int w,int h,float x,float y,float sg,float a){
- float r=3.2f*sg;int x0=max(0,(int)ceilf(x-r)),x1=min(w-1,(int)floorf(x+r)),y0=max(0,(int)ceilf(y-r)),y1=min(h-1,(int)floorf(y+r));if(x0>x1||y0>y1)return;
- float k=-.5f/(sg*sg);static thread_local std::vector<float>ex;ex.resize(x1-x0+1);const float cut=expf(-.5f*3.2f*3.2f);
- for(int i=x0;i<=x1;i++)ex[i-x0]=expf(k*(i-x)*(i-x));
- for(int j=y0;j<=y1;j++){float ey=a*expf(k*(j-y)*(j-y));float*o=b+(size_t)j*w+x0;const float*e=ex.data();int n=x1-x0+1;float c=a*cut;
-  #pragma omp simd
-  for(int i=0;i<n;i++)o[i]+=max(0.f,ey*e[i]-c);}}
-static inline void rotm(float*m,float a,float b,float c){float ca=cosf(a),sa=sinf(a),cb=cosf(b),sb=sinf(b),cc=cosf(c),sc=sinf(c);
- m[0]=ca*cb;m[1]=ca*sb*sc-sa*cc;m[2]=ca*sb*cc+sa*sc;m[3]=sa*cb;m[4]=sa*sb*sc+ca*cc;m[5]=sa*sb*cc-ca*sc;m[6]=-sb;m[7]=cb*sc;m[8]=cb*cc;}
-// hero[n*5]: x y z(nm) sigma(nm) amplitude;  at[n*5] same for one plain molecule about its own centre;  clu[n*5] a 10 point stand in
-static void sap(const Par&p,const float*hero,int nh,const float*at,int na,const float*clu,int nc,std::vector<C3>&img){
- int w=p.w,h=p.h;size_t N=(size_t)w*h;std::vector<float>H(N,0.f);
- float cr=cosf(p.roll),sr=sinf(p.roll);float K=w*p.D/p.W; // pixels = K * nm / distance
- for(int i=0;i<nh;i++){const float*a=hero+i*5;if(a[4]<=0)continue;float d=p.D-a[2];if(d<=.02f*p.D)continue;float S=K/d,x=(a[0]*cr-a[1]*sr)*S+w*.5f-.5f,y=-(a[0]*sr+a[1]*cr)*S+h*.5f-.5f;
-  float s0=a[3]*S,c=p.ap*w*fabsf(p.df/d-1),x0=.45f*max(0.f,3.4f*p.w/640.f-.14f*S),s=sqrtf(s0*s0+c*c+.3f+x0*x0);splat(H.data(),w,h,x,y,s,a[4]*s0*s0/(s*s));}
- std::vector<std::vector<float>>buf(p.nt);
- if(p.sapFade>0){const float sp=4.5f;float zb=-3.2f*p.fogL,R=(p.D-zb)*.56f+4;int J=(int)(R/sp)+1,k0=(int)floorf(zb/sp),k1=(int)ceilf(p.zTop/sp);
-  #pragma omp parallel num_threads(p.nt)
-  {auto&B=buf[omp_get_thread_num()];B.assign(N*2,0.f);
-   #pragma omp for schedule(dynamic,1)
-   for(int k=k0;k<=k1;k++)for(int j=-J;j<=J;j++)for(int i=-J;i<=J;i++){
-    float x=(i+.5f+.8f*(hs(i,j,k*7+1)-.5f))*sp,y=(j+.5f+.8f*(hs(i,j,k*7+2)-.5f))*sp,z=(k+.5f+.8f*(hs(i,j,k*7+3)-.5f))*sp;
-    float q=hs(i,j,k*7+4)*6.283f,q2=hs(i,j,k*7+5)*6.283f;x+=.55f*sinf(p.t*1.1f+q);y+=.55f*sinf(p.t*.9f+q2);z+=.4f*sinf(p.t*.8f+q+q2);
-    if(z>p.zTop)continue;float rho=sqrtf(x*x+y*y);if(z>-2.2f&&rho<2.3f)continue;if(z>-6&&z<=-2.2f&&rho<1.4f)continue;
-    float d=p.D-z;if(d<.05f*p.D)continue;float S=K/d,X=(x*cr-y*sr)*S+w*.5f-.5f,Y=-(x*sr+y*cr)*S+h*.5f-.5f,c=p.ap*w*fabsf(p.df/d-1),m=1.1f*S+3*c+2;
-    if(X<-m||Y<-m||X>w+m||Y>h+m)continue;float A=p.sapFade*sm(.05f,.45f,d/p.D)*expf(-max(0.f,d-p.D)/p.fogL);if(A<.004f)continue;
-    float M[9];rotm(M,q+p.t*.25f,(q2-3.14f)*.5f,q*1.7f+p.t*.2f);bool pink=hs(i,j,k*7+6)<.55f;float*b=B.data()+(pink?N:0);
-    if(c>1.1f*S){float s0=.42f*S,s=sqrtf(s0*s0+c*c);splat(b,w,h,X,Y,s,A*.9f*s0*s0/(s*s));continue;}
-    const float*L=at;int n=na;if(.14f*S<1.9f*w/640.f||c>.16f*S){L=clu;n=nc;}
-    for(int a=0;a<n;a++){const float*v=L+a*5;float ax=M[0]*v[0]+M[1]*v[1]+M[2]*v[2],ay=M[3]*v[0]+M[4]*v[1]+M[5]*v[2],az=M[6]*v[0]+M[7]*v[1]+M[8]*v[2];
-     float S2=K/max(d-az,.03f*d),xx=((x+ax)*cr-(y+ay)*sr)*S2+w*.5f-.5f,yy=-((x+ax)*sr+(y+ay)*cr)*S2+h*.5f-.5f;
-     float s0=v[3]*S2,x0=n==nc?0.f:.55f*max(0.f,3.8f*w/640.f-.14f*S),s=sqrtf(s0*s0+c*c+.3f+x0*x0);splat(b,w,h,xx,yy,s,A*v[4]*s0*s0/(s*s));}}
-  }}
- C3 gl{p.glow[0],p.glow[1],p.glow[2]},bc{p.bgC[0],p.bgC[1],p.bgC[2]},be{p.bgE[0],p.bgE[1],p.bgE[2]};
- C3 thin=S3(214,96,112),hot=S3(255,226,206),pk=S3(255,150,176);
- #pragma omp parallel for num_threads(p.nt)
- for(int y=0;y<h;y++)for(int x=0;x<w;x++){size_t o=(size_t)y*w+x;float u=(x+.5f)/w-.5f,v=(y+.5f-h*.5f)/w;
-  float r=sqrtf(u*u+v*v*1.5f);C3 c=mixc(bc,be,sm(0.f,.62f,r));float hz=n2(u*3.1f+p.t*.10f,v*3.1f+5,31)+.5f*n2(u*6.7f-p.t*.08f,v*6.7f,32);c=c*(1+.10f*hz);
-  float w1=0,w2=0;for(auto&B:buf)if(!B.empty()){w1+=B[o];w2+=B[o+N];}
-  auto lay=[&](float I,C3 lo,C3 hi){float a=1-expf(-1.5f*I);c=c*(1-.72f*a)+mixc(lo,hi,a)*a;};
-  lay(w2*.8f,S3(196,74,110),pk);lay(w1*.8f,thin,gl);
-  float I=H[o];if(I>0){float X=u*p.W,Y=v*p.W; // soft smoke inside the cloud, fixed to the molecule
-   float g=n2(X*9+p.t*.35f,Y*9-p.t*.2f,41)+.55f*n2(X*21-p.t*.3f,Y*21+p.t*.4f,42)+.3f*n2(X*47,Y*47+p.t*.5f,43);I*=1+p.noiseAmp*g;I*=p.heroAmp;
-   float a=1-expf(-1.55f*I);C3 col=mixc(thin,gl,sm(.05f,.72f,a));col=mixc(col,hot,.75f*sm(.70f,1.f,a))*(.90f+.22f*sm(.5f,1.f,a));c=c*(1-.92f*a)+col*a;}
-  img[o]=c;}}
-// ------------------------------------------------------------------ cellulose: bundles of 3 nm strands
-struct Lay{float a;C3 c;};
-static inline float ropes(float x,float y,float ang,int id,float sg,float Lx,float Ly,float&light){ // returns cover, light 0..1.4
- float ca=cosf(ang),sa=sinf(ang),u=x*ca+y*sa,v=-x*sa+y*ca,lv=-Lx*sa+Ly*ca;const float B=27.f,P=3.35f;
- v+=9*n1(u*(1/210.f),0,id*17+1)+3*n1(u*(1/70.f),1,id*17+2);int j0=(int)floorf(v/B);float cov=0,lt=0;
- float fb=1/(1+(sg*sg)/(36.f)),fs=expf(-2*PI*PI*sg*sg/(P*P)*.8f);
- float mean=.58f;
- for(int j=j0-1;j<=j0+1;j++){float hb=B*(.21f+.17f*hs(j,3,id*17+3)),cb=(j+.5f+.30f*(hs(j,4,id*17+3)-.5f))*B+4.5f*n1(u*(1/95.f)+j*9.1f,j,id*17+4)+1.4f*n1(u*(1/31.f)+j*5.3f,j,id*17+5);
-  float r=v-cb;if(fabsf(r)>hb+3*sg+1)continue;float s=max(sg,.12f);float c=Phi((r+hb)/s)-Phi((r-hb)/s);
-  float nb=cl(r/hb,-1,1)*fb;float ph=r/P+u*(1/140.f)*(hs(j,5,id*17+3)>.5f?1:-1)+.22f*n1(u*(1/17.f)+j*3.f,j,id*17+6);float f=ph-floorf(ph)-.5f;int k=(int)floorf(ph);
-  float nr=2*f;float round=sqrtf(max(0.f,1-nr*nr*.92f));float tw=sinf(2*PI*(u*(1/4.8f)+nr*.45f+hs(k,j,id)*7))*(1-nr*nr);tw*=expf(-2*PI*PI*sg*sg/(4.8f*4.8f));
-  float ny=cl(.55f*nb+.95f*nr*fs,-1.3f,1.3f),nz=sqrtf(max(.08f,1-min(.92f,ny*ny*.62f)));float li=.60f*nz+.62f*lv*ny;
-  li=.22f+max(0.f,li)*1.18f;li*=mixf(.86f,.50f+.55f*round,fs);li*=1+.10f*tw*fs;li*=.90f+.20f*hs(k,j,id*17+8)*fs+.10f*(1-fs);
-  li*=mixf(1,.72f+.28f*sqrtf(max(0.f,1-nb*nb*.9f)),fb);
-  lt=lt*(1-c)+li*c;cov=cov+c*(1-cov);}
- float g=sm(.35f,.9f,sg/B);cov=mixf(cov,mean,g);light=cov>1e-3f?mixf(lt/max(cov,1e-3f),.70f,g):.7f;return cov;}
-static inline float membrane(float x,float y,float sg,float t,float&light){ // packed round lipid heads on a slowly rolling sheet
- const float P=1.05f;x+=.35f*n2(x*.16f,y*.16f,71);y+=.35f*n2(x*.16f+9,y*.16f,72);
- float b=y/(P*.866f);int j0=(int)floorf(b);float best=9,bx=0,by=0;int bi=0,bj=0;
- for(int j=j0;j<=j0+1;j++){float o=(j&1)*.5f;int i0=(int)floorf(x/P-o+.5f);for(int i=i0-1;i<=i0+1;i++){float dx=x-(i+o+.22f*(hs(i,j,73)-.5f))*P,dy=y-(j+.22f*(hs(i,j,74)-.5f))*P*.866f,d=dx*dx+dy*dy;if(d<best){best=d;bx=dx;by=dy;bi=i;bj=j;}}}
- float r=.56f*P,q=sqrtf(best)/r,f=expf(-2*PI*PI*sg*sg/(P*P)*.7f);float nz=sqrtf(max(.12f,1-min(.9f,q*q)));
- float e=.5f,g0=n2(x*.09f+t*.2f,y*.09f,75),gx=(n2((x+e)*.09f+t*.2f,y*.09f,75)-g0)/e,gy=(n2(x*.09f+t*.2f,(y+e)*.09f,75)-g0)/e;
- float wave=(-.55f*gx+.6f*gy)*5.0f;float li=.62f*nz+(-.42f*bx+.46f*by)/r*.75f;light=mixf(.80f,.24f+.92f*max(0.f,li)+.10f*(hs(bi,bj,76)-.5f),f)*(1-.35f*wave);
- return mixf(.50f,.30f+.42f*(1-q*q*.7f),f);}
-// ------------------------------------------------------------------ petal skin, micrometres
-struct Sk{float h,e,c,rm,tone;};
-static const float LU=47.f,LV=17.4f;
-static inline void cellpt(int i,int j,float&a,float&b){a=i+.5f*(j&1)+.5f+.52f*(hs(i,j,101)-.5f);b=j+.5f+.34f*(hs(i,j,102)-.5f);}
-static Sk skin(float u,float v,float sg,float st){ // st: how much of the fine wax grain is still seen
- float U=u+4.5f*n2(u*(1/70.f),v*(1/40.f),111)+.9f*n2(u*(1/9.f),v*(1/8.f),112),V=v+3.0f*n2(u*(1/85.f),v*(1/45.f),113)+.75f*n2(u*(1/10.f),v*(1/7.f),114);
- float a=U/LU+.5f+.5f,b=V/LV+.5f+1.f;int j0=(int)floorf(b);float px[15],py[15];int id[15],n=0,m=0;float best=1e9;
- for(int j=j0-1;j<=j0+1;j++){int i0=(int)floorf(a-.5f*(j&1));for(int i=i0-2;i<=i0+2;i++){cellpt(i,j,px[n],py[n]);id[n]=(int)(hu(i,j,103)&0xffff);float dx=(a-px[n])*1.0f,dy=b-py[n],d=dx*dx+dy*dy;if(d<best){best=d;m=n;}n++;}}
- const float K=1.9f,ec=expf(-12/K);float acc=ec;for(int q=0;q<n;q++)if(q!=m){float nx=px[q]-px[m],ny=py[q]-py[m];float f=(px[q]+px[m])*.5f*nx+(py[q]+py[m])*.5f*ny-a*nx-b*ny;float g=sqrtf(nx*nx/(LU*LU)+ny*ny/(LV*LV));float e=f/g;if(e<12)acc+=expf(-e/K)-ec;}
- float e=max(0.f,-K*logf(acc));float se=sqrtf(e*e+sg*sg)*1.f;(void)se;
- float er=e*e/(e+.45f+1.0f*sg);float x=cl(er/9.f);float dome=2.2f*(1-powf(1-x,1.8f));
- float h1=hs(id[m],1,5),h2=hs(id[m],2,5),h3=hs(id[m],3,5);float rot=(h1-.5f)*.20f;float cu=(U/LU+1.f-px[m])*LU,cv=(V/LV+1.5f-py[m])*LV;
- float vv=cv-cu*rot-cu*cu*(h2-.5f)*.006f,uu=cu;float pr=.92f+.20f*h2;
- float ph=vv/pr+1.25f*n2(uu*(1/12.f)+h1*50,vv*(1/6.f),121)+(.22f+.50f*h3*h3)*n2(uu*(1/3.3f),vv*(1/2.5f)+h2*50,122)+.10f*n2(uu*(1/1.1f),vv*(1/1.1f),123);
- float f=expf(-2*PI*PI*sg*sg/(pr*pr)*1.15f);float co=.5f+.5f*cosf(2*PI*ph);co=co*sqrtf(co);float rm=sm(.2f,1.9f,e)*(.82f+.18f*n2(uu*.2f,vv*.4f,124));
- float amp=.34f;float h=dome+amp*rm*(.42f+(co-.42f)*f);
- if(st>.01f){float w1=n2(u*.9f+3,v*1.5f,133),w2=n2(u*2.3f,v*2.6f,134);h+=st*(.0150f*sinf(2*PI*(v*3.1f+1.1f*w1+.25f*w2))+.012f*w2+.0035f*sinf(2*PI*(v*10.7f+3.f*w1+.8f*w2+.4f*n2(u*5.f,v*6.f,135))));}
- return{h,e,(co-.42f)*f*rm,rm,h1-.5f};}
-static float veins(float u,float v){ // faint threads along the petal, a few of them joining
- float r=0;const float P=330;float vv=v+70*n1(u*(1/900.f),0,141)+16*n1(u*(1/260.f),1,142);
- for(int s=0;s<2;s++){float a=s?vv+u*.20f+120:vv;float q=s?P*1.9f:P;int j0=(int)floorf(a/q);for(int j=j0-1;j<=j0+1;j++){float c=(j+.5f+.45f*(hs(j,s,143)-.5f))*q+22*n1(u*(1/420.f)+j*7,j,144+s);float d=a-c,wd=(s?11.f:15.f)*(1+.5f*hs(j,s,146));
-   float st=(.55f+.45f*hs(j,s,147))*(s?.6f*sm(-.25f,.35f,n1(u*(1/700.f)+j*3,j,148)):1.f);r=max(r,st*expf(-.5f*d*d/(wd*wd)));}}
- return r;}
-// ------------------------------------------------------------------ the frame
-extern "C" void micro_cells(const float*uv,int n,int*id,float*e){for(int i=0;i<n;i++){Sk s=skin(uv[2*i],uv[2*i+1],.3f,0);id[i]=(int)((s.tone+.5f)*16777215.f);e[i]=s.e;}} // for the size check only
-extern "C" int micro_par_size(){return (int)sizeof(Par);}
-extern "C" void micro_render(const Par*pp,const float*hero,int nh,const float*at,int na,const float*clu,int nc,uint8_t*out,double*meanOut){
- const Par&p=*pp;int w=p.w,h=p.h,ss=p.ss,w2=w*ss,h2=h*ss;size_t N=(size_t)w*h;std::vector<C3>base(N),img(N),im2(N);std::vector<float>rate(N,1.f);
- float dS=p.D-p.zSurf,relS=dS/p.D;bool skinOn=dS>0;float aS=skinOn?sm(0.f,.62f,relS):0;bool below=aS<.995f;
- bool anyBelow=below;float topRope=0;for(int i=0;i<p.nRope;i++)if(p.zRope[i]<p.D)topRope=p.zRope[i];
- if(anyBelow&&p.zRope[2]*1.9f>p.D)sap(p,hero,nh,at,na,clu,nc,base);else std::fill(base.begin(),base.end(),S3(196,120,142));(void)topRope;
- float cr=cosf(p.roll),sr=sinf(p.roll);const float Lx=-.55f,Ly=.60f,Lz=.72f;
- auto blurNm=[&](float d){float px=p.W*d/p.D/w2;float c=p.ap*(p.W*d/p.D)*fabsf(p.df/d-1);return sqrtf(c*c+.20f*px*px);}; // blur size measured on that layer
- // petal skin as a height map on the fine grid, then lit
- std::vector<C3>sk;if(skinOn){int GW=w2+2,GH=h2+2;std::vector<Sk>G((size_t)GW*GH);std::vector<float>vn((size_t)GW*GH,0.f);float fw=p.W*dS/p.D*1e-3f,px=fw/w2,sg=blurNm(dS)*1e-3f; // um
-  float sx=1.6f,sy=.8f,grain=expf(-fw*fw/7.f)*expf(-sg*sg/.004f); // the hero cell sits under the lens
-  #pragma omp parallel for schedule(dynamic,4) num_threads(p.nt)
-  for(int y=0;y<GH;y++)for(int x=0;x<GW;x++){float X=(x-.5f-w2*.5f)*px,Y=-(y-.5f-h2*.5f)*px;const float A=(35-90)*PI/180;float r=p.roll;float ca=cosf(A+r),sa=sinf(A+r);float u=X*ca+Y*sa+sx,v=-X*sa+Y*ca+sy;
-   size_t o=(size_t)y*GW+x;G[o]=skin(u,v,sg,grain);if(p.vein>0)vn[o]=veins(u,v)*p.vein;}
-  sk.resize((size_t)w2*h2);double mr=0,mg=0,mb=0;float ip=.5f/px;C3 pt{p.petal[0],p.petal[1],p.petal[2]},pc{p.near[0],p.near[1],p.near[2]};(void)pc;float k=p.contrast;
-  #pragma omp parallel for reduction(+:mr,mg,mb) num_threads(p.nt)
-  for(int y=0;y<h2;y++)for(int x=0;x<w2;x++){size_t o=(size_t)(y+1)*GW+x+1;const Sk&s=G[o];float gx=(G[o+1].h-G[o-1].h)*ip,gy=(G[o-GW].h-G[o+GW].h)*ip;gx*=k;gy*=k;
-   float il=1/sqrtf(1+gx*gx+gy*gy);float nd=(-gx*Lx-gy*Ly+Lz)*il;float li=.40f+.60f*max(0.f,nd/Lz*.86f+.14f);li=li>1?1+(li-1)*.55f:li;
-   li*=1-k*.30f*expf(-s.e*s.e/(1.1f+.4f*sg*sg));li*=1+k*.62f*min(0.f,s.c);float hz=(-gx*(-.33f)-gy*.36f+.87f)*il;float sp=powf(max(0.f,hz),22.f)*.16f;
-   li*=1+.05f*k*s.tone;float V=vn[o];
-   C3 c{pc.r*powf(li,.62f),pc.g*powf(li,1.40f),pc.b*powf(li,1.08f)};float pk=k*.15f*(1-.9f*sm(0,3.0f,s.e));c.g*=1-pk*.55f;c.b*=1-pk*.28f;
-   c.r*=1-.02f*V;c.g*=1-.130f*V;c.b*=1-.085f*V;c.r+=sp*k*.5f;c.g+=sp*k*.55f;c.b+=sp*k*.55f;
-   sk[(size_t)y*w2+x]=c;mr+=c.r;mg+=c.g;mb+=c.b;}
-  double nn=(double)w2*h2;float q=p.normTo;float a=mixf(1,(float)(pt.r*nn/mr),q),b=mixf(1,(float)(pt.g*nn/mg),q),c=mixf(1,(float)(pt.b*nn/mb),q);
-  if(q>0)for(auto&s:sk){s.r*=a;s.g*=b;s.b*=c;}}
- C3 hi=S3(255,226,222),lo=S3(142,52,86),fog=S3(204,124,148),mhi=S3(255,216,214),mlo=S3(178,82,112);
- #pragma omp parallel for schedule(dynamic,4) num_threads(p.nt)
- for(int y=0;y<h;y++)for(int x=0;x<w;x++){C3 acc{0,0,0};float ra=0;
-  for(int sy=0;sy<ss;sy++)for(int sx=0;sx<ss;sx++){float X=((x*ss+sx+.5f)/w2-.5f)*p.W,Y=-((y*ss+sy+.5f)-h2*.5f)/w2*p.W;float T=1;C3 C{0,0,0};float R=0;
-   if(aS>0){C=C+sk[(size_t)(y*ss+sy)*w2+x*ss+sx]*aS;T=1-aS;R+=aS*min(2.f,1/relS);}
-   if(T>.004f){float Xr=X*cr+Y*sr,Yr=-X*sr+Y*cr,lx=Lx*cr+Ly*sr,ly=-Lx*sr+Ly*cr; // screen to world
-    float zPrev=p.D;for(int i=p.nRope-1;i>=0&&T>.01f;i--){float z=p.zRope[i],d=p.D-z;if(d<=0)continue;float f=d/p.D,al=sm(0.f,.30f,f);float sg=blurNm(d);
-      float dep=expf(-max(0.f,(f-.35f))*1.9f);
-      float li,cv=ropes(Xr*f,Yr*f,p.aRope[i],i*2+3,sg,lx,ly,li),occ=1; // the layer above leaves a soft shadow
-      if(i+1<p.nRope&&p.zRope[i+1]<p.D){float z1=p.zRope[i+1],off=min(26.f,.18f*(z1-z)),l2,up=ropes(Xr*f-lx*off,Yr*f-ly*off,p.aRope[i+1],i*2+5,sg+.30f*off,lx,ly,l2);occ=1-.60f*up*sm(0.f,.25f,(p.D-z1)/p.D);}
-      C3 c=mixc(lo,hi,cl(li*occ,0,1.05f));c=mixc(fog*.72f,c,dep);float a=cv*al;C=C+c*(T*a);R+=T*a*min(2.f,1/f);T*=1-a;if(T<.01f)break;
-      float ge=.10f*al;C=C+fog*(.62f*T*ge);R+=T*ge;T*=1-ge;(void)zPrev;}
-    if(T>.01f){float d=p.D-p.zMem;if(d>0){float f=d/p.D,li,a=membrane(Xr*f,Yr*f,blurNm(d),p.t,li)*sm(0.f,.42f,f);C=C+mixc(mlo,mhi,cl(li,0,1.05f))*(T*a);R+=T*a*min(2.f,1/f);T*=1-a;}}
-    C=C+base[(size_t)y*w+x]*T;R+=T;}
-   acc=acc+C;ra+=R;}
-  float k=1.f/(ss*ss);img[(size_t)y*w+x]=acc*k;rate[(size_t)y*w+x]=min(ra*k,3.5f);}
- // steady exposure while the layers pass, so nothing flickers
- if(p.expK>0){double L=0;for(size_t i=0;i<N;i++)L+=.2126*img[i].r+.7152*img[i].g+.0722*img[i].b;float g=powf((float)(p.expT*N/L),p.expK);for(auto&c:img)c=c*g;}
- // half a frame of open shutter: a smooth smear along the zoom and the turn
- #pragma omp parallel for schedule(dynamic,4) num_threads(p.nt)
- for(int y=0;y<h;y++)for(int x=0;x<w;x++){size_t o=(size_t)y*w+x;float X=x+.5f-w*.5f,Y=y+.5f-h*.5f;float z=p.zoomRate*rate[o],q=p.rollRate;float L=.5f*sqrtf(X*X+Y*Y)*sqrtf(z*z+q*q);int n=2*(int)cl(L*.7f,0,14);if(n<1){im2[o]=img[o];continue;}
-  C3 s{0,0,0};int cnt=0;for(int i=0;i<=n;i++){float f=(i/(float)n-.5f)*.42f,e=1+z*f,a=q*f;float xx=(X-Y*a)*e+w*.5f-.5f,yy=(Y+X*a)*e+h*.5f-.5f;if(xx<0||yy<0||xx>w-1.001f||yy>h-1.001f){if(f!=0)continue;xx=cl(xx,0,w-1.001f);yy=cl(yy,0,h-1.001f);}int xi=(int)xx,yi=(int)yy;float u=xx-xi,v=yy-yi;const C3*c=&img[(size_t)yi*w+xi];
-   s=s+mixc(mixc(c[0],c[1],u),mixc(c[w],c[w+1],u),v);cnt++;}im2[o]=s*(1.f/max(1,cnt));}
- double m[3]={0,0,0};
- #pragma omp parallel for reduction(+:m[:3]) num_threads(p.nt)
- for(int y=0;y<h;y++)for(int x=0;x<w;x++){size_t o=(size_t)y*w+x;const float*c=&im2[o].r;float dt=hs(x,y,p.seed)+hs(x,y,p.seed+7777)-1;for(int q=0;q<3;q++){float v=max(0.f,c[q]);v=v<.80f?v:.80f+.20f*(1-expf(-(v-.80f)/.20f));
-   v=v<=.0031308f?12.92f*v:1.055f*powf(v,1/2.4f)-.055f;v=cl(v*255+.5f+.5f*dt,0,255);out[o*3+q]=(uint8_t)v;m[q]+=out[o*3+q];}}
- for(int q=0;q<3;q++)meanOut[q]=m[q]/N;}
+// ------------------------------------------------------------------ the tree over all matter
+struct Node{float lo[3];int a;float hi[3];int n;}; // n>0: leaf with n things from a. n=0: children a, a+1
+struct Scene{const Inst*I;int nI;const Seg*S;int nS;std::vector<int>ord;std::vector<Node>N;std::vector<V>lo,hi;};
+static void segbox(const Seg&s,V&lo,V&hi){const Grid&g=*GR[s.g];const float r=hypotf(max(-g.lo.y,g.hi.y),max(-g.lo.z,g.hi.z))*.95f;lo={1e9f,1e9f,1e9f};hi={-1e9f,-1e9f,-1e9f};V p[4]={s.a,s.a+s.ta*(1/3.f),s.b-s.tb*(1/3.f),s.b};for(auto&q:p){lo={min(lo.x,q.x),min(lo.y,q.y),min(lo.z,q.z)};hi={max(hi.x,q.x),max(hi.y,q.y),max(hi.z,q.z)};}lo=lo-V{r,r,r};hi=hi+V{r,r,r};}
+static void build(Scene&S){int n=S.nI+S.nS;S.lo.resize(n);S.hi.resize(n);S.ord.resize(n);std::vector<V>c(n);
+ for(int i=0;i<n;i++){S.ord[i]=i;if(i<S.nI){const Inst&q=S.I[i];const Grid&g=*GR[q.g];V m=(g.lo+g.hi)*.5f,h=(g.hi-g.lo)*(.5f*q.s);V w{q.R[0]*m.x+q.R[1]*m.y+q.R[2]*m.z,q.R[3]*m.x+q.R[4]*m.y+q.R[5]*m.z,q.R[6]*m.x+q.R[7]*m.y+q.R[8]*m.z};w=w*q.s+q.p;
+   V e{fabsf(q.R[0])*h.x+fabsf(q.R[1])*h.y+fabsf(q.R[2])*h.z,fabsf(q.R[3])*h.x+fabsf(q.R[4])*h.y+fabsf(q.R[5])*h.z,fabsf(q.R[6])*h.x+fabsf(q.R[7])*h.y+fabsf(q.R[8])*h.z};S.lo[i]=w-e;S.hi[i]=w+e;}
+  else segbox(S.S[i-S.nI],S.lo[i],S.hi[i]);c[i]=(S.lo[i]+S.hi[i])*.5f;}
+ S.N.clear();if(!n)return;S.N.reserve(2*n);S.N.push_back({});struct J{int node,a,b;};std::vector<J>st{{0,0,n}};
+ while(!st.empty()){J j=st.back();st.pop_back();V lo{1e30f,1e30f,1e30f},hi=lo*-1,cl0=lo,ch=hi;for(int q=j.a;q<j.b;q++){int i=S.ord[q];lo={min(lo.x,S.lo[i].x),min(lo.y,S.lo[i].y),min(lo.z,S.lo[i].z)};hi={max(hi.x,S.hi[i].x),max(hi.y,S.hi[i].y),max(hi.z,S.hi[i].z)};cl0={min(cl0.x,c[i].x),min(cl0.y,c[i].y),min(cl0.z,c[i].z)};ch={max(ch.x,c[i].x),max(ch.y,c[i].y),max(ch.z,c[i].z)};}
+  Node&N=S.N[j.node];N.lo[0]=lo.x;N.lo[1]=lo.y;N.lo[2]=lo.z;N.hi[0]=hi.x;N.hi[1]=hi.y;N.hi[2]=hi.z;int m=j.b-j.a;if(m<=2){N.a=j.a;N.n=m;continue;}
+  float bc=1e38f;int bax=-1,bk=0;const int B=12;for(int ax=0;ax<3;ax++){float a0=(&cl0.x)[ax],a1=(&ch.x)[ax];if(a1-a0<1e-6f)continue;int cnt[B]={0};V L[B],H[B];for(int b=0;b<B;b++){L[b]={1e30f,1e30f,1e30f};H[b]=L[b]*-1;}float k=B/(a1-a0);
+   for(int q=j.a;q<j.b;q++){int i=S.ord[q],b=min(B-1,(int)(((&c[i].x)[ax]-a0)*k));cnt[b]++;L[b]={min(L[b].x,S.lo[i].x),min(L[b].y,S.lo[i].y),min(L[b].z,S.lo[i].z)};H[b]={max(H[b].x,S.hi[i].x),max(H[b].y,S.hi[i].y),max(H[b].z,S.hi[i].z)};}
+   auto ar=[](V a,V b){V d=b-a;return d.x*d.y+d.y*d.z+d.z*d.x;};float ra[B];int rn[B];V l{1e30f,1e30f,1e30f},h=l*-1;int t=0;for(int b=B-1;b>0;b--){t+=cnt[b];if(cnt[b]){l={min(l.x,L[b].x),min(l.y,L[b].y),min(l.z,L[b].z)};h={max(h.x,H[b].x),max(h.y,H[b].y),max(h.z,H[b].z)};}ra[b]=t?ar(l,h):0;rn[b]=t;}
+   l={1e30f,1e30f,1e30f};h=l*-1;t=0;for(int b=0;b<B-1;b++){t+=cnt[b];if(cnt[b]){l={min(l.x,L[b].x),min(l.y,L[b].y),min(l.z,L[b].z)};h={max(h.x,H[b].x),max(h.y,H[b].y),max(h.z,H[b].z)};}if(!t||!rn[b+1])continue;float co=t*ar(l,h)+rn[b+1]*ra[b+1];if(co<bc){bc=co;bax=ax;bk=b;}}}
+  int mid;if(bax<0)mid=(j.a+j.b)/2;else{float a0=(&cl0.x)[bax],k=B/((&ch.x)[bax]-a0);mid=(int)(std::partition(S.ord.begin()+j.a,S.ord.begin()+j.b,[&](int i){return min(B-1,(int)(((&c[i].x)[bax]-a0)*k))<=bk;})-S.ord.begin());if(mid==j.a||mid==j.b)mid=(j.a+j.b)/2;}
+  int ch0=(int)S.N.size();N.a=ch0;N.n=0;S.N.push_back({});S.N.push_back({});st.push_back({ch0,j.a,mid});st.push_back({ch0+1,mid,j.b});}}
+struct Hit{float t;int prim;V n;V loc;}; // loc: the place in the thing's own coordinates, for its fine grain
+static inline float r01(uint32_t&s){s=s*747796405u+2891336453u;uint32_t w=((s>>((s>>28)+4))^s)*277803737u;w=(w>>22)^w;return (w>>8)*(1.f/16777216.f);}
+static bool hitInst(const Inst&q,V o,V d,float tmax,Hit&h,bool any){const Grid&g=*GR[q.g];V r=o-q.p;const float*R=q.R;float is=1/q.s;V lo{(R[0]*r.x+R[3]*r.y+R[6]*r.z)*is,(R[1]*r.x+R[4]*r.y+R[7]*r.z)*is,(R[2]*r.x+R[5]*r.y+R[8]*r.z)*is},ld{R[0]*d.x+R[3]*d.y+R[6]*d.z,R[1]*d.x+R[4]*d.y+R[7]*d.z,R[2]*d.x+R[5]*d.y+R[8]*d.z};
+ float t0=0,t1=tmax*is;for(int k=0;k<3;k++){float D=(&ld.x)[k],O=(&lo.x)[k],id=1/(fabsf(D)<1e-9f?1e-9f:D),a=((&g.lo.x)[k]-O)*id,b=((&g.hi.x)[k]-O)*id;if(a>b)std::swap(a,b);t0=max(t0,a);t1=min(t1,b);}if(t0>=t1)return false;
+ float eps=g.vx*.06f,t=t0,pv=1e9f;for(int i=0;i<70&&t<t1;i++){V p=lo+ld*t;float f=g.at(p);if(f<eps){if(i==0&&t0==0&&f<-.0f)return false;
+   if(any)return true;if(f<0&&pv<1e8f){float a=pv/(pv-f);(void)a;t+=f;p=lo+ld*t;}h.t=t*q.s;h.loc=p;float e=g.vx*.9f;V n{g.at(p+V{e,0,0})-g.at(p-V{e,0,0}),g.at(p+V{0,e,0})-g.at(p-V{0,e,0}),g.at(p+V{0,0,e})-g.at(p-V{0,0,e})};n=nrm(n);
+   h.n={R[0]*n.x+R[1]*n.y+R[2]*n.z,R[3]*n.x+R[4]*n.y+R[5]*n.z,R[6]*n.x+R[7]*n.y+R[8]*n.z};return true;}
+  pv=f;t+=max(f*.92f,g.vx*.12f);}return false;}
+static inline void curve(const Seg&s,float u,V&c,V&T){float u2=u*u,u3=u2*u;c=s.a*(2*u3-3*u2+1)+s.ta*(u3-2*u2+u)+s.b*(3*u2-2*u3)+s.tb*(u3-u2);T=(s.b-s.a)*(6*u-6*u2)+s.ta*(3*u2-4*u+1)+s.tb*(3*u2-2*u);}
+static inline V segloc(const Seg&s,V p,V ch,float il2,V&T,V&N,V&B,float&u){u=dot(p-s.a,ch)*il2;V c;curve(s,u,c,T);float tl=len(T);T=T*(1/tl);u+=dot(p-c,T)/tl;curve(s,u,c,T);T=nrm(T);V q=p-c;N=nrm(cross(V{.13f,.07f,1},T));B=cross(T,N);
+ float a=s.tw0+(s.tw1-s.tw0)*u,ca=cosf(a),sa=sinf(a);V n=N*ca+B*sa;B=B*ca-N*sa;N=n;return{s.s0+u*tl+dot(q,T),dot(q,N),dot(q,B)};}
+static bool hitSeg(const Seg&s,V o,V d,float tmax,Hit&h,bool any){const Grid&g=*GR[s.g];V ch=s.b-s.a;float l2=dot(ch,ch),il2=1/l2;V m=o-s.a;const float r=hypotf(max(-g.lo.y,g.hi.y),max(-g.lo.z,g.hi.z))*.93f+.03f*sqrtf(l2); // capsule about the chord
+ float dc=dot(d,ch)*il2,mc=dot(m,ch)*il2;V dp=d-ch*dc,mp=m-ch*mc;float A=dot(dp,dp),Bq=dot(dp,mp),C=dot(mp,mp)-r*r,t0=0,t1=tmax;if(A>1e-9f){float di=Bq*Bq-A*C;if(di<=0)return false;di=sqrtf(di);t0=max(t0,(-Bq-di)/A);t1=min(t1,(-Bq+di)/A);}else if(C>0)return false;
+ if(fabsf(dc)>1e-9f){float a=(-.02f-mc)/dc,b=(1.02f-mc)/dc;if(a>b)std::swap(a,b);t0=max(t0,a);t1=min(t1,b);}if(t0>=t1)return false;
+ V T,N,B;float u,t=t0;for(int i=0;i<60&&t<t1;i++){V p=o+d*t,q=segloc(s,p,ch,il2,T,N,B,u);float f=g.at(q);V oq{0,max(0.f,max(g.lo.y-q.y,q.y-g.hi.y)),max(0.f,max(g.lo.z-q.z,q.z-g.hi.z))};f+=oq.y+oq.z;if(f<g.vx*.08f){if(i==0&&t0==0)return false;if(any)return true;h.t=t;h.loc=q;float e=g.vx*.9f;
+   V n{g.at(q+V{e,0,0})-g.at(q-V{e,0,0}),g.at(q+V{0,e,0})-g.at(q-V{0,e,0}),g.at(q+V{0,0,e})-g.at(q-V{0,0,e})};h.n=nrm(T*n.x+N*n.y+B*n.z);return true;}t+=max(f*.88f,g.vx*.14f);}return false;}
+static bool trace(const Scene&S,const Par&P,V o,V d,float tmax,Hit&h,uint32_t rs,bool any){if(S.N.empty())return false;V id{1/(fabsf(d.x)<1e-9f?1e-9f:d.x),1/(fabsf(d.y)<1e-9f?1e-9f:d.y),1/(fabsf(d.z)<1e-9f?1e-9f:d.z)};
+ __m128 O=_mm_setr_ps(o.x,o.y,o.z,0),Dv=_mm_setr_ps(id.x,id.y,id.z,1);auto box=[&](const Node&n,float tm){__m128 a=_mm_mul_ps(_mm_sub_ps(_mm_loadu_ps(n.lo),O),Dv),b=_mm_mul_ps(_mm_sub_ps(_mm_loadu_ps(n.hi),O),Dv),mn=_mm_min_ps(a,b),mx=_mm_max_ps(a,b);
+  alignas(16)float l[4],u[4];_mm_store_ps(l,mn);_mm_store_ps(u,mx);float t0=max(0.f,max(l[0],max(l[1],l[2]))),t1=min(tm,min(u[0],min(u[1],u[2])));return t0<=t1?t0:1e30f;};
+ h.t=tmax;h.prim=-1;int st[64],sp=0;float sd[64];st[0]=0;sd[0]=box(S.N[0],tmax);sp=sd[0]<1e29f;while(sp){--sp;if(sd[sp]>h.t)continue;const Node&n=S.N[st[sp]];
+  if(n.n){for(int q=n.a;q<n.a+n.n;q++){int i=S.ord[q];Hit k;bool ok;if(i<S.nI){const Inst&I=S.I[i];if(I.a<.999f&&(hu(I.id,(int)rs,5)&0xffff)*(1.f/65536)>=I.a)continue;ok=hitInst(I,o,d,h.t,k,any);}else{const Seg&s=S.S[i-S.nI];float a=P.layA[s.lay];if(a<.999f&&(hu(s.lay,(int)rs,9)&0xffff)*(1.f/65536)>=a)continue;ok=hitSeg(s,o,d,h.t,k,any);}
+    if(ok){if(any)return true;if(k.t<h.t){h=k;h.prim=i;}}}continue;}
+  float a=box(S.N[n.a],h.t),b=box(S.N[n.a+1],h.t);int x=n.a,y=n.a+1;if(a>b){std::swap(a,b);std::swap(x,y);}if(b<1e29f){st[sp]=y;sd[sp++]=b;}if(a<1e29f){st[sp]=x;sd[sp++]=a;}}
+ return h.prim>=0;}
+#include "skin.h"
+#include "cloud.h"
+#include "light.h"
