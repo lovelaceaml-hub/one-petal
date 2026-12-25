@@ -61,6 +61,11 @@ vegas,1314,3840x2160,40,scaled
 cosmos,1298,3840x2160,20,measured
 cosmos,1366,3840x2160,35,measured
 cosmos,1530,1920x1080,7,scaled
+cosmos,1598,3840x2160,35,assumed
+cosmos,1605,3840x2160,130,scaled
+cosmos,1640,3840x2160,212,scaled
+cosmos,1675,3840x2160,130,scaled
+cosmos,1682,3840x2160,35,assumed
 cosmos,1717,3840x2160,35,assumed
 ending,1702,3840x2160,678,assumed
 ending,1800,3840x2160,678,measured

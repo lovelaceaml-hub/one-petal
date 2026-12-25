@@ -61,11 +61,13 @@ class Shot:
             if n not in view or np.max(view[n][2]) <= 0: continue
             X, Y, wt = view[n]; A = pl(n, 'sky'); B = pl(n, 'lamp') if warm(t) > 0 else None; X, Y = X*A.shape[1], Y*A.shape[0]
             q = cubic(A, X, Y)*np.float32(amb(t))+(0 if B is None else cubic(B, X, Y)*np.float32(warm(t))); out = q if out is None else out*(1-wt)+q*wt
-        return out
+        g = .5*float(smooth(t, 52.1, T1)); return cv2.GaussianBlur(out, (0, 0), g) if g > .15 else out      # the clean pictures are a touch crisper than the moving camera: ease over before it takes off
     # ------------------------------------------------ moving camera
     def move(s, t, key=None):
+        """Traffic on the avenue starts from where the aerial photograph shows it, once for the arrival and once for the lift, so no car ever has to jump back."""
+        c = 42.7 if t < 47 else (53.7 if t > 52 else t)
         for o, x, y, z, v in s.cars:
-            o.location.x = (x+v*(t-49.)+150) % 252-150
+            o.location.x = x+v*(t-c)
             if key is not None: o.keyframe_insert('location', frame=key)
     def moving(s, f, W, H, spp):
         t = f/FPS; c = CAM.cam(t); s.levels(amb(t), warm(t), t)
