@@ -50,6 +50,8 @@ class Matter:
             grow = 1.72 if per else 1.15 if big else 1.0         # these have no hydrogens in the file: each carbon is drawn as a united atom
             A = np.c_[X, [R_ISO[e] * grow for e in el]].astype(np.float32); A[:, 0] %= per if per else 1e9; s.g[k] = -1
             if not per: A[:, 0] = X[:, 0]
+            if k == 'CELL':                            # hydrogen bonds hold neighbouring chains together: the density there closes the gaps to shallow grooves
+                x = np.arange(0, 1.037, .1298); mid = [((q - (n - 1) / 2 + .5) * .82, (r - 2.5) * .39) for r, n in enumerate((2, 3, 4, 4, 3, 2)) for q in range(n - 1)]; A = np.r_[A, np.array([(a, y, z, .135) for y, z in mid for a in x], np.float32)]
             A = np.ascontiguousarray(A); s.g[k] = s.lib.micro_grid(A.ctypes.data, len(A), F(vx), F(.052 if per else ATOL), F(per), s.nt)
         return s.g[k]
 
@@ -107,7 +109,7 @@ class Matter:
     def strand(s, P, g, mat, lay, idn, tw, s0):
         """P: curves x points x 3. Neighbouring bends share their direction, so a strand is smooth."""
         T = np.gradient(P, axis=1); n, m, _ = P.shape; o = np.zeros((n, m - 1), SEG); o['a'], o['b'], o['ta'], o['tb'] = P[:, :-1], P[:, 1:], T[:, :-1], T[:, 1:]
-        L = np.c_[np.zeros(n), np.cumsum(np.linalg.norm(np.diff(P, axis=1), axis=2), 1)] + s0[:, None]; W = L * tw[:, None] + (idn[:, None] % 628) * .01; o['s0'] = L[:, :-1] % 1.038; o['tw0'], o['tw1'] = W[:, :-1], W[:, 1:]; o['g'], o['mat'], o['lay'], o['id'] = g, mat, lay, idn[:, None]; return o.ravel()
+        L = np.c_[np.zeros(n), np.cumsum(np.linalg.norm(np.diff(P, axis=1), axis=2), 1)] + s0[:, None]; W = L * tw[:, None] + (idn[:, None] % 628) * .01; o['s0'] = L[:, :-1]; o['tw0'], o['tw1'] = W[:, :-1], W[:, 1:]; o['g'], o['mat'], o['lay'], o['id'] = g, mat, lay, idn[:, None]; return o.ravel()
     def wall(s, D, t):
         S = []
         for l, (z, th, ang, spread) in enumerate(LAYERS):
