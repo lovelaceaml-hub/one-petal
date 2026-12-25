@@ -127,7 +127,7 @@ if __name__ == '__main__':
         if os.path.exists(fn): continue
         spp = rays(f); S = S or Scene(a.threads); t0 = time.time(); crop = gain = None
         if a.crop: q = [float(x) for x in a.crop.split(',')]; crop = (int(q[0] * w), int(q[1] * h), int(q[2] * w), int(q[3] * h)); S.frame(f, 256, 144, a.threads, 6, 2); gain = S.gain    # the light of the whole frame decides
-        im = S.frame(f, w, h, a.threads, spp, max(2, spp // 4), a.shutter, crop, a.v, gain); t1 = time.time()
+        im = S.frame(f, w, h, a.threads, spp, 8 if a.quality == 'final' else 2, a.shutter, crop, a.v, gain); t1 = time.time()
         tmp = fn + '.%d.tmp' % os.getpid(); Image.fromarray(im).save(tmp, 'PNG', compress_level=4); os.replace(tmp, fn)
         if a.v: print('%05d %.1f s, mean %s' % (f, t1 - t0, im.reshape(-1, 3).mean(0).round(1)), flush=True)
     if a.v: import resource; print('peak memory %.2f GB' % (resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1048576))
