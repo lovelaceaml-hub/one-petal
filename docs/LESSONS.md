@@ -9,6 +9,9 @@ Newest first within each part. One row each: what happened, why, what helps.
 | The petal showed double for four frames as it came loose | A dissolve between two pictures of the same thing | The scene renders the petal itself until both show the same outline and light, then hand over in one frame |
 | The petal looked like a shell a metre wide at the church | Its size was set by the picture, not by the place | Size and shadow come from its real place in the scene. It has to touch the ground |
 | A sharp object in front of a moving scene looks pasted on | It had no blur of its own | Give every layer the shutter of the scene behind it |
+| The petal slid like a sticker although it moved | Its shape changed by only about one percent per frame, and a push to the side did not bend it | The sideways push also turns, leans and folds it. Measure where it holds still, then look at that second frame by frame |
+| A gray double edge around the moving petal | The blur counted the turning and bending, not the way it travels over the picture | Count the travel too, with steps of at most 1.5 pixels |
+| Clouds between two places flickered, though every single picture was beautiful | The place between them stood for four frames only | Write down the mean brightness of every frame. No step above about 12 of 255 levels, and every place stays for at least half a second |
 | Words covered the emblem of the church | They were placed before the final camera was there | Place words with the finished picture, and check them at each moment of their time |
 | Drawn scenes looked "clearly computer made" though each part was good | All lamps the same brightness, all surfaces equally clean, light that changes in the wrong direction | Compare whole pictures with photographs at 100 percent, by someone who did not build them |
 | The night in the scene became dusk | Two parts of one scene used different clocks | One clock for sun and sky, from `spec.py` |
