@@ -1,9 +1,9 @@
 """The traveling petal: the very petal of the hero blossom, one small transparent picture per frame, lit by the light of each place.
 petal_layer.py --start 270 --end 1287 --step 1 --size 640x360 --list "f f f" --out DIR [--quality draft|final] [--threads N]"""
-import sys,os,math,argparse; HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.dirname(HERE); sys.path[:0]=[os.path.join(ROOT,'bloom'),ROOT]
+import sys,os,math,argparse; HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.dirname(HERE); sys.path[:0]=[os.path.join(ROOT,'bloom'),ROOT,HERE]
 a=argparse.ArgumentParser(); a.add_argument('--start',type=int,default=270); a.add_argument('--end',type=int,default=1287); a.add_argument('--step',type=int,default=1); a.add_argument('--size',default='640x360'); a.add_argument('--list',default=''); a.add_argument('--out',required=True); a.add_argument('--quality',choices=['draft','final'],default='final'); a.add_argument('--threads',type=int,default=2); a.add_argument('--spp',type=int,default=0); a.add_argument('--force',action='store_true'); A=a.parse_args()
 A.crop=None; A.shutter=0.; os.environ['NUMBA_NUM_THREADS']=str(A.threads); os.environ.setdefault('NUMBA_CACHE_DIR',os.path.join(ROOT,'bloom','__pycache__'))
-import numpy as np, bpy, spec, bloom as B, flora as F, look as K, film as FL, shot as SH, ptex as T, post
+import numpy as np, bpy, spec, petal_motion as PM, bloom as B, flora as F, look as K, film as FL, shot as SH, ptex as T, post
 from mathutils import Euler,Matrix,Quaternion
 from PIL import Image
 FW=int(A.size.split('x')[0]); os.makedirs(A.out,exist_ok=True); S=.013                       # one petal width in metres
@@ -12,7 +12,7 @@ sc=SH.fresh(); SH.setup(sc,64,64,A,dict(final=48,draft=12)); sc.render.film_tran
 k,f0,az,el,tw,z=F.layout(0,1.,True)[0]; c,n,d=F.hero_frame(); Bm=np.stack([d,np.cross(n,d),n],1); NG=300
 def shape(form): m=F.Mesh(); F.petal(m,k,form,NG,az,el,tw,z,rnd=.5); P=m.pack(); P['V']=((P['V']-c)@Bm).astype(np.float32); return P
 P=shape(f0); fc=F.Form(0,1.,True); fc.kx,fc.b0,fc.b1,fc.b2,fc.fold,fc.ruf,fc.cru,fc.curl,fc.gro=.075,-.22,.95,.35,1.5,1.7,1.5,1.3,.34; P1=shape(fc); mid=P1['V'].mean(0)-P['V'].mean(0); P1['V']-=mid.astype(np.float32)
-me=F.to_blender(P,'petal',[K.petal_mat(q,FI,q==0,True,None,'travel') if q==0 else K.mat('unused') for q in range(1)]); o=bpy.data.objects.new('petal',me); col.objects.link(o); o.shape_key_add(name='flat'); kb=o.shape_key_add(name='curl'); kb.data.foreach_set('co',(P1['V']*1e-3).astype(np.float32).ravel()); kb.value=0.; o.rotation_mode='QUATERNION'
+me=F.to_blender(P,'petal',[K.petal_mat(q,FI,q==0,True,None,'travel') if q==0 else K.mat('unused') for q in range(1)]); o=bpy.data.objects.new('petal',me); col.objects.link(o); o.shape_key_add(name='flat'); kb=o.shape_key_add(name='pose'); kb.value=1.; o.rotation_mode='QUATERNION'
 cam=SH.camera(sc,1e-4,10.); cam.data.dof.use_dof=False
 def sun(name,ang): l=bpy.data.lights.new(name,'SUN'); l.angle=ang; q=bpy.data.objects.new(name,l); q.rotation_mode='QUATERNION'; col.objects.link(q); return l,q
 key,keyo=sun('key',.03); s1,s1o=sun('side1',.5); s2,s2o=sun('side2',.5)
@@ -38,20 +38,31 @@ def keydir(t):
     b=lerp(t,1,lambda q:q[1] or sunview(q[0])); return F.norm(sunview(t)) if t<=21.4 else F.norm(b)
 def wave(t,k): return .5+.25*math.sin(t*2.3*k+k)+.15*math.sin(t*5.1*k+2*k)+.10*math.sin(t*9.7+3.1*k)
 def orient(t):
-    """Tip up and to the right at release, a slow easy tumble in flight, then resting curled on its edge."""
-    k=float(spec.smooth(t,11.25,12.6)); x=t-11.25; e0=Euler((0,0,math.radians(35))).to_quaternion(); fly=Euler((math.radians(38*math.sin(.95*x+.2)),math.radians(-34*math.sin(.71*x+.5)),math.radians(35+26*math.sin(.53*x)+9*x)),'XYZ').to_quaternion(); q=e0.slerp(fly,k); rest=Euler((math.radians(-52),math.radians(14),math.radians(18)),'XYZ').to_quaternion(); g=float(spec.smooth(t,43.4,45.05))
+    """As it sat in the flower, then the free flight of petal_motion.py, then resting curled on its edge."""
+    q=Matrix(PM.turn(t).tolist()).to_quaternion(); rest=Euler((math.radians(-52),math.radians(14),math.radians(18)),'XYZ').to_quaternion(); g=float(spec.smooth(t,43.4,45.05))
     if q.dot(rest)<0: rest=-rest
     q=q.slerp(rest,g)
     if t>52.5: q=q.slerp(Euler((math.radians(-10),0,math.radians(18)),'XYZ').to_quaternion(),float(spec.smooth(t,52.6,53.5)))
     return q
+def body(t):
+    """The petal in mm: between its shape in the flower and its dry curl, bent by the air."""
+    c=.42*float(spec.smooth(t,11.4,14.5))+.58*float(spec.smooth(t,42.5,45.)); return PM.bend(P['V']+c*(P1['V']-P['V']),t)
+def pose(t,t0,V=None):
+    """Sets shape, turn and place at time t for the picture of time t0."""
+    V=body(t) if V is None else V; kb.data.foreach_set('co',(V*1e-3).astype(np.float32).ravel()); me.update_tag(); me.update(); o.rotation_quaternion=orient(t); a,b=PM.place(t) or (0,0,1),PM.place(t0) or (0,0,1); o.location=((a[0]-b[0])/b[2]*S,-(a[1]-b[1])*9/16/b[2]*S,0) if t0<52.5 else (0,0,0)
+SHUT=.5/spec.FPS                                       # the shutter is open for half of the time of a picture
+def smear(t,n):
+    """Pictures to add up for one frame, so that its fastest point moves no more than about 2 pixels from one to the next."""
+    a,b=[(body(q)[::97]@np.array(orient(q).to_matrix()).T)[:,:2] for q in (t-SHUT/2,t+SHUT/2)]; d=np.abs(b-a).max()*1e-3*n/(1.5*S); return int(np.clip(math.ceil(d/2.),1,12 if A.quality=='final' else 4))
 shoot=SH.Shooter(sc,0)
 for f in ([int(x) for x in A.list.replace(',',' ').split()] if A.list else range(A.start,A.end,A.step)):
     t=f/spec.FPS; p=spec.petal(t); fn=f'{A.out}/{f:05d}.png'
     if p is None or (os.path.exists(fn) and not A.force): continue
-    o.rotation_quaternion=orient(t); kb.value=.62*float(spec.smooth(t,11.4,14.5))+.10*math.sin(1.7*t)*float(spec.smooth(t,12,14))*(1-float(spec.smooth(t,43.4,45.)))+.38*float(spec.smooth(t,42.5,45.))
     aim(keyo,keydir(t)); key.color=lerp(t,2); key.energy=float(lerp(t,3)[0]); CG.outputs[0].default_value=(*lerp(t,4),1); CH_.outputs[0].default_value=(*lerp(t,5),1); CS.outputs[0].default_value=(*lerp(t,6),1); up.default_value=F.norm(lerp(t,7)).tolist()
     city=float(spec.smooth(t,34.2,35.6)*(1-spec.smooth(t,41.5,43.5))); aim(s1o,(-.85,-.1,.35)); s1.color=(1.,.34+.2*wave(t,.6),.50); s1.energy=1.5*city*wave(t,1.)+1e-6; aim(s2o,(.88,.05,.25)); s2.color=(.30,.62+.2*wave(t,.8),1.); s2.energy=1.25*city*wave(t,1.37)+1e-6      # signs of the Strip sliding past on both sides
-    dist=max(S/(p[2]*.9326),.03); cam.location=(0,0,dist); cam.data.lens=18/(.75*S/dist); cam.data.clip_end=dist+1; n=max(48,int(math.ceil(p[2]*FW*1.5*(1.6 if FW<1900 else 1.2)))); sc.render.resolution_x=sc.render.resolution_y=n; sc.cycles.samples=A.spp or (max(12,min(40,int(16000/n))) if A.quality=='final' else 6)
-    img,_,al=shoot.shoot(f); al=np.clip(al,0,1); rgb=FL.film(img/np.maximum(al,1e-4)[...,None],B.ev(t)); fade=float(np.clip((f+1-round(B.GV.HAND0*24))/(round((B.GV.HAND1-B.GV.HAND0)*24)),0,1)); fade=fade*fade*(3-2*fade)
-    Image.fromarray((np.dstack([rgb,al*fade])*255+.5).astype(np.uint8),'RGBA').save(fn+'.tmp','PNG',compress_level=4); os.replace(fn+'.tmp',fn); print(f,n,flush=True)
+    dist=max(S/(p[2]*.9326),.03); cam.location=(0,0,dist); cam.data.lens=18/(.75*S/dist); cam.data.clip_end=dist+1; n=max(48,int(math.ceil(p[2]*FW*1.5*(1.6 if FW<1900 else 1.2)))); sc.render.resolution_x=sc.render.resolution_y=n; m=smear(t,n) if t<52.5 else 1; sc.cycles.samples=A.spp or (max(12,int(max(12,min(40,int(16000/n)))/m**.5)) if A.quality=='final' else 6)
+    img=al=0.
+    for i in range(m): pose(t+((i+.5)/m-.5)*SHUT if m>1 else t,t); q=shoot.shoot(f); img=img+q[0]/m; al=al+np.clip(q[2],0,1)/m
+    rgb=FL.film(img/np.maximum(al,1e-4)[...,None],B.ev(t)); fade=float(np.clip((f+1-round(B.GV.HAND0*24))/(round((B.GV.HAND1-B.GV.HAND0)*24)),0,1)); fade=fade*fade*(3-2*fade)
+    Image.fromarray((np.dstack([rgb,al*fade])*255+.5).astype(np.uint8),'RGBA').save(fn+'.tmp','PNG',compress_level=4); os.replace(fn+'.tmp',fn); print(f,n,m,flush=True)
 sys.stdout.flush(); os._exit(0)

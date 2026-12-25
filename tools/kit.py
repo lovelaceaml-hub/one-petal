@@ -10,7 +10,7 @@ DATA_TAG = 'scene-data'                                   # the release that hol
 SECTIONS = {                                              # script, extra arguments, code that decides the picture, data it needs
     'micro': ('film/micro/render.py', [], ['film/micro'], []),
     'bloom': ('film/bloom/render.py', ['--section', 'bloom'], ['film/bloom'], ['bloom']),
-    'petal': ('film/assemble/petal_layer.py', [], ['film/bloom', 'film/assemble/petal_layer.py'], ['bloom']),
+    'petal': ('film/assemble/petal_layer.py', [], ['film/bloom', 'film/assemble/petal_layer.py', 'film/assemble/petal_motion.py'], ['bloom']),
     'world': ('film/world/render.py', [], ['film/world'], ['world']),
     'vegas': ('film/vegas/render.py', [], ['film/vegas', 'film/assets/fonts'], ['vegas']),
     'cosmos': ('film/cosmos/render.py', [], ['film/cosmos', 'tools/cosmos.pack.json'], ['cosmos']),

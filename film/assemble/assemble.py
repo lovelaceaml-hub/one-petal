@@ -1,6 +1,6 @@
 """Joins the sections, adds the petal, words and scale bars, and encodes the film."""
 import sys,os,subprocess,argparse,json; sys.path.insert(0,os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import numpy as np, spec; from PIL import Image,ImageDraw,ImageFont,ImageFilter
+import numpy as np, spec, petal_motion as PM; from PIL import Image,ImageDraw,ImageFont,ImageFilter
 a=argparse.ArgumentParser(); a.add_argument('--frames',required=True); a.add_argument('--size',default='640x360'); a.add_argument('--start',type=int,default=0); a.add_argument('--end',type=int,default=spec.N); a.add_argument('--step',type=int,default=1); a.add_argument('--list',default=''); a.add_argument('--out',required=True,help='mp4 file, or a folder for stills'); a.add_argument('--audio'); a.add_argument('--master',help='also write a 10 bit HEVC mp4 here, for the finished film'); a.add_argument('--plain',action='store_true'); A=a.parse_args()
 W,H=map(int,A.size.split('x')); U=W/1920; FR=A.frames
 # one exact file for each kind, so every machine draws the same letters: Inter 4.0, in film/assets/fonts. INTER_DIR names another folder that holds the three.
@@ -65,7 +65,7 @@ def base(f):
         if lo<t<hi or(lo==-1 and t<hi): return load(s,f)
 YY,XX=np.mgrid[0:H,0:W].astype(np.float32)
 def petal(img,f):
-    t=f/spec.FPS; p=spec.petal(t); fn=f'{FR}/petal/{f:05d}.png'
+    t=f/spec.FPS; p=PM.place(t); fn=f'{FR}/petal/{f:05d}.png'
     if p is None or not os.path.exists(fn): return img
     x,y,w=p; S=w*W*1.5; im=Image.open(fn).convert('RGBA'); cx,cy=x*W,y*H; k=im.size[0]/S
     q=im.convert('RGBa').transform((W,H),Image.AFFINE,(k,0,im.size[0]/2-cx*k,0,k,im.size[1]/2-cy*k),Image.BICUBIC) if k<1.4 else None
