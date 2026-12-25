@@ -30,11 +30,15 @@ Newest first within each part. One row each: what happened, why, what helps.
 | A repaired test went on failing in other pull requests | The repair lay in one large open pull request | Bring a repair that concerns everyone to `main` at once, in a small pull request of its own |
 | One stopped data step made 18 jobs fail | They all need that data | Read the first failure only. The others follow from it |
 | Results could not be stored for a while | GitHub allows a limited number of calls an hour | The kit packs several frames in one file and waits when it is told to |
+| A joined clip had plain dark pictures in the middle | Frames that are missing are filled with a flat color, so that a test does not stop | Count the frames of each part before joining, and delete filled pictures before joining again |
+| One job of a run took three times as long as the others | Setting up the machine took 18 minutes, the pictures themselves did not | Look at the steps of the job before stopping it |
 | Commands through GitHub's GraphQL were refused from a cloud session | The connection allows only the REST part | Use `gh api repos/OWNER/REPOSITORY/...` |
 
 ## Working together
 | What happened | Why | What helps |
 | --- | --- | --- |
 | Builders could not answer the coordinator | Sessions started by another one cannot send messages back | Comments in the pull request of the branch. All sessions share one GitHub account, and GitHub does not wake the coordinator for comments of its own account, so a watcher looks for them. See [WORKING-TOGETHER.md](WORKING-TOGETHER.md) |
+| Direct messages to some builders were refused | A cloud session may not write into another one that has, or once had, the owner's computer attached | Comments in the pull request, agreed with the owner. Attach the owner's computer to one session only |
+| Every scene branch clashed in `film/assets/SOURCES.csv` | Each one adds lines at the end of the same list | Join it with Git's `union` merge, then check that no line was lost: `echo 'film/assets/SOURCES.csv merge=union' >> .git/info/attributes` in your own copy |
 | Notes lay only on one temporary machine | They were kept out of Git because they held private paths | Clean documents here, in the same push as the work |
 | Two people changed the same file | A shared file without an owner | One owner for each folder, small changes to shared files, named in the pull request |
