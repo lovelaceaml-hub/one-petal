@@ -57,14 +57,18 @@ def build(S, part=0, of=1):
         elif not mon and hh > 1.6 and p.area < 1500 and r[3] < .8:
             B = p.buffer(-min(4.5, np.sqrt(p.area)*.26), join_style='mitre'); kk = ('zi', zc) if r[3] < .5 else ('sl', slate) if r[3] < .68 else ('ot', tile*.8)
             if B.is_empty: flat(p, zw+.3, 'zi', zc)
-            else: zone(p, B, zw, zw+hh, *kk); flat(B, zw+hh, *kk)
+            else:
+                zone(p, B, zw, zw+hh, *kk); flat(B, zw+hh, *kk); x0, y0, x1, y1 = B.bounds; ang = np.arctan2(*(ring[0][1]-ring[0][0])[::-1])
+                for _ in range(int(min(B.area/20, 30)) if lod == 0 else 0):
+                    x, y = rng.uniform(x0, x1), rng.uniform(y0, y1)
+                    if B.contains(shapely.Point(x, y).buffer(.8)): q_ = rng.random(); box(ot, x, y, zw+hh-.1, *((.55, .4, .3) if q_ < .45 else (.18, .18, rng.uniform(.7, 1.5)) if q_ < .7 else (rng.uniform(.6, 1.8), .35, rng.uniform(1.1, 2.3))), ang, lin((58, 64, 72)) if q_ < .45 else lin((176, 120, 92))*rng.uniform(.7, 1.1) if q_ > .85 else lin((168, 160, 148))*rng.uniform(.6, 1.1))
         else:                                                          # flat roof with a low wall round it and a few boxes on top
             A = p.buffer(-.35, join_style='mitre'); flat(p.difference(A), zw+.0, 'ot', wc*.85); cc = gravel*np.exp(rng.normal(0, .15)); flat(A, zw-.45, 'ot', cc)
             if not A.is_empty:
                 for g in (A.geoms if hasattr(A, 'geoms') else [A]): 
                     for rr in [g.exterior]+list(g.interiors): q = np.array(rr.coords); P4 = np.stack([np.c_[q[:-1], np.full(len(q)-1, zw-.45)], np.c_[q[1:], np.full(len(q)-1, zw-.45)], np.c_[q[1:], np.full(len(q)-1, zw)], np.c_[q[:-1], np.full(len(q)-1, zw)]], 1); ot.quads(P4, wc*.8)
                 x0, y0, x1, y1 = A.bounds
-                for _ in range(int(min(p.area/90, 9))):
+                for _ in range(int(min(p.area/38, 34))):
                     x, y = rng.uniform(x0, x1), rng.uniform(y0, y1); w = rng.uniform(.8, 2.4)
                     if A.contains(shapely.Point(x, y).buffer(w*1.3)): box(ot, x, y, zw-.5, w, rng.uniform(.7, 1.6), rng.uniform(.8, 2.6), np.arctan2(*(ring[0][1]-ring[0][0])[::-1]), gravel*rng.uniform(.8, 1.4))
     for i in near: make(i, 0)

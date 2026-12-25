@@ -96,7 +96,7 @@ def arches(I, M):
             for p, q in zip(S_[:-1], S_[1:]): I.flat(p, q, o, .05, .016)
         x = np.linspace(-29, 29, 117); zo = ZC+np.sqrt(RO**2-x*x)+.12; edge = lambda z: float(W(z)-LW(z)); zz = np.linspace(20, 44.5, 60); xe = np.array([edge(z) for z in zz]); R_ = shapely.Polygon(np.r_[np.c_[x, zo], [(29, 44.9), (-29, 44.9)]]).buffer(0); leg = shapely.Polygon(np.r_[np.c_[xe+.25, zz], np.c_[-xe[::-1]-.25, zz[::-1]]]).buffer(0); R_ = R_.intersection(leg); hol = []
         for i in range(7):
-            for sg in (-1, 1): xc = sg*(9.4+2.72*i); zb = ZC+np.sqrt(RO**2-(abs(xc)-1.0)**2)+.55; L = shapely.LineString([(xc, zb+.95), (xc, 43.25)]) if zb+.95 < 43.25 else shapely.Point(xc, max(zb+.6, 43.2)); hol.append(L.buffer(1.0 if zb+.95 < 43.25 else max((43.9-zb)/2, .25)).intersection(R_.buffer(-.38)))
+            for sg in (-1, 1): xc = sg*(9.4+2.72*i); zb = ZC+np.sqrt(RO**2-(abs(xc)-1.0)**2)+.55; L = shapely.LineString([(xc, zb+.95), (xc, 42.55)]) if zb+.95 < 42.55 else shapely.Point(xc, max(zb+.6, 42.5)); hol.append(L.buffer(1.0 if zb+.95 < 42.55 else max((43.3-zb)/2, .25)).intersection(R_.buffer(-.38)))
         pl = R_.difference(shapely.union_all(hol)); c = shapely.get_coordinates(shapely.constrained_delaunay_triangles(pl.segmentize(1.5))).reshape(-1, 4, 2)[:, :3]
         for off in (.02, -.03, -1.0, -1.05): v = on(c[..., 0], c[..., 1], off).reshape(-1, 3); M.add(v, np.arange(len(v)), paint(v[:, 2])*.98)
         for g in (pl.geoms if hasattr(pl, 'geoms') else [pl]):
@@ -131,7 +131,7 @@ def belts(I, M):
 def floors(I, M):
     """Decks with an open middle, joists and main trusses seen from below, gallery with posts and roof, railings"""
     for zf, half, hole, tr, roofz, rin in ((57.6, 35.35, 13.5, 1.9, 62.0, 31.2), (115.7, 20.75, 5.2, 1.2, 119.9, 16.6), (276.1, 8.6, 0., .6, 0, 0)):
-        dk = paint(zf)*1.9; P = lambda u, o, a, b, z: a*u+b*o+np.array([0, 0, z])
+        dk = paint(zf)*2.5; P = lambda u, o, a, b, z: a*u+b*o+np.array([0, 0, z])
         for u, o in sides():
             f = lambda a, b, z: P(u, o, a, b, z)
             for z, c in ((zf-.38, dk*.95), (zf, lin((128, 118, 106)))): M.quads([[f(-half, half, z), f(half, half, z), f(hole, hole, z), f(-hole, hole, z)]], c)

@@ -11,6 +11,7 @@ def ground(S, D):
     from scipy.ndimage import median_filter
     G = median_filter(G, 3); gy, gx = np.gradient(G); steep = np.repeat(np.repeat(ss(np.hypot(gx, gy), .55, 1.3), 2, 0), 2, 1).astype(np.float32)
     ys_ = slice(370+1800, 585+1800); xs_ = slice(1800-62, 1800+62); med = np.median(G[ys_, xs_], 1); G[ys_, xs_] = np.where(np.abs(G[ys_, xs_]-med[:, None]) < 7, med[:, None], G[ys_, xs_])      # the terraces of the Trocadero run straight across
+    xx = np.arange(3600)-1800+.5; c_ = np.abs(xx) < 47; G[566+1800:588+1800, c_] = np.minimum(G[566+1800:588+1800, c_], 31.); G[588+1800:606+1800, c_] = np.maximum(G[588+1800:606+1800, c_], 43.)
     def layer(name, x0, x1, y0, y1, st, gst, inner=None):
         i0, i1, j0, j1 = [int((v+1800)*2) for v in (x0, x1, y0, y1)]; c = cls[j0:j1:st, i0:i1:st]; X, Y = np.meshgrid(x0+(np.arange(c.shape[1])+.5)*st/2, y0+(np.arange(c.shape[0])+.5)*st/2); n = fbm(X/37, Y/37, 4, 3)*.16+fbm(X/6.5, Y/6.5, 3, 9)*.10; g = c == 3; W_ = lut[c]; T = tn[c]*(1-.42*steep[j0:j1:st, i0:i1:st])[..., None]*(1+n[..., None]*np.where(g, .9, .55)[..., None]); wear = np.clip(fbm(X/9, Y/9, 4, 21)*2.2-.45, 0, .7)*g; W_ = W_.astype(np.float32); W_[..., 3] -= 255*wear; W_[..., 2] += 255*wear
         for k in range(4): W_[..., k] = gaussian_filter(W_[..., k], .7)
@@ -18,6 +19,18 @@ def ground(S, D):
         if inner: a, b, e, f = inner; H[(ys > e+4)[:, None]&(ys < f-4)[:, None] & (xs > a+4)[None]&(xs < b-4)[None]] -= 25
         S.terrain(name, xs[0], ys[0], gst, H, 'ground', np.clip(W_, 0, 255), np.dstack([np.clip(T, 0, 255), np.full(T.shape[:2], 255)]), x0+st/4, y0+st/4, st/2)
     IN = (-1000, 1000, -1500, 1000); layer('g_near', *IN, 1, 1); layer('g_mid', -1798, 1798, -1798, 1798, 4, 2, IN); f = D['far']/10.+PZ; g = np.arange(-7600, 7601, 100.); X, Y = np.meshgrid(g, g); f = f.copy(); f[(abs(X) < 1700) & (abs(Y) < 1700)] -= 45; f[Y < -4300] = -30; n = fbm(X/900, Y/900, 3, 4); W_ = np.zeros(X.shape+(4,)); k = np.clip(.35+1.2*n, .1, .9); W_[..., 0] = 255*(1-k); W_[..., 3] = 255*k*.6; W_[..., 1] = 255*k*.4; S.terrain('g_far', g[0], g[0], 100., f, 'ground', W_, np.full(X.shape+(4,), 170), g[0], g[0], 100.)
+def terrace(S):
+    """The high wall below the palace esplanade: ashlar with tall recessed bays, plinth, cornice, parapet, and the steps before it"""
+    M, st = Mesh(), lin((206, 192, 166)); y = 587.; X = np.linspace(-47, 47, 20); z0, z1 = 30.4, 43.3; q = lambda a, b, c, d, y0, y1=None: [(a, y0, c), (b, y0, c), (b, y0 if y1 is None else y1, d), (a, y0 if y1 is None else y1, d)]; uv = lambda a, b, c, d, w=0: [[(a, c, w), (b, c, w), (b, d, w), (a, d, w)]]
+    for i, (a, b) in enumerate(zip(X[:-1], X[1:])):
+        o0, o1, h0, h1 = a+1.15, b-1.15, z0+1.0, z1-2.2
+        for u0, u1, v0, v1 in ((a, o0, z0, z1), (o1, b, z0, z1), (o0, o1, z0, h0), (o0, o1, h1, z1)): M.quads([q(u0, u1, v0, v1, y)], st, uv(u0, u1, v0, v1), 9)
+        M.quads([q(o0, o1, h0, h1, y+.8)], st*.30, None, 9); M.quads([[(o0, y, h0), (o0, y+.8, h0), (o0, y+.8, h1), (o0, y, h1)], [(o1, y, h0), (o1, y+.8, h0), (o1, y+.8, h1), (o1, y, h1)], [(o0, y, h1), (o1, y, h1), (o1, y+.8, h1), (o0, y+.8, h1)], [(o0, y, h0), (o1, y, h0), (o1, y+.8, h0), (o0, y+.8, h0)]], st*.85)
+    B = Mesh()
+    for z, h, d in ((z0-.2, 1.0, .35), (z1-.5, .7, .55), (z1+.2, 1.1, .1)): box(B, 0, y+.3-d/2, z, 47.3, .3+d/2, h, 0, st*1.03)
+    for sg in (-1, 1): box(B, sg*47.6, y+9, z0-3, .8, 9.5, z1-z0+4, 0, st)
+    for k in range(9): box(B, 0, y-3.2-.42*k, z0-1.5, 30+.5*k, .22, 2.55-.16*k, 0, st*1.05)
+    S.mesh('terrace', M, 'stone'); S.mesh('terrace2', B, 'plain')
 def sheet(M, x0, x1, y0, y1, z, st, col, a): X, Y = np.meshgrid(np.arange(x0, x1+1, st), np.arange(y0, y1+1, st)); ny, nx = X.shape; i = (np.arange(ny-1)[:, None]*nx+np.arange(nx-1)).ravel(); M.add(np.c_[X.ravel(), Y.ravel(), np.full(X.size, z)], np.concatenate([np.c_[i, i+1, i+nx+1], np.c_[i, i+nx+1, i+nx]]), col, None, a)
 def water(S, D):
     import waves
@@ -37,6 +50,10 @@ def bridges(S, D):
                 sc = 22+(i+.5)*sp; R_ = sp/2-1.6; x, z = sc-np.cos(a)*R_, zw-.6+np.sin(a)*min(zt-1.3-zw+.6, R_*.62)
                 for w in (-h, h): st.quads([[f(x[j], w, z[j]), f(x[j+1], w, z[j+1]), f(x[j+1], w, zt), f(x[j], w, zt)] for j in range(14)], k*.96); 
                 st.quads([[f(x[j], -h, z[j]), f(x[j+1], -h, z[j+1]), f(x[j+1], h, z[j+1]), f(x[j], h, z[j])] for j in range(14)], k*.85)
+            for w0, w1 in ((-h+.4, -h+3.6), (h-3.6, h-.4)): st.quads([[f(0, w0, zt+.10), f(L, w0, zt+.10), f(L, w1, zt+.10), f(0, w1, zt+.10)]], lin((186, 180, 168)))      # pavements, and lane marks on the wide ones
+            if Wd > 18:
+                sm = np.arange(2, L-3, 6.5)
+                for w in (-(h-3.6)/2, .12, -.12, (h-3.6)/2): st.quads([[f(a, w-.08, zt+.02), f(a+(3 if abs(w) > 1 else 6.5), w-.08, zt+.02), f(a+(3 if abs(w) > 1 else 6.5), w+.08, zt+.02), f(a, w+.08, zt+.02)] for a in sm], lin((214, 212, 204)))
             for i in range(ns+1): s = 22+i*sp; [st.quads([[f(s-1.6, w, zw-3), f(s+1.6, w, zw-3), f(s+1.6, w, zt), f(s-1.6, w, zt)]], k) for w in (-h, h)]
         elif p.area > 60:                                                      # moored barges and landing stages
             z1 = min(zt, zw+3.4); cc = [lin((226, 224, 216)), lin((60, 66, 74)), lin((112, 74, 52)), lin((150, 154, 156))][rng.integers(4)]*rng.uniform(.8, 1.1); a = np.array(p.exterior.coords); a = a if p.exterior.is_ccw else a[::-1]; bt.quads(np.stack([np.c_[a[:-1], np.full(len(a)-1, zw-1)], np.c_[a[1:], np.full(len(a)-1, zw-1)], np.c_[a[1:], np.full(len(a)-1, z1)], np.c_[a[:-1], np.full(len(a)-1, z1)]], 1), cc); t = cdt(p); bt.add(np.c_[t.reshape(-1, 2), np.full(len(t)*3, z1)], np.arange(len(t)*3), lin((168, 160, 146))*rng.uniform(.6, 1.1))
@@ -69,7 +86,14 @@ def cars(S, D):
             for row, gap, fill in ((w/2+.6, 5.6, .80), (w/4 if w > 6 else .0, 13., .42)):
                 t = np.arange(rng.uniform(3, 8), s[-1]-4, gap); t = t[rng.random(len(t)) < fill]+0.; t = t+rng.uniform(-.35, .35, len(t))*(1 if gap < 6 else 6); x, y = np.interp(t, s, q[:, 0]), np.interp(t, s, q[:, 1]); i = np.clip(np.searchsorted(s, t)-1, 0, n-2); d = q[i+1]-q[i]; d = d/np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-9); P.append(np.c_[x+d[:, 1]*row*side, y-d[:, 0]*row*side]); Y.append(np.arctan2(d[:, 1], d[:, 0])+(np.pi if side < 0 else 0)+rng.normal(0, .015, len(t)))
     P, Y = np.concatenate(P), np.concatenate(Y); k = (dist(P[:, 0], P[:, 1]) < 1500) & (np.abs(P) < 1795).all(1); P, Y = P[k], Y[k]; k = ~water[((P[:, 1]+1800)*2).astype(int), ((P[:, 0]+1800)*2).astype(int)]; P, Y = P[k], Y[k]; key = np.unique(np.floor(P/2.2).astype(int), axis=0, return_index=True)[1]; P, Y = P[key], Y[key]
+    from scipy.spatial import cKDTree
+    dead = np.zeros(len(P), bool)                                          # where streets cross, only the cars of one street stay
+    for i, j in cKDTree(P).query_pairs(7.5):
+        if dead[i] or dead[j]: continue
+        dv = P[j]-P[i]; turn = abs(np.sin(Y[i]-Y[j])); al = abs(dv@[np.cos(Y[i]), np.sin(Y[i])]); ac = abs(dv@[-np.sin(Y[i]), np.cos(Y[i])])
+        if turn > .25 or (al < 4.9 and ac < 2.0): dead[max(i, j)] = True
+    P, Y = P[~dead], Y[~dead]
     C = [lin(c) for c in ((214, 216, 216), (38, 40, 44), (120, 124, 128), (70, 74, 80), (30, 48, 84), (122, 30, 30), (176, 170, 156), (18, 18, 20))]; pick = rng.choice(16, len(P), p=np.repeat([.21, .17, .16, .14, .09, .05, .08, .10], 2)*np.tile([.7, .3], 8))
     for v in range(16): m = pick == v; S.proto('car%d' % v, car(C[v//2], v % 2)); S.inst('car%d' % v, 'car%d' % v, np.c_[P[m], sample(G, P[m, 0], P[m, 1])+.02], Y[m])
 if __name__ == '__main__':
-    t0 = time.time(); D = load(); S = Scene('paris'); mats(S); ground(S, D); water(S, D); bridges(S, D); cars(S, D); S.save('land'); S = Scene('paris'); trees(S, D); S.save('trees'); print('%.0f s' % (time.time()-t0), S.stats); join('paris', ['city0', 'city1', 'city2', 'city3', 'tower', 'land', 'trees'])
+    t0 = time.time(); D = load(); S = Scene('paris'); mats(S); ground(S, D); water(S, D); bridges(S, D); terrace(S); cars(S, D); S.save('land'); S = Scene('paris'); trees(S, D); S.save('trees'); print('%.0f s' % (time.time()-t0), S.stats); join('paris', ['city0', 'city1', 'city2', 'city3', 'tower', 'land', 'trees'])
