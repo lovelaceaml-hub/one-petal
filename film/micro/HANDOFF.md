@@ -1,6 +1,8 @@
 # The opening, 0 to 9.5 s: atom to petal skin
 **State: finished.** Two independent reviews of the seven stills were done and repaired; what came after the second review was looked at only by the maker.
 
+How it was made and how to do it again: [METHOD.md](METHOD.md).
+
     python film/micro/render.py --start F0 --end F1 --step K --size WxH --out DIR --quality draft|final --threads N
 
 Extra: `--list 10,60`, `--spp N`, `--crop x,y,w,h` (parts of the frame, for a close look), `--shutter 0`, `-v`.
@@ -13,6 +15,7 @@ Extra: `--list 10,60`, `--spp N`, `--crop x,y,w,h` (parts of the frame, for a cl
 | `cloud.h` | the pigment molecule as a marched cloud of electron density, and its grain |
 | `skin.h` | cells, folds, wax, dust |
 | `light.h` | light, shadow, bounce, lens, shutter, noise clean up |
+| `look.py` | the checks: stills with crops, strips, motion, join |
 | `matter.json` | atoms from the Protein Data Bank (CC0), written once by `prep_matter.py` |
 | `molecule_posed.json` | the pigment, cyanidin 3-rutinoside, written once by `pose_molecule.py` |
 
