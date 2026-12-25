@@ -263,7 +263,7 @@ fonts/SourceSans3-Black.ttf,https://github.com/adobe-fonts/source-sans,SIL OFL 1
 fonts/ArchivoBlack-Regular.ttf,https://github.com/google/fonts/tree/main/ofl/archivoblack,SIL OFL 1.1,Archivo Black by Omnibus-Type,https://raw.githubusercontent.com/google/fonts/main/ofl/archivoblack/ArchivoBlack-Regular.ttf,dd9a89a019b4849f66ab75455fe7bdf931311042cbb0f0f97acc061539703180
 vegas/data/trees_640m.npz,https://registry.opendata.aws/usgs-lidar/ (NV_LasVegas_QL1_2016) and https://planetarycomputer.microsoft.com/dataset/naip,public domain,U.S. Geological Survey 3D Elevation Program and USDA National Agriculture Imagery Program 2024,,
 vegas/data/night_lamps.npz,https://overturemaps.org and https://www.openstreetmap.org/copyright,ODbL,"(c) OpenStreetMap contributors, Microsoft ML Buildings, Overture Maps Foundation",,
-music/voice/original/*.mp3,https://elevenlabs.io,ElevenLabs terms (confirm the plan covers public use before posting),"Voices Nora, Alexander and Alexandra from the ElevenLabs library, model Eleven v4",,
+music/voice/original/*.mp3,https://elevenlabs.io,ElevenLabs terms (confirm the plan covers public use before posting),"Voices Nora and Alexander from the ElevenLabs library, model Eleven v4",,
 vegas/data/map_to_plan.npz,own work (three point fit between the county map and the building plan),own work,none needed,,
 "vegas/data/plates/tight_sky.png, tight_lamp.png, wide_sky.png, wide_lamp.png",own work: rendered by film/vegas/render.py --plates from the sources listed for vegas,own work,see the vegas rows,,
 world/data/eiffel.json,"https://overturemaps.org/ (theme buildings, parts of buildings around the Eiffel Tower; all 271 outlines come from OpenStreetMap)",ODbL,"OpenStreetMap contributors, Overture Maps Foundation",,
