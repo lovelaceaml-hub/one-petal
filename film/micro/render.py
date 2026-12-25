@@ -42,12 +42,12 @@ MEAN = [(0, (108, 59, 68)), (.75, (114, 62, 71)), (1.4, (146, 90, 94)), (2.25, (
 MATS = {  # body, colour of thin edges, shine, light passing through, grain, size of the grain nm
     HERO: ((240, 118, 134), (255, 190, 190), .05, .55, .05, .05), PIGMENT: ((204, 62, 104), (255, 156, 170), .05, .60, .05, .05), WATER: ((196, 112, 136), (246, 190, 200), .06, .70, 0, .1), SUGAR: ((240, 160, 162), (255, 216, 212), .045, .55, .05, .05),
     ION: ((252, 184, 156), (255, 228, 208), .06, .5, .04, .05), ACID: ((232, 140, 122), (255, 204, 186), .05, .55, .05, .05), HEAD: ((236, 166, 172), (255, 222, 218), .04, .50, .05, .05), PROT_A: ((206, 104, 138), (255, 186, 196), .035, .45, .06, .07),
-    PROT_B: ((226, 136, 122), (255, 212, 192), .035, .45, .06, .07), PROT_C: ((184, 112, 152), (244, 190, 212), .035, .45, .06, .07), CELLULOSE: ((246, 208, 208), (255, 236, 234), .03, .50, .05, .05), TETHER: ((234, 164, 172), (255, 218, 218), .035, .55, .05, .05), PECTIN: ((218, 142, 166), (252, 204, 214), .03, .60, .05, .05), POLLEN: ((236, 206, 172), (246, 224, 196), .02, .12, .05, .9)}
+    PROT_B: ((226, 136, 122), (255, 212, 192), .035, .45, .06, .07), PROT_C: ((184, 112, 152), (244, 190, 212), .035, .45, .06, .07), CELLULOSE: ((246, 208, 208), (255, 236, 234), .03, .50, .05, .05), TETHER: ((234, 164, 172), (255, 218, 218), .035, .55, .05, .05), PECTIN: ((218, 142, 166), (252, 204, 214), .03, .60, .05, .05)}
 
 
 class Scene:
     def __init__(s, nt=4):
-        s.L = lib(); s.L.micro_grid.argtypes = [ctypes.c_void_p, I, F, F, F, I]; s.L.micro_par_size.argtypes = [I]; s.L.micro_height.argtypes = [F, F, F]; s.L.micro_height.restype = F
+        s.L = lib(); s.L.micro_grid.argtypes = [ctypes.c_void_p, I, F, F, F, I]; s.L.micro_par_size.argtypes = [I]
         for k, T in enumerate((Par, HP)): assert s.L.micro_par_size(k) == ctypes.sizeof(T), (k, s.L.micro_par_size(k), ctypes.sizeof(T))
         assert s.L.micro_par_size(2) == INST.itemsize and s.L.micro_par_size(3) == SEG.itemsize and s.L.micro_par_size(4) == ctypes.sizeof(Mat)
         s.M = Matter(s.L, nt); s.mats = (Mat * len(MATS))(*[Mat(v3(lin(a)), v3(lin(b)), c, d, e, g) for a, b, c, d, e, g in (MATS[k] for k in range(len(MATS)))])
@@ -58,9 +58,6 @@ class Scene:
         for a in range(len(X)):
             if s.el[a] == 'C' and len(s.nb[a]) == 3: q = X[s.nb[a]] - X[a]; n = np.cross(q[0] - q[1], q[2] - q[1]); n /= np.linalg.norm(n); s.nor[a] = n if abs(q[0] @ n) < .02 else 0
 
-    def pollen(s, nt):
-        if not hasattr(s, 'pg'): s.pg = s.L.micro_pollen(F(.11), nt)
-        return s.pg
     def pose(s, t): return rot(np.radians(-10 + 5 * np.sin(t * .8)), np.radians(10 + 7 * np.sin(t * .6 + 1)), np.radians(17 + 3 * t))
     def hero(s, t):
         """The hero molecule: one bonded atom first, then its neighbours, nearest first. Every atom trembles about its place as warm atoms do (about 6 pm)."""
@@ -93,11 +90,7 @@ class Scene:
         half = min(1.55, p.W * .58 + .16 * p.ap * 40); hh = min(1.25, p.W * .58 * h / w + .16 * p.ap * 40)
         bx = np.array([half, hh if p.roll == 0 else half, .62]); mn, mx = (at[:, :3].min(0) - .19), (at[:, :3].max(0) + .19); q.box0, q.box1 = v3(np.maximum(-bx, mn)), v3(np.minimum(bx, mx))
         q.deep, q.rose, q.peach, q.cream = (v3(lin(c)) for c in ((172, 70, 122), (242, 144, 184), (255, 176, 164), (255, 218, 202))); q.npt = int(1.5e6 * (.5012 / p.W) ** 2 * (1 - float(smooth(t, 2.4, 3.6)))); q.ptK = 2.1 * (1 - .45 * m) * (1 - float(smooth(t, 2.4, 3.6)))
-        # the skin, and two grains of cherry pollen that lie on it
-        if t > 7.0:
-            A = np.radians(-55.)
-            for i, (pu, pv, a, b, c) in enumerate(((58., -38., 2.05, 1.9, .10), (-150., -84., 1.55, .4, -.08))):
-                x, y = pu - 1.6, pv - .8; X, Y = x * np.cos(A) - y * np.sin(A), x * np.sin(A) + y * np.cos(A); h = max(s.L.micro_height(pu + i, pv + j, 6.2) for i in range(-9, 10, 3) for j in range(-6, 7, 3)); INS = np.r_[INS, inst(rotm(np.array([a]), np.array([c]), np.array([b])), np.array([[X * 1e3, Y * 1e3, Z_SKIN + (h + 8.5) * 1e3]]), s.pollen(nt), POLLEN, 20 + i, 1 - float(smooth(t, 8.9, 9.2)), 1e3)]
+        # the skin
         p.aS, p.zS, p.sx, p.sy = aS, Z_SKIN, 1.6, .8; p.vein = .65 * float(smooth(t, 8.2, 9.1)) / s.calm(t); p.relief = 6.2; p.skinPx = max(p.W * (D - Z_SKIN) / D / w, .02) if aS > 0 else 1.; p.skinC = v3(lin((247, 224, 231))); p.skinIn = v3((.008, .050, .026)); p.back = v3(np.array([1.0, .86, .92]) * .50)
         img = np.empty((oh, ow, 3), np.float32); info = (ctypes.c_double * 8)(); P = lambda a: a.ctypes.data_as(ctypes.c_void_p)
         s.L.micro_render(ctypes.byref(p), ctypes.byref(q), P(at), len(at), P(bo), len(bo), P(INS), len(INS), P(SG), len(SG), s.mats, P(img), info)

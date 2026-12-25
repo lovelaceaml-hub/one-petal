@@ -1,4 +1,4 @@
-// The petal surface: cells, folds of the cuticle, wax, a little dust and pollen, as one relief. Micrometres in, micrometres out.
+// The petal surface: cells, folds of the cuticle, wax and a little dust, as one relief. Micrometres in, micrometres out.
 // The cell lattice is the one of film/bloom/skin.cpp, number for number, so both sides of the join show the same cells.
 static const int NI=100,NJ=270;static const float LU=47.f,LV=17.4f,TU=NI*LU,TV=NJ*LV;
 static inline int wr(int i,int n){i=((i%n)+n)%n;return i>=(n+1)/2?i-n:i;}
@@ -52,15 +52,6 @@ static SkO skin(float u,float v,float px,float relief,float pol){ // px: size of
 static float veins(float u,float v){float r=0;const float P=330;float vv=v+70*n1(u*(1/900.f),0,141)+16*n1(u*(1/260.f),1,142);
  for(int s=0;s<2;s++){float a=s?vv+u*.20f+120:vv,q=s?P*1.9f:P;int j0=(int)floorf(a/q);for(int j=j0-1;j<=j0+1;j++){float c=(j+.5f+.45f*(hs(j,s,143)-.5f))*q+22*n1(u*(1/420.f)+j*7,j,144+s),d=a-c,wd=(s?11.f:15.f)*(1+.5f*hs(j,s,146));
    float st=(.55f+.45f*hs(j,s,147))*(s?.6f*sm(-.25f,.35f,n1(u*(1/700.f)+j*3,j,148)):1.f);r=max(r,st*expf(-.5f*d*d/(wd*wd)));}}return r;}
-// cherry pollen: a grain of 37 x 26 um with three furrows from tip to tip and a finger print of fine ribs, as a distance grid in um
-extern "C" int micro_pollen(float vx,int nt){auto G=std::make_unique<Grid>();const float a=18.6f,b=12.9f;V hi{a+1.2f,b+1.2f,b+1.2f};G->per=false;G->vx=vx;G->ivx=1/vx;G->o=G->lo=hi*-1;G->hi=hi;G->nx=(int)ceilf(2*hi.x/vx)+1;G->ny=G->nz=(int)ceilf(2*hi.y/vx)+1;G->d.resize((size_t)G->nx*G->ny*G->nz);
- #pragma omp parallel for schedule(dynamic,2) num_threads(nt)
- for(int k=0;k<G->nz;k++)for(int j=0;j<G->ny;j++)for(int i=0;i<G->nx;i++){V p=G->o+V{i*vx,j*vx,k*vx};float X=p.x/a,q=sqrtf(X*X+(p.y*p.y+p.z*p.z)/(b*b)),rad=hypotf(p.y,p.z),an=atan2f(p.z,p.y),d=(q-1)*b*(.72f+.28f*(1-X*X>0?sqrtf(max(0.f,1-X*X)):0));
-  if(d>-3.5f&&d<1.2f){float f=0;for(int c=0;c<3;c++){float t=an-(1.1f+c*2.0944f);t-=2*PI*floorf(t/(2*PI)+.5f);float w=t*max(rad,2.f);f=max(f,expf(-w*w/(1.0f+1.1f*max(0.f,1-X*X)))*sm(.97f,.70f,fabsf(X)));}
-   float m,S=an*b*(.55f+.45f*sqrtf(max(0.f,1-X*X))),wv=folds(p.x*.95f+2.5f*n2(an*1.1f+7,X*2.3f,520),S+2.0f*n2(X*2.0f,an*.9f+3,521),.52f,1.0f,m,360);d+=2.4f*f-(1-.92f*f)*(.26f*sm(.02f,.3f,m)*(wv*.5f+.5f)-.16f*sm(.45f,.8f,n3(p*2.1f,33))*(1-wv)*.5f+.03f*n3(p*2.3f,31)+.30f*n3(p*.16f,32));}
-  G->d[((size_t)k*G->ny+j)*G->nx+i]=d*.8f;}
- GR.push_back(std::move(G));return (int)GR.size()-1;}
-extern "C" float micro_height(float u,float v,float relief){return skin(u,v,.05f,relief,0).h-skin(1.6f,.8f,.0002f,relief,0).h;}
 extern "C" void micro_cells(const float*uv,int n,int*id,float*e){for(int i=0;i<n;i++){Cell s=cell(uv[2*i],uv[2*i+1]);id[i]=s.id;e[i]=s.e;}} // for the size check only
 // ------------------------------------------------------------------ the relief as a grid that turns with the picture; heights in grid steps, with a pyramid of the highest points
 struct Field{int w,h;float px,x0,y0,cr,sr,ca,sa,su,sv,h0,top;VF H;std::vector<uint8_t>A;std::vector<VF>M;std::vector<int>mw,mh;

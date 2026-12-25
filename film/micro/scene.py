@@ -25,7 +25,7 @@ SEG = np.dtype([('a', 'f4', 3), ('b', 'f4', 3), ('ta', 'f4', 3), ('tb', 'f4', 3)
 def inst(R, p, g, mat, idn, a, s=1.):
     n = len(p); o = np.zeros(n, INST); o['R'] = np.asarray(R).reshape(n, 9); o['p'] = p; o['s'] = s; o['g'] = g; o['mat'] = mat; o['id'] = idn; o['a'] = a; return o[o['a'] > .004]
 # materials
-HERO, PIGMENT, WATER, SUGAR, ION, ACID, HEAD, PROT_A, PROT_B, PROT_C, CELLULOSE, TETHER, PECTIN, POLLEN = range(14)
+HERO, PIGMENT, WATER, SUGAR, ION, ACID, HEAD, PROT_A, PROT_B, PROT_C, CELLULOSE, TETHER, PECTIN = range(13)
 TAN = np.tan(np.radians(25.))                         # half the lens angle, 50 degrees in this part
 R_ISO = dict(C=.113, N=.108, O=.107, H=.062, S=.125, P=.125, K=.15)   # radius of the drawn surface of equal density around one atom, nm
 ATOL = .026                                           # fall off of the density, nm
