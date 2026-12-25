@@ -8,7 +8,18 @@ from PIL import Image
 Q = dict(draft=dict(spp=6, adapt=.03, denoise=1., bounces=3), final=dict(spp=40, adapt=.010, denoise=.88, bounces=4))
 PARTS = dict(paris=['city0', 'city1', 'city2', 'city3', 'tower', 'land', 'trees'], west=['land', 'scrub', 'ocean'], sea=['ocean'])
 def run(*c): subprocess.run([sys.executable]+[str(q) for q in c], check=True, cwd=HERE)
+def libraries():
+    """Embree and Open Image Denoise, the releases named in tools/sources.csv, when ../../../tools/data.py has not put them there"""
+    import csv, tarfile, urllib.request
+    root = os.path.abspath(os.path.join(HERE, '../../..')); have = {'embree': '../ext/embree/include', 'oidn': '../ext/oidn-2.3.3.x86_64.linux/include'}
+    for r in csv.DictReader(open(os.path.join(root, 'tools/sources.csv'))):
+        n = next((k for k in have if r['file'].startswith('programs/'+k)), None)
+        if not n or os.path.isdir(os.path.join(HERE, have[n])): continue
+        b = urllib.request.urlopen(urllib.request.Request(r['download'], headers={'User-Agent': 'asset-fetch/1.0'}), timeout=170).read()
+        if hashlib.sha256(b).hexdigest() != r['sha256']: raise RuntimeError(r['file']+': wrong checksum')
+        import io; d = os.path.join(root, r['unpack']); os.makedirs(d, exist_ok=True); tarfile.open(fileobj=io.BytesIO(b)).extractall(d, filter='data')
 def ready(sets):
+    libraries()
     try: ok = subprocess.run([look.BIN], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 1
     except OSError: ok = False
     if not ok: subprocess.run(['bash', os.path.join(HERE, 'build.sh')], check=True)

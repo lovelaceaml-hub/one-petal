@@ -4,6 +4,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pcio import *
 TEX = 'aerial_asphalt_01 asphalt_04 large_grey_tiles gravelly_sand aerial_grass_rock leafy_grass rock_face_03 cliff_side aerial_rocks_02 sandstone_cracks dirt_aerial_03 gravel_floor_02 aerial_ground_rock red_sand'.split()
 SKIES = 'wasteland_clouds industrial_sunset_02 belfast_sunset'.split(); UA = {'User-Agent': 'asset-fetch/1.0'}
+import csv
+SHA = {r['file']: r['sha256'] for r in csv.DictReader(open(os.path.join(HERE, '../../../tools/sources.csv')))}
 def get(u): return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=170).read()
 def one(j):
     kind, n = j
@@ -15,7 +17,7 @@ def one(j):
         r = []
         for f, p in o:
             q = os.path.join(ASSETS, p); os.makedirs(os.path.dirname(q), exist_ok=True)
-            if not os.path.exists(q): b = get(f['url']); open(q+'.part', 'wb').write(b); os.replace(q+'.part', q)
+            if not os.path.exists(q): b = get(f['url']); w = SHA.get('paris_canyon/'+p); assert w in (None, hashlib.sha256(b).hexdigest()), p+': wrong checksum'; open(q+'.part', 'wb').write(b); os.replace(q+'.part', q)
             r.append((p, f['url'], hashlib.sha256(open(q, 'rb').read()).hexdigest(), 'https://polyhaven.com/a/'+n+('_puresky' if kind == 'sky' else '')))
         return r
     except Exception as e: print('FAIL', n, repr(e)); return []
