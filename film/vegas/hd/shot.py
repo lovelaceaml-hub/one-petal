@@ -6,7 +6,7 @@ from scene import *
 import lights as LT
 FPS = spec.FPS
 # One dusk from 41.5 to 54.9 s. The eye opens to it on arrival, the sky sinks by a fifth while the lamps come on, and it closes to the brightness of the street lamps during the lift. Every change takes two seconds or more.
-def amb(t): return float(mix(.15, 1., smooth(t, 40.9, 44.2))*mix(1., .80, smooth(t, 45.4, 50.0))*mix(1., .235, smooth(t, 52.2, 54.4)))
+def amb(t): return float(mix(.42, 1., smooth(t, 41.6, 44.4))*mix(1., .80, smooth(t, 45.4, 50.0))*mix(1., .235, smooth(t, 52.2, 54.4)))
 def street(t): return float(mix(1.15, .80, smooth(t, 41.5, 44.5)))
 def pools(t): return float(mix(.19, .17, smooth(t, 41.5, 44.)) if t < 50 else mix(.17, .30, smooth(t, 52.2, 54.3)))      # street lamps on the ground
 FULL = 1.3

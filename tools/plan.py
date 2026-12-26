@@ -85,11 +85,13 @@ def balance(todo, cost, setup, machines):
     return best[1]
 
 def png_width(p): return struct.unpack('>I', open(p, 'rb').read(20)[16:20])[0] if os.path.exists(p) else 0
+def still_views():
+    """Name and width over the film width of every view the church needs as a clean picture, as film/vegas/hd/shot.py names them: VIEWS = dict(tight=(52.0, 1.12)). Since 26 December 2026 the church renders every frame directly and has none."""
+    text = open(os.path.join(kit.ROOT, 'film', 'vegas', 'hd', 'shot.py')).read(); return re.findall(r'(\w+)=\([\d.]+, ([\d.]+)\)', (re.search(r'VIEWS = dict\((.*)', text) or [''] * 2)[1])
 def plates(size, quality, frames):
     """The still camera of the church needs clean pictures of two views, each wider than the film. If the project does not hold them large enough, name the parts in which machines make them."""
-    lo, hi = spec.BOUNDS[12], spec.BOUNDS[13]; d = os.path.join(kit.ROOT, 'film', 'vegas', 'data', 'plates'); W = int(size.split('x')[0]); text = open(os.path.join(kit.ROOT, 'film', 'vegas', 'hd', 'shot.py')).read()
-    views = re.findall(r'(\w+)=\([\d.]+, ([\d.]+)\)', (re.search(r'VIEWS = dict\((.*)', text) or [''] * 2)[1])                       # name and width over the film width, as film/vegas/hd/shot.py has them: tight=(52.0, 1.12)
-    if not any(lo <= f / spec.FPS <= hi for f in frames) or (views and all(png_width('%s/%s_%s.png' % (d, v, l)) >= round(W * float(k) / 16) * 16 for v, k in views for l in ('sky', 'lamp'))): return []
+    lo, hi = spec.BOUNDS[12], spec.BOUNDS[13]; d = os.path.join(kit.ROOT, 'film', 'vegas', 'data', 'plates'); W = int(size.split('x')[0]); views = still_views()
+    if not any(lo <= f / spec.FPS <= hi for f in frames) or not views or all(png_width('%s/%s_%s.png' % (d, v, l)) >= round(W * float(k) / 16) * 16 for v, k in views for l in ('sky', 'lamp')): return []
     n = 8 if size == '3840x2160' and quality == 'final' else 2
     return ['vegas-plates-%s-%s-%dof%d' % (size, quality, i, n) for i in range(n)]
 
