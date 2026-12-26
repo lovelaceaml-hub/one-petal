@@ -19,11 +19,12 @@ def hd(n):
 from scipy.optimize import least_squares
 # ---- keys
 giza = K(22,0, 25.45,0, 26.3,1, 28.2,1)                                   # 0: clear mountain spring sky, 1: dusty desert afternoon
-sun_e = K(22,7.0, 25.4,7.0, 26.3,6.6, 28.1,6.2); expo = K(22,1.12, 24.8,1.12, 25.3,1.04, 25.7,1.28, 26.35,1.66, 28.1,1.66)
+sun_e = K(22,7.0, 25.4,7.0, 26.3,7.6, 28.1,7.2); expo = K(22,1.27, 24.8,1.27, 25.25,1.30, 25.42,1.58, 25.7,1.68, 26.35,1.95, 28.1,1.95)
 contr = K(22,1.20, 24.7,1.20, 25.3,1.36, 26.35,1.48, 28.1,1.48)                       # contrast of the film response
 skyk = K(22,1.6, 25.4,1.6, 26.3,1.35, 28.1,1.35)                             # sky seen by the lens against sky as a lamp
-shut = K(22,10, 24.6,10, 25.1,26, 25.9,26, 26.35,9, 27.45,9, 27.8,110, 28.1,110)
-bRk = K(22,1.0, 24.6,1.0, 25.2,.42, 25.6,.33, 26.3,.45, 28.1,.45); bMk = K(22,1.0, 24.6,1.0, 25.2,.72, 25.6,.70, 26.3,1.0, 28.1,1.0)
+SHUTTER = 90.                                                            # degrees, the same for every moving frame. Single stills may use a short one (render.py --shutter)
+shut = lambda t: float(os.environ.get('WG_SHUTTER') or SHUTTER)
+bRk = K(22,1.45, 24.4,1.45, 25.2,.42, 25.6,.33, 26.3,.45, 28.1,.45); bMk = K(22,1.0, 24.6,1.0, 25.2,.72, 25.6,.70, 26.3,1.0, 28.1,1.0)
 RAY = np.array([5.8, 13.5, 33.1])*1e-6
 def tone(x, look=(1.20, 1.18)):
     """AgX style film response (public formula), scene light in, 0..1 display values out."""
@@ -48,7 +49,7 @@ def frame_file(f, W, H, spp, out, d, crop=None, bounces=2, denoise=1., adapt=.01
     if g > 0: hi += dusty(sky(B, 'hi', rot[1], 0)[:, c0:c1].astype(np.float32)*G[1], (float(B['e1']), float(B['e0'])))*g
     np.save(d+'/sky.npy', hi.astype(np.float16)); skb = [np.radians(c0/W_*360-180), np.radians(c1/W_*360-180), np.radians(float(A['e1'])), np.radians(float(A['e0']))]
     r = RAY*float(bRk(t))*3.6; m = np.array([1., 1.02, 1.05])*mix(9.5e-5, 1.9e-4, g)*float(bMk(t)); se = np.array([1., .945, .85]) if g < .5 else np.array([1., .92, .79]); se = (np.array([1., .945, .86])*(1-g)+np.array([1., .915, .78])*g)*float(sun_e(t)); fv = lambda v: ' '.join('%.7g' % q for q in np.ravel(v)); T = []
-    T += ['size %d %d' % (W, H)]+(['crop %d %d %d %d' % tuple(crop)] if crop else [])+['spp %d' % spp, 'seed %d' % (f if seed is None else seed), 'out '+out, 'tan %.7g' % np.tan(np.radians(float(spec.hfov(t)))/2), 'sun '+fv(s), 'sune '+fv(se), 'sunsize .27', 'env %s/env.npy 0 1' % d, 'sky %s/sky.npy %s %g' % (d, fv(skb), float(skyk(t))), 'dip %.7g' % np.arccos(R/(R+h)), 'local '+fv(L), 'haze %s 2400 %s %g %s %g' % (fv(r), fv(m), mix(900, 620, g), fv(np.ones(3)*float(skyk(t))), .0), 'bounces %d' % bounces, 'denoise %g' % denoise, 'adapt %g' % adapt, 'filter .8']
+    T += ['size %d %d' % (W, H)]+(['crop %d %d %d %d' % tuple(crop)] if crop else [])+['spp %d' % spp, 'seed %d' % (f if seed is None else seed), 'out '+out, 'tan %.7g' % np.tan(np.radians(float(spec.hfov(t)))/2), 'sun '+fv(s), 'sune '+fv(se), 'sunsize .27', 'env %s/env.npy 0 1' % d, 'sky %s/sky.npy %s %g' % (d, fv(skb), float(skyk(t))), 'dip %.7g' % np.arccos(R/(R+h)), 'haze0 %g' % mix(0, 420, g), 'local '+fv(L), 'haze %s 2400 %s %g %s %g' % (fv(r), fv(m), mix(900, 620, g), fv(np.ones(3)*float(skyk(t))), .0), 'bounces %d' % bounces, 'denoise %g' % denoise, 'adapt %g' % adapt, 'filter .8']
     if aux: T.append('aux '+aux)
     T += [cam_text(t, float(shut(t))/360/spec.FPS).rstrip(), extra]; p = d+'/frame.txt'; open(p, 'w').write('\n'.join(T)+'\n'); return p
 def mix(a, b, k): return a+(b-a)*k
@@ -58,18 +59,17 @@ def finish(I, t, W, H, x0=0, y0=0):
 def trace(scene, files, threads=2):
     r = subprocess.run([BIN, scene]+files, env=dict(os.environ, WG_THREADS=str(threads)), capture_output=True, text=True); print(r.stdout+r.stderr, flush=True); r.check_returncode()
 def extras(t, d):
-    """Cloud sea, the cloud we come out of at the start, and the bank we climb into at the end, as extra lines for the tracer."""
+    """Cloud sea with thin scraps over it, the cloud we come out of at the start, and the bank we climb into at the end, as extra lines for the tracer."""
     import clouds; o = []; c = CACHE+'/clouds'; os.makedirs(c, exist_ok=True); s = float(sun_e(t))
     def line(name, make):
         f = c+'/%s.txt' % name
         if not os.path.exists(f): l = make(); open(f, 'w').write(l)
         return open(f).read()
-    if t < 27.0: o.append(line('sea', lambda: clouds.build(c, sun_vec(25.2)))+' %g %g %g .33 .41 .55' % (s*1.06, s*1.0, s*.91))
-    if t > 27.0: k = float(ss_(t, 27.7, 27.9)); o.append(line('bank', lambda: clouds.exit_bank(c, sun_vec(27.2)))+' %g %g %g %g %g %g 0' % (s, s*.92, s*.80, .74+.5*k, .77+.47*k, .82+.42*k))
-    if t < 23.35: o.append('fog %.6g %.6g %.6g %.6g 12 92 0 1' % (.085*(1-float(ss_(t, 22.88, 23.35))), *(untone(spec.C['cloud'])/float(expo(t)))))       # thins out evenly over the last frames
+    if t < 27.0: k = ' %g %g %g .40 .52 .70' % (s*1.05, s*1.0, s*.93); o += [line('sea', lambda: clouds.build(c, sun_vec(25.2)))+k, line('veil', lambda: clouds.veil(c, sun_vec(25.2)))+k]
+    if t > BANK[0]: k = float(ss_(t, *BANK)); o.append(line('bank', lambda: clouds.exit_bank(c, sun_vec(27.8)))+' %g %g %g 1.55 1.52 1.50 0 %g' % (s*1.02, s*.97, s*.90, -84*(1-k)))
+    if t < 23.35: o.append('fog %.6g %.6g %.6g %.6g 12 92 0 1 %.4g 1' % ((.034+.022*float(ss_(t, 22.65, 22.85)))*(1-float(ss_(t, 22.80, 23.35))), *(untone(spec.C['cloud'])*1.12/float(expo(t))), 1-.4*float(ss_(t, 22.8, 23.3))))       # we come out of cloud: soft folds first, then it thins out evenly
+    if t > MIST[0]: k = float(ss_(t, *MIST)); o.append('fog %.6g %.6g %.6g %.6g 9e6 9e7 0 0 %.4g 4.5' % (.0125*k**1.75, *(untone(WHITE)*1.27/float(expo(t))), 1.35-.55*float(ss_(t, 27.88, 28.02))))
     return '\n'.join(o)
-CLOUD_IN = (22.72, 22.90); CLOUD_OUT = (27.875, 27.985); WHITE = (238, 233, 226)       # plain cloud colour at both ends (start colour is spec.C['cloud'])
-def veil(o, t):
-    """Holds the picture on the plain cloud colour where the neighbouring scene takes over."""
-    a = 1-float(ss_(t, *CLOUD_IN)); b = float(ss_(t, *CLOUD_OUT)); k, c = (a, spec.C['cloud']) if a > 0 else (b, WHITE)
-    return o if k <= 0 else np.clip(o*(1-k)+np.array(c)*k+.5, 0, 255).astype(np.uint8)
+MIST = (27.60, 27.95)                                                     # inside that cloud the view closes over six frames, with folds, never as a plain card
+BANK = (27.52, 27.80)                                                     # the exit cloud swells while the climb begins
+WHITE = (238, 233, 226)                                                    # mean colour of the cloud at the end (at the start it is spec.C['cloud'])
