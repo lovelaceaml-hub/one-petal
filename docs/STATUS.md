@@ -1,5 +1,9 @@
 # Where the film stands
 
+## Checking the size of the moving petal
+
+The frame checker used to expect a fixed width. It would turn away 31 valid HD frames at 715 to 739 and 776 to 781. The check now reads both the distance and the shutter margin from the same flight as the renderer. The small Strip and church test finished all 516 frames on 40 machines. The old join was stopped to keep the earlier credits file. All frames were read back and the review clip was joined privately at its native 960x540.
+
 ## Flight 1 and the first camera test
 
 Flight 1 drives the real lens and the petal over Paris, the ocean and the canyon. The scene light table now starts at the Great Wall. The release and landing keep their approved motion. The first joined HD test requested here is frames 672 to 817, every frame, with the music. The rest of the flight still needs the same treatment after looking at that clip.

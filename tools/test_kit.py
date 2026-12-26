@@ -129,6 +129,25 @@ def test_wave():
     assert not plan.review_wave({'s': list(range(2))}, costs, {'s': 20}, 40, 2000)
     print('  %d unique frames in %d jobs, %.2f machine hours estimated' % (len(want['vegas']), len(jobs), hours))
 
+def test_camera_sizes():
+    """A distant or very near petal passes the same size check the renderer uses. Truncated, black and empty layers fail."""
+    from assemble import petal_flight as track
+    from check_frames import fault
+    with tempfile.TemporaryDirectory() as work:
+        path = work + '/layer.png'
+        for f in (285, 401, 672, 693, 717, 724, 731, 780, 1015, 1170):
+            t = f / kit.spec.FPS
+            w = track.place(t)[2] * 1920 * track.canvas(t)
+            n = int(np.ceil(w))
+            if f == 724: assert n < 220
+            for m, colour, ok in [(n, (255, 180, 200, 255), True),
+                                  (int(w * .89), (255, 180, 200, 255), False),
+                                  (n, (0, 0, 0, 255), False),
+                                  (n, (255, 180, 200, 0), False)]:
+                Image.new('RGBA', (m, m), colour).save(path)
+                assert (fault(path, 'petal', f, '1920x1080') is None) == ok, (f, m, ok)
+    print('  10 petal sizes, 30 faulty pictures rejected')
+
 def test_frame():
     """Two frames that take 2.5 and 7 hours by the estimate get a job each, planned for 4.5 hours at the most. All other jobs stay under 1.7 hours."""
     of = plan.Times.of; plan.Times.of = lambda s, section, frames, done={}: np.array([{612: 9000., 640: 25000.}.get(f, 600.) for f in frames])
@@ -470,5 +489,5 @@ if __name__ == '__main__':
     if any(k in os.environ for k in ('GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE')): sys.exit('This test makes small Git folders of its own. Run it in the clone, without GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE, or it would write into that repository.')
     with tempfile.TemporaryDirectory(prefix='test_kit_') as d:
         os.environ.update(ONE_PETAL_STORE=d + '/store', RUNNER_TEMP=d); [os.environ.pop(k, 0) for k in ('KEY', 'GITHUB_STEP_SUMMARY', 'ONE_PETAL_ROOT', 'ONE_PETAL_DATA')]
-        for n in sys.argv[1:] or 'plan wave draft camera_keys frame guard full render stop damage bytes empty scale hour public keys kinds packed voices talk ignore credits fonts sound master numbers request photos'.split(): print(n + ': ' + globals()['test_' + n].__doc__.strip(), flush=True); globals()['test_' + n]()
+        for n in sys.argv[1:] or 'plan wave draft camera_keys camera_sizes frame guard full render stop damage bytes empty scale hour public keys kinds packed voices talk ignore credits fonts sound master numbers request photos'.split(): print(n + ': ' + globals()['test_' + n].__doc__.strip(), flush=True); globals()['test_' + n]()
     print('all good')

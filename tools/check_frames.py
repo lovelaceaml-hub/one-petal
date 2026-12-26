@@ -15,7 +15,9 @@ def fault(path, section, f, size):
     except Exception: return 'does not open'
     W, H = map(int, size.split('x'))
     if section == 'petal':                                 # a square cut-out with a see-through ground, 1.5 petal widths wide or a little more. It fades in, so its first frames may be empty
-        t = f / kit.spec.FPS; w = kit.spec.petal(t)[2] * W * 1.5
+        from assemble import petal_flight as track
+        t = f / kit.spec.FPS
+        w = track.place(t)[2] * W * track.canvas(t)
         if a.ndim != 3 or a.shape[2] != 4 or a.shape[0] != a.shape[1] or a.shape[0] < w * .95: return 'has the wrong size, %s' % (a.shape,)
         solid = a[a[..., 3] > 128][:, :3]; first = kit.frames_of('petal')[0]
         return None if f < first + kit.spec.FPS / 2 or (len(solid) and np.percentile(solid.max(1), 99) >= 12) else 'is empty or black'

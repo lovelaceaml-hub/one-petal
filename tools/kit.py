@@ -19,6 +19,7 @@ assert set(SECTIONS) == set(spec.SECTIONS) | {'petal'}, 'film/spec.py and tools/
 
 
 # ---- frames
+@functools.lru_cache(None)
 def frames_of(section):
     """All frames of a section. The petal is a layer of its own, wherever spec.petal() has a place for it."""
     return [f for f in range(spec.N) if spec.petal(f / spec.FPS) is not None] if section == 'petal' else list(spec.frames(section))
