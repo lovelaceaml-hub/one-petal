@@ -521,6 +521,10 @@ def test_native():
         assert plan.checkpoints('petal', [306], 80, 80, True) == (28, 22)
         assert plan.checkpoints('petal', [299], 80, 80, False) == (28, 22)
         assert plan.checkpoints('bloom', [299], 80, 80, True) == (28, 22)
+        for native in (True, False):
+            assert plan.checkpoints('micro', [134, 135, 136], 80, 80, native) == (120, 1)
+            assert plan.checkpoints('micro', [135], 1200, 80, native) == (140, 1)
+            assert plan.checkpoints('micro', [136], 80, 80, native) == (28, 22)
         a = plan.read_request(['--github', '--step', '1', '--section', 'all', '--range', '', '--size', '1920x1080', '--quality', 'final', '--keep', 'same', '--machines', '40'])
         assert plan.native_review(a, 75)
         for key, value in dict(size='3840x2160', quality='draft', section='vegas', range='10-41', step=2, keep='any', machines=39, github=False, support_agreed=True).items():

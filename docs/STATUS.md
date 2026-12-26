@@ -2,6 +2,8 @@
 
 ## Current target of 1920x1080
 
+[Run 51940806977](https://github.com/lovelaceaml-hub/one-petal/actions/runs/51940806977) retained the matching camera layers. The Strip and church now have all 516 backgrounds. The 741 light measurements matched an independent local calculation byte for byte. Forty workers ran the petal pass together at 12:23:57 UTC. A second worker lost contact on the opening at 135 to 140. See the [surface memory repair](../film/micro/HANDOFF.md#first-contact-at-frame-135) and its regression check.
+
 The owner stopped 4K at 05:50 UTC on 26 December. Run 51902335056 ended as cancelled with zero active workers. Keep all four scene packs, Flight 1, the wider Paris reveal and both model repairs. The private mix stays outside GitHub.
 
 The 76 matching camera pictures cover 0 to 19, 52 to 65, 110 to 124, 142 to 157, 183 to 189, 1060 to 1061, 1289 and 1294. Use a twofold Lanczos reduction for these frames. Check their boundaries in motion. Earlier 1080p tests have older scene keys and remain available for comparison.

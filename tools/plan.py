@@ -144,6 +144,10 @@ def checkpoints(section, frames, slow, each, native):
     limit = int(20 + 6 * slow / 60)
     piece = int(np.clip(PIECE_MINUTES * 60 / each,
                         -(-len(kit.frames_of(section)) // 600), PIECE_FRAMES))
+    if section == 'micro' and 135 in frames:
+        # First contact with the cuticle covers an unusually large shadow
+        # grid. Save the preceding pictures before this exposure begins.
+        return max(limit, 120), 1
     if native and section == 'petal' and any(270 <= f < 306 for f in frames):
         # The attached petal may need six tiles. At 294 to 305 both views
         # must finish before any picture of the handoff can be written.

@@ -5,6 +5,7 @@ Newest first within each part. One row each: what happened, why, what helps.
 ## Pictures
 | What happened | Why | What helps |
 | --- | --- | --- |
+| Two computers disconnected on the same six-frame interval | The shadow margin covers far more surface samples than the camera sees when it first touches the cuticle | Estimate the whole grid. Keep every height, evaluate material bytes only at ray hits, and compare the two shadow trees before rendering. |
 | A star changed six frames before the spiral appeared | The previous disc modulated the light of the nearer stars | Check the whole exposure interval. For this shot, replace 1509 to 1629 and compare 1508 and 1630 with independent renders. |
 | The shadow moved a few pixels between different jobs rendering the same time | The editor preference did not set interpolation on keys inserted by Python | Set the stored curves to linear and compare shutter samples of isolated frames with the full batch. |
 | The flower setup stopped before the release | The moving shadow starts while the petal is attached, before any separate screen layer exists | Use the flower position until the lift starts. Test the actual world pose at every quarter frame across the release before building the flower. |
