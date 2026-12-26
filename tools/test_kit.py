@@ -513,6 +513,21 @@ def test_reuse():
         assert before == src.list()
 
 
+def test_flight_clip():
+    """The score-only clip requires an owner review of just the selected saved 1080p frames."""
+    import flight_clip
+    cfg = dict(SECTION='all', RANGE='282-1070', STEP='1', SIZE='1920x1080', QUALITY='final',
+               KEEP='same', OWNER_RUN='true', NATIVE_REVIEW='true', CLIP_SIZES='1920x1080')
+    flight_clip.request(cfg)
+    for k in cfg:
+        try: flight_clip.request(dict(cfg, **{k: '0-1889' if k == 'RANGE' else ''}))
+        except ValueError: pass
+        else: raise AssertionError(k)
+    args = flight_clip.score_args(282, 789)
+    assert 'atrim=start_sample=564000:end_sample=2142000,asetpts=PTS-STARTPTS' in args
+    assert args[1] == job.SOUND and 'copy' in args and 'alac' in args
+
+
 def test_guard():
     """The real plan program as the workflow calls it: more than 6 planned machine hours stop with a sentence before anything is stored, a tick lets them through, and a look at full size needs none. The scene data counts too: while the church pictures are missing, that same look is over the line."""
     base, out = os.environ['ONE_PETAL_STORE'], os.environ['RUNNER_TEMP'] + '/output'; gaps, by_hand, width, views = data.gaps, data.by_hand, plan.png_width, plan.still_views; assert views() or not plan.plates('3840x2160', 'final', [1100]); data.gaps, data.by_hand, plan.png_width, plan.still_views = lambda n: [], lambda n: False, lambda p: 9999, lambda: [('tight', '1.12'), ('wide', '1.5')]
@@ -621,5 +636,5 @@ if __name__ == '__main__':
     if any(k in os.environ for k in ('GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE')): sys.exit('This test makes small Git folders of its own. Run it in the clone, without GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE, or it would write into that repository.')
     with tempfile.TemporaryDirectory(prefix='test_kit_') as d:
         os.environ.update(ONE_PETAL_STORE=d + '/store', RUNNER_TEMP=d); [os.environ.pop(k, 0) for k in ('KEY', 'GITHUB_STEP_SUMMARY', 'ONE_PETAL_ROOT', 'ONE_PETAL_DATA')]
-        for n in sys.argv[1:] or 'plan wave draft camera_keys flight camera_sizes frame native reuse guard full render stop damage bytes empty scale hour public keys kinds packed voices talk ignore credits fonts sound master numbers request photos'.split(): print(n + ': ' + globals()['test_' + n].__doc__.strip(), flush=True); globals()['test_' + n]()
+        for n in sys.argv[1:] or 'plan wave draft camera_keys flight camera_sizes frame native reuse flight_clip guard full render stop damage bytes empty scale hour public keys kinds packed voices talk ignore credits fonts sound master numbers request photos'.split(): print(n + ': ' + globals()['test_' + n].__doc__.strip(), flush=True); globals()['test_' + n]()
     print('all good')

@@ -6,7 +6,11 @@ The owner stopped 4K at 05:50 UTC on 26 December. Run 51902335056 ended as cance
 
 The 76 matching camera pictures cover 0 to 19, 52 to 65, 110 to 124, 142 to 157, 183 to 189, 1060 to 1061, 1289 and 1294. Use a twofold Lanczos reduction for these frames. Check their boundaries in motion. Earlier 1080p tests have older scene keys and remain available for comparison.
 
+[Run 51906218711](https://github.com/lovelaceaml-hub/one-petal/actions/runs/51906218711) from 8e43362 used 40 distinct workers together at 06:04 UTC. The 76 carried pictures matched the independently reduced copies byte for byte. No source packs needed rebuilding. A three-second selection from the five finished opening stretches preserved the first 144,000 samples of each channel. This selection has cuts. The continuous opening is still in progress.
+
 With those inputs the local plan estimates 2,917 more layer images in 40 camera jobs and 40 petal jobs. The planner balances the two stages separately. Each of the 741 light readings uses 40 by 40 source pixels per cell. Tests for camera framing, lighting, release cost and the owner restriction passed. Verify live timing against the run.
+
+After the flight has been seen in motion, use the [separate flight check](../tools/README.md#saving-the-flight-review) to keep a score-only test in the draft. It reads the saved layers without scheduling a render. It refuses a different frame range, a damaged frame, a missing lighting table or changed sound. A 72-frame test kept the samples exactly and rejected the wrong starting position. The workflow has yet to save the flight clip.
 
 ## Previous 4K review
 

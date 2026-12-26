@@ -133,7 +133,10 @@ def revision(store):
         raise ValueError('A review in draft releases needs its run number and attempt')
     return '.r' + run + '-' + attempt
 
-def join():
+def join(flight=False):
+    if flight:
+        import flight_clip
+        flight_clip.request(E)
     section, span, step, size, quality = E.get('SECTION') or 'all', E.get('RANGE', ''), int(E.get('STEP') or 1), E['SIZE'], E['QUALITY']; out = kit.Store('clips-%s-%s' % (size, quality)); stores = {s: kit.frame_store(size, quality, s) for s in kit.SECTIONS}
     for q in [out, *stores.values()]: q.until, q.end = BEGAN + 330 * 60, BEGAN + 335 * 60
     want = kit.wanted(section, span, step)
@@ -154,10 +157,16 @@ def join():
         with lock[name]:
             if name in loaded: return
             store = stores[s]; d = '%s/f/%s' % (work, s); fs = [f for f in have[s] if have[s][f] == name]; box = tempfile.mkdtemp(dir=work); p = store.get(name, box)
+            if flight and not store.dir:
+                digest = store.gh('api', store.files[name][2], '--jq', '.digest').strip()
+                if digest != 'sha256:' + kit.sha(p):
+                    raise ValueError('Flight archive checksum mismatch')
             try:
                 with tarfile.open(p, 'r:') as t: [t.extract(m, box, filter='data') for m in t if m.name in {'%05d.png' % f for f in fs}]
             except (tarfile.TarError, OSError, EOFError) as e: print('%s does not open: %s' % (name, e), flush=True)
             os.remove(p); bad = {f: w for f in fs if (w := fault('%s/%05d.png' % (box, f), s, f, size))}
+            if bad and flight:
+                raise ValueError('Flight pictures require review. Original archives left in place.')
             if bad:
                 damaged[name] = (s, bad)
                 for r in kit.runs(set(fs) - set(bad)): kit.store_frames(store, s, kit.PIECE.fullmatch(name)[2], kit.unrun(r), box)
@@ -170,7 +179,7 @@ def join():
         fs = groups[k]; mine = [(s, f) for s in kit.SECTIONS for f in fs if f in have[s]]
         for s, name in sorted({(s, have[s][f]) for s, f in mine}): load(s, name)
         for clip in clips if not damaged else []:
-            kit.run([sys.executable, ASSEMBLE, '--frames', work + '/f', '--size', clip, '--list', ' '.join(map(str, fs)), '--out', '%s/%s.%04d.mp4' % (work, clip, k)] + (['--master', '%s/%s.10bit.%04d.mp4' % (work, clip, k)] if tens else []), env=env)
+            kit.run([sys.executable, ASSEMBLE, '--frames', work + '/f', '--size', clip, '--list', ' '.join(map(str, fs)), '--out', '%s/%s.%04d.mp4' % (work, clip, k)] + (['--master', '%s/%s.10bit.%04d.mp4' % (work, clip, k)] if tens else []) + (['--strict'] if flight else []), env=env)
         for s, f in mine:
             if os.path.exists(p := '%s/f/%s/%05d.png' % (work, s, f)): os.remove(p)
         print('%s %d to %d, %.0f s so far' % ('checked' if damaged else 'joined', fs[0], fs[-1], time.time() - t0), flush=True)
@@ -185,11 +194,16 @@ def join():
     out.put(work + '/' + credit_file)
     part = '%s.%05d-%05d.%d' % (section, film[0], film[-1], step)
     for clip in [c + kind for c in clips for kind in ('', '.10bit')[:1 + tens]]:                      # the 10 bit film is the one to keep and to upload: no rings in the dark. The other one plays everywhere
+        if flight and not clip.endswith('.10bit'): continue
         lst = work + '/list.txt'; open(lst, 'w').write(''.join("file '%s/%s.%04d.mp4'\n" % (work, clip, k) for k in range(len(groups)))); final = '%s/%s.%s.mp4' % (work, ('film' if full_film else 'review.' + part) + suffix, clip); cmd = ['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lst]
-        if whole: cmd += ['-ss', str(film[0] / spec.FPS), '-i', SOUND, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', *(['-tag:v', 'hvc1'] if clip.endswith('.10bit') else []), '-c:a', 'aac', '-b:a', '256k', '-t', str(len(film) / spec.FPS)]
+        if flight: cmd += flight_clip.score_args(film[0], len(film))
+        elif whole: cmd += ['-ss', str(film[0] / spec.FPS), '-i', SOUND, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', *(['-tag:v', 'hvc1'] if clip.endswith('.10bit') else []), '-c:a', 'aac', '-b:a', '256k', '-t', str(len(film) / spec.FPS)]
         else: cmd += ['-vf', 'setpts=%d*PTS' % min(step, 12), '-r', str(spec.FPS), '-c:v', 'libx264', '-crf', '17', '-pix_fmt', 'yuv420p']                        # a test with gaps: each picture stays long enough to look at
-        kit.run(cmd + ['-metadata', 'title=One Petal', '-metadata', 'comment=Credits. %s The full list is in %s.' % (short, credit_file), '-movflags', '+faststart', final], env=env, stdin=subprocess.DEVNULL); made.append(final); out.put(final)
+        kit.run(cmd + ['-metadata', 'title=One Petal', '-metadata', 'comment=Credits. %s The full list is in %s.' % (short, credit_file), '-movflags', '+faststart', final], env=env, stdin=subprocess.DEVNULL)
+        if flight: flight_clip.verify(final, film[0], len(film))
+        made.append(final); out.put(final)
         kit.say('%s: %d film frames, %.0f MB, %.0f minutes since the join began. It is in the release "%s", with %s.' % (os.path.basename(final), len(film), os.path.getsize(final) / 1e6, (time.time() - t0) / 60, out.tag, credit_file))
+    if flight: return
     every = max(1, len(film) // 90) if whole else min(step, 12); sheets = work + '/sheets'                      # small contact sheets beside the clip, and the automatic report when no frame is skipped
     r = subprocess.run([sys.executable, ROOT + '/film/assemble/qa.py', made[0], '--sheets', sheets, '--every', str(every)], capture_output=True, text=True, env=env)
     if r.returncode: print('The automatic check of the clip did not finish (code %d), so its report and contact sheets are missing or incomplete.' % r.returncode, flush=True)

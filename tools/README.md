@@ -21,6 +21,10 @@ The space scene can have more than 300 frames on one machine. After unpacking it
 
 For private review, set `NATIVE_REVIEW=true` before looking up the matching frame keys. Check the light table with `SIZE=1920x1080 python tools/native_light.py get` and the digest from the measurement job, set `ONE_PETAL_LIGHT` to that file, then use `tools/check_frames.py` on the local frames and `film/assemble/assemble.py --strict` at 1920x1080. Missing layers and resizing are errors in strict mode. Keep the private sound mix outside the project.
 
+### Saving the flight review
+
+After inspecting 672 to 817 and then the entire flight, an owner can use the separate manual input `flight_clip` with `all`, `282-1070`, step 1, `1920x1080`, `final` and `same` on the review branch. Leave all other switches off. This uses one worker. The planner and all rendering jobs stay off. The clip stops at frame 1070. Only the 10 bit clip and its credits go into a draft. Its audio is the matching lossless excerpt of the score in this repository. A missing camera, a different archive checksum or a missing light table stops the check. Leave the original scene archives untouched.
+
 ## Default for all other large runs
 
 **Ask GitHub Support before a large run under the ordinary policy.** One final 4K render takes between about 180 and 500 machine hours, not measured on GitHub yet. Whether that is allowed is a gray area. The [terms](https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features#actions) allow the free machines only for work on the software project in the repository, forbid a burden out of proportion to its benefit, and name no number. They also say that Actions may only be used to develop and test your applications, and that excessive use in a public repository can take the free machines away from your whole account. The penalty can fall on the whole account, not only on this repository: GitHub may stop jobs, take the machines away, disable the repository, and in some cases suspend or close the account.

@@ -43,6 +43,10 @@ on:
         description: "Owner requested a native 1080p test of all scenes. Store layers only. No film, publication or extra cost."
         type: boolean
         default: false
+      flight_clip:
+        description: "Verify the saved Flight 1 frames and store only the 1080p review with the score in a draft. No rendering."
+        type: boolean
+        default: false
       support_agreed:
         description: "GitHub Support has agreed to this load (our own rule above 6 machine hours, see tools/README.md)"
         type: boolean
@@ -62,7 +66,7 @@ defaults:
 jobs:
   plan:
     # in a private repository every machine minute counts against a paid plan, so there nothing starts at all
-    if: ${{ !github.event.repository.private }}
+    if: ${{ !github.event.repository.private && !inputs.flight_clip }}
     name: plan (starts only in a public repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 90 # a minute of work, but it waits when GitHub has had enough requests for the hour
@@ -259,6 +263,37 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python tools/job.py render
+
+  flight:
+    if: ${{ inputs.flight_clip && !inputs.native_review && !inputs.full_size_film && !inputs.support_agreed && !github.event.repository.private && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner && github.event_name == 'workflow_dispatch' && github.ref_type == 'branch' && github.ref_name != github.event.repository.default_branch }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    permissions:
+      contents: write
+    env:
+      OWNER_RUN: "true"
+      NATIVE_REVIEW: "true"
+      SECTION: ${{ inputs.section }}
+      RANGE: ${{ inputs.range }}
+      STEP: ${{ inputs.step }}
+      SIZE: ${{ inputs.size }}
+      QUALITY: ${{ inputs.quality }}
+      KEEP: ${{ inputs.keep }}
+      CLIP_SIZES: "1920x1080"
+      OPENBLAS_NUM_THREADS: "1"
+      JOIN_AT_ONCE: "2"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: bash tools/setup_cloud.sh join
+      - name: Check the saved flight and its score
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/flight_clip.py
 
   join:
     needs: [plan, prepare, render]
