@@ -5,11 +5,11 @@ New clips, contact sheets and credit files in draft releases include a run and a
 
 ## Owner review on 26 December 2026
 
-The owner requested a 40-machine test of the renderer at full quality. The separate manual input `native_review` only accepts an owner dispatch from a working branch, on the public project, for all scenes at 3840x2160 with final settings, every frame, using matching code. It stops if the plan exceeds 240 machine hours. It stores only layers in draft releases. It cannot invoke the join or attest to a Support decision. No voices enter the workflow. An ordinary push cannot select this mode. Keep the review private. The finished film needs a separate yes after the review.
+The owner requested a 40-machine test of the renderer at full quality. The separate manual input `native_review` only accepts an owner dispatch from a working branch, on the public project, for all scenes at 1920x1080 with final settings, every frame, using matching code. It stops if the plan exceeds 90 machine hours. It stores only layers in draft releases. It cannot invoke the join or attest to a Support decision. No voices enter the workflow. An ordinary push cannot select this mode. Keep the review private. The finished film needs a separate yes after the review.
 
 ### Checking the native test
 
-The petal is almost one third of the width of the 4K picture at release. Its first camera image uses six tiles. During the handoff at 294 to 305, the flower camera and the flying camera each have work to finish before the first combined PNG appears. In a native job containing any of 270 to 305, allow at least 120 minutes for a new PNG and store each completed picture immediately. The total job limit stays at 320 minutes. These settings apply when the plan is made. A plan already running uses its original settings.
+The petal is almost one third of the width of the picture at release. The earlier 4K close-up used six tiles. The current plan uses the area of the 1080p window. During the handoff at 294 to 305, the flower camera and the flying camera each have work to finish before the first combined PNG appears. In a native job containing any of 270 to 305, allow at least 120 minutes for a new PNG and store each completed picture immediately. The total job limit stays at 320 minutes. These settings apply when the plan is made. A plan already running uses its original settings.
 
 The scene jobs feed one light measurement job. It uses 80 by 80 actual source pixels per light sample. In each of the two dissolves it combines the scene pictures exactly where the compositor does. A checksum ties the light table to every petal worker. The table stays in draft storage. The petal key includes the three background keys and the measurement code.
 
@@ -17,7 +17,7 @@ On retry, an existing matching light table is read back and verified against its
 
 The space scene can have more than 300 frames on one machine. After unpacking its data, the worker checks the free bytes and leaves room for an archive and the compiler. If needed it renders fewer pictures at once inside that same job. It stores finished pictures before continuing, with the original camera, sampling and resolution. A light table with a blank measurement is rejected on a retry, just as on the first measurement.
 
-For private review, set `NATIVE_REVIEW=true` before looking up the matching frame keys. Check the light table with `tools/native_light.py get` and the digest from the measurement job, set `ONE_PETAL_LIGHT` to that file, then use `tools/check_frames.py` on the local frames and `film/assemble/assemble.py --strict` at 3840x2160. Missing layers and resizing are errors in strict mode. Keep the private sound mix outside the project.
+For private review, set `NATIVE_REVIEW=true` before looking up the matching frame keys. Check the light table with `SIZE=1920x1080 python tools/native_light.py get` and the digest from the measurement job, set `ONE_PETAL_LIGHT` to that file, then use `tools/check_frames.py` on the local frames and `film/assemble/assemble.py --strict` at 1920x1080. Missing layers and resizing are errors in strict mode. Keep the private sound mix outside the project.
 
 ## Default for all other large runs
 

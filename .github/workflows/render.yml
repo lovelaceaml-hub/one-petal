@@ -40,7 +40,7 @@ on:
         type: boolean
         default: false
       native_review:
-        description: "Owner requested a native 4K test of all scenes. Store layers only. No film, publication or extra cost."
+        description: "Owner requested a native 1080p test of all scenes. Store layers only. No film, publication or extra cost."
         type: boolean
         default: false
       support_agreed:
@@ -205,6 +205,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           NATIVE_REVIEW: "true"
+          SIZE: ${{ needs.plan.outputs.size }}
           OPENBLAS_NUM_THREADS: "1"
         run: python tools/native_light.py make
 

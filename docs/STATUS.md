@@ -1,6 +1,14 @@
 # Where the film stands
 
-## Native review
+## Current target of 1920x1080
+
+The owner stopped 4K at 05:50 UTC on 26 December. Run 51902335056 ended as cancelled with zero active workers. Keep all four scene packs, Flight 1, the wider Paris reveal and both model repairs. The private mix stays outside GitHub.
+
+The 76 matching camera pictures cover 0 to 19, 52 to 65, 110 to 124, 142 to 157, 183 to 189, 1060 to 1061, 1289 and 1294. Use a twofold Lanczos reduction for these frames. Check their boundaries in motion. Earlier 1080p tests have older scene keys and remain available for comparison.
+
+With those inputs the local plan estimates 2,917 more layer images in 40 camera jobs and 40 petal jobs. The planner balances the two stages separately. Each of the 741 light readings uses 40 by 40 source pixels per cell. Tests for camera framing, lighting, release cost and the owner restriction passed. Verify live timing against the run.
+
+## Previous 4K review
 
 The native test from 9f02276 stopped on 26 December after two defects showed up at full size. Forty distinct runners had been working together at 04:03 UTC. Keep the source archives and the 72 matching opening frames. Rebuild the affected layers from the current branch. Do not use the older church or petal for the new clips.
 

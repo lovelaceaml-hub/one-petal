@@ -154,6 +154,7 @@ def test_flight():
     from assemble import petal_flight as track
     from assemble.flight_trials import flight_1
     from vegas import path as city
+    assert n.SIZE == '1920x1080' and (n.HEIGHT, n.WIDTH, n.CELL) == (1080, 1920, 40)
     options = n.ingredients()
     assert np.allclose(sum(options.values()), 1)
     assert options['vegas'][810-n.FIRST] == .5
@@ -468,6 +469,7 @@ def test_native():
     opts = dict(OWNER_RUN='true', NATIVE_REVIEW='true', SUPPORT_AGREED='false')
     with unittest.mock.patch.dict(os.environ, opts):
         pilot = plan.release_cost([270, 282, 294, 305, 306], np.full(5, 80.))
+        assert plan.release_cost([270], np.array([80.]), 1920)[0] == 2493 / 4
         assert pilot[0] == 2493 and np.all(np.diff(pilot) < 0) and pilot[-1] == 80
         assert pilot[2] > 80 + 2493 * (1150 / 1956)**2
         # The cost of a short retry can be much smaller than the time
@@ -478,17 +480,17 @@ def test_native():
         assert plan.checkpoints('petal', [306], 80, 80, True) == (28, 22)
         assert plan.checkpoints('petal', [299], 80, 80, False) == (28, 22)
         assert plan.checkpoints('bloom', [299], 80, 80, True) == (28, 22)
-        a = plan.read_request(['--github', '--step', '1', '--section', 'all', '--range', '', '--size', '3840x2160', '--quality', 'final', '--keep', 'same', '--machines', '40'])
-        assert plan.native_review(a, 210)
-        for key, value in dict(size='1920x1080', quality='draft', section='vegas', range='10-41', step=2, keep='any', machines=39, github=False, support_agreed=True).items():
+        a = plan.read_request(['--github', '--step', '1', '--section', 'all', '--range', '', '--size', '1920x1080', '--quality', 'final', '--keep', 'same', '--machines', '40'])
+        assert plan.native_review(a, 75)
+        for key, value in dict(size='3840x2160', quality='draft', section='vegas', range='10-41', step=2, keep='any', machines=39, github=False, support_agreed=True).items():
             with unittest.mock.patch.object(a, key, value):
-                assert ended(lambda: plan.native_review(a, 210))
-        for h in (241, float('nan'), -1):
+                assert ended(lambda: plan.native_review(a, 75))
+        for h in (91, float('nan'), -1):
             assert ended(lambda: plan.native_review(a, h))
         os.environ['OWNER_RUN'] = 'false'
-        assert ended(lambda: plan.native_review(a, 210))
+        assert ended(lambda: plan.native_review(a, 75))
         os.environ.pop('NATIVE_REVIEW')
-        assert not plan.native_review(a, 210)
+        assert not plan.native_review(a, 75)
 
 def test_guard():
     """The real plan program as the workflow calls it: more than 6 planned machine hours stop with a sentence before anything is stored, a tick lets them through, and a look at full size needs none. The scene data counts too: while the church pictures are missing, that same look is over the line."""

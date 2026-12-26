@@ -1,6 +1,6 @@
 # The plan
 
-Approved by the owner on 25 December 2026. The numbers live in `film/spec.py`. If this page and the code differ, the code is right.
+The owner changed the target to 1920x1080 on 26 December 2026. The original plan was approved on 25 December 2026. The numbers live in `film/spec.py`. If this page and the code differ, the code is right.
 
 ## Fixed by the owner
 - One unbroken zoom without a cut: an atom in a cherry blossom, the New Jerusalem Pangyo Temple in South Korea, a low flight past landmarks, the Las Vegas Strip, the World Mission Society Church of God in Las Vegas, out past the observable universe, back into the blossom, the name of the church.
@@ -10,12 +10,12 @@ Approved by the owner on 25 December 2026. The numbers live in `film/spec.py`. I
 - The end card has three lines: the name of the church, 6720 W Sahara Ave, Las Vegas, and "We love because he first loved us." 1 Jn 4:19. No time and no website.
 - The highest possible level of detail, in every scene. See [STANDARD.md](STANDARD.md).
 - Voices: Nora and Alexander only. One of them alone says "Come and see". The lines and the cast are in `film/music/VOICEOVER.md`.
-- The owner sees four finished 4K stills first (temple, Strip, church, final blossom), then moving clips with sound. The final film is rendered only after a yes.
+- The owner sees four finished 1080p stills first (temple, Strip, church, final blossom), then moving clips with sound. The final film is rendered only after a yes.
 - Rendering uses cloud machines, up to 40 at GitHub at a time. The own computer of the owner is not used.
 - The coordinator merges (25 December 2026). Everything that is learned is written down here.
 
 ## Format
-3840x2160, 24 frames per second, 1890 frames, 78.75 s. 64 beats per minute, 21 bars of 3.75 s, D major. The finished film is 10 bit HEVC, with a H.264 copy for places that need it.
+1920x1080, 24 frames per second, 1890 frames, 78.75 s. 64 beats per minute, 21 bars of 3.75 s, D major. The finished film is 10 bit HEVC, with a H.264 copy for places that need it.
 
 ## Shot boundaries (seconds)
 0, 3.75, 7.5, 11.25, 15, 20.25, 22.5, 25.25, 28, 31, 33.75, 37.5, 45, 52.5, 57, 60, 62.5, 66.25, 69.75, 74, 78.75

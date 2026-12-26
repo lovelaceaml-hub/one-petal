@@ -120,7 +120,7 @@ def review_wave(todo, cost, setup, machines, seconds, minimum=2):
         return sorted(jobs, key=lambda j: -j[2])
 
 
-def release_cost(frames, baseline):
+def release_cost(frames, baseline, width=3840):
     """The first petal takes the whole temple scene. A final 1956 square
     crop took 46:09 including about 4:36 of setup in the four-core test.
     Scale the remaining seconds by the area of each actual window.
@@ -133,7 +133,7 @@ def release_cost(frames, baseline):
             continue
         t = f / spec.FPS
         w = track.place(t)[2]
-        n = np.ceil(w * 3840 * track.canvas(t) * (1.6 if w < .05 else 1.2 if w < .15 else 1.))
+        n = np.ceil(w * width * track.canvas(t) * (1.6 if w < .05 else 1.2 if w < .15 else 1.))
         seconds = (2769 - 276) * (n / 1956) ** 2
         cost[i] = max(seconds, cost[i]) if f < 294 else seconds + cost[i]
     return cost
@@ -160,7 +160,7 @@ def plan(a, listing, stored):
         if left: todo[s], cost[s], setup[s], packs[s] = left, T.of(s, left, done), T.setup[s], kit.SECTIONS[s][3]
     native = os.environ.get('NATIVE_REVIEW') == 'true'
     if native and 'petal' in todo:
-        cost['petal'] = release_cost(todo['petal'], cost['petal'])
+        cost['petal'] = release_cost(todo['petal'], cost['petal'], int(a.size.split('x')[0]))
         setup['petal'] = max(276, setup['petal'])
     jobs, prepare, slowest = [], [], {s: max(c) for s, c in cost.items()}
     per_frame = dict(zip(todo.get('petal', []), cost.get('petal', [])))
@@ -174,7 +174,10 @@ def plan(a, listing, stored):
         # pass can then use all available workers, with setup still counted.
         layers = review_wave({'petal': todo['petal']}, cost, setup, a.machines, 240*3600, minimum=1)
         if layers:
-            batch = [j for j in batch if j[0] != 'petal'] + layers
+            # The petal workers cannot run until the camera pass has finished.
+            # Balance that pass by itself and give it all available workers.
+            scenes = {s: fs for s, fs in todo.items() if s != 'petal'}
+            batch = (balance(scenes, cost, setup, a.machines) if scenes else []) + layers
     for s, fs, sec in batch:
         p = packs[s] + (plates(a.size, a.quality, fs) if s == 'vegas' else []); each = (sec - setup[s]) / len(fs)
         slow = max(per_frame[f] for f in fs) if native and s == 'petal' else slowest[s]
@@ -205,11 +208,11 @@ def native_review(a, hours):
     if os.environ.get('NATIVE_REVIEW') != 'true':
         return False
     if (not a.github or os.environ.get('OWNER_RUN') != 'true' or a.support_agreed or
-            a.size != '3840x2160' or a.quality != 'final' or a.section != 'all' or
+            a.size != '1920x1080' or a.quality != 'final' or a.section != 'all' or
             a.range or a.step != 1 or a.keep != 'same' or a.machines != 40 or
-            not 0 <= hours <= 240):
-        sys.exit('The native test requires the owner, final 4K, every frame of all scenes, matching code and up to 40 standard workers within the approved test plan.')
-    kit.say('Owner requested a native 4K test of the renderer on up to 40 machines. Only matching layers go into draft storage. No film will be joined. This is an owner decision, with no Support attestation.')
+            not 0 <= hours <= 90):
+        sys.exit('The native test requires the owner, final 1080p, every frame of all scenes, matching code and up to 40 standard workers within the approved test plan.')
+    kit.say('Owner requested a native 1080p test of the renderer on up to 40 machines. Only matching layers go into draft storage. No film will be joined. This is an owner decision, with no Support attestation.')
     return True
 
 def main():

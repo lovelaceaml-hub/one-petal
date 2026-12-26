@@ -1,6 +1,10 @@
 # Pick up here
 
-The current working branch uses final-quality 3840x2160 for all further pictures and clips. The owner requested 40 machines for the native test and declined the Support inquiry. The separate manual owner test stores the layers in draft releases. It never joins the film. Use the current [status](STATUS.md) and [native test guide](../tools/README.md). Earlier HD and planning notes below describe the pause.
+**The owner selected 1920x1080 at final quality on 26 December.** Continue from the joined scenes and corrections on this branch. Keep 24 frames per second, 1,890 frames, the original stereo mix and Flight 1. See [the current review](STATUS.md). Earlier size notes below are history.
+
+### Previous 4K review
+
+The earlier working pass used 3840x2160. The owner requested 40 machines for the native test and declined the Support inquiry. The separate manual owner test stores the layers in draft releases. It never joins the film. Use the current [status](STATUS.md) and [native test guide](../tools/README.md). Earlier HD and planning notes below describe the pause.
 
 The corrected 4K test replaces the one from 9f02276. Use the new surface of the flying petal and the new walk beside the church door. Check the base of the petal at 270, both views at 294 to 305 and the west side of the entrance at 1058, 1186 and 1266. Wait for the matching light table before judging the flight through the world and city.
 

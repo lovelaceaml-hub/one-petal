@@ -1,7 +1,7 @@
 """Measure the light on the travelling petal from this revision's native frames.
 
 The 48 by 27 angular samples are lighting data. The pictures stay full size.
-The exact 4K colour at every input pixel contributes in linear light. A single
+The exact 1080p colour at every input pixel contributes in linear light. A single
 worker reads one archive at a time. All petal workers use the same checked
 table. No pictures, voice recordings or private paths enter the source tree.
 """
@@ -21,7 +21,10 @@ from scipy.ndimage import gaussian_filter1d
 from assemble import petal_flight as track, petal_light as light
 
 spec = kit.spec
-SIZE = '3840x2160'
+SIZE = '1920x1080'
+WIDTH, HEIGHT = map(int, SIZE.split('x'))
+CELL = HEIGHT // light.MH
+assert WIDTH == CELL * light.MW and HEIGHT == CELL * light.MH
 FIRST, LAST = 306, 1046
 FRAMES = np.arange(FIRST, LAST + 1)
 JOIN = {('bloom', 'world'), ('world', 'vegas')}
@@ -49,14 +52,14 @@ def palette():
 
 
 def irradiance(pixels):
-    """80 by 80 native samples per cell. Work in strips to bound memory."""
-    if pixels.shape != (2160, 3840, 3) or pixels.dtype != np.uint8:
+    """40 by 40 native samples per cell. Work in strips to bound memory."""
+    if pixels.shape != (HEIGHT, WIDTH, 3) or pixels.dtype != np.uint8:
         raise ValueError('Expected native RGB pixels')
     lut = palette()
     result = np.empty((light.MH, light.MW, 3), np.float32)
     for i, rows in enumerate(np.split(pixels, light.MH)):
         rgb = lut[rows[..., 0], rows[..., 1], rows[..., 2]]
-        result[i] = rgb.reshape(80, light.MW, 80, 3).mean(axis=(0, 2), dtype=np.float64)
+        result[i] = rgb.reshape(CELL, light.MW, CELL, 3).mean(axis=(0, 2), dtype=np.float64)
     return result
 
 
@@ -79,7 +82,7 @@ def source(section, frames):
                         raise ValueError('Invalid native frame %d' % f)
                     raw = io.BytesIO(archive.extractfile(member).read())
                     with Image.open(raw) as im:
-                        if im.format != 'PNG' or im.size != (3840, 2160) or im.mode not in ('RGB', 'RGBA'):
+                        if im.format != 'PNG' or im.size != (WIDTH, HEIGHT) or im.mode not in ('RGB', 'RGBA'):
                             raise ValueError('Incorrect native frame %d' % f)
                         im.verify()
                     with Image.open(raw) as im:
@@ -185,6 +188,8 @@ def main():
         raise SystemExit('native_light.py make|get')
     if os.environ.get('NATIVE_REVIEW') != 'true':
         raise SystemExit('Native camera pass required')
+    if os.environ.get('SIZE') != SIZE:
+        raise SystemExit('Expected the selected 1080p review size')
     name = 'light-%s.npy' % kit.key('petal')
     root = pathlib.Path(os.environ['RUNNER_TEMP'])
     store = kit.Store(kit.DATA_TAG)
