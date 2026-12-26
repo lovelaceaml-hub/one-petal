@@ -11,7 +11,7 @@ Last change: 26 December 2026, by the coordinator. **The work is paused.** How t
 | Paris, ocean, Grand Canyon | 28 to 34.1 s | Calm clouds and a slower evening are in, seen small and as stills only |
 | Las Vegas from the air | 33.4 to 41.8 s | Five looks. 826, 906, 962, 1002 passed, 850 repaired after it. No clip yet |
 | Church | 41.8 to 54.9 s | Repair far along. New 4K stills 1186 and 1250. No clip of the new state yet |
-| Out to the edge of the universe | 54.1 to 71.6 s | Finished by its builder. Its data has to be made again and uploaded (5 GB) |
+| Out to the edge of the universe | 54.1 to 71.6 s | Finished by its builder. Its data is packed (7 files, 4.3 GB) and still has to be uploaded |
 | Ending | 70.9 to 78.75 s | Repair done by its builder, the second outside look is missing |
 | Petal | 11.25 to 53.6 s | Turning and bending approved by the owner. Three trial flights near and far are made for 28 to 34 s, on `petal-motion` |
 | Joining, words, scale bars | whole film | Works, also in 10 bit |

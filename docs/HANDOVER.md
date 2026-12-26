@@ -40,7 +40,7 @@ One render runs at a time, one more can wait. Clips and frames land in draft rel
 | 1 | The owner picks one of three trial flights of the petal ("Bold near and far"). Then join it with the light from the scene and carry it through the whole flight, 11.75 to 44.6 s | [film/assemble/flight_trials/README.md](../film/assemble/flight_trials/README.md) | the petal looks like a part of each place, in motion |
 | 2 | Look at every scene in motion at 1920x1080 and repair. Start with Great Wall to Paris (530 to 817) and Strip to church (802 to 1317): they were never seen as clips in their newest state | `HANDOFF.md` of each scene, heading "Go on here" or "To go on" | no jump, no flicker, no light step at a join |
 | 3 | Four finished 4K stills for the owner: temple, Strip, church, final blossom | | the owner has seen them |
-| 4 | Data of the universe made again and uploaded (5 GB) | [film/cosmos/HANDOFF.md](../film/cosmos/HANDOFF.md) | `tools/cosmos.pack.json` is in Git |
+| 4 | Data of the universe: upload the 7 packed files (4.3 GB) from the owner's Drive into the draft release `scene-data`. Two commands, by a person signed in to GitHub | [film/cosmos/HANDOFF.md](../film/cosmos/HANDOFF.md) | `python tools/data.py get cosmos` works |
 | 5 | Moving clips with sound for the owner | | the owner says yes |
 | 6 | Final film in 4K | [tools/README.md](../tools/README.md) | only after that yes, and after the answer about the machine hours |
 

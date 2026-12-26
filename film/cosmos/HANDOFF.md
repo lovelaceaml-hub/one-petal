@@ -1,5 +1,5 @@
 # Out to the edge of the universe, 54.1 to 71.6 s (frames 1298 to 1717)
-State: finished by its builder on 25 December 2026 after two reviews and two repairs. Not seen as a clip at final quality. Its data is not on GitHub.
+State: finished by its builder on 25 December 2026 after two reviews and two repairs. Not seen as a clip at final quality. Its data is packed, but not on GitHub yet.
 
 A renderer of its own in C++ (`src/`). It is fast: the slowest 4K frame takes about 106 seconds on 2 threads.
 
@@ -33,8 +33,20 @@ THINGS TO KNOW
 - 3840x2160: Measured at 3840x2160 final quality, 2 threads, machine load 3.9 to 4.2, each frame started on its own: 1310 18.3 s, 1335 11.0 s, 1366 31.3 s, 1390 22.3 s, 1476 5.8 s, 1566 8.8 s, 1612 62.9 s, 1630 80.0 s, 1637 104.3 s, 1650 105.8 s (slowest measured), 1656 76.0 s. The mean of these 11 frames is 47.9 s, which is not the mean of the scene. The web frames are slower than in the last round because the web is finer.
 - Most memory: 3.4 GB
 
-## The data: the one thing that has to be made again
-`film/cosmos/data` is 5.6 GB. It is too large for Git, and the session that built it was not allowed to upload it to the releases of GitHub. Everything in it comes from public sources and fixed random numbers, so it can be made again:
+## The data
+`film/cosmos/data` is 5.7 GB and too large for Git. The session that built it was not allowed to upload it to the releases of GitHub. On 26 December 2026 it was packed into 7 files, `cosmos-*.tar.zst`, 4.3 GB together, every file checked against its sha256, and handed to the owner for the private folder of the film in Google Drive ("5 Universe data"). The list with all sha256 values is `film/cosmos/cosmos.pack.json`.
+
+**Putting it in place, once, by a person who is signed in to GitHub** (it needs about 5 GB of disk and the 7 files in one folder):
+
+    gh release upload scene-data cosmos-*.tar.zst --repo lovelaceaml-hub/one-petal
+    git mv film/cosmos/cosmos.pack.json tools/cosmos.pack.json     # then commit and push
+
+`scene-data` is the draft release that already holds the data of the other scenes. After that, `python tools/data.py get cosmos` works on every machine like for the other scenes, and so do the renders on GitHub. The list stays in this folder until then, because the tools take a list in `tools/` as the sign that the files are there.
+
+**Only on one computer, without GitHub:** put the 7 files into `FOLDER/scene-data/`, move the list as above, and set `ONE_PETAL_STORE=FOLDER`.
+
+### If the 7 files are lost: making the data again
+Everything in it comes from public sources and fixed random numbers.
 
     pip install numpy scipy numba opencv-python-headless pillow rasterio pyproj affine shapely duckdb h5py OpenEXR "laspy[lazrs]"
     python film/cosmos/prep/build.py            # needs g++, FFTW (libfftw3-dev), about 10 GB of memory, 32 GB of disk, several hours

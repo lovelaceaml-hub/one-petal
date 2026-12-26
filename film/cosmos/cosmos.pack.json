@@ -1,0 +1,234 @@
+{
+ "pack": "cosmos",
+ "parts": [
+  {
+   "name": "cosmos-ec513eb4989dfa36.tar.zst",
+   "size": 400493730,
+   "sha256": "ec513eb4989dfa36ccfb6497d4991dddc3a8d3e3841c853af04567ba9e8f4818",
+   "files": {
+    "film/cosmos/data/city.bin": {
+     "size": 131306860,
+     "sha256": "e4990f6b209006799532fd3de6a6b7c0b374c1531caa4f42fe1f4e6849d1d344"
+    },
+    "film/cosmos/data/cloud.bin": {
+     "size": 622075962,
+     "sha256": "1114167deaacea1a82f0e12510a10507ed72a5d9bc5fb123dc0ab9e96decfe93"
+    },
+    "film/cosmos/data/gals.f32": {
+     "size": 10573600,
+     "sha256": "d2921959d9bfe1e793ae6d16dcb40c26babf1549acf6e9bd2b4f0ce5ed9a2fa4"
+    },
+    "film/cosmos/data/glow.bin": {
+     "size": 58313943,
+     "sha256": "80d1ab2ea5bfcb11acf62900216cb4d78ad3a87bf5f57449041f246f18c3e0d4"
+    },
+    "film/cosmos/data/halosA.f32": {
+     "size": 636848,
+     "sha256": "afd260ef0b06b0e0eb088bc39eb32131816c5f22ead192a04133b15c7a4d46f0"
+    },
+    "film/cosmos/data/halosB.f32": {
+     "size": 2496096,
+     "sha256": "6b9d7d403fd6c30b18ac7b086cb996c2009cafd1a5999ecf3e71eb24b9d8d0a9"
+    },
+    "film/cosmos/data/jupiter.bin": {
+     "size": 33552384,
+     "sha256": "e433ebffe8827d23b9030b9ea6b02f4e7ce0941cf9177194a5e3896bc4eb40d5"
+    },
+    "film/cosmos/data/lamps.npy": {
+     "size": 22895040,
+     "sha256": "dd98cc28c975f102ab343eea942d0c429e18f111c0478067cb52a1387bd0a9a8"
+    }
+   }
+  },
+  {
+   "name": "cosmos-c3b01cbfdb80308e.tar.zst",
+   "size": 239528390,
+   "sha256": "c3b01cbfdb80308e4f1468ed317f16b4c319a2649950a03baa4747672c329538",
+   "files": {
+    "film/cosmos/data/land.bin": {
+     "size": 933113943,
+     "sha256": "c5330d320639959163a45d62751f0dd640355b228868f7d1bc6f21433191a78f"
+    },
+    "film/cosmos/data/mars.bin": {
+     "size": 2095104,
+     "sha256": "2d96d0593b804da536b95f93aa67cebe21c077130b918c26b40ddc6849f0aa78"
+    },
+    "film/cosmos/data/mercury.bin": {
+     "size": 2095104,
+     "sha256": "69f80f5ff827333b7dd2e1209de51789ffc0e01bf9ed801d1af6130dcf5a2aa9"
+    },
+    "film/cosmos/data/minor.npy": {
+     "size": 4002608,
+     "sha256": "26888e9adedb1965c4c3d6045467bc604809ff94109332b72cddf1cde8a7b1f6"
+    },
+    "film/cosmos/data/moon.bin": {
+     "size": 8386560,
+     "sha256": "816f286a2dbdb5b9852c63554c38f602abc4a109b5488f44ac8c88ea9c468fbb"
+    }
+   }
+  },
+  {
+   "name": "cosmos-0f3ea8ab914cf27a.tar.zst",
+   "size": 615637456,
+   "sha256": "0f3ea8ab914cf27a95eaefde7e743cf030c6c6176022da52d8ceb53fed8df606",
+   "files": {
+    "film/cosmos/data/mw.f16": {
+     "size": 536862720,
+     "sha256": "f568fb02befee52a88c6e6461b0aa2b679a917f88f67e84146e44e2656abce08"
+    },
+    "film/cosmos/data/mwstars.f32": {
+     "size": 70000000,
+     "sha256": "4a5cacc7121645aa771335d0fd280f500c2f4fab3453f42c12754768834e0010"
+    },
+    "film/cosmos/data/mwsun.u8": {
+     "size": 295454178,
+     "sha256": "9df717bdf28b3a78d45a1cfca3761424dcbaba37f54970326b634eac23664945"
+    },
+    "film/cosmos/data/near.f16": {
+     "size": 16776192,
+     "sha256": "f705addaa1f8ffc0e0b98a6fd896844dd6a0bcecf4a80d9f8cce70119be394db"
+    },
+    "film/cosmos/data/neptune.bin": {
+     "size": 2095104,
+     "sha256": "dca28b0db2c91e2d04316202249adc3a7c0f90e8155ab4e03890855776eaeeb8"
+    }
+   }
+  },
+  {
+   "name": "cosmos-0fc1f0966dc4147c.tar.zst",
+   "size": 822152748,
+   "sha256": "0fc1f0966dc4147c3a948493d5cbe85538efe3322390760512bc3a9566a22709",
+   "files": {
+    "film/cosmos/data/night_L0.npy": {
+     "size": 199065728,
+     "sha256": "ff992d25e4a297d25db65682244e8780856df65f32522bfd5a5af78dd76e1ea8"
+    },
+    "film/cosmos/data/night_L1.npy": {
+     "size": 199065728,
+     "sha256": "db2214ab9789cf4a9c873a1b2493eaf7d7204e6ecd75e5386ceabd5ef88cd346"
+    },
+    "film/cosmos/data/night_L10.npy": {
+     "size": 199065728,
+     "sha256": "3ea68198a3c3adb41c3cee0c7eee7e07799c1b4168472e3d497491fea64ba113"
+    },
+    "film/cosmos/data/night_L11.npy": {
+     "size": 199065728,
+     "sha256": "ea2d3267e68ec80a8db4d70a2d44e83cec924788f97bba2b637e37fd858ccf3e"
+    },
+    "film/cosmos/data/night_L2.npy": {
+     "size": 199065728,
+     "sha256": "b9836cd77e3224609d6c3c50a4265b2c9ff2cf923e59d10bb1dcc793e31ab7cd"
+    }
+   }
+  },
+  {
+   "name": "cosmos-002d03007eb6daf8.tar.zst",
+   "size": 852240177,
+   "sha256": "002d03007eb6daf86e7fde4080b5fefef87a94ecf19f3767b461dad4237112e4",
+   "files": {
+    "film/cosmos/data/night_L3.npy": {
+     "size": 199065728,
+     "sha256": "08d3508ced8f1d96ce5cd3c83135d17e0ba56e5499290e9f8a58ffda36b1fe6b"
+    },
+    "film/cosmos/data/night_L4.npy": {
+     "size": 199065728,
+     "sha256": "4b9c205d4dcc97f059167ae897202c61ea582b55650d1ca18bd6f95b0f72ea3f"
+    },
+    "film/cosmos/data/night_L5.npy": {
+     "size": 199065728,
+     "sha256": "e699f13df04919d82e6eb0630071f0590db635ee11b258bb54b09869c0b05811"
+    },
+    "film/cosmos/data/night_L6.npy": {
+     "size": 199065728,
+     "sha256": "0cd62c0bf0577311752b24ebfd2b1e1ed0b3e3b2164fffcab46b85ce2b9faa70"
+    },
+    "film/cosmos/data/night_L7.npy": {
+     "size": 199065728,
+     "sha256": "50aaf6882601ca11e096b1f0485f3312eb7b7201709abe1b4b079351e205bee7"
+    }
+   }
+  },
+  {
+   "name": "cosmos-c1e645f81decff54.tar.zst",
+   "size": 432936639,
+   "sha256": "c1e645f81decff543eb3dca5ffcea55e0ba03c1e8c0510a04c2a6fcaa554d70b",
+   "files": {
+    "film/cosmos/data/night_L8.npy": {
+     "size": 199065728,
+     "sha256": "1a6a26bf9e6bd464add249e56288e517fe947abc203136d332fccde3b99c9dd4"
+    },
+    "film/cosmos/data/night_L9.npy": {
+     "size": 199065728,
+     "sha256": "d59c774b5478e7720d68ed3ec5f555a70f8c10c7ad158ca07fc741893a6edbcc"
+    },
+    "film/cosmos/data/relief.npy": {
+     "size": 20736128,
+     "sha256": "c32dcfb5919233afa830038223cb244358b2dacacf29fd41aed3a2e15fd9a59e"
+    },
+    "film/cosmos/data/ring.bin": {
+     "size": 65536,
+     "sha256": "c6a1a0861e00234edc8ca904e3f4fae809dd24aabd6092d8673c999eeb769b7d"
+    },
+    "film/cosmos/data/saturn.bin": {
+     "size": 33552384,
+     "sha256": "c69c0e843440ebf23d6508056b136ea8c67c472421cac0e53ea6cc6a1d3264dc"
+    },
+    "film/cosmos/data/sky.json": {
+     "size": 4094,
+     "sha256": "a0eaf806e28c7315a64ddd17a12714fd7b209d492806dca3c10f5e850773ab71"
+    },
+    "film/cosmos/data/slope.bin": {
+     "size": 155515962,
+     "sha256": "454d3330ae8d45e314f61081e902ab5cab458d1ce7b642fa5c789010dc0fe184"
+    },
+    "film/cosmos/data/sprites.f16": {
+     "size": 69189120,
+     "sha256": "d13836fd02285d89c0e6639df87f4759a7e046af13b1d8afc8ab80879c307bce"
+    },
+    "film/cosmos/data/sprites.txt": {
+     "size": 337,
+     "sha256": "baac24be33b8f3ebacd803b660921236af3e6998ddb9093a7d8c43bb7aa1e7bd"
+    },
+    "film/cosmos/data/stars.npy": {
+     "size": 42020512,
+     "sha256": "3cf9960da06ab737050bad782a8f36e2dde9f3c62a23b68c1210ebbceef75eb0"
+    },
+    "film/cosmos/data/top_L0.npy": {
+     "size": 33177728,
+     "sha256": "08363d75d50fa509117411e98fc67c2ad4d82c781c818da9242d41afa3030802"
+    },
+    "film/cosmos/data/top_L1.npy": {
+     "size": 33177728,
+     "sha256": "bb0883824f6029d661c0f73670aacb4bea9096353216a3deba920b9704d41c81"
+    },
+    "film/cosmos/data/top_L2.npy": {
+     "size": 33177728,
+     "sha256": "cbce28c9ccc90b6a746a1bcb9d880912656d2a026a3634ed911a9d7203d0fd97"
+    },
+    "film/cosmos/data/uranus.bin": {
+     "size": 2095104,
+     "sha256": "f68cae96f08dd6ed97a2600c5a3d0dcd49e82e1593acdd78b5da80a996183f6a"
+    },
+    "film/cosmos/data/venus.bin": {
+     "size": 2095104,
+     "sha256": "c4cb42f56ab9ecbfe9c81bc2147b0ee36410a7154408687e391dc1b52c80e412"
+    }
+   }
+  },
+  {
+   "name": "cosmos-ff8b4a91cc55a55b.tar.zst",
+   "size": 894443704,
+   "sha256": "ff8b4a91cc55a55ba102ca87cc56f0c9bcc12fc618b93a2c578b014fa90c5009",
+   "files": {
+    "film/cosmos/data/webA.bin": {
+     "size": 452984864,
+     "sha256": "3de82253ccbf67b0b911fc951a2f476834fdd88b60d8d93dca6f6b261d615587"
+    },
+    "film/cosmos/data/webB.bin": {
+     "size": 452984864,
+     "sha256": "0fd1784dc77bd580a9fef9b41b9982b841043f5858d8eb1d8c1d86cb816c2612"
+    }
+   }
+  }
+ ]
+}
