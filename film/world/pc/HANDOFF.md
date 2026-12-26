@@ -1,5 +1,17 @@
 # Paris, ocean, Grand Canyon, plateau: frames 672 to 818 (28.0 to 34.1 s)
-State: in review. Every frame renders; the last repairs were seen by the builder only.
+State: **paused on 26 December 2026, in good order.** Every frame renders. The near walls are merged. The calm cloud passage (724 to 759) and the slower evening (773 to 801) are new, looked at small by the builder only, and wait for a render in HD.
+
+## Start here when you go on
+1. One picture: `python film/world/render.py --start 744 --end 745 --size 1920x1080 --out DIR --quality final` (`--end` is not included). The clip of the new parts: the same with `--start 720 --end 802`. Small and quick: `--size 480x270 --quality draft`, about 1.6 s a frame on 4 cores.
+2. The first run on a new machine fetches about 1 GB and builds the scene files (3 GB in `cache/`, minutes). Later runs load the canyon in about 16 s. Memory at 4K: 4.4 GB for the tracer (measured at 790).
+3. Everything that changes over time stands in `look.py`. A change there needs no new build. Changes in `pc.cpp`, `canyon.py` and `clouds.py`: see `film.py`, which builds tracer and canyon again by itself, but not the clouds: delete `cache/clouds` after a change of the cover in `clouds.py`.
+
+**Open, in this order:**
+1. Render 720 to 801 in HD, final, and watch it as a clip. The final code of the two passing clouds was seen as stills and in small only (480x270 every frame, 960x540 ten frames), never at 1920x1080 or 4K and never in motion. Memory and time of `bank()` at 4K are not measured.
+2. The shutter over the canyon (`shut` in `look.py`, 4.5 degrees from 32.25 to 33.25 s): the owner decides between sharp and about 24 degrees, the coordinator tells the result.
+3. The sky at the top of the picture falls by 8, 9 and 8 levels at 791, 792 and 793, a little over the wanted 7, because the camera turns up there. Curve: `belfast_sunset` in `SK`, keys 32.88 to 33.04.
+
+**Stills in the owner's folder:** nine at 3840x2160, final: 690, 706, 722, 738 from before `7d61e9b`, and 770, 782, 790, 797, 802 from `1fcc748`. The light of 738, 782, 790 and 797 has changed since then, so these four are out of date. No newer 4K stills exist.
 
 What does not look filmed yet stands under "Still not real enough". Command, from the project folder: `python film/world/render.py --start 672 --end 818 --step 1 --size 3840x2160 --out DIR --quality final --threads 4`
 
@@ -21,7 +33,9 @@ What does not look filmed yet stands under "Still not real enough". Command, fro
 
 ## Joins
 - 28.0 s (frame 672): plain colour (238, 233, 226), the same as `WHITE` in `../wg/look.py`. Height 892, speed 6507 m/s, heading -17.2 degrees, from `path.py`. The picture is free from frame 678. It comes out over Paris: the short piece of open sea before the city is not shown.
-- 30.62 s: Paris gives way to the ocean inside a cloud (frames 733 to 737, fully closed at 735). 31.0 s: the ocean gives way to the canyon inside a second cloud (742 to 746, fully closed at 744).
+- Frame 730: Paris gives way to the ocean behind a passing cloud (it closes from 724, covers 729 to 731, is open again by 735). Frame 753: the ocean gives way to the canyon behind a second one (closes from 748, covers 751 to 754, gone by 759). The ocean can be read from 735 to 749. The two clouds are `BANKS` and `bank()` in `look.py`: they are laid over the traced picture in scene light, before the film response, and move with it.
+- Over the sea the light reads a slower clock (`light()`: 30.40 to 31.36 s of film see the light of 30.72 to 30.93 s), so the sun stays on the horizon. The camera path is unchanged.
+- From 32.2 s the evening falls evenly until 33.4 s (`SK`, `JOIN`, `skyw`, `envk`). From `DUSK` on (frame 802) the old curves are used untouched, because Las Vegas is matched to them.
 - 33.55 to 33.95 s: the sky has the colours of `join_sky`, taken from `../../vegas/flight.py`, and the glow starts at the plateau's own horizon. Compared with frames 806 and 814 of `../../vegas/flight.py` at 640x360: the sky agrees within about 20 of 255 levels in the rows measured. The land goes dark over the join, because Las Vegas opens on dark ground.
 - `path.py` and `spec.py` are unchanged.
 
@@ -29,8 +43,10 @@ What does not look filmed yet stands under "Still not real enough". Command, fro
 - Reviewed twice by fresh agents against photographs. First: five stills "nearly", 802 "no". Second: 690, 706, 722, 770 "nearly", 738 and 802 "no". Repairs followed both times. **The last repairs were looked at by the builder only.**
 - All 146 frames rendered once at 480x270, draft: none missing, blank or broken. Brightness steps only at the three cloud seams and in the pass under the tower.
 - Consecutive frames at 960x540, final: 700 to 709, 736 to 742, 768 to 777, 796 to 803, before the last repairs. After following the motion the canyon is steady (95 percent of the picture changes by less than 6 of 255 levels), the tower less so (10 to 15; two seeds of one frame already differ by 12, so much of it is noise at this small size). Not measured at 4K, and not repeated after the new walls and the shorter shutter.
-- Time per 4K final frame on 4 cores: 690 182 s, 706 185 s, 722 430 s, 738 185 s, 770 280 s, 802 103 s, tracing and denoising only. Peak memory 4.05 GB. With the near walls 790 took 183 s and 4.43 GB, and loading the canyon now takes about 16 s once for each run (64 million mesh points), so give one run many canyon frames. The first frame on a new machine also builds the scene.
+- Time per 4K final frame on 4 cores: 690 182 s, 706 185 s, 722 430 s, 738 185 s, 770 280 s, 802 103 s, tracing and denoising only. Peak memory 4.05 GB. With the near walls 790 took 183 s and 4.43 GB, and loading the canyon now takes about 16 s once for each run (64 million mesh points), so give one run many canyon frames. The first frame on a new machine also builds the scene. Whole runs of one 4K frame each, loading included, after the new walls: 770 411 s, 782 365 s, 797 162 s, 802 140 s.
+- After the new walls 770, 782, 790, 797 and 802 were rendered at 3840x2160, final, and looked at whole and in part at 100 percent by the builder: layered rock, no spikes. Flicker between consecutive frames was left to the coordinator's new render of 742 to 818.
 - Clean clone on the same machine, nothing fetched or built before: frames 722, 738 and 802 at 960x540 came out identical to the working copy. The first frame took 128 s with all downloads and the Paris scene, all three 203 s. Not tried on another machine or processor. `tools/setup_cloud.sh` was not run again after shapely was added to its list.
+- Cloud passage and evening (26 December 2026): every frame from 723 to 763 and 773 to 803 rendered at 480x270, draft, looked at and measured. Largest step of mean brightness from 725 on: 10 (737 to 738, a near cloud leaves the picture). 722 to 724 rises by 31 a frame, that is the way out from under the tower and unchanged. Sky at the top of the picture from 777 to 802: at most 9 a frame. Frames 718, 720, 722, 723, 764, 773, 802, 803, 810 and 817 differ from before by at most 1 of 255 levels (the tracer was compiled again).
 - After the merge with `world-flight`: frames 722 and 802 at 960x540 identical to before. The compiled program with AVX-512 and one built for AVX2 only gave the same picture (722 identical, 802 at most 1 of 255 levels apart), both on the same Intel processor. Not tried on AMD.
 - The join with Giza was not seen with the real frame 671 beside it, only the agreed plain colour.
 
@@ -74,7 +90,14 @@ Advice: leave the camera. The petal is nearer than the tower, so passing in fron
 | Chimneys floated over a flat roof | Placed by the survey height, not by the roof that was built | Place things on the surface that was made |
 | Grey slab in the river | The coarse far ground came through under the fine ground | Lower coarse layers far below fine ones |
 | The dusk glow was half as bright as in the next scene | A high plateau hides the lowest, brightest part of the sky | Start the gradient at the horizon that is seen, and compare the join with rendered frames of the neighbour, not with its formula |
-| A cut inside a cloud looked like a flash | The cloud opened in one frame | Let it close and open over four frames on each side |
+| A cut inside a cloud looked like a flash | The cloud opened in one frame | Four frames on each side were still a flash. See the next line |
+| The cloud between two sets still flickered: dark, bright, dark, bright, dark in 0.6 s | The camera covers over 300 m from one picture to the next, so a cloud standing in the world shows other lumps in every frame and averages to one flat, bright colour. The set between was on screen for four frames | Let the cloud move with the picture, with billows and holes, over about six frames each way. Give it the brightness of what lies behind it. Measure the mean brightness of every frame: no step over 12 |
+| The first moving cloud looked like folded cloth | Noise bent strongly by other noise makes long threads | Billows of several sizes, bent only a little, shaded by the cloud that lies towards the light |
+| The sun behind the cloud broke into a small rainbow with a grey disc | The cloud was mixed in after the film response | Mix in scene light, before it, and blur what lies behind the cloud |
+| The passing cloud looked different when a clip was rendered in pieces | Mean and spread of its noise came from whichever frame was rendered first | Take them from one fixed piece of the noise (`_norm`). Test one frame alone against the same frame after others |
+| Two suns above each other over the sea | The drawn disc went down with the clock, the sun in the sky photograph stayed | Put the disc at the height of the photographed sun |
+| A pale strip between sea and clouds | From inside a cloud layer on a small globe a flat ray leaves the layer and enters it again farther out. The second part was not followed | Follow both parts |
+| Night fell within nine frames | Several curves changed at the same time while the camera turned up to the sky | Measure the top of the picture frame by frame and fit the curves to an even fall. Raise the sky as a lamp meanwhile, so that rock keeps its colour |
 | Two fresh reviews found faults the builder had looked past | One gets used to a picture | Ask for the worst fault first and for places in the picture. Do not tell the reviewer what you think of it |
 | The scene would have failed on a new machine | Two libraries lay there from an earlier step | Render from a clean clone and compare the pictures number by number |
 | Picture indexes refused further requests | Too many in a short time | Few, slow requests, and stop when asked to. Twelve photographs were enough |
@@ -90,6 +113,7 @@ Worked well: open map and lidar data in place of invented buildings, real trees 
 6. Test small: `python film/world/pc/shot.py west 790:24:900,1500,2300,2160` renders a piece of the 4K picture in about a minute. After a change in `canyon.py` run `python film/world/pc/canyon.py` first (about 45 s), after a change in `pc.cpp` run `build.sh`.
 7. Look at 4K at 100 percent beside photographs, at consecutive frames, and at the joins. Then `render.py` in final quality.
 8. Before each push `python tools/public_check.py`. Pictures and clips go to the owner's Drive, never into the repository.
+9. Bringing stills to the Drive from a cloud session: name them `32.92 s, frame 0790, Grand Canyon walls.png`, put them in one zip, note the sha256 of each. The owner downloads the zip by hand, because a cloud session may not make a release and cannot copy files to their computer. Unpack into the folder of the scene, compare sha256, wait until the Drive has uploaded every file, only then remove the zip. Rendered clips are brought by the coordinator, and only the coordinator puts further files into the film folder.
 
 ## Messages
 To the coordinator: comments in the pull request of this branch. The owner has allowed them on 25 December 2026. The coordinator decides about merging.
