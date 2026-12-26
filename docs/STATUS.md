@@ -7,8 +7,8 @@ Last change: 26 December 2026, by the coordinator. **The work is paused.** How t
 | Atoms to petal skin | 0 to 9.5 s | An older version was seen as a clip. The newest one (finer folds, grain) was seen as stills by its maker only |
 | Blossom | 8.9 to 13 s | Repair done by its builder, the second outside look is missing. The first clip shows the state before the repair |
 | Pangyo Temple | 13 to 22.9 s | Two reviews, all faults worked on. Five 4K stills. An outside look at the newest ones is missing |
-| Great Wall and Giza | 22.1 to 28 s | Repair not finished: the ledges of the Giza plateau (627 to 645) were changed last and never rendered. New 4K stills 562 and 586 |
-| Paris, ocean, Grand Canyon | 28 to 34.1 s | Calm clouds and a slower evening are in, seen small and as stills only |
+| Great Wall and Giza | 22.1 to 28 s | Seen as a small clip on 26 December 2026, every third frame looked at: the new ledges of the Giza plateau (627 to 645) render. The change to Paris at 28.1 s is too quick. New 4K stills 562 and 586 |
+| Paris, ocean, Grand Canyon | 28 to 34.1 s | Calm clouds and a slower evening are in, seen as a small clip on 26 December 2026. Not yet judged at 1920x1080 |
 | Las Vegas from the air | 33.4 to 41.8 s | Five looks. 826, 906, 962, 1002 passed, 850 repaired after it. No clip yet |
 | Church | 41.8 to 54.9 s | Repair far along. New 4K stills 1186 and 1250. No clip of the new state yet |
 | Out to the edge of the universe | 54.1 to 71.6 s | Finished by its builder. Its data (7 files, 4.3 GB) is on GitHub since 26 December 2026 |

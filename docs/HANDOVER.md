@@ -38,7 +38,7 @@ One render runs at a time, one more can wait. Clips and frames land in draft rel
 | | Task | Where | Done when |
 | --- | --- | --- | --- |
 | 1 | **The owner chose flight 1 on 26 December 2026** ("Bold near and far": the petal leads, the camera follows). Put `flight_1.py` in place, join it with the light from the scene and carry it through the whole flight, 11.75 to 44.6 s | [film/assemble/flight_trials/README.md](../film/assemble/flight_trials/README.md) | the petal looks like a part of each place, in motion |
-| 2 | Look at every scene in motion at 1920x1080 and repair. Start with Great Wall to Paris (530 to 817) and Strip to church (802 to 1317): they were never seen as clips in their newest state | `HANDOFF.md` of each scene, heading "Go on here" or "To go on" | no jump, no flicker, no light step at a join |
+| 2 | Look at every scene in motion at 1920x1080 and repair. Start with Strip to church (802 to 1317): it was never seen as a clip in its newest state. Great Wall to canyon (530 to 817) was rendered as a small clip on 26 December 2026: no frozen or black frames. **To repair there: frames 674 to 678, Giza to Paris.** The bright haze opens onto Paris in about four frames and looks almost like a cut. Make it slower | `HANDOFF.md` of each scene, heading "Go on here" or "To go on" | no jump, no flicker, no light step at a join |
 | 3 | Four finished 4K stills for the owner: temple, Strip, church, final blossom | | the owner has seen them |
 | 4 | ~~Data of the universe on GitHub~~ | [film/cosmos/HANDOFF.md](../film/cosmos/HANDOFF.md) | **done on 26 December 2026**, all 7 files checked. Look at 1298 to 1717 as a clip next |
 | 5 | Moving clips with sound for the owner | | the owner says yes |
