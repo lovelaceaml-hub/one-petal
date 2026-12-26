@@ -59,8 +59,8 @@ Sky, lens and film curve are those of the church scene (`film/vegas/hd/scene.py`
 All in `strip.py` unless named.
 | Setting | Now | Effect |
 | --- | --- | --- |
-| `amb(t)` | .42, sinking to .20 | Light of the sky on the ground. The most important number. Too high looks like a dull day |
-| factor in `SKY` | .60 to .42 | How bright the sky itself looks against the ground |
+| `amb(t)` | .25 at 850, .42 from 936 on | Light of the sky on the ground. The most important number. Too high looks like a dull day |
+| factor in `SKY` | .60 to 1 | How bright the sky itself looks against the ground |
 | `POOL` | .16 | Street light on the ground |
 | `CITY` | .85 | Rooms, shops, signs |
 | `POINT` | .0135 | The lamps themselves. They must reach white |
@@ -75,7 +75,7 @@ Measure ground and lights against photographs, from the ranges down: middle leve
 2. Get the whole route running in small size before any detail.
 3. Look at crops at 100 percent beside the photographs. Write down the worst fault, repair it, look again.
 4. Let someone who did not build it judge the stills, with numbers. Do that again after the repairs.
-5. Look at 10 or more consecutive frames in several places. Follow the movement by program and look at what still changes.
+5. Look at 10 or more consecutive frames in several places. `check_motion.py FOLDER` follows the movement and names the frames that jump.
 6. Check both joins through `render.py`.
 7. Measure time and memory of a full 4K frame.
 
