@@ -1,5 +1,5 @@
 # The temple and the departure (frames 312 to 549)
-State: not finished. The repairs of the second independent review are looked at in test frames 456 and 408 (1920x1080): the shape that read as a cross is gone. Final stills and consecutive frames with this code are rendering. The stills measured below are from before.
+State: paused on 2026-12-26 at the owner's wish, not finished. The scene renders from start to end. Every fault the second review named has been worked on, except one remark on the tower height that the photographs contradict, but nobody except the builder has looked at the newest stills. No build work is half done. See "To go on".
 
 ## What is here
 | File | What it makes |
@@ -10,13 +10,14 @@ State: not finished. The repairs of the second independent review are looked at 
 | `land.py` | ground, buildings, streets, woods |
 | `plants.py` | pines, woodland trees, shrubs |
 | `cloud.py` | the cloud the lens flies into |
+| `flick.py` | flicker check for a folder of consecutive frames |
 | `core.py` | mesh collector, slab walls, scattering, materials |
 | `prep.py` | made the files in `data` from public maps. A render does not need it |
 | `scale.py` | writes `../temple_scale.json` for the bar "10 METERS" |
 
 Changed outside this folder: two lines in `film/bloom/render.py` (the connection), new lines in `tools/sources.csv` and `film/assets/SOURCES.csv`, the new file `film/bloom/temple_scale.json`.
 
-Command: `python film/bloom/render.py --start 312 --end 549 --size 3840x2160 --out DIR --quality final --threads 4`, after `python tools/data.py get bloom`.
+Commands are under "To go on".
 `data.py` asks GitHub first. Where that is not allowed, set `ONE_PETAL_STORE` to a folder.
 
 ## How the house was measured
@@ -30,22 +31,50 @@ Two photographs from opposite corners were solved together: both camera places a
 - The garden bed plants, shrubs and lamps follow the photographs in kind, not one by one. The parked cars are invented. There are no numbers on houses.
 - No sea. With the real elevation it is hidden behind ridges 6 to 8 km away until the cloud has closed, and in the morning the sun stands behind a lens that looks west, so there would be no glitter.
 
+## To go on
+1. **Independent look at the five stills.** 456 and 492 failed in the second review and were changed a lot since. Give one reviewer who did not build the scene only the pictures and real photographs of the place. The scene passes when a viewer would believe it was filmed.
+2. **Stills 348, 372 and 408** come from commit `a82b6cd`, before the last repair in `scene.py` (pale specks along far woods). They should look the same, but that was not checked. About 37 minutes to render again.
+3. **Frames 505 to 514** with the new woods were not rendered. Render them at 960x540 (command below), run `python film/bloom/temple/flick.py DIR` and look at them. Numbers of the older code are under "Looked at". Frames 400 to 409 were also rendered before the last change of woods and walls.
+4. **Frame 305 at 3840x2160**: time and memory not measured. Since `647c04d` the frames 246 to 305 hold the woods too, so they need more than before.
+5. **Frames 246 to 305** must be rendered again by the coordinator, because the woods and the tone of the lawn now stand there too.
+6. The frames between the stills were never rendered at full size.
+
+Commands, from the top of the repository, after `python tools/data.py get bloom`:
+- One picture: `python film/bloom/render.py --list 492 --start 0 --end 1 --size 3840x2160 --out DIR --quality final --threads 4`
+- A clip, `--end` is not included: `python film/bloom/render.py --start 505 --end 515 --size 960x540 --out DIR --quality final --threads 4`
+- A detail: add `--crop x,y,w,h`, as fractions of the picture. A detail has no blur on the cloud, so hard dots along a skyline there mean nothing.
+- Without motion blur: add `--shutter 0`.
+- Frames already in DIR are passed over. One render at a time.
+
+## The stills
+All 3840x2160, final. They are not in Git. They were sent to the owner in the chat of the builder.
+| Frame | Code | Time | Start of the sha256 | Looked at by the builder |
+| --- | --- | --- | --- | --- |
+| 348 | `a82b6cd` | 939.8 s | `e0ebdddcb5a278c0` | yes, blossom still streaky |
+| 372 | `a82b6cd` | 704.9 s | `1d07ba980f3f4270` | yes |
+| 408 | `a82b6cd` | 530.7 s | `78ccdb3e6bb2188a` | yes |
+| 456 | `9be6659` | 492.9 s | `48b5037233f7e176` | yes, sky clean, no shape like a cross in the roof room |
+| 492 | `9be6659` | 689.9 s | `b529201f4621ae8c` | yes, specks gone, tower windows still smear |
+
 ## Measured
-3840x2160, final, 4 cores, all five from one version: 408 582 s, 372 596 s, 348 603 s, 456 455 s, 492 608 s. Peak memory 7.6 GB. The scene takes about 45 s to build.
+3840x2160, final, 4 cores: see the table. Mean of the five 672 s, so a little over the guide of 10 minutes; 348, 372 and 492 are above it. Peak memory 7.64 GB, measured with `a82b6cd`. The scene takes about 45 s to build.
 
 ## Looked at, and by whom
-- First independent review, before the repairs: 15 faults, none of the five stills passed fully. No forbidden shape, plate or brand.
-- Repaired and looked at by the builder: woods in April colours, slimmer letters, cars without plates, kerb, base wall, pots, signs, lintel without crossing bars, far ridge, cloud edges, lawn. The roof edge corner was rendered but not looked at closely.
-- Second independent review of the five stills: 408 and 372 nearly pass, 348 nearly passes in motion only, 456 and 492 fail. Worst: window bars of the roof room in 456 read as a white cross. The room now has panes from floor to roof. Also changed: letters, tower thickness and colour, edges of the haze, glass, planting, stone, one car.
+- First independent review: 15 faults, none of the five stills passed fully. No forbidden shape, plate or brand.
+- Second independent review: 408 and 372 nearly pass, 348 nearly passes in motion only, 456 and 492 fail. Worst: window bars of the roof room in 456 read as a white cross. Repaired since: roof room, letters, tower, edges of the haze, glass, planting, stone, one car, the rod on the tower, tower walls, woods on the hills.
 - Its remark on the height of the tower was not followed: both photographs give 55.8 m at both upper corners.
-- Consecutive frames 400 to 409 at 960x540, before the repairs: house steady, slight movement in far leaves. Being repeated, with 505 to 514.
-- Not rendered: the frames between the stills at full size. The join to the blossom frames (305 to 306) and to the world flight (22.3 to 22.7 s) was not looked at.
+- A third look by fresh eyes was asked for and has not been done.
+- Join 305 to 306, builder, frames 303 to 308: no jump. The steps there are as small as between other frames. Against the same frame built the other way, at most about 7 levels remain in a small strip.
+- Join to the world flight, builder, frames 526 to 549: the cloud closes evenly, from 532 the mean colour is 226, 232, 239, the agreed colour. The world side was not looked at here.
+- Join 245 to 246 belongs to the repair of the blossom: the fine veins of the petal go from crisp to soft in one step and the picture gets 2 levels brighter.
+- Flicker, 960x540: 400 to 409 largest step in brightness 0.18 levels, nothing popped in 9 of 10 frames looked at (before the last change of woods and walls). 505 to 514 with the old woods 2.16 levels, evenly spread, nothing popped in 9 of 10.
+- The corner of the roof edge was rendered but not looked at closely.
 
 ## Decided by the coordinator
 No invented coast, sea or glitter. The cars may stay. The other cherries stay as they are.
 
 ## Not real enough yet
-- The middle distance at 492 looks like a model, and near towers lose their windows in the blur.
+- Windows of the near towers at 492 smear into slanted dashes (`land.py`, the window shapes).
 - Cherry blossom turns to streaks when the lens is fast (348, 372).
 - Trunks and ground of the woods go soft at 100 percent.
 - Far buildings share a few wall colours and window patterns.
