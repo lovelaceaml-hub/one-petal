@@ -1,6 +1,26 @@
 # Where the film stands
 
-## Verified 1080p cut
+## Daylight, 120 seconds at 24 fps
+
+The private master passed the join checks for 2,880 picture packets and 5,760,000 stereo samples at 48 kHz. A second pass decoded every frame in presentation order. No adjacent pair had identical reduced luminance pictures. This revision uses the previous 1080p master, the original camera layers and Flight 1. The [edit guide](../film/recut/HANDOFF.md) contains the layer keys, rebuild order, join and review commands. The picture clock starts at zero. The last column includes the end picture of each section.
+
+| Section | Start in seconds | Frame range |
+| --- | ---: | --- |
+| Opening to flower | 0 | 0 to 308 |
+| Flight and temple | 12.875 | 309 to 575 |
+| Mountain, desert and Paris approach | 24 | 576 to 1007 |
+| Tower and sea | 42 | 1008 to 1127 |
+| Canyon, ridge and Las Vegas | 47 | 1128 to 1526 |
+| Landing, invitation and Earth | 63.625 | 1527 to 2015 |
+| Galaxies, web and sphere | 84 | 2016 to 2495 |
+| Blossom and return to the church | 104 | 2496 to 2879 |
+
+* The Wall now has 3.56 seconds and Giza has 4.35. The Paris approach lasts 3.35 seconds. Forty workers finished all 120 pictures for the new tower and sea move. The spoken sea cue spans 44.428 to 45.179 seconds. The petal follows the original light and trajectory. The new dusk shading uses the original terrain under the ridge at 1233 through 1257.
+* The [new pullback](../film/recut/space/README.md) stays on a continuous curve in log distance. From the spiral to the sphere it takes 294 frame intervals, up from 119. The maximum change in log scale per frame fell from 0.10292 to 0.03078. The maximum change in speed fell from 0.01506 to 0.00104 per frame. The galaxies come from the original Blender scenes.
+* The last shot uses the existing church in daylight. All 84 parking positions on the near set have vehicles, including those behind the camera. Marked aisles stay open. Fourteen original articulated figures approach. Five cross an entrance before the last picture. The walking test checked 241 instants and found at least 0.265 m of clearance from vehicles.
+* Use the matching stereo mix and 16 subtitle cues. The private delivery includes four sound excerpts and eight 16-bit stills. Keep the production notices with the film. Permission for public use of the recorded voices is still a separate decision.
+
+## Earlier verified 1080p cut
 
 The edit continues the joined work on `work-2026-12-26`. It runs for 78.75 seconds at 24 frames per second. The six sections use 24 adjacent camera intervals. The join preserved every coded picture and its original display time. A separate sample comparison confirmed the complete 48 kHz stereo mix. Keep the mix and all review copies private.
 

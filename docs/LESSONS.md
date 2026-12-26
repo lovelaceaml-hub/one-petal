@@ -5,6 +5,9 @@ Newest first within each part. One row each: what happened, why, what helps.
 ## Pictures
 | What happened | Why | What helps |
 | --- | --- | --- |
+| The sea cue sounded while land was still visible | A single recording covered two short views | Give each noun a place in the edit and watch its whole syllable over the intended landscape, including both cloud banks |
+| The camera lurched on the way out of the spiral | A short interval contained a sharp change of speed in log distance | Match both endpoint velocities, check acceleration over the whole interval and compare projected movement to the curve |
+| The near ridge briefly lost its shape | The unlit surface passed the lens at dusk | Project the original elevation samples into the scene before the petal and measure the result through the transition |
 | Two computers disconnected on the same six-frame interval | The shadow margin covers far more surface samples than the camera sees when it first touches the cuticle | Estimate the whole grid. Keep every height, evaluate material bytes only at ray hits, and compare the two shadow trees before rendering. |
 | A star changed six frames before the spiral appeared | The previous disc modulated the light of the nearer stars | Check the whole exposure interval. For this shot, replace 1509 to 1629 and compare 1508 and 1630 with independent renders. |
 | The shadow moved a few pixels between different jobs rendering the same time | The editor preference did not set interpolation on keys inserted by Python | Set the stored curves to linear and compare shutter samples of isolated frames with the full batch. |

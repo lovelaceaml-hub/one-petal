@@ -1,5 +1,15 @@
 # Pick up here
 
+## Daylight
+
+The current edit runs two minutes at 1920x1080 and 24 fps. Start with the [checks and scene times](STATUS.md) and [rebuild instructions](../film/recut/HANDOFF.md). The 78.75 second edit below supplies the original pictures. Keep both editions. Work from the Daylight clock for the new narration, the pullback and the final morning shot.
+
+The route now gives the mountains, desert, city and sea their own spoken cues. The revised three dimensional camera crosses the tower and ocean. The original Blender galaxies lead into the web at a gentler pace. The last blossom brings the audience back to the church in morning light. The two doors, parked vehicles and walking figures are part of the new ending.
+
+The 120 crossing images are already stored. There is no need to request another render to use them. Keep all review material, sound, subtitles, models and the master in private storage. The decision on a public showing remains with the owner.
+
+## Earlier source cut
+
 **The 1920x1080 cut is complete and verified.** It runs for 78.75 seconds at 24 fps. Start with [the picture and sound checks](STATUS.md). The earlier handover remains here for the scene history.
 
 The edit uses the joined scenes, Flight 1, the repaired Giza to Paris transition, the restored church walk, the original stereo mix and [galaxies created in Blender](../film/cosmos/HANDOFF.md). The final space sequence uses the replacement frames 1509 through 1629. Keep the last blossom and the original ending words at their existing times.

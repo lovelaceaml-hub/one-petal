@@ -1,8 +1,8 @@
 # One Petal
 
-A 78.75 second film made with code: one unbroken move from an atom in a cherry blossom, to the New Jerusalem Pangyo Temple in South Korea, around the world to Las Vegas, to the World Mission Society Church of God there, out past the observable universe, and back into the blossom.
+**Daylight** follows a cherry blossom petal from the temple in South Korea to a church in Las Vegas. The camera pulls back past the galaxies, returns through the blossom and finds people arriving at the same church in daylight.
 
-The verified 1920 x 1080 edit has 1,890 frames at 24 frames per second. See [the review and frame ranges](docs/STATUS.md) and [the original Blender galaxies](film/cosmos/HANDOFF.md).
+The current private edit runs for two minutes at 1920 by 1080, with 2,880 frames at 24 frames per second. See [the review and frame ranges](docs/STATUS.md), [the editing guide](film/recut/HANDOFF.md) and [the Blender galaxy camera](film/recut/space/README.md). The original 78.75 second edit remains a source for this version.
 
 ## Before anyone starts a large render on GitHub
 The owner requested a private review on up to 40 machines. [The review plan](tools/README.md) records the limits and the separate decision on the finished film. Ordinary runs still use the six hour project limit.

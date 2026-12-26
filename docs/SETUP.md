@@ -2,6 +2,8 @@
 
 Made for Linux x86-64 with Python 3.13, 4 cores and 16 GB memory. No graphics card is needed.
 
+For the Daylight edit, first follow the original setup and then use [the extra dependencies and rebuild order](../film/recut/HANDOFF.md). Keep the work directory and all inputs and outputs outside the checkout. The C++ passes need a C++17 compiler. Check the original 1080p master and its WAV before starting.
+
 ## Once
 ```
 git clone https://github.com/lovelaceaml-hub/one-petal && cd one-petal

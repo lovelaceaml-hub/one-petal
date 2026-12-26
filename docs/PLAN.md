@@ -1,8 +1,16 @@
 # The plan
 
-The owner changed the target to 1920x1080 on 26 December 2026. The original plan was approved on 25 December 2026. The numbers live in `film/spec.py`. If this page and the code differ, the code is right.
+## Daylight revision
 
-## Fixed by the owner
+The owner requested 1920x1080, a slower journey with speech timed to the visible terrain, a smoother pullback through the galaxies to the whole sphere, and a daylight return to the church with parked cars and people entering. Retain the blossom and bring the daylight entrance into focus through it. This last shot is the exception to the earlier people restriction. Keep the figures anonymous.
+
+The revised edit runs 120 seconds at 24 fps. The length, shot timings and number of walkers are editorial choices. Use [the current timing](../film/recut/timing.py), [the space camera](../film/recut/space/flight_curve.py) and [the revision notes](../film/recut/HANDOFF.md). The alignment of the original 78.75 second scenes in `film/spec.py` still controls source sampling. Use the original voice choices for the private review.
+
+## Source plan
+
+The owner chose the original plan on 25 December 2026 and changed the target to 1920x1080 on 26 December. The shot times and camera table below describe the source edit.
+
+### Original direction
 - One unbroken zoom without a cut: an atom in a cherry blossom, the New Jerusalem Pangyo Temple in South Korea, a low flight past landmarks, the Las Vegas Strip, the World Mission Society Church of God in Las Vegas, out past the observable universe, back into the blossom, the name of the church.
 - A warm public invitation with few words. The church in Las Vegas is the center of it: "this is where the true invitation is".
 - The petal lands by the entrance of the church.
@@ -15,7 +23,7 @@ The owner changed the target to 1920x1080 on 26 December 2026. The original plan
 - Rendering uses cloud machines, up to 40 at GitHub at a time. The own computer of the owner is not used.
 - The coordinator merges (25 December 2026). Everything that is learned is written down here.
 
-## Format
+## Source format
 1920x1080, 24 frames per second, 1890 frames, 78.75 s. 64 beats per minute, 21 bars of 3.75 s, D major. The finished film is 10 bit HEVC, with a H.264 copy for places that need it.
 
 ## Shot boundaries (seconds)

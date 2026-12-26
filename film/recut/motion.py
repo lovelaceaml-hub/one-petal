@@ -28,7 +28,10 @@ def bg(f):
     if f<536:return plate('bloom',f)
     if f<545:return combine(plate('bloom',f),plate('world',f),float(spec.smooth(f/24,22.3,22.7)))
     if f<806:return plate('world',f)
-    if f<815:return combine(plate('world',f),plate('vegas',f),float(spec.smooth(f/24,33.55,33.95)))
+    if f<=821:
+        from recut.crest import ridge
+        if f<815:return combine(plate('world',f),ridge(f),float(spec.smooth(f/24,33.55,33.95)))
+        return ridge(f)
     if f<=1076:return plate('vegas',f)
     if f>=1702:return plate('ending',f)
     raise ValueError(f)
