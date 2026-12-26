@@ -13,7 +13,7 @@ The planner checks the request before it can add a file to a draft. For the open
 
 The petal is almost one third of the width of the picture at release. The earlier 4K close-up used six tiles. The current plan uses the area of the 1080p window. During the handoff at 294 to 305, the flower camera and the flying camera each have work to finish before the first combined PNG appears. In a native job containing any of 270 to 305, allow at least 120 minutes for a new PNG and store each completed picture immediately. The total job limit stays at 320 minutes. These settings apply when the plan is made. A plan already running uses its original settings.
 
-The scene jobs feed one light measurement job. It uses 80 by 80 actual source pixels per light sample. In each of the two dissolves it combines the scene pictures exactly where the compositor does. A checksum ties the light table to every petal worker. The table stays in draft storage. The petal key includes the three background keys and the measurement code.
+The scene jobs feed one light measurement job. At 1920x1080 it uses 40 by 40 source pixels per light sample. In each of the two dissolves it combines the scene pictures exactly where the compositor does. A checksum ties the light table to every petal worker. The table stays in draft storage. The petal key includes the three background keys and the measurement code.
 
 On retry, an existing matching light table is read back and verified against its stored checksum and the list of 741 frames. A damaged table stops the test. The kit keeps temporary download links out of error reports. The release and shutter checks run before making blossom data, with the same Blender packages as the scene.
 
@@ -89,8 +89,11 @@ GitHub repeats these checks on one machine at every push, which takes a few minu
 ## A test render
 Actions, Render, Run workflow. The settings already there render a few small frames of one part. For a look at the whole film choose section `all`, step `48`, size `960x540`, quality `draft`. The page of the run shows the plan and the time it should take. The very first run also makes the scene data, and the page names that time separately. The clip and small contact sheets are in the draft release `clips-960x540-draft`. In a clip of one part, plain purple means that the neighbouring part has no frame there yet, which is normal where two parts melt together.
 
-## A final render
-1. Choose section `all`, step `48`, size `3840x2160`, quality `final`, and look at the frames. This is about 5 machine hours and needs no tick, as long as `film/vegas/data/plates` holds all four pictures of the church at full width. If one is missing, 8 machines make all four first. By estimate the look then takes about 9 machine hours, so it stops and asks for the yes of GitHub Support. After the look the plan uses the real times of every part. Jobs are planned for 1.7 hours at the most, before and after this look, so machines that are 3 times slower than expected still finish them. There are two exceptions. A single frame that takes longer gets a job of its own. And GitHub takes 256 jobs for one start: a larger request gets longer jobs, and the plan says how much slower the machines may then be.
+## Full-size planning for older tests
+
+For the current film use the approved 1080p edit and the chapter join below. The older 4K path has these separate limits.
+
+1. Check the displayed estimate, including setup, before any request. A simulated full-size sample every 48 frames with fresh data now exceeds six machine hours with the new Cycles pass. The automatic test checks both sides of this boundary. The church camera renders directly today. Earlier versions also need four clean views of the building.
 2. When GitHub Support has said yes: choose `all`, step `1`, size `3840x2160`, quality `final`, tick "GitHub Support has agreed to this load", and tick "full size film" if the 4K film should be joined too. The join at full size stops while a license in `film/assets/SOURCES.csv` still holds a remark with the word "confirm", except for the voices, which are not in it. Frames that were already made by the same code are not made again. 37 of the 2993 pictures lie outside the fades and are never shown. They cost about 2 machine hours and are kept as a reserve in case a fade is moved.
 3. When the film is approved, save it and `CREDITS.txt` somewhere else and delete the drafts whose names begin with `frames-`. They hold the lossless frames, an estimated 20 to 30 GB. Before the film is shown in public, settle the credits, see below.
 
@@ -122,9 +125,12 @@ The chapter ranges in this edit are 0 to 267, 268 to 532, 533 to 894, 895 to 133
 Use `python tools/test_kit.py finish` for a check with small synthetic inputs. Keep the credits with the master and read the section below before any public screening.
 
 ## The credits
-**A text file or a video description is not enough for the ESO and ESA/Hubble pictures. They ask for a credit that viewers can see, at the end of the film.** The film does not show one yet. Its last picture holds only the name of the church, its address and the verse. 35 pictures come from there, and the Milky Way is made from three of them. Both the [ESO page](https://www.eso.org/public/outreach/copyright/) and the [ESA/Hubble page](https://esahubble.org/copyright/) (read on 25 December 2026) ask for the full credit, "in a clear and readable manner to all users, with the wording unaltered". To the question whether the text description of a YouTube video will do, both say no, and ask for the credit on the video or at its end. NOIRLab, with two pictures, asks for a credit that is "clear and visible".
 
-So before the film is shown in public, someone has to decide how it shows them. One way: a few seconds of readable credits after the last picture, added at home. The 1890 frames stay as they are. The words are in `CREDITS.txt`, which the join and `add_sound.py` write. Publish that file with the film too: other licenses ask for a link and for a note of what was changed.
+The current space scene uses [original Blender models](../film/cosmos/HANDOFF.md). The standard source list omits the 37 historical telescope images. Keep the remaining credits with the video, including the geographic data, astronomical catalogue, other source material and any voices in the mix. Their original details remain in the source ledger. The last blossom and the verse keep their original length. Check the voice plan before any public use.
+
+### Earlier photographic studies
+
+Older space studies use pictures from [ESO](https://www.eso.org/public/outreach/copyright/), [ESA/Hubble](https://esahubble.org/copyright/) and NOIRLab. Keep those studies separate. Their original credit requirements, including visible attribution, still apply to those versions. Use `tools/add_sound.py --earlier-galaxies` with the usual three paths to recover that credit list. Do not use an older galaxy study as a current master.
 
 ## Render missing frames again
 Start the workflow again with the same choices. It looks at what is stored and renders only the rest. A frame that stops its program, or that brings nothing for a long time, is set aside, tried once more, and named at the end of the job; the frames behind it are still made. A stored file that is damaged is named by the last step, renamed to `damaged...`, and its bad frames are rendered at the next start.

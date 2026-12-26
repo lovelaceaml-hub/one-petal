@@ -5,6 +5,7 @@ Newest first within each part. One row each: what happened, why, what helps.
 ## Pictures
 | What happened | Why | What helps |
 | --- | --- | --- |
+| A star changed six frames before the spiral appeared | The previous disc modulated the light of the nearer stars | Check the whole exposure interval. For this shot, replace 1509 to 1629 and compare 1508 and 1630 with independent renders. |
 | The shadow moved a few pixels between different jobs rendering the same time | The editor preference did not set interpolation on keys inserted by Python | Set the stored curves to linear and compare shutter samples of isolated frames with the full batch. |
 | The flower setup stopped before the release | The moving shadow starts while the petal is attached, before any separate screen layer exists | Use the flower position until the lift starts. Test the actual world pose at every quarter frame across the release before building the flower. |
 | Faint rings on dark backgrounds in the finished clip | 8 bit video cannot hold slow changes from dark to darker. The rendered pictures were smooth | The film is written as 10 bit HEVC from unrounded pictures. The H.264 copy gets fine grain, a different one in each color channel. The same grain in all three still left steps of color |

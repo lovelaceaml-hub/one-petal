@@ -111,11 +111,16 @@ LICENSES = {'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/', 'CC BY 
 OPEN = re.compile(r'(?i)\s*\([^)]*\bconfirm\b[^)]*\)')                        # a remark such as (confirm ...) is a question to the owner of the list. It must not reach the film
 SEEN = 'A text file or a video description is not enough for the ESO and ESA/Hubble pictures (%d in film/assets/SOURCES.csv). They ask for a credit that viewers can see, at the end of the film, and this film does not show one. See "The credits" in tools/README.md.'
 def on_screen(): return SEEN % len({u for r in csv.reader(open(ROOT + '/film/assets/SOURCES.csv')) for u in r[1:2] if re.search(r'(eso\.org|esahubble\.org)/(public/)?images/', u)})
-def credits(voices=False):
+# Older camera studies used four groups of galaxy images. Keep their
+# provenance in the ledger. The new Blender models do not read those assets.
+EARLIER_GALAXIES = ('cosmos/data/sprites.f16 ', 'cosmos/data/near.f16 ',
+                    'cosmos/data/mw.f16 ', 'cosmos/data/mwsun.u8 ')
+def credits(voices=False, *, earlier_galaxies=False):
     """The credits as text, one short line of those that a license asks for, and the open questions. voices: whether the sound has them in it. Our own work and recordings that nobody hears are only in SOURCES.csv."""
     by, doubts = collections.defaultdict(dict), []; rows = list(csv.reader(open(ROOT + '/film/assets/SOURCES.csv')))[1:]
     for r in rows:
         name, page, lic, who = [v.strip() for v in (r + [''] * 4)[:4]]
+        if not earlier_galaxies and name.startswith(EARLIER_GALAXIES): continue
         if name.startswith('music/voice/') and not voices: continue
         if lic == 'own work' or 'not heard in the film' in who: continue
         if OPEN.search(lic): doubts.append('%s: %s' % (name, lic)); lic = OPEN.sub('', lic)

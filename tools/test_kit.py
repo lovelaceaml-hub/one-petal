@@ -570,7 +570,7 @@ def test_flight_clip():
 
 
 def test_guard():
-    """The real plan program as the workflow calls it: more than 6 planned machine hours stop with a sentence before anything is stored, a tick lets them through, and a look at full size needs none. The scene data counts too: while the church pictures are missing, that same look is over the line."""
+    """The ordinary plan stops before storage above six machine hours. Test both sides of the limit with a sparse sample and the legacy missing church plates."""
     base, out = os.environ['ONE_PETAL_STORE'], os.environ['RUNNER_TEMP'] + '/output'; gaps, by_hand, width, views = data.gaps, data.by_hand, plan.png_width, plan.still_views; assert views() or not plan.plates('3840x2160', 'final', [1100]); data.gaps, data.by_hand, plan.png_width, plan.still_views = lambda n: [], lambda n: False, lambda p: 9999, lambda: [('tight', '1.12'), ('wide', '1.5')]
     def asked(step, **more):
         os.environ.update(ONE_PETAL_STORE=base + '_guard', GITHUB_OUTPUT=out, SECTION='all', RANGE='', STEP=step, SIZE='3840x2160', QUALITY='final', KEEP='same', **more); open(out, 'w').close(); shutil.rmtree(base + '_guard', True)
@@ -578,8 +578,20 @@ def test_guard():
         return e, o.getvalue(), 'render=' in open(out).read(), os.path.exists(base + '_guard')
     try:
         for more in {}, {'SUPPORT_AGREED': ''}, {'SUPPORT_AGREED': 'false'}: e, o, go, made = asked('1', **more); assert e and not go and not made and 'GitHub Support' in o and 'Our own line is 6 machine hours' in o and 'the terms name no number' in o and re.search('about [1-9][0-9][0-9] machine hours', o.replace('**', '')), (e, o[-600:], go, made)
-        print('  ' + next(l for l in o.split('\n') if 'Stopped' in l)); assert (q := asked('1', SUPPORT_AGREED='true'))[2:] == (True, True) and not q[0], q[:2]; q = asked('48', SUPPORT_AGREED='false'); assert q[2:] == (True, True) and not q[0], q[:2]; print('  ' + next(l for l in q[1].split('\n') if 'Estimate' in l))
-        plan.png_width = lambda p: 0; e, o, go, made = asked('48', SUPPORT_AGREED='false'); print('  without the church pictures: ' + next(l for l in o.split('\n') if 'Stopped' in l)[:110]); assert e and not go and not made, o
+        print('  ' + next(l for l in o.splitlines() if 'Stopped' in l))
+        q = asked('1', SUPPORT_AGREED='true')
+        assert q[2:] == (True, True) and not q[0], q[:2]
+        # These are simulated costs. With the new Cycles pass a step of 48
+        # and all setup costs can now exceed the ordinary review allowance.
+        e, o, go, made = asked('48', SUPPORT_AGREED='false')
+        assert e and not go and not made and 'Stopped' in o, o
+        q = asked('64', SUPPORT_AGREED='false')
+        assert q[2:] == (True, True) and not q[0], q[:2]
+        print('  ' + next(l for l in q[1].splitlines() if 'Estimate' in l))
+        plan.png_width = lambda p: 0
+        e, o, go, made = asked('64', SUPPORT_AGREED='false')
+        assert e and not go and not made and 'Stopped' in o, o
+        print('  without the church pictures: ' + next(l for l in o.splitlines() if 'Stopped' in l)[:110])
     finally: data.gaps, data.by_hand, plan.png_width, plan.still_views = gaps, by_hand, width, views; shutil.rmtree(base + '_guard', True); os.environ['ONE_PETAL_STORE'] = base; [os.environ.pop(k, 0) for k in ('GITHUB_OUTPUT', 'SUPPORT_AGREED')]
 
 def test_sound():
@@ -592,7 +604,12 @@ def test_sound():
     r = add(clip, mix, clip); assert r.returncode and 'a name of its own' in r.stderr, r; r = add(clip, mix, out); print('  ' + r.stdout.strip().replace(p.top + '/', '')); assert not r.returncode, r.stderr
     packets = lambda f: ff('-i', f, '-map', '0:v', '-c', 'copy', '-f', 'framehash', '-'); assert packets(clip) == packets(out) and packets(out).count(b'\n0,') == kit.spec.N; wave = lambda f: np.frombuffer(ff('-i', f, '-map', '0:a', '-ac', '1', '-ar', '8000', '-f', 'f32le', '-'), 'f4')
     a, b = wave(mix), wave(out); n = min(len(a), len(b)); near = [float(np.corrcoef(a[100:n - 100], b[100 + k:n - 100 + k])[0, 1]) for k in range(-40, 41)]; assert int(np.argmax(near)) == 40 and max(near) > .98 and abs(len(a) - len(b)) < 400, (np.argmax(near), max(near), len(a), len(b)); print('  1890 pictures unchanged, the sound in step to 1/8000 s (likeness %.3f)' % max(near))
-    assert 'A text file or a video description is not enough for the ESO and ESA/Hubble pictures' in r.stdout, r.stdout; whole = open(clip, 'rb').read(); ff('-i', clip, '-c', 'copy', '-movflags', '+faststart', p.top + '/fast.mp4'); whole = open(p.top + '/fast.mp4', 'rb').read(); two = p.top + '/two.mp4'
+    assert 'ESA/Hubble pictures' not in r.stdout
+    assert 'esahubble.org/images/' not in open(out[:-4] + '.CREDITS.txt').read()
+    prior = add('--earlier-galaxies', clip, mix, p.top + '/old.mp4')
+    assert prior.returncode == 0 and 'ESA/Hubble pictures' in prior.stdout
+    assert 'esahubble.org/images/' in open(p.top + '/old.CREDITS.txt').read()
+    ff('-i', clip, '-c', 'copy', '-movflags', '+faststart', p.top + '/fast.mp4'); whole = open(p.top + '/fast.mp4', 'rb').read(); two = p.top + '/two.mp4'
     for name, a in ('the last 3 percent', (whole[:len(whole) * 97 // 100], mix, two)), ('all but 100 KB', (whole[:100000], mix, two)), ('the last 5 bytes', (whole[:-5], mix, two)), ('no folder', (whole, mix, p.top + '/none/two.mp4')), ('no sound', (whole, two[:-4] + '.txt', two)), ('no film', (b'x' * 5000, mix, two)):
         open(p.top + '/k.mp4', 'wb').write(a[0]); open(p.top + '/two.txt', 'w').write('no sound'); r = add('k.mp4', *a[1:]); assert r.returncode and len(r.stderr.strip().split(chr(10))) == 1 and 'Traceback' not in r.stderr and not os.path.exists(two), (name, r); print('  %s: %s' % (name, r.stderr.strip().replace(p.top + '/', '')))
         assert name[:3] not in ('the', 'all') or re.search('[0-9]+ of 1890 pictures.*did not arrive complete', r.stderr), r.stderr
@@ -650,8 +667,58 @@ def test_public():
     git('checkout', '-q', '--orphan', 'fresh'); git('commit', '-qm', 'afresh'); [git('branch', '-D', q) for q in git('branch', '--format=%(refname:short)').split() if q != 'fresh']; code, o = check('Jane Sample'); assert code == 0, o
     git('commit', '-q', '--allow-empty', '-m', x('note for ', mail), '--author', x('Jane Sample <', mail, '>')); git('config', 'user.email', mail); code, o = check('Jane Sample'); assert o.count('not a noreply address') == 2 and 'private word: the author' in o and 'email: the text of commit' in o, o; assert 'the next commit' not in check(CI='true')[1]; print('  an author, a commit text and the next commit: all named')
 
+def test_galaxies():
+    """The new spiral and the twelve remote models have no photographic inputs. Mixed archives keep only the current numerical and planet data."""
+    from pathlib import Path
+    import zstandard
+    folder = Path(kit.ROOT) / 'film' / 'cosmos'
+    api = runpy.run_path(str(folder / 'blender' / 'pass_setup.py'))
+    frames = list(kit.spec.frames('cosmos'))
+    calls = list(api['batches'](frames))
+    assert [f for batch in calls for f in batch] == frames
+    for batch in calls:
+        states = [any(api['requirements'](f)) for f in batch]
+        assert len(set(states)) == 1 and (not states[0] or len(batch) <= 5)
+    disc = [f for f in frames if api['requirements'](f)[0]]
+    assert disc == list(range(1515, 1626))
+    systems = [f for f in frames if api['requirements'](f)[2]]
+    assert systems[-1] == 1629 and systems[0] < 1556
+    header = (folder / 'src' / 'galaxy.h').read_text()
+    assert 'systems.f16' in header and 'cloud.f32' in header
+    assert not any(os.path.basename(f) in header for f in data.HISTORICAL_SKY)
+    assert 'g[5]' not in header
+    # A complete mock archive is checked as usual. No earlier disc or
+    # telescope cutout may appear on disk, even from a mixed archive.
+    with tempfile.TemporaryDirectory() as d:
+        z = Path(d) / 'mixed.tar.zst'
+        active = 'film/cosmos/data/sky.json'
+        records = {}
+        with z.open('wb') as dest, zstandard.ZstdCompressor().stream_writer(dest) as compressed, tarfile.open(fileobj=compressed, mode='w|') as source:
+            for path in [active] + sorted(data.HISTORICAL_SKY):
+                payload = path.encode()
+                entry = tarfile.TarInfo(path)
+                entry.size = len(payload)
+                records[path] = dict(size=len(payload), sha256=hashlib.sha256(payload).hexdigest())
+                source.addfile(entry, io.BytesIO(payload))
+        part, = data.active_parts('cosmos', [dict(name='mixed', files=records)])
+        assert list(part['files']) == [active] and len(records) == 7
+        assert data.active_parts('cosmos', [dict(files={k: {} for k in data.HISTORICAL_SKY})]) == []
+        original = data.full
+        try:
+            data.full = lambda f: str(Path(d) / f)
+            data.unpack(z, part, 'cosmos')
+            assert (Path(d) / active).read_text() == active
+            assert all(not (Path(d) / k).exists() for k in data.HISTORICAL_SKY)
+        finally:
+            data.full = original
+
 def test_credits():
     """The credits name a link for each license, mark what was adapted, leave out the voices when they are not heard, and hold no question to the owner and no note of the makers."""
+    before = job.credits(earlier_galaxies=True)[0]
+    current = job.credits()[0]
+    for token in ('esahubble.org/images/', 'eso.org/public/images/', 'noirlab.edu/public/images/'):
+        assert token in before and token not in current
+    assert 'OpenStreetMap' in current
     for voices in False, True:
         text, short, doubts = job.credits(voices); assert ('ElevenLabs' in text) == ('ElevenLabs' in short) == voices and 'confirm' not in text + short, short
         for w in 'own work', 'none needed', 'Musopen', 'not heard', 'see the ', 'any more': assert w not in text + short, w
@@ -677,5 +744,5 @@ if __name__ == '__main__':
     if any(k in os.environ for k in ('GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE')): sys.exit('This test makes small Git folders of its own. Run it in the clone, without GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE, or it would write into that repository.')
     with tempfile.TemporaryDirectory(prefix='test_kit_') as d:
         os.environ.update(ONE_PETAL_STORE=d + '/store', RUNNER_TEMP=d); [os.environ.pop(k, 0) for k in ('KEY', 'GITHUB_STEP_SUMMARY', 'ONE_PETAL_ROOT', 'ONE_PETAL_DATA')]
-        for n in sys.argv[1:] or 'plan wave draft camera_keys flight camera_sizes frame native reuse flight_clip guard full render stop damage bytes empty scale hour public keys kinds packed voices talk ignore credits fonts sound master finish numbers request photos'.split(): print(n + ': ' + globals()['test_' + n].__doc__.strip(), flush=True); globals()['test_' + n]()
+        for n in sys.argv[1:] or 'plan wave draft camera_keys flight camera_sizes frame native reuse flight_clip guard full render stop damage bytes empty scale hour public keys kinds packed voices talk ignore galaxies credits fonts sound master finish numbers request photos'.split(): print(n + ': ' + globals()['test_' + n].__doc__.strip(), flush=True); globals()['test_' + n]()
     print('all good')

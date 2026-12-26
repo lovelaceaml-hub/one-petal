@@ -10,7 +10,8 @@ The owner changed the target to 1920x1080 on 26 December 2026. The original plan
 - The end card has three lines: the name of the church, 6720 W Sahara Ave, Las Vegas, and "We love because he first loved us." 1 Jn 4:19. No time and no website.
 - The highest possible level of detail, in every scene. See [STANDARD.md](STANDARD.md).
 - Voices: Nora and Alexander only. One of them alone says "Come and see". The lines and the cast are in `film/music/VOICEOVER.md`.
-- The owner sees four finished 1080p stills first (temple, Strip, church, final blossom), then moving clips with sound. The final film is rendered only after a yes.
+- Prepare four finished 1080p stills (temple, Strip, church, final blossom) and moving chapters with sound. The owner approved finishing the private 1080p film on 26 December.
+- Build the galaxies directly in Blender. Keep the camera path and the timing of the return to the blossom. Do not use telescope photographs or extend the ending.
 - Rendering uses cloud machines, up to 40 at GitHub at a time. The own computer of the owner is not used.
 - The coordinator merges (25 December 2026). Everything that is learned is written down here.
 
@@ -50,6 +51,4 @@ Computed peak: 1.32 times per frame. Whole Earth 1.17 s, whole galaxy 1.04 s.
 ## Still open for the owner
 - Nora or Alexander for "Come and see". Nora is in the mix now.
 - Whether the front of the church looks right.
-- Readable credits for ESO and ESA/Hubble: the plan is about 3 quiet seconds after the last picture.
 - Whether the plan at ElevenLabs allows public use of the voices.
-- The question to GitHub Support, before the final render. See [tools/README.md](../tools/README.md).

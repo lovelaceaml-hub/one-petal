@@ -2,6 +2,8 @@
 
 **The owner selected 1920x1080 at final quality on 26 December.** Continue from the joined scenes and corrections on this branch. Keep 24 frames per second, 1,890 frames, the original stereo mix and Flight 1. See [the current review](STATUS.md). Earlier size notes below are history.
 
+The owner approved the private 1080p film. The space sequence uses [original Blender galaxies](../film/cosmos/HANDOFF.md). Replace frames 1509 through 1629 in earlier space studies. The stellar neighborhood starts changing before the large spiral fills the frame. Keep the original sound and the last blossom at their existing times. No extra credit card is planned.
+
 ### Previous 4K review
 
 The earlier working pass used 3840x2160. The owner requested 40 machines for the native test and declined the Support inquiry. The separate manual owner test stores the layers in draft releases. It never joins the film. Use the current [status](STATUS.md) and [native test guide](../tools/README.md). Earlier HD and planning notes below describe the pause.
@@ -45,7 +47,7 @@ One render runs at a time, one more can wait. Clips and frames land in draft rel
 
 **The line of 6 machine hours stays.** Above it a render stops by itself. Do not cut a large render into small ones to get around it. The final film in 4K needs far more, so GitHub Support has to be asked first (the text is in `tools/README.md`), or the owner decides on another place to render.
 
-## What comes next, in this order
+## Original order at the pause
 | | Task | Where | Done when |
 | --- | --- | --- | --- |
 | 1 | **The owner chose flight 1 on 26 December 2026** ("Bold near and far": the petal leads, the camera follows). Put `flight_1.py` in place, join it with the light from the scene and carry it through the whole flight, 11.75 to 44.6 s | [film/assemble/flight_trials/README.md](../film/assemble/flight_trials/README.md) | the petal looks like a part of each place, in motion |
@@ -55,11 +57,9 @@ One render runs at a time, one more can wait. Clips and frames land in draft rel
 | 5 | Moving clips with sound for the owner | | the owner says yes |
 | 6 | Final film in 4K | [tools/README.md](../tools/README.md) | only after that yes, and after the answer about the machine hours |
 
-## Open questions to the owner
+## Questions still worth checking
 - Grand Canyon: sharp, or a little movement blur (`shut` in `film/world/pc/look.py`)?
 - Does the front of the church look right to somebody who knows it?
-- The pictures of ESO and ESA ask for a readable credit. Where may it stand, without disturbing the approved ending?
-- Final render: ask GitHub Support, or use another place?
 
 ## Decisions of the owner that stay
 - Warm public invitation, few words. The last line is 1 Jn 4:19. No time and no website.

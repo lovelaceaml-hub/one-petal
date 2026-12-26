@@ -17,7 +17,7 @@ PACKS = {                         # make: used only while the section's render.p
     'world': dict(git=['wg/data_giza.npz', 'wg/data_wall_line.json', 'pc/data/paris.npz', 'pc/data/canyon.npz'], make=py('film/world/wg', "import film,subprocess; film.ready(); subprocess.run([sys.executable,'film/world/pc/film.py','--prepare'],check=True)"),
                   files=['film/world/**/cache/**', 'film/world/ext/*/include/**', 'film/world/ext/*/lib/**', 'film/world/ext/*/doc/*.txt'], leave=['*.pkl', '*/wall_land.npz', '*/shots/*', '*test/*', '*/wt/*', '*/numba/*']),
     'vegas': dict(git=['data/%s.npz' % n for n in ('city', 'dem_150m', 'lidar_half_metre', 'map_to_plan', 'cars', 'trees_640m', 'night_lamps', 'block', 'block_wide', 'town', 'sign_letters')], make=[], files=['film/vegas/hd/cache/*'], leave=['*.tmp*']),
-    'cosmos': dict(files=['film/cosmos/data/' + f for f in '''city.bin cloud.bin gals.f32 glow.bin halosA.f32 halosB.f32 lamps.npy land.bin minor.npy moon.bin mw.f16 mwstars.f32 mwsun.u8 near.f16 sky.json sprites.f16 sprites.txt stars.npy webA.bin webB.bin
+    'cosmos': dict(files=['film/cosmos/data/' + f for f in '''city.bin cloud.bin gals.f32 glow.bin halosA.f32 halosB.f32 lamps.npy land.bin minor.npy moon.bin sky.json stars.npy webA.bin webB.bin
                           mercury.bin venus.bin mars.bin jupiter.bin saturn.bin uranus.bin neptune.bin ring.bin night_L[0-9].npy night_L1[0-9].npy top_L[0-9].npy relief.npy slope.bin'''.split()], leave=['*.tmp*'], hand='tools/cosmos.pack.json',      # by name, because nobody but the maker has seen this folder
                    why='The free machines cannot make it: film/cosmos/prep/build.py makes it from public sources, but by its own note it needs 25 GB of disk, and GitHub promises 14. On the machine that has film/cosmos/data, run "python tools/data.py prepare cosmos" and commit tools/cosmos.pack.json.')}
 by_hand = lambda name: 'hand' in PACKS.get(name, {})
@@ -117,8 +117,24 @@ def make_release(store): store.ensure('Scene data', 'Prepared scene data for the
 def list_name(name):
     key = kit.key('vegas') if PLATES.fullmatch(name) else kit.key(name, prepared=True)
     return '%s.%s.json' % (name, key)
+# The old hand-built pack also holds six files from the earlier sky.
+# A mixed archive still has to pass its original digest. Never install
+# those files or require a download for an archive containing only those.
+HISTORICAL_SKY = frozenset('film/cosmos/data/' + x for x in
+                           'mw.f16 mwstars.f32 mwsun.u8 near.f16 sprites.f16 sprites.txt'.split())
+
+def active_parts(name, parts):
+    if name != 'cosmos':
+        return parts
+    out = []
+    for p in parts:
+        keep = {k: v for k, v in p['files'].items() if k not in HISTORICAL_SKY}
+        if keep:
+            out.append(dict(p, files=keep))
+    return out
+
 def stored(name, listing):
-    if by_hand(name): p = full(PACKS[name]['hand']); return os.path.exists(p) and all(q['name'] in listing for q in json.load(open(p))['parts'])
+    if by_hand(name): p = full(PACKS[name]['hand']); return os.path.exists(p) and all(q['name'] in listing for q in active_parts(name, json.load(open(p))['parts']))
     return list_name(name) in listing
 
 class Sum:                       # passes bytes on and counts and hashes them on the way
@@ -163,10 +179,12 @@ def right(f, m):
     if 'link' in m: return os.path.islink(p) and os.readlink(p) == m['link']
     return os.path.isfile(p) and os.path.getsize(p) == m['size'] and sha(p) == m['sha256']
 
-def unpack(path, part):
+def unpack(path, part, name=None):
     import zstandard
     with open(path, 'rb') as raw, zstandard.ZstdDecompressor().stream_reader(raw) as z, tarfile.open(fileobj=z, mode='r|') as t:
         for i in t:
+            if name == 'cosmos' and i.name in HISTORICAL_SKY and i.isfile():
+                continue
             m, p = part['files'].get(i.name), full(i.name)
             if m is None or '..' in i.name.split('/') or i.name.startswith('/'): sys.exit('%s holds a file that is not on its list: %s' % (part['name'], i.name))
             os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -188,13 +206,14 @@ def get(name, stored_only=False):
         with tempfile.TemporaryDirectory() as d: q = json.load(open(store.get(list_name(name), d)))
     elif stored_only: sys.exit('"%s" is not in the release "%s". Look at the job that prepares it.' % (name, kit.DATA_TAG))
     else: print('"%s" is not in the release, making it here' % name, flush=True); return make(name)
+    q['parts'] = active_parts(name, q['parts'])
     for part in q['parts']:
         if all(right(f, m) for f, m in part['files'].items()): continue
         if part['name'] not in listing: sys.exit('The release "%s" does not have %s, a part of "%s".' % (kit.DATA_TAG, part['name'], name))
         for k in range(3):
             with tempfile.TemporaryDirectory(dir=os.environ.get('RUNNER_TEMP')) as d:
                 p = store.get(part['name'], d)
-                if sha(p) == part['sha256']: unpack(p, part); break
+                if sha(p) == part['sha256']: unpack(p, part, name); break
             print('%s arrived damaged, try %d of 3' % (part['name'], k + 1), flush=True)
         else: sys.exit('%s does not match its sha256.' % part['name'])
     now = time.time()                                       # one new date for all: the scenes rebuild data that is older than their code, and a fresh checkout makes all code new

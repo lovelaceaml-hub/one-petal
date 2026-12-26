@@ -28,7 +28,7 @@ need=5   # free disk in GB
 case "${1:-}" in
   plan)   py=pictures; apt="" ; need=1 ;;
   micro)  py=blender; apt="$compiler" ; need=4 ;;   # of bpy only the noise filter is used, so it needs no screen libraries
-  cosmos) py=pictures; apt="$compiler" ; need=9 ;;
+  cosmos) py=world; apt="$compiler $screen" ; need=9 ;;
   bloom|petal|ending) py=blender; apt="$compiler $screen fonts-wqy-zenhei fonts-liberation" ;;
   world)  py=world; apt="$compiler $screen" ;;
   vegas)  py=vegas; apt="$compiler $screen libfribidi0 fonts-crosextra-carlito fonts-inter fonts-liberation" ;;

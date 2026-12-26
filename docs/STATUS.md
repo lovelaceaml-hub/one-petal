@@ -12,6 +12,16 @@ With those inputs the local plan estimates 2,917 more layer images in 40 camera 
 
 After the flight has been seen in motion, use the [separate flight check](../tools/README.md#saving-the-flight-review) to keep a score-only test in the draft. It reads the saved layers without scheduling a render. It refuses a different frame range, a damaged frame, a missing lighting table or changed sound. A 72-frame test kept the samples exactly and rejected the wrong starting position. The workflow has yet to save the flight clip.
 
+### Galaxies made in Blender
+
+The active cut replaces 121 images from 1509 through 1629. The camera moves through the solar neighborhood and the Milky Way, then pulls back through a simulated distribution of galaxies. The new executable uses 111 Cycles disc layers, two clouds of moving-camera star samples and twelve original models for the remote clusters. Other views, from the approach to Earth through the return to the blossom, keep the existing picture timing. Earlier space studies are historical.
+
+Reopening both editable scenes found no image textures or external libraries. The animated scene has 1,396,298 star points. The other scene lays out the twelve distant models. Individual views and a three-frame integration test ran with just seven numerical files. For reproduction and dependencies see the [space scene guide](../film/cosmos/HANDOFF.md). An updated source list keeps all references for material that is still used. The older provenance stays in the ledger.
+
+All 111 Cycles views and 121 final lens exposures are complete. In a second 1080p run from the packaged code, the spiral at 1556 matched every pixel. At the two joins, 1508 and 1630, the maximum difference from the original backgrounds was one level out of 255. All 382 frames in the new space chapter are distinct. The original 764,000 stereo sample pairs were preserved.
+
+The 170-frame blossom chapter at 1720 through 1889 kept the original 340,000 stereo sample pairs exactly. The invitation and the verse end on the original film clock. The owner approved private finishing at this resolution.
+
 ### Checking the 1080p edit
 
 The measured peak change in average Rec. 709 luma across the rebuilt 1080p backgrounds is 11.22 for the Wall (548 to 563), 14.96 for the cloud over Giza (660 to 672) and 8.70 for Paris (672 to 690), on a scale of 0 to 255. The two solid haze backgrounds at 672 and 673 match. Check the moving petal across them. The larger changes at 717 and 724 follow the camera passing under the tower. Above the canyon, the warm band stays visible at the ridge through the darkest frame at 814.

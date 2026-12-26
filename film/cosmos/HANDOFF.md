@@ -1,10 +1,49 @@
-# Out to the edge of the universe, 54.1 to 71.6 s (frames 1298 to 1717)
-State: finished by its builder on 25 December 2026 after two reviews and two repairs. Not seen as a clip at final quality. Its data is packed, but not on GitHub yet.
+# The pullback from Earth at 54.1 to 71.6 seconds
 
-A renderer of its own in C++ (`src/`). It is fast: the slowest 4K frame takes about 106 seconds on 2 threads.
+The active cut runs at 1920x1080, 24 fps. The scene covers frames 1298 to 1717. The original camera, orbital timing and two gravity simulations remain in place. The galaxy surfaces and their stellar populations now come from procedural Blender models.
 
-## Commands
-    python film/cosmos/render.py --start 1298 --end 1718 --step 1 --size 3840x2160 --quality final --threads 2 --out DIR
+## Rebuild the shot
+
+Install the locked dependencies with `bash tools/setup_cloud.sh cosmos`. With the existing numerical and planet data in place, run the following from the repository.
+
+```bash
+python film/cosmos/render.py --size 1920x1080 --quality final --threads 4 --start 1509 --end 1630 --out OUTPUT
+```
+
+For individual views use `--list 1539,1556,1592`. Output frames are numbered on the film clock. Choose a fresh output directory when changing the lens or a material. The renderer skips completed files. The helper makes a temporary directory inside the output directory. It emits small batches, checks the radiance, passes the result to the film lens and releases the intermediate files. A missing disc or model set stops the lens.
+
+To open the editable models apart from the film, use these commands in a folder with space for the meshes and point data.
+
+```bash
+python film/cosmos/blender/galaxies.py --out SCENES --save
+python film/cosmos/blender/deep.py SCENES --gallery
+```
+
+The first file opens on the animated camera. One Blender unit represents one kiloparsec. Markers lead to the Sun's neighborhood, the disc, the spiral and the local group. The second file arranges the twelve models used in remote clusters so they can be inspected separately.
+
+## How the shot works
+
+* The camera starts off center at the Sun's orbital radius of 8.18 kiloparsecs and tracks towards the center of the galaxy. It uses the film's 56 degree horizontal field of view and the scale in `film/spec.py`.
+* The Milky Way and four companions have their own surfaces. The warm central bar is a separate spheroid. Spiral density, knots of hot gas, dust and color come from mathematical fields and shader nodes. There are no image textures in either Blender file.
+* In the film render, Cycles integrates the main radiance field with six samples and a fixed seed. The scene exports point positions and spectra for the shutter calculation. The lens projects the stars through the moving camera and integrates their paths. That keeps tiny stars from popping between rays. Rendering the blend file alone will show a different exposure from the completed film.
+* Twelve more Cycles models supply the light of distant galaxies. The gravity calculations produce placements, inclinations, size and luminosity. The lens ignores the image selector in old `gals.f32` files. The earlier stellar neighborhood uses numerical positions, magnitudes and colors from the existing star catalogue.
+* Frames 1509 to 1514 already contain a few nearby stars whose light the old disc once modulated. Include these six frames in any comparison. The main Cycles layer covers 1515 to 1625. The distant models are visible between 1549 and 1629. The local disc fades before the last model disappears. The lens uses the original numerical simulation through the rest of the web.
+
+## Reproducibility
+
+Keep the old archive digests and the source ledger for earlier studies. The active unpacker checks each mixed archive and skips all six historical galaxy files. The source fetcher skips the 37 `gal/` downloads. Rebuilding numerical placements requires no photograph list. The historical image processors are retained only to document the earlier work.
+
+`python tools/test_kit.py galaxies credits` checks the layer boundaries, verifies a mixed archive with miniature data and distinguishes the two credit lists. A separate three-frame render at 480x270 exercised Cycles, all twelve remote models and the C++ lens using only the seven numeric files. The 1080p camera pass uses its own native shading and final lens samples.
+
+## Full resolution check
+
+The 121 replacement frames passed the picture checks. A second run from the installable source used only the seven numerical files at 1920x1080, final quality. It reproduced every color value in 1509, 1514 and 1556, including the spiral. The two surrounding frames were compared against the saved backgrounds from the other machine. At 1508, nine of 2,073,600 pixels differed. At 1630, 141 differed. Each change was one level out of 255 at most.
+
+The scene uses the existing `world` package lock in `tools/setup_cloud.sh`. The archive reader in `tools/data.py` and the source filters in `tools/job.py` and `tools/add_sound.py` distinguish the active shot from the historical work. The revised estimates in `tools/timings.csv` include time for the Blender passes. The camera, frame counts and closing text stay unchanged.
+
+## Earlier build notes from 25 December 2026
+
+The measurements, size references and photographic methods below describe the prior version.
 
 ## What the builder reported
 All 16 defects on the first list were worked on and the scene is installed in film/cosmos. The eight 3840x2160 stills were rendered again at final quality from the installed scene and looked at at 100 percent. Fifteen items are repaired. Item 14 (cluster cores) is only partly done. Nothing was committed to Git.

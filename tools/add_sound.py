@@ -1,5 +1,5 @@
 """Puts the finished mix with the voices under the finished film, at home. The picture is copied as it is, not encoded again.
-python tools/add_sound.py CLIP.mp4 MIX.wav OUT.mp4        writes OUT.mp4 and OUT.CREDITS.txt, where the voices are named
+python tools/add_sound.py [--earlier-galaxies] CLIP.mp4 MIX.wav OUT.mp4        writes OUT.mp4 and OUT.CREDITS.txt, where the voices are named
 Both must be equally long and complete. The recordings, the mix and the film made here stay out of Git and off GitHub: tools/public_check.py stops a push that holds one."""
 import json, os, subprocess, sys
 import kit, job
@@ -37,7 +37,7 @@ def cut_off(path):
             at += n
     return at > size
 
-def main(clip, mix, out):
+def main(clip, mix, out, *, earlier_galaxies=False):
     folder = os.path.dirname(out) or '.'
     for p in clip, mix:
         if not os.path.isfile(p): sys.exit('This file is not there: ' + p)
@@ -47,7 +47,7 @@ def main(clip, mix, out):
     said = header(clip, 'v')[1]; before = pictures(clip); n = len(before); v, a = n / FPS, heard(mix)
     if cut_off(clip) or (said or n) != n: sys.exit('%s: %d of %d pictures%s. The clip did not arrive complete, download it again.' % (clip, n, said or n, '' if (said or n) != n else ', and the end of the file is missing'))
     if abs(v - a) > HALF: sys.exit('The picture is %.3f s long (%d pictures, %d a second) and the sound %.3f s, so they do not belong together. The whole film is %.2f s.' % (v, n, FPS, a, kit.spec.DUR))
-    text, short, doubts = job.credits(voices=True); new, name = out[:-4] + '.new.mp4', os.path.basename(out)[:-4] + '.CREDITS.txt'
+    text, short, doubts = job.credits(voices=True, earlier_galaxies=earlier_galaxies); new, name = out[:-4] + '.new.mp4', os.path.basename(out)[:-4] + '.CREDITS.txt'
     try:
         try: kit.run(['ffmpeg', '-v', 'error', '-y', '-i', clip, '-i', mix, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-metadata', 'title=One Petal',
                       '-metadata', 'comment=Credits. %s The full list is in %s.' % (short, name), '-movflags', '+faststart', new], stdin=subprocess.DEVNULL)
@@ -60,6 +60,15 @@ def main(clip, mix, out):
     finally:
         if os.path.exists(new): os.remove(new)
     print('%s: %.3f s, every one of the %d pictures is the same as in %s. The credits are in %s.' % (out, v, n, os.path.basename(clip), name))
-    print('Not settled before this film is shown in public:\n  ' + '\n  '.join([job.on_screen()] + ['An open question in film/assets/SOURCES.csv: ' + d for d in doubts]))
+    notes = [job.on_screen()] if earlier_galaxies else []
+    notes += ['An open question in film/assets/SOURCES.csv: ' + d for d in doubts]
+    if notes:
+        print('Before a public showing' + chr(10) + chr(10).join(notes))
 
-if __name__ == '__main__': kit.stop_together(); main(*sys.argv[1:]) if len(sys.argv) == 4 else sys.exit(__doc__)
+if __name__ == '__main__':
+    kit.stop_together()
+    old = sys.argv[1:2] == ['--earlier-galaxies']
+    args = sys.argv[2:] if old else sys.argv[1:]
+    if len(args) != 3:
+        sys.exit(__doc__)
+    main(*args, earlier_galaxies=old)
