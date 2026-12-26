@@ -12,6 +12,12 @@ With those inputs the local plan estimates 2,917 more layer images in 40 camera 
 
 After the flight has been seen in motion, use the [separate flight check](../tools/README.md#saving-the-flight-review) to keep a score-only test in the draft. It reads the saved layers without scheduling a render. It refuses a different frame range, a damaged frame, a missing lighting table or changed sound. A 72-frame test kept the samples exactly and rejected the wrong starting position. The workflow has yet to save the flight clip.
 
+### Checking the 1080p edit
+
+The measured peak change in average Rec. 709 luma across the rebuilt 1080p backgrounds is 11.22 for the Wall (548 to 563), 14.96 for the cloud over Giza (660 to 672) and 8.70 for Paris (672 to 690), on a scale of 0 to 255. The two solid haze backgrounds at 672 and 673 match. Check the moving petal across them. The larger changes at 717 and 724 follow the camera passing under the tower. Above the canyon, the warm band stays visible at the ridge through the darkest frame at 814.
+
+The [lossless chapter join](../tools/README.md#finishing-a-1080p-film-from-checked-chapters) is a separate manual step. The local synthetic test kept all 20 pictures and 40,000 samples per channel. It rejected missing and reversed chapters and a second write to the same name. This step changes no rendering keys.
+
 ## Previous 4K review
 
 The native test from 9f02276 stopped on 26 December after two defects showed up at full size. Forty distinct runners had been working together at 04:03 UTC. Keep the source archives and the 72 matching opening frames. Rebuild the affected layers from the current branch. Do not use the older church or petal for the new clips.

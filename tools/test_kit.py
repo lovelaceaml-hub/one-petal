@@ -454,6 +454,47 @@ def test_master():
     want = np.array([16 + level(f) for f in fs]); far = [float(abs(m - want).max()) for m in means]; assert max(far) < .6, far; print('  111 pictures in both, in order, at most %.2f and %.2f of 255 levels off' % tuple(far))
     out = os.path.join(box, 'x.mp4'); subprocess.run(['ffmpeg', '-v', 'error', '-i', ten, '-vn', '-c:a', 'pcm_s16le', box + '/x.wav'], check=True); r = subprocess.run([sys.executable, HERE + '/add_sound.py', ten, box + '/x.wav', out], capture_output=True, text=True); assert not r.returncode, r.stderr; assert ask(out, '-show_entries', 'stream=codec_tag_string') == ['hvc1']; print('  ' + r.stdout.strip().split('\n')[0].replace(box + '/', '')[:110])
 
+def test_finish():
+    """Three short synthetic chapters preserve every display time and stereo sample. Wrong order and incomplete inputs stop."""
+    import finish
+    from pathlib import Path
+    from unittest.mock import patch
+    cuts = [0, 5, 13, 20]
+    with tempfile.TemporaryDirectory(dir=os.environ['RUNNER_TEMP']) as tmp:
+        box = Path(tmp)
+        mix = box / 'noise.wav'
+        original = np.random.default_rng(21).integers(0, 256, 20 * 2000 * 6, dtype=np.uint8).tobytes()
+        subprocess.run(['ffmpeg','-v','error','-f','s24le','-ar','48000','-ac','2','-i','-',
+                        '-c:a','pcm_s24le',mix], input=original, check=True)
+        parts = []
+        for a, b in zip(cuts, cuts[1:]):
+            part = box / ('sample %d.mp4' % a)
+            subprocess.run(['ffmpeg','-v','error','-f','lavfi','-i','color=s=1920x1080:r=24:c=0x%06x'%((a+1)*123456),
+                '-i',mix,'-vf','trim=end_frame=%d,format=yuv420p10le'%(b-a),'-af',
+                'atrim=start_sample=%d:end_sample=%d,asetpts=PTS-STARTPTS'%(a*2000,b*2000),
+                '-c:v','libx265','-preset','ultrafast','-x265-params','pools=none:frame-threads=2:log-level=error:open-gop=0:colorprim=bt709:transfer=bt709:colormatrix=bt709:range=limited',
+                '-tag:v','hvc1','-pix_fmt','yuv420p10le','-color_range','tv','-colorspace','bt709',
+                '-color_trc','bt709','-color_primaries','bt709','-c:a','alac','-sample_fmt','s32p',
+                '-movie_timescale','24000','-video_track_timescale','24000',part], check=True)
+            parts.append(part)
+        expected = finish.chapters(parts, original)
+        for bad in [parts[::-1], parts[:-1], [parts[0]]*4]:
+            try: finish.chapters(bad, original)
+            except ValueError: pass
+            else: raise AssertionError('Incorrect chapter list accepted')
+        out = box / 'film.mp4'
+        if os.environ.get('GITHUB_ACTIONS'):
+            try: finish.assemble(parts, mix, out)
+            except ValueError as exc: assert 'private computer' in str(exc)
+            else: raise AssertionError('A private join was allowed in Actions')
+        else:
+            with patch.object(kit.spec, 'N', 20):
+                finish.assemble(parts, mix, out)
+                assert finish.inspect(out) == expected and finish.pcm(out) == original
+                try: finish.assemble(parts, mix, out)
+                except ValueError as exc: assert 'new MP4' in str(exc)
+                else: raise AssertionError('Existing film would be replaced')
+
 def test_numbers():
     """Tables of numbers that spell a key or an address by chance, as colours of the Paris scene did, are no problem. A real key or address in such a table is, and so is one in a table of words or of anything."""
     def table(a, v=(1, 0), **k): b = io.BytesIO(); np.lib.format.write_array(b, a, version=v, **k); return b.getvalue()
@@ -636,5 +677,5 @@ if __name__ == '__main__':
     if any(k in os.environ for k in ('GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE')): sys.exit('This test makes small Git folders of its own. Run it in the clone, without GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE, or it would write into that repository.')
     with tempfile.TemporaryDirectory(prefix='test_kit_') as d:
         os.environ.update(ONE_PETAL_STORE=d + '/store', RUNNER_TEMP=d); [os.environ.pop(k, 0) for k in ('KEY', 'GITHUB_STEP_SUMMARY', 'ONE_PETAL_ROOT', 'ONE_PETAL_DATA')]
-        for n in sys.argv[1:] or 'plan wave draft camera_keys flight camera_sizes frame native reuse flight_clip guard full render stop damage bytes empty scale hour public keys kinds packed voices talk ignore credits fonts sound master numbers request photos'.split(): print(n + ': ' + globals()['test_' + n].__doc__.strip(), flush=True); globals()['test_' + n]()
+        for n in sys.argv[1:] or 'plan wave draft camera_keys flight camera_sizes frame native reuse flight_clip guard full render stop damage bytes empty scale hour public keys kinds packed voices talk ignore credits fonts sound master finish numbers request photos'.split(): print(n + ': ' + globals()['test_' + n].__doc__.strip(), flush=True); globals()['test_' + n]()
     print('all good')

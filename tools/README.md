@@ -109,6 +109,18 @@ At final quality the join makes each clip twice. `film.SIZE.10bit.mp4` (HEVC) ha
 
 `add_sound.py` copies the picture as it is, without encoding it again. It counts the pictures and the sound that really arrive, and stops if the clip did not come down complete or if both are not equally long. It writes `one-petal.CREDITS.txt`, where the voices are named: this one belongs to the film with voices. It also names every question that is still open in `film/assets/SOURCES.csv`, for example whether the plan for the voices covers public use. Settle it before the film is shown in public. `.gitignore` hides the mix and every film, and `public_check.py` calls them a problem if they get into Git anyway.
 
+## Finishing a 1080p film from checked chapters
+
+Run this step only on the private computer after approval. Keep every media path outside the repository. Give the chapters in order. Each must have closed groups of pictures, 24 frames per second, a 24000 Hz video clock, 10 bit HEVC tagged hvc1 with BT.709 colour and its exact share of the 48 kHz stereo mix in 24 bit ALAC.
+
+```
+python tools/finish.py --mix MIX.wav --out FILM.mp4 CHAPTER1.mp4 CHAPTER2.mp4 CHAPTER3.mp4 CHAPTER4.mp4 CHAPTER5.mp4 CHAPTER6.mp4
+```
+
+The chapter ranges in this edit are 0 to 267, 268 to 532, 533 to 894, 895 to 1337, 1338 to 1719 and 1720 to 1889, inclusive. The command also accepts shorter sections on the same clock. To keep the picture unchanged it copies the compressed video and encodes one continuous lossless soundtrack from the original 24 bit WAV. It verifies each chapter against the corresponding samples, checks the order and display time of all 1,890 pictures, compares all 3,780,000 stereo samples and decodes the result. It refuses an existing destination. The command has no upload step and refuses to run in Actions.
+
+Use `python tools/test_kit.py finish` for a check with small synthetic inputs. Keep the credits with the master and read the section below before any public screening.
+
 ## The credits
 **A text file or a video description is not enough for the ESO and ESA/Hubble pictures. They ask for a credit that viewers can see, at the end of the film.** The film does not show one yet. Its last picture holds only the name of the church, its address and the verse. 35 pictures come from there, and the Milky Way is made from three of them. Both the [ESO page](https://www.eso.org/public/outreach/copyright/) and the [ESA/Hubble page](https://esahubble.org/copyright/) (read on 25 December 2026) ask for the full credit, "in a clear and readable manner to all users, with the wording unaltered". To the question whether the text description of a YouTube video will do, both say no, and ask for the credit on the video or at its end. NOIRLab, with two pictures, asks for a credit that is "clear and visible".
 
