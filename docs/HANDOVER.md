@@ -61,9 +61,9 @@ One render runs at a time, one more can wait. Clips and frames land in draft rel
 
 ## What is not here, and why
 - **Voices and the finished mix:** never on GitHub. They are in the owner's private folder in Google Drive, with the script. `tools/add_sound.py` puts them under a clip at home.
-- **Clips and 4K stills:** in the same private folder, and as draft releases.
+- **Clips and 4K stills:** in the same private folder, those of the temple and the Strip too. Clips also as draft releases. "What is here.txt" in that folder explains every subfolder.
 - **Data of the universe:** too large for Git. It is in the draft release `scene-data`, with a second copy in the owner's private folder.
-- **Pictures of the temple and the Strip in 4K (five each), made by their builders:** they were sent to the owner in the chats of those scenes. If they are gone, render the frames again: 348, 372, 408, 456, 492 and 826, 850, 906, 962, 1002.
+- **A copy of what lies on GitHub in the draft releases** (scene data, finished frames, clips) is in the same private folder since 26 December 2026, under "Render data". Its own note says how to render from it without GitHub.
 - Pictures of places used only for comparing are not kept anywhere, because their owners do not allow it.
 
 ## What was tried on the joined state
