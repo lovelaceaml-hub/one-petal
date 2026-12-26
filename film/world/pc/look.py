@@ -94,12 +94,16 @@ BANKS = [dict(f0=723.5, f1=729.5, f2=737., seed=31, lit=(206, 194, 180), dark=(1
 def _noise(x, y, z, s):
     """Billows of three sizes with fine edges, 0 to about 1"""
     from gen import fbm; from clouds import billows; wx = .16*fbm(x*1.3, y*1.3, 3, s+1); wy = .16*fbm(x*1.3+7, y*1.3, 3, s+2); return billows(x+wx, y+wy, z, s)+.22*fbm(x*2.2, y*2.2, 5, s+3)
+def _norm(b):
+    """Mean and spread of the noise on one fixed piece of it, so that a frame looks the same whichever frames were rendered before it, and at any size"""
+    if 'norm' not in b: Y, X = np.mgrid[-.7:.7:270j, -1.1:1.1:480j]; n = _noise(X, Y, 0., b['seed']); b['norm'] = float(n.mean()), float(n.std())
+    return b['norm']
 def bank(I, t):
     """Lays the cloud over the picture in scene light, before the film response: mixed afterwards, the bright sun behind it would break into colours"""
     f = t*spec.FPS; b = next((b for b in BANKS if b['f0'] < f < b['f2']), None)
     if b is None: return I
     import cv2; H, W, _ = I.shape; w = min(W, 1920); h = int(round(w*H/W)); M = frame_of(t)[1]; tn = np.tan(np.radians(float(spec.hfov(t)))/2); c0, Q, _ = camera_rows(t, M); c1, _, _ = camera_rows(t+.01, M); v = Q@(c1-c0); v = v/np.linalg.norm(v); up = Q@(P.frame(t)@M.T)[2]; ro = np.arctan2(up[0], up[1]); z = -v[2] if v[2] < -.2 else .2; cx, cy = np.clip([v[0]/z/tn, v[1]/z/tn], -1.2, 1.2)
-    y, x = np.mgrid[0:h, 0:w]; x = ((x+.5)/w*2-1)-cx; y = -(((y+.5)/h*2-1)*h/w)-cy; k = np.exp(-.075*(f-b['f1'])); c, s = np.cos(ro), np.sin(ro); X = (x*c-y*s)*k; Y = (x*s+y*c)*k*1.25; zz = .05*(f-b['f1']); n = _noise(X, Y, zz, b['seed']); m, sd = b.setdefault('norm', (float(n.mean()), float(n.std()))); q = .5+.5*np.tanh((n-m)/sd*.62)
+    y, x = np.mgrid[0:h, 0:w]; x = ((x+.5)/w*2-1)-cx; y = -(((y+.5)/h*2-1)*h/w)-cy; k = np.exp(-.075*(f-b['f1'])); c, s = np.cos(ro), np.sin(ro); X = (x*c-y*s)*k; Y = (x*s+y*c)*k*1.25; zz = .05*(f-b['f1']); n = _noise(X, Y, zz, b['seed']); m, sd = _norm(b); q = .5+.5*np.tanh((n-m)/sd*.62)
     dk = 0.                                                                    # how much cloud lies towards the light, upper left
     for i, e in enumerate((.04, .09, .17)): dk = dk+(_noise(X-.7*e, Y+.7*e, zz, b['seed'])-m)/sd/3
     e = (f-b['f0'])/(b['f1']-b['f0']) if f < b['f1'] else (b['f2']-f)/(b['f2']-b['f1']); a = ss_(q-1+e*1.8, 0, .8); lt = np.clip(.5-.20*(dk-.5*(n-m)/sd), 0, 1); lt = cv2.GaussianBlur(lt.astype(np.float32), (0, 0), w*.004)[..., None]; C = np.array(b['dark'], float)*(1-lt)+np.array(b['lit'], float)*lt
