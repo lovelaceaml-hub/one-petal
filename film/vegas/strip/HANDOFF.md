@@ -14,8 +14,8 @@ How it was set up, how it works and how to do it again: [HOWTO.md](HOWTO.md).
 
 | Frame | Code | Looked at |
 | --- | --- | --- |
-| 826, 850 | 496792e, the newest | By the builder only |
-| 906, 962, 1002 | ec25d1f, before the crooked glass | Fifth outside look, passed |
+| 826, 850, 962, 1002 | 496792e, the newest | By the builder only. The versions of ec25d1f went to the fifth outside look: all passed but 850 |
+| 906 | ec25d1f, before the crooked glass | Fifth outside look, passed. To be made once more, so that all five have the same glass |
 
 ## Command
 `python film/vegas/render.py --start F0 --end F1 --step K --size WxH --out DIR --quality draft|final --threads N`, as before. render.py calls `strip/strip.py` for every frame before 41.8 s. The first run on a machine makes `strip/cache/` in about one minute.
@@ -40,8 +40,8 @@ Final quality, 3840x2160, 28 samples, 4 cores:
 | 826 | 361 | 9.53 GB | 496792e |
 | 850 | 418 | 9.37 GB | 496792e |
 | 906 | 374 | 6.26 GB | ec25d1f |
-| 962 | 790, half the cores | 5.26 GB | ec25d1f |
-| 1002 | 785, half the cores | 5.09 GB | ec25d1f |
+| 962 | 624, half the cores | 5.31 GB | 496792e |
+| 1002 | 626, half the cores | 5.08 GB | 496792e |
 
 962 and 1002 ran side by side with 2 threads each. Frame 802, the heaviest, 9.75 GB, measured earlier with only 2 samples. One render at a time for early frames. Making the city once per machine: about 55 s.
 
