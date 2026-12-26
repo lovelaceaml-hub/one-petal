@@ -168,3 +168,7 @@ Ctrl-C ends `job.py`, `data.py` and `add_sound.py` together with every program t
 | `public_check.py` | looks for private or too large files, films and sounds, missing credits, texts and names before a push |
 | `gitignore.txt` | the finished `.gitignore` of the project |
 | `test_kit.py` | tests the kit itself: slow machines, a full release, bad frames, a sudden stop, damaged files, a used up hour, planted private data, films and voices, packed files, a missing font, the credits, and the 10 bit film. It runs in the clone |
+
+### Retimed camera test
+
+See the [daylight camera notes](../film/recut/HANDOFF.md) for the optional 1080p crossing pass. It samples the original 3D sets at the new presentation times. It does not start an assembly or replace the world layers.

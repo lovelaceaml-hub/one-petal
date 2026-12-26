@@ -10,7 +10,7 @@ on:
       section:
         description: "Part of the film"
         type: choice
-        options: [all, micro, bloom, petal, world, vegas, cosmos, ending]
+        options: [all, micro, bloom, petal, world, vegas, cosmos, ending, crossing]
         default: micro
       range:
         description: "First and last film frame, for example 530-671. Empty means the whole part"
@@ -64,9 +64,43 @@ defaults:
     shell: bash
 
 jobs:
+  crossing:
+    name: Trace the new lens through the arch and out to sea
+    if: ${{ inputs.section == 'crossing' && inputs.size == '1920x1080' && inputs.quality == 'final' && inputs.range == '1008-1127' && inputs.step == '1' && inputs.keep == 'same' && !inputs.native_review && !inputs.flight_clip && !inputs.full_size_film && !inputs.support_agreed && !github.event.repository.private && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner && github.event_name == 'workflow_dispatch' && github.ref_type == 'branch' && github.ref_name != github.event.repository.default_branch }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      max-parallel: 40
+      matrix:
+        slot: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39]
+    env:
+      SLOT: ${{ matrix.slot }}
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: bash tools/setup_cloud.sh world
+      - name: Check the time budget and restore only the sets in view
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/crossing.py prepare
+      - name: Trace three native views
+        run: python tools/crossing.py trace --slot "$SLOT" --out "$RUNNER_TEMP/crossing"
+      - name: Check each frame and save the silent layers in the existing draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/crossing.py store --slot "$SLOT" --out "$RUNNER_TEMP/crossing"
+
   plan:
     # in a private repository every machine minute counts against a paid plan, so there nothing starts at all
-    if: ${{ !github.event.repository.private && !inputs.flight_clip }}
+    if: ${{ !github.event.repository.private && !inputs.flight_clip && inputs.section != 'crossing' }}
     name: plan (starts only in a public repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 90 # a minute of work, but it waits when GitHub has had enough requests for the hour
