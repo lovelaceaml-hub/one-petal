@@ -1,11 +1,11 @@
 # One Petal
 
-A 78.75 second film made with code: one unbroken move from an atom in a cherry blossom, to the New Jerusalem Pangyo Temple in South Korea, around the world to Las Vegas, to the World Mission Society Church of God there, out past the observable universe, and back into the blossom.
+**Daylight** follows a cherry blossom petal from the temple in South Korea to a church in Las Vegas. The camera pulls back past the galaxies, returns through the blossom and finds people arriving at the same church in daylight.
 
-3840 x 2160, 24 frames per second, 1890 frames. Work in progress: the scenes are added here as each one passes its review.
+The current private edit runs for two minutes at 1920 by 1080, with 2,880 frames at 24 frames per second. See [the review and frame ranges](docs/STATUS.md), [the editing guide](film/recut/HANDOFF.md) and [the Blender galaxy camera](film/recut/space/README.md). The original 78.75 second edit remains a source for this version.
 
 ## Before anyone starts a large render on GitHub
-**No large render starts before GitHub Support has said yes.** One final 4K render takes between about 180 and 500 machine hours, not measured on GitHub yet.
+The owner requested a private review on up to 40 machines. [The review plan](tools/README.md) records the limits and the separate decision on the finished film. Ordinary runs still use the six hour project limit.
 
 Whether that is allowed is a gray area. The [terms for GitHub Actions](https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features#actions) allow the machines only for work on the software project in the repository, forbid a burden out of proportion to the benefit, and name no number. They also say that Actions may only be used to develop and test your applications, and that excessive use in a public repository can take the free machines away from your whole account. The penalty can fall on the whole account, not only on this repository: GitHub may stop jobs, restrict or disable, and in some cases suspend or close the account. The steps, and what to ask, are in [tools/README.md](tools/README.md).
 

@@ -66,6 +66,158 @@ def test_plan():
         print('  complete after %d start, %d jobs stopped by the limit, %d files, at most %d in one release' % (began, stopped, len(store), most)); assert began == 1 and stopped == 0 and most < plan.FULL / 2
         if looks == [('all', 48)] and not look: assert .8 < ratio < 1.25, 'the look did not correct the plan'
 
+def test_draft():
+    """A missing or public draft flag must stop the upload before it starts."""
+    for status in ({}, {'isDraft': False}, {'isDraft': 'true'}, {'isDraft': True}):
+        s = kit.Store('test-only')
+        s.dir = None
+        def view(*args):
+            assert args[:2] == ('release', 'view') and 'isDraft' in args[-1]
+            return json.dumps(status)
+        s.gh = view
+        try: s.release()
+        except OSError as e:
+            assert 'not a draft' in str(e) and s.at is None and status.get('isDraft') is not True
+        else: assert status.get('isDraft') is True and s.at == status
+
+    s.at = {'apiUrl': 'https://example.invalid/draft', 'isDraft': True}
+    s.gh = lambda *args: 'false'
+    try: s.check_write()
+    except OSError: pass
+    else: raise AssertionError('the release was no longer a draft')
+    import unittest.mock
+    failed = subprocess.CompletedProcess([], 1, b'', b'Not Found (HTTP 404)')
+    with unittest.mock.patch('subprocess.run', return_value=failed):
+        s = kit.Store('test')
+        assert s.gh('release', 'view') is None
+        for method in ('POST', 'PATCH', 'GET'):
+            try: s.gh('api', '--method', method)
+            except OSError: pass
+            else: raise AssertionError('missing resource was treated as success')
+    for status in (403, 422):
+        text = 'HTTP %d https://example.invalid/file?temporary=private-test-marker' % status
+        failed = subprocess.CompletedProcess([], 1, b'', text.encode())
+        with unittest.mock.patch('subprocess.run', return_value=failed):
+            try: s.gh('api', 'example', tries=1)
+            except OSError as e:
+                assert 'private-test-marker' not in str(e) and str(status) in str(e)
+            else: raise AssertionError('a failed download was treated as success')
+
+    for method in ('POST', 'PATCH'):
+        s = kit.Store('private-test')
+        s.at = dict(apiUrl='check', isDraft=True)
+        refused = subprocess.CompletedProcess([], 1, b'', b'connection lost')
+        closed = subprocess.CompletedProcess([], 0, b'false', b'')
+        with unittest.mock.patch('subprocess.run', side_effect=[refused, closed]) as calls, unittest.mock.patch('time.sleep'):
+            try: s.gh('api', '--method', method, 'example')
+            except OSError as e: assert 'Draft release' in str(e)
+            else: raise AssertionError('write retried after publication')
+        assert calls.call_args.args[0][2] == 'check'
+
+def test_camera_keys():
+    """The camera drives four picture keys. The same meshes can still be used."""
+    def keys():
+        kit.key.cache_clear()
+        return {s: kit.key(s) for s in kit.SECTIONS}, {s: data.list_name(s) for s in ('world','bloom','vegas')}
+    original = kit.sha
+    try:
+        a, p = keys()
+        for file, changed in (('assemble/petal_flight.py', {'world','petal','bloom','vegas'}),
+                              ('assemble/petal_light.npy', {'petal'})):
+            kit.sha = lambda f: 'changed' if f.endswith('film/'+file) else original(f)
+            b, q = keys()
+            assert p == q and {s for s in a if a[s] != b[s]} == changed
+        kit.sha = lambda f: 'changed' if f.endswith('film/bloom/ptex.py') else original(f)
+        _, q = keys()
+        assert p['bloom'] != q['bloom']
+    finally:
+        kit.sha = original
+        kit.key.cache_clear()
+
+def test_wave():
+    """A long draft motion test uses all requested workers once, with setup and data counted."""
+    a = plan.read_request(['--section', 'vegas', '--size', '960x540', '--step', '1', '--quality', 'draft'])
+    want, _, _, jobs, packs = plan.plan(a, {}, {})
+    assert len(jobs) == a.machines == 40
+    assert sorted(f for j in jobs for f in kit.unrun(j['runs'])) == want['vegas']
+    hours = sum(j['minutes'] for j in jobs)/60 + sum(plan.Times(a.size, a.quality).making(p) for p in packs)/3600
+    assert hours < plan.SUPPORT_HOURS
+    costs = {'s': np.ones(440)}
+    assert not plan.review_wave({'s': list(range(440))}, costs, {'s': 20}, 40, 1000)
+    assert not plan.review_wave({'s': list(range(0, 880, 2))}, costs, {'s': 20}, 40, 2000)
+    assert not plan.review_wave({'s': list(range(2))}, costs, {'s': 20}, 40, 2000)
+    print('  %d unique frames in %d jobs, %.2f machine hours estimated' % (len(want['vegas']), len(jobs), hours))
+
+def test_flight():
+    """The tracked camera preserves the chosen shot, the release and the landing. Native light uses a complete and continuous set of scenes."""
+    import native_light as n
+    from assemble import petal_flight as track
+    from assemble.flight_trials import flight_1
+    from vegas import path as city
+    assert n.SIZE == '1920x1080' and (n.HEIGHT, n.WIDTH, n.CELL) == (1080, 1920, 40)
+    options = n.ingredients()
+    assert np.allclose(sum(options.values()), 1)
+    assert options['vegas'][810-n.FIRST] == .5
+    assert np.all(options['vegas'][815-n.FIRST:] == 1.)
+    assert options['world'][540-n.FIRST] == .5
+    for t in np.arange(11.25, 53.60, 1/24):
+        place = track.place(t)
+        if t <= 11.75 or t >= 44.6: assert place == track.PM.place(t)
+        if flight_1.A <= t <= flight_1.B: assert track.state(t) == flight_1.state(t)
+        if 11.75 < t < 44.6:
+            x, y, w = place
+            assert min(x, 1-x, y*9/16, (1-y)*9/16) > .60*w > 0
+            assert np.isfinite(track.canvas(t)) and track.canvas(t) >= 1.5
+        if 33.4 <= t < 45:
+            basis = np.stack(city.basis(city.cam(t)))
+            assert np.allclose(basis@basis.T, np.eye(3), atol=1.e-10)
+    field = np.ones((len(n.FRAMES), n.light.MH, n.light.MW, 3), np.float32)*.15
+    table = n.table(field)
+    assert np.array_equal(table['frame'], n.FRAMES)
+    assert np.allclose(np.linalg.norm(table['sun'], axis=1), 1, atol=1.e-5)
+    import pathlib, unittest.mock
+    with tempfile.TemporaryDirectory() as root:
+        store = kit.Store('test-light-retry')
+        dest = pathlib.Path(root)
+        name = 'light-test.npy'
+        with unittest.mock.patch.object(n, 'maps', return_value=field) as meter:
+            digest = n.metered(store, name, dest)
+            assert n.metered(store, name, dest) == digest
+            assert meter.call_count == 1
+            table['frame'][0] = -1
+            np.save(dest/name, table, allow_pickle=False)
+            store.put(dest/name)
+            try: n.metered(store, name, dest)
+            except ValueError as e: assert 'Incomplete' in str(e)
+            else: raise AssertionError('accepted an incorrect frame in a saved light table')
+            table['frame'][0] = n.FIRST
+            table['light'][9] = 0
+            np.save(dest/name, table, allow_pickle=False)
+            store.put(dest/name)
+            try: n.metered(store, name, dest)
+            except ValueError as e: assert 'Incomplete' in str(e)
+            else: raise AssertionError('accepted a blank light measurement')
+    print('  all tracked positions, 741 light samples and both dissolves checked')
+
+def test_camera_sizes():
+    """A distant or very near petal passes the same size check the renderer uses. Truncated, black and empty layers fail."""
+    from assemble import petal_flight as track
+    from check_frames import fault
+    with tempfile.TemporaryDirectory() as work:
+        path = work + '/layer.png'
+        for f in (285, 401, 672, 693, 717, 724, 731, 780, 1015, 1170):
+            t = f / kit.spec.FPS
+            w = track.place(t)[2] * 1920 * track.canvas(t)
+            n = int(np.ceil(w))
+            if f == 724: assert n < 220
+            for m, colour, ok in [(n, (255, 180, 200, 255), True),
+                                  (int(w * .89), (255, 180, 200, 255), False),
+                                  (n, (0, 0, 0, 255), False),
+                                  (n, (255, 180, 200, 0), False)]:
+                Image.new('RGBA', (m, m), colour).save(path)
+                assert (fault(path, 'petal', f, '1920x1080') is None) == ok, (f, m, ok)
+    print('  10 petal sizes, 30 faulty pictures rejected')
+
 def test_frame():
     """Two frames that take 2.5 and 7 hours by the estimate get a job each, planned for 4.5 hours at the most. All other jobs stay under 1.7 hours."""
     of = plan.Times.of; plan.Times.of = lambda s, section, frames, done={}: np.array([{612: 9000., 640: 25000.}.get(f, 600.) for f in frames])
@@ -94,6 +246,18 @@ def missing(span): os.environ.update(SECTION='micro', RANGE=span, STEP='1', KEEP
 
 def test_render():
     """One bad frame costs only itself, a picture that is still being written is left alone, and a job with gaps starts its program once."""
+    assert job.space_capacity(2 * 1024**3, '3840x2160', 40) < 40
+    assert 40 <= job.space_capacity(4 * 1024**3, '3840x2160', 40) < 321
+    assert job.space_capacity(12 * 1024**3, '3840x2160', 40) >= 321
+    import unittest.mock
+    with tempfile.TemporaryDirectory() as d, unittest.mock.patch.dict(os.environ, ONE_PETAL_STORE=d):
+        starts.clear()
+        with unittest.mock.patch.object(job, 'space_capacity', return_value=6):
+            assert not render('1380-1391/1', {}, piece=5, section='cosmos')
+            assert starts == [(1380,1384,1), (1385,1389,1), (1390,1391,1)]
+        with unittest.mock.patch.object(job, 'space_capacity', return_value=0):
+            assert render('1392-1396/1', {}, piece=5, section='cosmos')
+            assert len(starts) == 3
     e = render('100-139/1', {'105': 'crash', '111': 'crash once', '117': 'black once', '122': 'size', '130': 'never', '131': 'crash', '132': 'crash'}); print('  ' + e); assert missing('100-139') == '105, 122, 130-132', missing('100-139')
     e = render('140-149/1', {'143': 'hang'}, .1); print('  ' + e); assert missing('140-149') == '143' and 'Stuck: 143' in e
     t = time.time(); e = render('150-189/1', {str(f): 'crash' for f in range(150, 190)}); print('  a program that never works is given up after %.0f s' % (time.time() - t)); assert e and time.time() - t < 60 and 'setup_cloud.sh micro' in e
@@ -161,6 +325,11 @@ class GitHub(http.server.BaseHTTPRequestHandler):
         if now > C['reset']: C['reset'], C['used'] = int(now) + 6, 0
         if path == '/rate_limit': return s.out(200, dict(resources=dict(core=dict(remaining=max(0, s.allow - C['used']), reset=C['reset']))))
         if path == '/graphql': C['graphql'] += 1; return s.out(200, dict(data=dict(repository=dict(release=dict(databaseId=1, isDraft=True)))))
+        # Force a real refusal once even if the host is too slow to spend
+        # the entire allowance in a six-second test window.
+        if C['reject_once']:
+            C['reject_once'] = 0
+            C['used'], C['reset'] = s.allow, int(now) + 1
         C['used'] += 1; C['asked'] += 1
         if C['used'] > s.allow: C['refused'] += 1; return s.out(403, dict(message='API rate limit exceeded for installation.'))
         q = re.fullmatch('/repos/o/r/releases/assets/([0-9]+)', path)
@@ -168,7 +337,11 @@ class GitHub(http.server.BaseHTTPRequestHandler):
         if q and s.command == 'PATCH': s.files[int(q[1])][0] = json.loads(body)['name']; return s.out(200, s.asset(int(q[1])))
         if q and s.command == 'DELETE': del s.files[int(q[1])]; return s.out(200, {})
         if path == '/up' and s.command == 'POST' and name in [v[0] for v in s.files.values()]: return s.out(422, dict(message='Validation Failed', errors=[dict(resource='ReleaseAsset', code='already_exists', field='name')]))
-        if path == '/up' and s.command == 'POST' and C['silent'] and C['id'] == C['silent']: C['silent'] = 0; C['used'], C['reset'] = s.allow - 10, int(now) + kit.PATIENCE + 6; time.sleep(60); s.close_connection = True; return      # an upload that gets no answer. When it is given up, 10 requests and 6 seconds of this hour are left, so on a fast and on a slow machine the next uploads use the hour up
+        if path == '/up' and s.command == 'POST' and C['silent'] and C['id'] == C['silent']:
+            C['silent'], C['reject_once'] = 0, 1
+            time.sleep(60)
+            s.close_connection = True
+            return
         if path == '/up' and s.command == 'POST': C['id'] += 1; s.files[C['id'] + 1000] = [name, body]; return s.out(201, s.asset(C['id'] + 1000))
         if path == '/repos/o/r/releases/1': return s.out(200, dict(id=1, tag_name='x', name='x', draft=True, url=s.base + path, upload_url=s.base + '/up{?name,label}', assets=[s.asset(i) for i in s.files]))
         if path == '/repos/o/r/releases/1/assets': return s.out(200, [s.asset(i) for i in s.files] if 'page=2' not in query else [])
@@ -178,10 +351,28 @@ class GitHub(http.server.BaseHTTPRequestHandler):
 def test_hour():
     """The real program gh against a stand-in for GitHub that refuses after 25 requests and leaves one upload without an answer: storing, joining and setting aside go on and lose nothing."""
     kept = {k: os.environ.pop(k, None) for k in ('ONE_PETAL_STORE', 'GITHUB_REPOSITORY')}; srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), GitHub); threading.Thread(target=srv.serve_forever, daemon=True).start()
-    os.environ.update(GH_HOST='github.localhost', GH_REPO='github.localhost/o/r', GH_TOKEN='stand-in', HTTP_PROXY='http://127.0.0.1:%d' % srv.server_port, http_proxy='http://127.0.0.1:%d' % srv.server_port, NO_PROXY='', no_proxy='', GH_CONFIG_DIR=tempfile.gettempdir(), GITHUB_ACTIONS='true'); C = GitHub.C; C['silent'] = 3; kit.PATIENCE = 5
+    os.environ.update(GITHUB_RUN_ID='1234', GITHUB_RUN_ATTEMPT='2', GH_HOST='github.localhost', GH_REPO='github.localhost/o/r', GH_TOKEN='stand-in', HTTP_PROXY='http://127.0.0.1:%d' % srv.server_port, http_proxy='http://127.0.0.1:%d' % srv.server_port, NO_PROXY='', no_proxy='', GH_CONFIG_DIR=tempfile.gettempdir(), GITHUB_ACTIONS='true'); C = GitHub.C; C['silent'] = 3; kit.PATIENCE = 5
     t = time.time(); assert not render('20-199/1', {}); assert not C['silent']; print('  one upload hung and was tried again, %.0f s in all' % (time.time() - t)); n = len(GitHub.files); print('  stored %d files with %d requests, %d refused' % (n, C['asked'], C['refused'])); assert n == 36 and C['refused']
-    s, p = micro(), os.path.join(os.environ['RUNNER_TEMP'], 'x.txt'); [(open(p, 'w').write(t), s.put(p)) for t in ('one', 'two two')]; s.list(); assert open(s.get('x.txt', tempfile.mkdtemp(dir=os.environ['RUNNER_TEMP']))).read() == 'two two'; print('  a file of the same name is replaced')
-    C['used'] = 0; C['asked'] = C['refused'] = 0; os.environ.update(SECTION='micro', RANGE='20-199', STEP='1', CLIP_SIZES='64x36 128x72', KEEP='same'); assert not ended(job.join); print('  joined two sizes from %d files in 7 releases with %d requests, %d refused' % (n, C['asked'] - C['refused'], C['refused'])); assert C['asked'] - C['refused'] <= n + 32 and C['refused']
+    s, p = micro(), os.path.join(os.environ['RUNNER_TEMP'], 'x.txt')
+    open(p, 'w').write('one')
+    s.put(p)
+    s.put(p)
+    open(p, 'w').write('two')
+    try: s.put(p)
+    except FileExistsError: pass
+    else: raise AssertionError('replaced a different file of the same size')
+    s.list()
+    assert open(s.get('x.txt', tempfile.mkdtemp(dir=os.environ['RUNNER_TEMP']))).read() == 'one'
+    print('  identical retries are safe and different files are kept')
+    C['used'] = 0; C['reject_once'] = 1; C['asked'] = C['refused'] = 0; os.environ.update(SECTION='micro', RANGE='20-199', STEP='1', CLIP_SIZES='64x36 128x72', KEEP='same'); assert not ended(job.join); print('  joined two sizes from %d files in 7 releases with %d requests, %d refused' % (n, C['asked'] - C['refused'], C['refused'])); assert C['asked'] - C['refused'] <= n + 32 + 5 and C['refused']
+    saved = {name: blob for name, blob in GitHub.files.values() if '.r1234-2.' in name}
+    assert 'CREDITS.r1234-2.txt' in saved and sum(k.endswith('.mp4') for k in saved) == 2
+    collision = os.path.join(os.environ['RUNNER_TEMP'], 'CREDITS.r1234-2.txt')
+    open(collision, 'w').write('do not replace the earlier credits')
+    try: kit.Store('clips-64x36-draft').put(collision)
+    except FileExistsError: pass
+    else: raise AssertionError('an old review could be replaced')
+    assert all(saved.get(k, v) == v for k, v in GitHub.files.values())
     i = next(i for i, v in GitHub.files.items() if '.00050-' in v[0]); GitHub.files[i][1] = b'x' * len(GitHub.files[i][1]); assert ended(job.join) == '1' and GitHub.files[i][0].startswith('damaged.') and missing('20-199') == '50-54'; print('  the damaged file is set aside')
     srv.shutdown(); os.environ.update({k: v for k, v in kept.items() if v})
 
@@ -263,6 +454,47 @@ def test_master():
     want = np.array([16 + level(f) for f in fs]); far = [float(abs(m - want).max()) for m in means]; assert max(far) < .6, far; print('  111 pictures in both, in order, at most %.2f and %.2f of 255 levels off' % tuple(far))
     out = os.path.join(box, 'x.mp4'); subprocess.run(['ffmpeg', '-v', 'error', '-i', ten, '-vn', '-c:a', 'pcm_s16le', box + '/x.wav'], check=True); r = subprocess.run([sys.executable, HERE + '/add_sound.py', ten, box + '/x.wav', out], capture_output=True, text=True); assert not r.returncode, r.stderr; assert ask(out, '-show_entries', 'stream=codec_tag_string') == ['hvc1']; print('  ' + r.stdout.strip().split('\n')[0].replace(box + '/', '')[:110])
 
+def test_finish():
+    """Three short synthetic chapters preserve every display time and stereo sample. Wrong order and incomplete inputs stop."""
+    import finish
+    from pathlib import Path
+    from unittest.mock import patch
+    cuts = [0, 5, 13, 20]
+    with tempfile.TemporaryDirectory(dir=os.environ['RUNNER_TEMP']) as tmp:
+        box = Path(tmp)
+        mix = box / 'noise.wav'
+        original = np.random.default_rng(21).integers(0, 256, 20 * 2000 * 6, dtype=np.uint8).tobytes()
+        subprocess.run(['ffmpeg','-v','error','-f','s24le','-ar','48000','-ac','2','-i','-',
+                        '-c:a','pcm_s24le',mix], input=original, check=True)
+        parts = []
+        for a, b in zip(cuts, cuts[1:]):
+            part = box / ('sample %d.mp4' % a)
+            subprocess.run(['ffmpeg','-v','error','-f','lavfi','-i','color=s=1920x1080:r=24:c=0x%06x'%((a+1)*123456),
+                '-i',mix,'-vf','trim=end_frame=%d,format=yuv420p10le'%(b-a),'-af',
+                'atrim=start_sample=%d:end_sample=%d,asetpts=PTS-STARTPTS'%(a*2000,b*2000),
+                '-c:v','libx265','-preset','ultrafast','-x265-params','pools=none:frame-threads=2:log-level=error:open-gop=0:colorprim=bt709:transfer=bt709:colormatrix=bt709:range=limited',
+                '-tag:v','hvc1','-pix_fmt','yuv420p10le','-color_range','tv','-colorspace','bt709',
+                '-color_trc','bt709','-color_primaries','bt709','-c:a','alac','-sample_fmt','s32p',
+                '-movie_timescale','24000','-video_track_timescale','24000',part], check=True)
+            parts.append(part)
+        expected = finish.chapters(parts, original)
+        for bad in [parts[::-1], parts[:-1], [parts[0]]*4]:
+            try: finish.chapters(bad, original)
+            except ValueError: pass
+            else: raise AssertionError('Incorrect chapter list accepted')
+        out = box / 'film.mp4'
+        if os.environ.get('GITHUB_ACTIONS'):
+            try: finish.assemble(parts, mix, out)
+            except ValueError as exc: assert 'private computer' in str(exc)
+            else: raise AssertionError('A private join was allowed in Actions')
+        else:
+            with patch.object(kit.spec, 'N', 20):
+                finish.assemble(parts, mix, out)
+                assert finish.inspect(out) == expected and finish.pcm(out) == original
+                try: finish.assemble(parts, mix, out)
+                except ValueError as exc: assert 'new MP4' in str(exc)
+                else: raise AssertionError('Existing film would be replaced')
+
 def test_numbers():
     """Tables of numbers that spell a key or an address by chance, as colours of the Paris scene did, are no problem. A real key or address in such a table is, and so is one in a table of words or of anything."""
     def table(a, v=(1, 0), **k): b = io.BytesIO(); np.lib.format.write_array(b, a, version=v, **k); return b.getvalue()
@@ -272,8 +504,77 @@ def test_numbers():
     chance = {'one colour repeated': table(roof), 'a photo': table(photo), 'a photo, newer kind of file': table(photo, (2, 0))}; real = {'a key among the colours': planted(roof, b' ' + key + b' '), 'an address in the photo': planted(photo, b' ' + mail + b' '), 'words': table(np.array(['x', mail.decode()])), 'bytes': table(np.array([b'x', mail])), 'anything': table(np.array([mail.decode(), 1], object), allow_pickle=True)}
     said = {k: look(b) for k, b in {**chance, **real}.items()}; print('  ' + ', '.join('%s: %s' % (k, v or 'fine') for k, v in said.items())); assert not any(said[k] for k in chance) and all(said[k] for k in real), said
 
+def test_native():
+    """Only an explicit owner test of the whole native timeline can use the review path. Ordinary starts keep the six hour guard."""
+    import unittest.mock
+    opts = dict(OWNER_RUN='true', NATIVE_REVIEW='true', SUPPORT_AGREED='false')
+    with unittest.mock.patch.dict(os.environ, opts):
+        pilot = plan.release_cost([270, 282, 294, 305, 306], np.full(5, 80.))
+        assert plan.release_cost([270], np.array([80.]), 1920)[0] == 2493 / 4
+        assert pilot[0] == 2493 and np.all(np.diff(pilot) < 0) and pilot[-1] == 80
+        assert pilot[2] > 80 + 2493 * (1150 / 1956)**2
+        # The cost of a short retry can be much smaller than the time
+        # before two camera views are ready to blend into the first PNG.
+        for fs in ([270], [293, 294], [299], [305, 306], list(range(294, 306))):
+            assert plan.checkpoints('petal', fs, 80, 80, True) == (120, 1)
+        assert plan.checkpoints('petal', [305], 1200, 80, True) == (140, 1)
+        assert plan.checkpoints('petal', [306], 80, 80, True) == (28, 22)
+        assert plan.checkpoints('petal', [299], 80, 80, False) == (28, 22)
+        assert plan.checkpoints('bloom', [299], 80, 80, True) == (28, 22)
+        for native in (True, False):
+            assert plan.checkpoints('micro', [134, 135, 136], 80, 80, native) == (120, 1)
+            assert plan.checkpoints('micro', [135], 1200, 80, native) == (140, 1)
+            assert plan.checkpoints('micro', [136], 80, 80, native) == (28, 22)
+        a = plan.read_request(['--github', '--step', '1', '--section', 'all', '--range', '', '--size', '1920x1080', '--quality', 'final', '--keep', 'same', '--machines', '40'])
+        assert plan.native_review(a, 75)
+        for key, value in dict(size='3840x2160', quality='draft', section='vegas', range='10-41', step=2, keep='any', machines=39, github=False, support_agreed=True).items():
+            with unittest.mock.patch.object(a, key, value):
+                assert ended(lambda: plan.native_review(a, 75))
+        for h in (91, float('nan'), -1):
+            assert ended(lambda: plan.native_review(a, h))
+        os.environ['OWNER_RUN'] = 'false'
+        assert ended(lambda: plan.native_review(a, 75))
+        os.environ.pop('NATIVE_REVIEW')
+        assert not plan.native_review(a, 75)
+
+def test_reuse():
+    """Only exact final scene images can be carried to 1080p, leaving the source untouched."""
+    import reuse
+    from PIL import Image
+    from pathlib import Path
+    import unittest.mock
+    with tempfile.TemporaryDirectory() as tmp, unittest.mock.patch.dict(os.environ, ONE_PETAL_STORE=tmp):
+        src = kit.frame_store('3840x2160', 'final', 'micro')
+        dst = kit.frame_store('1920x1080', 'final', 'micro')
+        key = kit.key('micro')
+        Image.new('RGB', (3840, 2160), (164, 190, 188)).save(Path(tmp)/'00001.png')
+        kit.store_frames(src, 'micro', key, [1], tmp)
+        kit.store_frames(src, 'micro', 'bad0bad0', [1], tmp)
+        before = src.list()
+        assert reuse.transfer('micro', [1, 2], dst) == 1
+        assert set(kit.finished(dst.list(), 'micro')) == {1}
+        assert reuse.transfer('micro', [2], dst) == 0
+        assert not reuse.transfer('world', [1], dst)
+        assert before == src.list()
+
+
+def test_flight_clip():
+    """The score-only clip requires an owner review of just the selected saved 1080p frames."""
+    import flight_clip
+    cfg = dict(SECTION='all', RANGE='282-1070', STEP='1', SIZE='1920x1080', QUALITY='final',
+               KEEP='same', OWNER_RUN='true', NATIVE_REVIEW='true', CLIP_SIZES='1920x1080')
+    flight_clip.request(cfg)
+    for k in cfg:
+        try: flight_clip.request(dict(cfg, **{k: '0-1889' if k == 'RANGE' else ''}))
+        except ValueError: pass
+        else: raise AssertionError(k)
+    args = flight_clip.score_args(282, 789)
+    assert 'atrim=start_sample=564000:end_sample=2142000,asetpts=PTS-STARTPTS' in args
+    assert args[1] == job.SOUND and 'copy' in args and 'alac' in args
+
+
 def test_guard():
-    """The real plan program as the workflow calls it: more than 6 planned machine hours stop with a sentence before anything is stored, a tick lets them through, and a look at full size needs none. The scene data counts too: while the church pictures are missing, that same look is over the line."""
+    """The ordinary plan stops before storage above six machine hours. Test both sides of the limit with a sparse sample and the legacy missing church plates."""
     base, out = os.environ['ONE_PETAL_STORE'], os.environ['RUNNER_TEMP'] + '/output'; gaps, by_hand, width, views = data.gaps, data.by_hand, plan.png_width, plan.still_views; assert views() or not plan.plates('3840x2160', 'final', [1100]); data.gaps, data.by_hand, plan.png_width, plan.still_views = lambda n: [], lambda n: False, lambda p: 9999, lambda: [('tight', '1.12'), ('wide', '1.5')]
     def asked(step, **more):
         os.environ.update(ONE_PETAL_STORE=base + '_guard', GITHUB_OUTPUT=out, SECTION='all', RANGE='', STEP=step, SIZE='3840x2160', QUALITY='final', KEEP='same', **more); open(out, 'w').close(); shutil.rmtree(base + '_guard', True)
@@ -281,8 +582,20 @@ def test_guard():
         return e, o.getvalue(), 'render=' in open(out).read(), os.path.exists(base + '_guard')
     try:
         for more in {}, {'SUPPORT_AGREED': ''}, {'SUPPORT_AGREED': 'false'}: e, o, go, made = asked('1', **more); assert e and not go and not made and 'GitHub Support' in o and 'Our own line is 6 machine hours' in o and 'the terms name no number' in o and re.search('about [1-9][0-9][0-9] machine hours', o.replace('**', '')), (e, o[-600:], go, made)
-        print('  ' + next(l for l in o.split('\n') if 'Stopped' in l)); assert (q := asked('1', SUPPORT_AGREED='true'))[2:] == (True, True) and not q[0], q[:2]; q = asked('48', SUPPORT_AGREED='false'); assert q[2:] == (True, True) and not q[0], q[:2]; print('  ' + next(l for l in q[1].split('\n') if 'Estimate' in l))
-        plan.png_width = lambda p: 0; e, o, go, made = asked('48', SUPPORT_AGREED='false'); print('  without the church pictures: ' + next(l for l in o.split('\n') if 'Stopped' in l)[:110]); assert e and not go and not made, o
+        print('  ' + next(l for l in o.splitlines() if 'Stopped' in l))
+        q = asked('1', SUPPORT_AGREED='true')
+        assert q[2:] == (True, True) and not q[0], q[:2]
+        # These are simulated costs. With the new Cycles pass a step of 48
+        # and all setup costs can now exceed the ordinary review allowance.
+        e, o, go, made = asked('48', SUPPORT_AGREED='false')
+        assert e and not go and not made and 'Stopped' in o, o
+        q = asked('64', SUPPORT_AGREED='false')
+        assert q[2:] == (True, True) and not q[0], q[:2]
+        print('  ' + next(l for l in q[1].splitlines() if 'Estimate' in l))
+        plan.png_width = lambda p: 0
+        e, o, go, made = asked('64', SUPPORT_AGREED='false')
+        assert e and not go and not made and 'Stopped' in o, o
+        print('  without the church pictures: ' + next(l for l in o.splitlines() if 'Stopped' in l)[:110])
     finally: data.gaps, data.by_hand, plan.png_width, plan.still_views = gaps, by_hand, width, views; shutil.rmtree(base + '_guard', True); os.environ['ONE_PETAL_STORE'] = base; [os.environ.pop(k, 0) for k in ('GITHUB_OUTPUT', 'SUPPORT_AGREED')]
 
 def test_sound():
@@ -295,7 +608,12 @@ def test_sound():
     r = add(clip, mix, clip); assert r.returncode and 'a name of its own' in r.stderr, r; r = add(clip, mix, out); print('  ' + r.stdout.strip().replace(p.top + '/', '')); assert not r.returncode, r.stderr
     packets = lambda f: ff('-i', f, '-map', '0:v', '-c', 'copy', '-f', 'framehash', '-'); assert packets(clip) == packets(out) and packets(out).count(b'\n0,') == kit.spec.N; wave = lambda f: np.frombuffer(ff('-i', f, '-map', '0:a', '-ac', '1', '-ar', '8000', '-f', 'f32le', '-'), 'f4')
     a, b = wave(mix), wave(out); n = min(len(a), len(b)); near = [float(np.corrcoef(a[100:n - 100], b[100 + k:n - 100 + k])[0, 1]) for k in range(-40, 41)]; assert int(np.argmax(near)) == 40 and max(near) > .98 and abs(len(a) - len(b)) < 400, (np.argmax(near), max(near), len(a), len(b)); print('  1890 pictures unchanged, the sound in step to 1/8000 s (likeness %.3f)' % max(near))
-    assert 'A text file or a video description is not enough for the ESO and ESA/Hubble pictures' in r.stdout, r.stdout; whole = open(clip, 'rb').read(); ff('-i', clip, '-c', 'copy', '-movflags', '+faststart', p.top + '/fast.mp4'); whole = open(p.top + '/fast.mp4', 'rb').read(); two = p.top + '/two.mp4'
+    assert 'ESA/Hubble pictures' not in r.stdout
+    assert 'esahubble.org/images/' not in open(out[:-4] + '.CREDITS.txt').read()
+    prior = add('--earlier-galaxies', clip, mix, p.top + '/old.mp4')
+    assert prior.returncode == 0 and 'ESA/Hubble pictures' in prior.stdout
+    assert 'esahubble.org/images/' in open(p.top + '/old.CREDITS.txt').read()
+    ff('-i', clip, '-c', 'copy', '-movflags', '+faststart', p.top + '/fast.mp4'); whole = open(p.top + '/fast.mp4', 'rb').read(); two = p.top + '/two.mp4'
     for name, a in ('the last 3 percent', (whole[:len(whole) * 97 // 100], mix, two)), ('all but 100 KB', (whole[:100000], mix, two)), ('the last 5 bytes', (whole[:-5], mix, two)), ('no folder', (whole, mix, p.top + '/none/two.mp4')), ('no sound', (whole, two[:-4] + '.txt', two)), ('no film', (b'x' * 5000, mix, two)):
         open(p.top + '/k.mp4', 'wb').write(a[0]); open(p.top + '/two.txt', 'w').write('no sound'); r = add('k.mp4', *a[1:]); assert r.returncode and len(r.stderr.strip().split(chr(10))) == 1 and 'Traceback' not in r.stderr and not os.path.exists(two), (name, r); print('  %s: %s' % (name, r.stderr.strip().replace(p.top + '/', '')))
         assert name[:3] not in ('the', 'all') or re.search('[0-9]+ of 1890 pictures.*did not arrive complete', r.stderr), r.stderr
@@ -353,8 +671,58 @@ def test_public():
     git('checkout', '-q', '--orphan', 'fresh'); git('commit', '-qm', 'afresh'); [git('branch', '-D', q) for q in git('branch', '--format=%(refname:short)').split() if q != 'fresh']; code, o = check('Jane Sample'); assert code == 0, o
     git('commit', '-q', '--allow-empty', '-m', x('note for ', mail), '--author', x('Jane Sample <', mail, '>')); git('config', 'user.email', mail); code, o = check('Jane Sample'); assert o.count('not a noreply address') == 2 and 'private word: the author' in o and 'email: the text of commit' in o, o; assert 'the next commit' not in check(CI='true')[1]; print('  an author, a commit text and the next commit: all named')
 
+def test_galaxies():
+    """The new spiral and the twelve remote models have no photographic inputs. Mixed archives keep only the current numerical and planet data."""
+    from pathlib import Path
+    import zstandard
+    folder = Path(kit.ROOT) / 'film' / 'cosmos'
+    api = runpy.run_path(str(folder / 'blender' / 'pass_setup.py'))
+    frames = list(kit.spec.frames('cosmos'))
+    calls = list(api['batches'](frames))
+    assert [f for batch in calls for f in batch] == frames
+    for batch in calls:
+        states = [any(api['requirements'](f)) for f in batch]
+        assert len(set(states)) == 1 and (not states[0] or len(batch) <= 5)
+    disc = [f for f in frames if api['requirements'](f)[0]]
+    assert disc == list(range(1515, 1626))
+    systems = [f for f in frames if api['requirements'](f)[2]]
+    assert systems[-1] == 1629 and systems[0] < 1556
+    header = (folder / 'src' / 'galaxy.h').read_text()
+    assert 'systems.f16' in header and 'cloud.f32' in header
+    assert not any(os.path.basename(f) in header for f in data.HISTORICAL_SKY)
+    assert 'g[5]' not in header
+    # A complete mock archive is checked as usual. No earlier disc or
+    # telescope cutout may appear on disk, even from a mixed archive.
+    with tempfile.TemporaryDirectory() as d:
+        z = Path(d) / 'mixed.tar.zst'
+        active = 'film/cosmos/data/sky.json'
+        records = {}
+        with z.open('wb') as dest, zstandard.ZstdCompressor().stream_writer(dest) as compressed, tarfile.open(fileobj=compressed, mode='w|') as source:
+            for path in [active] + sorted(data.HISTORICAL_SKY):
+                payload = path.encode()
+                entry = tarfile.TarInfo(path)
+                entry.size = len(payload)
+                records[path] = dict(size=len(payload), sha256=hashlib.sha256(payload).hexdigest())
+                source.addfile(entry, io.BytesIO(payload))
+        part, = data.active_parts('cosmos', [dict(name='mixed', files=records)])
+        assert list(part['files']) == [active] and len(records) == 7
+        assert data.active_parts('cosmos', [dict(files={k: {} for k in data.HISTORICAL_SKY})]) == []
+        original = data.full
+        try:
+            data.full = lambda f: str(Path(d) / f)
+            data.unpack(z, part, 'cosmos')
+            assert (Path(d) / active).read_text() == active
+            assert all(not (Path(d) / k).exists() for k in data.HISTORICAL_SKY)
+        finally:
+            data.full = original
+
 def test_credits():
     """The credits name a link for each license, mark what was adapted, leave out the voices when they are not heard, and hold no question to the owner and no note of the makers."""
+    before = job.credits(earlier_galaxies=True)[0]
+    current = job.credits()[0]
+    for token in ('esahubble.org/images/', 'eso.org/public/images/', 'noirlab.edu/public/images/'):
+        assert token in before and token not in current
+    assert 'OpenStreetMap' in current
     for voices in False, True:
         text, short, doubts = job.credits(voices); assert ('ElevenLabs' in text) == ('ElevenLabs' in short) == voices and 'confirm' not in text + short, short
         for w in 'own work', 'none needed', 'Musopen', 'not heard', 'see the ', 'any more': assert w not in text + short, w
@@ -380,5 +748,5 @@ if __name__ == '__main__':
     if any(k in os.environ for k in ('GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE')): sys.exit('This test makes small Git folders of its own. Run it in the clone, without GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE, or it would write into that repository.')
     with tempfile.TemporaryDirectory(prefix='test_kit_') as d:
         os.environ.update(ONE_PETAL_STORE=d + '/store', RUNNER_TEMP=d); [os.environ.pop(k, 0) for k in ('KEY', 'GITHUB_STEP_SUMMARY', 'ONE_PETAL_ROOT', 'ONE_PETAL_DATA')]
-        for n in sys.argv[1:] or 'plan frame guard full render stop damage bytes empty scale hour public keys kinds packed voices talk ignore credits fonts sound master numbers request photos'.split(): print(n + ': ' + globals()['test_' + n].__doc__.strip(), flush=True); globals()['test_' + n]()
+        for n in sys.argv[1:] or 'plan wave draft camera_keys flight camera_sizes frame native reuse flight_clip guard full render stop damage bytes empty scale hour public keys kinds packed voices talk ignore galaxies credits fonts sound master finish numbers request photos'.split(): print(n + ': ' + globals()['test_' + n].__doc__.strip(), flush=True); globals()['test_' + n]()
     print('all good')

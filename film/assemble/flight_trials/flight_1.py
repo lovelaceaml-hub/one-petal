@@ -7,8 +7,10 @@ The petal is placed in centimetres in front of the lens and then seen through th
 state(t) reads a table that is worked out once, so it gives the same numbers for any t, in any order."""
 import os, sys
 import numpy as np
-H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path[:0] = [H + '/film', H + '/film/world']
-import spec, petal_motion as PM, world_path as W
+H = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path[:0] = [p for p in (H, os.path.join(H, 'bloom')) if p not in sys.path]
+import spec, petal_motion as PM
+from world import path as W
 A, B, HZ = 28.0, 34.0417, 480                                  # the test; outside of it the petal flies as before
 T = np.arange(A - 2, B + 2, 1 / HZ); FW = 1 / (2 * np.tan(np.radians(35)))   # widths of the picture per unit of slope (lens 70 degrees)
 SIDE = .10                                                     # cm to the side for each degree a second of turning

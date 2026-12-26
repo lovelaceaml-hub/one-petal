@@ -10,7 +10,7 @@ on:
       section:
         description: "Part of the film"
         type: choice
-        options: [all, micro, bloom, petal, world, vegas, cosmos, ending]
+        options: [all, micro, bloom, petal, world, vegas, cosmos, ending, crossing]
         default: micro
       range:
         description: "First and last film frame, for example 530-671. Empty means the whole part"
@@ -39,6 +39,14 @@ on:
         description: "Also join the film at the size above (only for the finished film)"
         type: boolean
         default: false
+      native_review:
+        description: "Owner requested a native 1080p test of all scenes. Store layers only. No film, publication or extra cost."
+        type: boolean
+        default: false
+      flight_clip:
+        description: "Verify the saved Flight 1 frames and store only the 1080p review with the score in a draft. No rendering."
+        type: boolean
+        default: false
       support_agreed:
         description: "GitHub Support has agreed to this load (our own rule above 6 machine hours, see tools/README.md)"
         type: boolean
@@ -56,9 +64,43 @@ defaults:
     shell: bash
 
 jobs:
+  crossing:
+    name: Trace the new lens through the arch and out to sea
+    if: ${{ inputs.section == 'crossing' && inputs.size == '1920x1080' && inputs.quality == 'final' && inputs.range == '1008-1127' && inputs.step == '1' && inputs.keep == 'same' && !inputs.native_review && !inputs.flight_clip && !inputs.full_size_film && !inputs.support_agreed && !github.event.repository.private && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner && github.event_name == 'workflow_dispatch' && github.ref_type == 'branch' && github.ref_name != github.event.repository.default_branch }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      max-parallel: 40
+      matrix:
+        slot: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39]
+    env:
+      SLOT: ${{ matrix.slot }}
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: bash tools/setup_cloud.sh world
+      - name: Check the time budget and restore only the sets in view
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/crossing.py prepare
+      - name: Trace three native views
+        run: python tools/crossing.py trace --slot "$SLOT" --out "$RUNNER_TEMP/crossing"
+      - name: Check each frame and save the silent layers in the existing draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/crossing.py store --slot "$SLOT" --out "$RUNNER_TEMP/crossing"
+
   plan:
     # in a private repository every machine minute counts against a paid plan, so there nothing starts at all
-    if: ${{ !github.event.repository.private }}
+    if: ${{ !github.event.repository.private && !inputs.flight_clip && inputs.section != 'crossing' }}
     name: plan (starts only in a public repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 90 # a minute of work, but it waits when GitHub has had enough requests for the hour
@@ -66,6 +108,7 @@ jobs:
       contents: write # draft releases are only visible with write access
     outputs:
       render: ${{ steps.plan.outputs.render }}
+      petal: ${{ steps.plan.outputs.petal }}
       prepare: ${{ steps.plan.outputs.prepare }}
       machines: ${{ steps.plan.outputs.machines }}
       section: ${{ steps.plan.outputs.section }}
@@ -93,6 +136,8 @@ jobs:
           QUALITY: ${{ inputs.quality }}
           KEEP: ${{ inputs.keep }}
           SUPPORT_AGREED: ${{ inputs.support_agreed }}
+          NATIVE_REVIEW: ${{ inputs.native_review }}
+          OWNER_RUN: ${{ github.actor == github.repository_owner && github.triggering_actor == github.repository_owner && github.event_name == 'workflow_dispatch' && github.ref_type == 'branch' && github.ref_name != github.event.repository.default_branch && !inputs.full_size_film }}
         run: python tools/plan.py --github
 
   prepare:
@@ -176,9 +221,118 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python tools/job.py render
 
+  light:
+    needs: [plan, render]
+    if: ${{ !cancelled() && inputs.native_review && needs.plan.result == 'success' && needs.plan.outputs.petal != '[]' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 210
+    permissions:
+      contents: write
+    outputs:
+      sha: ${{ steps.measure.outputs.light_sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: bash tools/setup_cloud.sh join
+      - id: measure
+        name: Measure the light in each native frame and verify both dissolves
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NATIVE_REVIEW: "true"
+          SIZE: ${{ needs.plan.outputs.size }}
+          OPENBLAS_NUM_THREADS: "1"
+        run: python tools/native_light.py make
+
+  petal:
+    needs: [plan, prepare, light]
+    if: ${{ !cancelled() && needs.light.result == 'success' && needs.plan.outputs.petal != '[]' }}
+    name: ${{ matrix.job.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    permissions:
+      contents: write # stores finished frames in the draft release
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(needs.plan.outputs.machines) }}
+      matrix:
+        job: ${{ fromJSON(needs.plan.outputs.petal) }}
+    env:
+      NATIVE_REVIEW: "true"
+      LIGHT_SHA: ${{ needs.light.outputs.sha }}
+      NAME: ${{ matrix.job.name }}
+      SECTION: ${{ matrix.job.section }}
+      RUNS: ${{ matrix.job.runs }}
+      KEY: ${{ matrix.job.key }}
+      PIECE: ${{ matrix.job.piece }}
+      LIMIT: ${{ matrix.job.limit }}
+      PACKS: ${{ matrix.job.packs }}
+      SIZE: ${{ needs.plan.outputs.size }}
+      QUALITY: ${{ needs.plan.outputs.quality }}
+    steps:
+      - run: echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV" # the job stops itself in time and stores what is done
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: bash tools/setup_cloud.sh "$SECTION"
+      - name: Put the scene data in place and check it
+        if: matrix.job.packs != ''
+        timeout-minutes: 100
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          read -ra packs <<< "$PACKS"
+          python tools/data.py get --stored "${packs[@]}"
+      - name: Verify the light measured from the matching full-size scenes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/native_light.py get
+      - name: Render, check and store the frames
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/job.py render
+
+  flight:
+    if: ${{ inputs.flight_clip && !inputs.native_review && !inputs.full_size_film && !inputs.support_agreed && !github.event.repository.private && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner && github.event_name == 'workflow_dispatch' && github.ref_type == 'branch' && github.ref_name != github.event.repository.default_branch }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    permissions:
+      contents: write
+    env:
+      OWNER_RUN: "true"
+      NATIVE_REVIEW: "true"
+      SECTION: ${{ inputs.section }}
+      RANGE: ${{ inputs.range }}
+      STEP: ${{ inputs.step }}
+      SIZE: ${{ inputs.size }}
+      QUALITY: ${{ inputs.quality }}
+      KEEP: ${{ inputs.keep }}
+      CLIP_SIZES: "1920x1080"
+      OPENBLAS_NUM_THREADS: "1"
+      JOIN_AT_ONCE: "2"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: bash tools/setup_cloud.sh join
+      - name: Check the saved flight and its score
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/flight_clip.py
+
   join:
     needs: [plan, prepare, render]
-    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    # The native software test stops with checked layers. The film needs a separate decision.
+    if: ${{ !cancelled() && needs.plan.result == 'success' && !inputs.native_review }}
     runs-on: ubuntu-24.04
     timeout-minutes: 340
     permissions:
@@ -190,7 +344,7 @@ jobs:
       SIZE: ${{ needs.plan.outputs.size }}
       QUALITY: ${{ needs.plan.outputs.quality }}
       KEEP: ${{ needs.plan.outputs.keep }}
-      CLIP_SIZES: ${{ inputs.full_size_film && format('1920x1080 {0}', needs.plan.outputs.size) || '1920x1080' }}
+      CLIP_SIZES: ${{ inputs.full_size_film && needs.plan.outputs.size || '1920x1080' }}
     steps:
       - run: echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

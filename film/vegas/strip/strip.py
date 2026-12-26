@@ -23,15 +23,16 @@ def levels(t):
     S.light(amb(t), 0., float(smooth(t, 37.8, 41.8))); VAL['pool'].outputs[0].default_value = POOL*on(t); VAL['city'].outputs[0].default_value = CITY*on(t); VAL['air'].outputs[0].default_value = amb(t)*float(mix(.42, .90, smooth(t, 39.6, 41.8)))
 def move(t):
     p, z, u = CT.tr.at(t); k = CT.cn; me = CT.co.data; me.vertices.foreach_set('co', np.c_[p, z+.06][k].astype('f4').ravel()); me.attributes['rot'].data.foreach_set('value', np.arctan2(u[:, 1], u[:, 0])[k].astype('f4')); me.update(); CT.co.update_tag()
-def beams(t, cam):
-    """Head lamps and tail lamps of the cars at time t. A head lamp is seen from the side its beam goes to."""
-    p, z, u = CT.tr.at(t); n = np.stack([-u[:, 1], u[:, 0]], 1); v = cam[:2]-p; v /= np.maximum(np.hypot(*v.T), 1)[:, None]; c = (v*u).sum(1); fr = np.clip(c, 0, 1)**2.2; bk = np.clip(-c, 0, 1); b = CT.tr.b; hc = np.where(CT.tr.led[:, None], [.92, .96, 1.], [1., .80, .55]); brake = np.where(CT.tr.c[:, 2] < 1., 2.2, 1.); o = []
-    for s in (-.68, .68): o += [np.c_[p+u*2.2+n*s, z+.72, hc, b*(.9*fr+.02)], np.c_[p-u*2.3+n*s, z+.85, np.tile([1., .05, .02], (len(p), 1)), b*brake*(.30*bk+.01)]]
-    return np.concatenate(o)
 def points(f, w, h):
-    t = f/FPS; sh = shut(t)/2/FPS; ts = np.linspace(t-sh, t+sh, 6); CA = np.stack([G.cam_rays(P.cam(x), w, h, P) for x in ts]); us = w/3840; sig = max(.62*us*1.15, .50); c = P.cam(t)['pos']; b0, b1 = beams(ts[0], c), beams(ts[-1], c)
+    t = f/FPS; sh = shut(t)/2/FPS; ts = np.linspace(t-sh, t+sh, 6); CA = np.stack([G.cam_rays(P.cam(x), w, h, P) for x in ts]); us = w/3840; sig = max(.62*us*1.15, .50); c = P.cam(t)['pos']; b0, b1 = G.beams(CT.tr, ts[0], c), G.beams(CT.tr, ts[-1], c)
     L0 = np.concatenate([CT.F, b0]).astype('f8'); L1 = np.concatenate([CT.F, b1]).astype('f8'); K = POINT*on(t)
-    if t < 34.6: K *= 1.
+    # From high up the distant street grid is visible. As the lens comes
+    # down, roofs hide a growing fraction of those points.
+    if f > 970:
+        d = np.linalg.norm(L0[:, :2] - c[:2], axis=1)
+        fade = 1 - .30*float(smooth(f, 970, 1004))*smooth(d, 240., 1800.)
+        L0[:, 6] *= fade
+        L1[:, 6] *= fade
     e = G.splat(L0, L1, CA, w, h, CT.hg, G.LX0, G.LY1, G.LM, K*1000., sig, 8500., NT, 4.)
     for i in range(3):                                   # the glass of the lens: a tight foot and a very faint wide one, no stars
         b = np.minimum(e[..., i], 40.); f = lambda r: cv2.GaussianBlur(b, (0, 0), r*us) if r*us > .3 else b
@@ -60,8 +61,24 @@ def sky_join(sky0, t, h, w, crop):
     """At the join the sky takes the colours both sides agreed on, spec.C, on the picture itself."""
     k = join_left(t)
     if k <= 0: return sky0
-    c = P.cam(t); y0, y1 = (crop[2], crop[3]) if crop else (0, 1); y = y0+(np.arange(h)+.5)/h*(y1-y0); f = .5/np.tan(np.radians(c['hfov']/2))*W/H; el = np.degrees(np.arctan((.5+c['s']-y)/f))-c['p']; top, low, mid = (np.array(q, 'f4')/255 for q in (spec.C['dusk_top'], spec.C['dusk_low'], (70, 58, 78))); e = np.maximum(el, 0); g = np.exp(-e/2.35)[:, None]; m = np.exp(-(e/9.)**1.5)[:, None]
-    row = unfilm(((top*(1-m)+mid*m)*(1-g)+low*g).astype('f4'))[:, None]; return np.exp(np.log(sky0+1e-5)*(1-k)+np.log(row+1e-5)*k).astype('f4')
+    c = P.cam(t)
+    R, U, Fw = P.basis(c)
+    fx = .5/np.tan(np.radians(c['hfov']/2))
+    x0, x1, y0, y1 = crop or (0, 1, 0, 1)
+    u = (x0+(np.arange(w)+.5)/w*(x1-x0)-.5)/fx
+    v = -(y0+(np.arange(h)+.5)/h*(y1-y0)-.5-c['s'])/(fx*W/H)
+    # The warm band belongs to the visible horizon. Roll and pitch it
+    # with the rays that reach the actual sky and the mountains.
+    z = u[None, :]*R[2] + v[:, None]*U[2]
+    el = np.degrees(np.arcsin(Fw[2]) + np.arctan2(z, np.hypot(*Fw[:2])))
+    if 'dusk' not in _inv:
+        top, low, mid = [np.array(q, 'f4')/255 for q in (spec.C['dusk_top'], spec.C['dusk_low'], (70, 58, 78))]
+        heights = np.linspace(0., 60., 1201)
+        g, m = np.exp(-heights[:, None]/2.35), np.exp(-(heights[:, None]/9.)**1.5)
+        _inv['dusk'] = heights, unfilm(((top*(1-m)+mid*m)*(1-g)+low*g).astype('f4'))
+    heights, colours = _inv['dusk']
+    band = np.stack([np.interp(el, heights, ch) for ch in colours.T], -1).astype('f4')
+    return np.exp(np.log(sky0+1e-5)*(1-k)+np.log(band+1e-5)*k).astype('f4')
 def set_sky(t):
     """The sky the camera sees, laid behind the city inside the render, so that roofs and ranges have clean edges against it."""
     h, w = H//4, W//4; p = np.ones((h, w, 4), 'f4'); p[..., :3] = sky_join(SKY(t, None, (h, w)), t, h, w, None); nt = bpy.context.scene.world.node_tree

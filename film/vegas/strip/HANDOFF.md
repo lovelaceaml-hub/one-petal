@@ -1,4 +1,9 @@
 # Las Vegas from the air, 33.4 to 41.8 s
+
+The 1080p flight from the canyon through the Strip and up to the church has been checked in motion. The lower left glass at 826 and 850 shows broken reflections moving with the camera. The transition at 996 to 1004 keeps the moving traffic and the increasing light. See [the measurements](../../../docs/STATUS.md).
+
+## Earlier aerial review
+
 State: PAUSED on 26 December 2026 at the owner's wish, not finished. The code is complete and every frame can be rendered. What is missing are checks, listed under "Open".
 How it was set up, how it works and how to do it again: [HOWTO.md](HOWTO.md).
 
@@ -93,3 +98,7 @@ The dark crest at 33.4 to 34.2 s does not exist at that place. It belongs to the
 | The builder had looked at these stills and found them good | After many hours one sees what was meant, not what is there | Someone new judges every final still, before the clip is rendered |
 | Pale columns stood in dark towers, another tower seemed transparent | Perfectly flat glass mirrors a lit hotel as one clean picture | Tilt every pane a little at random and make the glass a little rough |
 | Two copies of one render ran at once | A background command ended with `&`, so the first went on unseen | Let the tool put it in the background, and look at the running programs before a new start |
+
+## 4K review
+
+The horizon band now rolls with the lens. The church approach uses the same road geometry and the same cars until frame 1027. Plan traffic through 43 seconds including the shutter, so car lights stay on their own lanes. The shared road lights are gradually hidden by the church neighbourhood.

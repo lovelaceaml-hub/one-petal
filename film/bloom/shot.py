@@ -4,6 +4,18 @@ from mathutils import Matrix
 from post import read_exr, srgb
 import look as K
 def fresh(): bpy.ops.wm.read_factory_settings(use_empty=True); bpy.context.preferences.edit.keyframe_new_interpolation_type='LINEAR'; K.clear(); return bpy.context.scene
+def linear(*owners):
+    """A shutter sample must be the same in a single frame and a long batch.
+    Insertions from Python can ignore the preference used by the editor."""
+    for owner in owners:
+        ad = owner.animation_data
+        if not ad or not ad.action: continue
+        for layer in ad.action.layers:
+            for strip in layer.strips:
+                for bag in strip.channelbags:
+                    for curve in bag.fcurves:
+                        for point in curve.keyframe_points: point.interpolation = 'LINEAR'
+                        curve.update()
 def link(col,me,Q=np.eye(3),O=(0,0,0),name=None):
     X=np.eye(4); X[:3,:3]=np.asarray(Q)*1.; X[:3,3]=O; o=bpy.data.objects.new(name or me.name,me); col.objects.link(o); o.matrix_world=Matrix(X.tolist()); return o
 def setup(sc,RW,RH,a,spp):

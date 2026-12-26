@@ -5,6 +5,13 @@ Newest first within each part. One row each: what happened, why, what helps.
 ## Pictures
 | What happened | Why | What helps |
 | --- | --- | --- |
+| The sea cue sounded while land was still visible | A single recording covered two short views | Give each noun a place in the edit and watch its whole syllable over the intended landscape, including both cloud banks |
+| The camera lurched on the way out of the spiral | A short interval contained a sharp change of speed in log distance | Match both endpoint velocities, check acceleration over the whole interval and compare projected movement to the curve |
+| The near ridge briefly lost its shape | The unlit surface passed the lens at dusk | Project the original elevation samples into the scene before the petal and measure the result through the transition |
+| Two computers disconnected on the same six-frame interval | The shadow margin covers far more surface samples than the camera sees when it first touches the cuticle | Estimate the whole grid. Keep every height, evaluate material bytes only at ray hits, and compare the two shadow trees before rendering. |
+| A star changed six frames before the spiral appeared | The previous disc modulated the light of the nearer stars | Check the whole exposure interval. For this shot, replace 1509 to 1629 and compare 1508 and 1630 with independent renders. |
+| The shadow moved a few pixels between different jobs rendering the same time | The editor preference did not set interpolation on keys inserted by Python | Set the stored curves to linear and compare shutter samples of isolated frames with the full batch. |
+| The flower setup stopped before the release | The moving shadow starts while the petal is attached, before any separate screen layer exists | Use the flower position until the lift starts. Test the actual world pose at every quarter frame across the release before building the flower. |
 | Faint rings on dark backgrounds in the finished clip | 8 bit video cannot hold slow changes from dark to darker. The rendered pictures were smooth | The film is written as 10 bit HEVC from unrounded pictures. The H.264 copy gets fine grain, a different one in each color channel. The same grain in all three still left steps of color |
 | The petal showed double for four frames as it came loose | A dissolve between two pictures of the same thing | The scene renders the petal itself until both show the same outline and light, then hand over in one frame |
 | The petal looked like a shell a metre wide at the church | Its size was set by the picture, not by the place | Size and shadow come from its real place in the scene. It has to touch the ground |

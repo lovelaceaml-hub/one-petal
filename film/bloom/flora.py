@@ -86,6 +86,7 @@ def shape(k): return T.Shape(k)
 class Form:
     """How a flat petal is bent: a shallow bowl, two or three broad folds, low irregular swellings between the veins, a quiet margin. No two alike."""
     def __init__(s,seed,open_=1.,hero=False):
+        s.continuous_rim=hero
         r=np.random.default_rng(7000+seed); s.sd=seed%97; s.kx=r.uniform(.000,.066)*open_+(1-open_)*.20; s.b0=r.uniform(.02,.16)*open_; s.b1=r.uniform(-.70,.34)*open_+(1-open_)*1.55; s.b2=r.uniform(-.45,.50)*open_; s.fold=r.uniform(.9,2.1)
         s.ruf=r.uniform(.5,1.4); s.cru=r.uniform(.7,1.3); s.curl=r.uniform(-.9,1.7); s.ca=r.uniform(-2.4,2.4); s.gro=r.uniform(.04,.22); s.flip=0.
         if r.random()<.18 and not hero and open_>.8: s.flip=r.uniform(.4,1.0)*r.choice([-1,1])        # one side rolls over
@@ -93,7 +94,24 @@ class Form:
     def small(s,x,y,sh):
         U,V=T.fan(x,y); e=np.maximum(sh.edge(x,y),0); k=s.sd; q=sstep(y,-.5,4.5); th=np.arctan2(x,y-sh.cy)
         z=s.fold*(.30*noise2(V/4.4+k,U/9.+3,k)+.13*noise2(V/2.1+5,U/4.6+k,k+100))*q*(.55+.45*sstep(y,3,11))-s.gro*np.exp(-(V/.70)**2)*sstep(y,0,2)*(1-.75*sstep(y,6,11))            # broad folds, the line down the middle
-        rim=np.exp(-e/1.7); z=z+s.ruf*rim*(.150*noise2(th*2.3+9,e*.12+k,k+200)+.035*noise2(th*6.1+2,e*.30+k,k+300))+s.curl*.32*np.exp(-e/1.6)*np.exp(-((th-s.ca)/.8)**2)
+        def edge(angle,depth):
+            ripple=.150*noise2(angle*2.3+9,depth*.12+k,k+200)+.035*noise2(angle*6.1+2,depth*.30+k,k+300)
+            return s.ruf*np.exp(-depth/1.7)*ripple, s.curl*.32*np.exp(-depth/1.6)*np.exp(-((angle-s.ca)/.8)**2)
+        ripple,curl=edge(th,e)
+        if s.continuous_rim:
+            # The two ends of an angular noise field meet along the claw.
+            # Cross them with matching slopes, preserving the central vein.
+            a=np.abs(th)
+            w=.5*sstep(a,math.pi-.15,math.pi)
+            other,turn=edge(th-np.copysign(2*math.pi,th),e)
+            relief=ripple+curl+w*(other+turn-ripple-curl)
+            # At the origin the polar angle has no meaning. Approach the
+            # reference height at the point where the macro lens focuses.
+            center=sum(edge(0.,sh.at(0.)-abs(T.YC-sh.cy)))
+            fade=sstep(np.hypot(x,y-sh.cy),.24,.96)
+            z=z+center+(relief-center)*fade
+        else:
+            z=z+ripple+curl
         z=z+s.cru*(.085*noise2(x/1.45+k,y/1.9+3,k+400)+.024*noise2(x/.56+7,y/.74+k,k+500)+.0040*noise2(x/.20,y/.27,k+600))
         if x.size>6000: z=z+s.cru*(.030*(T.relief_at(sh.k,x,y)-.5))*np.clip(e/.5,0,1)*(.45 if s.sd==0 else 1.)                                  # tissue swells between the veins
         return z
@@ -129,9 +147,17 @@ def petal(m,k,form,n,az,el,tw,z=0.,rim=True,bead=.034,rnd=0.,brown=1.,push=None)
     """Adds one petal of outline k with n by n squares and a rounded rim of real thickness. push: how far a neighbour has moved it, see settle()."""
     sh=shape(k); x,y=sh.grid(n); G=place(form(x,y,sh).reshape(-1,3),az,el,tw,z=z).reshape(n,n,3); e=np.maximum(sh.edge(x,y),0)
     if push is not None: G=G+upsample(push,n)
-    uv=np.stack([(x-T.FX0)/T.FS,(y-T.FY0)/T.FS],-1); U_,V_=T.fan(x,y); w=np.stack([U_/T.TILE+.5,V_/T.TILE+.5],-1); th=np.arctan2(x,y-sh.cy); br=np.zeros_like(x)
-    for a,wd,q in sh.brown: br=np.maximum(br,q*np.exp(-((th-a)/(wd*1.3))**2)*np.exp(-e/(.16+wd*5)))
-    if (k*7+form.sd)%5==0: br=np.maximum(br,.5*np.exp(-e/.10)*sstep(noise2(th*7,e*0+k,77),.15,.6))
+    uv=np.stack([(x-T.FX0)/T.FS,(y-T.FY0)/T.FS],-1); U_,V_=T.fan(x,y); w=np.stack([U_/T.TILE+.5,V_/T.TILE+.5],-1); th=np.arctan2(x,y-sh.cy)
+    def tint(angle):
+        shade=np.zeros_like(angle)
+        for a,wd,q in sh.brown:
+            shade=np.maximum(shade,q*np.exp(-((angle-a)/(wd*1.3))**2)*np.exp(-e/(.16+wd*5)))
+        if (k*7+form.sd)%5==0:
+            shade=np.maximum(shade,.5*np.exp(-e/.10)*sstep(noise2(angle*7,e*0+k,77),.15,.6))
+        return shade
+    br=tint(th)
+    if form.continuous_rim:
+        br+=.5*sstep(np.abs(th),math.pi-.15,math.pi)*(tint(th-np.copysign(2*math.pi,th))-br)
     at=np.stack([np.clip(e/3,0,1),np.clip(y/sh.L,0,1),br*brown,np.full_like(x,rnd)],-1); D=max(2,int(round(.30/(13./n)))) if rim else 0; Q=quads(n,n); a_,b_=np.divmod(np.arange(len(Q)),n-1); Q=Q[(a_>=D)&(b_>=D)&(a_<n-1-D)&(b_<n-1-D)] if rim else Q; m.add(G.reshape(-1,3),Q,k,uv.reshape(-1,2),w.reshape(-1,2),at.reshape(-1,4))
     if rim:
         N=normals(G); L=4*(n-1); th_=np.concatenate([th[0],th[1:,-1],th[-1,::-1][1:],th[::-1,0][1:-1]]); r_=bead*(1+.22*noise1(np.arange(L)*.13,k+5)); rim_of(m,G,N,RIM0+k,r_,D,(uv,w,at),nb=8 if n>150 else 4)
@@ -272,7 +298,9 @@ class Lay(list):
 def _settled(seed,open_,hero): return settle(layout(seed,open_,hero),fixed=(0,) if hero else ())
 def hero_frame():
     """Centre, normal and tip direction of petal 0 of the hero flower, flower space, mm."""
-    k,f,az,el,tw,z=layout(0,1.,True)[0]; g=lambda x,y: place(f(np.array([x]),np.array([y]),shape(k)),az,el,tw,z=z)[0]; c=g(0.,T.YC); a=g(0.,T.YC+.6)-g(0.,T.YC-.6); b=g(.6,T.YC)-g(-.6,T.YC); n=norm(np.cross(b,a)); d=norm(a-n*(a@n)); return c,n,d
+    k,f,az,el,tw,z=layout(0,1.,True)[0]
+    f.continuous_rim=False   # camera coordinates refer to the original five survey points
+    g=lambda x,y: place(f(np.array([x]),np.array([y]),shape(k)),az,el,tw,z=z)[0]; c=g(0.,T.YC); a=g(0.,T.YC+.6)-g(0.,T.YC-.6); b=g(.6,T.YC)-g(-.6,T.YC); n=norm(np.cross(b,a)); d=norm(a-n*(a@n)); return c,n,d
 def bud(m,seed,size=1.,hi=True,n=26,hair=True):
     """Closed bud: petals wrapped round each other inside the calyx. Pink."""
     r=np.random.default_rng(1300+seed); L=r.uniform(8.,11.5)*size; W=r.uniform(3.0,3.9)*size; ph=r.uniform(0,6.28)

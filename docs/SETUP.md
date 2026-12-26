@@ -2,6 +2,8 @@
 
 Made for Linux x86-64 with Python 3.13, 4 cores and 16 GB memory. No graphics card is needed.
 
+For the Daylight edit, first follow the original setup and then use [the extra dependencies and rebuild order](../film/recut/HANDOFF.md). Keep the work directory and all inputs and outputs outside the checkout. The C++ passes need a C++17 compiler. Check the original 1080p master and its WAV before starting.
+
 ## Once
 ```
 git clone https://github.com/lovelaceaml-hub/one-petal && cd one-petal
@@ -12,7 +14,8 @@ python tools/data.py get SECTION        # SECTION: micro bloom world vegas cosmo
 ```
 - `setup_cloud.sh` installs fixed versions with checksums: Blender 5.3.1 as a Python module, numpy, scipy, numba and more. `--list` shows them and installs nothing.
 - `data.py get` takes the prepared data from a draft release at GitHub. Only signed in people with write access can read it. Where that is refused, set `ONE_PETAL_STORE` to an empty folder: then the data is made on the machine itself. For the scans of the church and the Strip, `python film/vegas/fetch.py` is enough.
-- `cosmos` cannot be made on GitHub's machines (it needs too much disk). It was prepared once elsewhere and is ready in the draft release `scene-data`. How to do that again: [tools/README.md](../tools/README.md).
+- Building the complete Earth, planet and simulation data set for `cosmos` needs more disk space than the hosted jobs provide. Fetch the existing `scene-data` pack with `python tools/data.py get cosmos`. The unpacker checks the archive and skips the historical galaxy images.
+- For the [new space shot](../film/cosmos/HANDOFF.md), `bash tools/setup_cloud.sh cosmos` installs the pinned Blender Python module, OpenEXR, C++ compiler and libraries for rendering without a display. The renderer builds the star fields, discs and clusters in a temporary folder and removes the intermediate layers after use.
 
 ## Rendering a few frames
 ```

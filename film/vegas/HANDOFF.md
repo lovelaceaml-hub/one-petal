@@ -1,4 +1,9 @@
 # The church, 41.5 to 54.9 s (frames 996 to 1317)
+
+The 1080p review covers all 516 frames from 802 through 1317. The light increases smoothly through 996 to 1004. Clipping the concrete at the wall restored the missing strip at the left door. Checks at 1058, 1186 and 1266 show the repair over the approach, hold and departure. Both porch lamps light in sequence. The jump in movement around 1305 follows the camera as it turns above the neighborhood. See [the finished review](../../docs/STATUS.md).
+
+## Earlier church review
+
 State: in repair, paused on 26 December 2026. The code here is the repair, far along by the look of its stills. It was stopped before its own report.
 
 The flight over the city before it (33.4 to 41.8 s) has its own notes in [strip/HANDOFF.md](strip/HANDOFF.md).
@@ -88,3 +93,7 @@ The repair above worked through this list. Nobody has checked yet which points a
 | 16 | 1250 | Roof hips, 890 to 1500 by 280 to 480 and 2850 to 3400 by 760 to 1010 | Real hips do show gray mortar between the last tiles and the cap (Flickr 8791264249), so the triangles are right in principle. Here they are smooth, flat gray plates with clean edges. Also, a stray dark red sliver with a black gap hangs under the left tower eave corner at about 936, 455. | Cut the field tiles at the hip, fill the gaps with lumpy, cracked, stained mortar that rides up the tiles, and delete the sliver. |
 | 17 | 1250 | Right porch base, 2922 to 3656 by about 1854, and the painted panel at 3045 to 3520 by 1715 to 1835 | A dead straight black slit runs under the lit wall and stops abruptly, so the wall floats. The painted tile panel under the window is puffed like a quilt, where the photo shows it nearly flat. | Run the walk slab to the wall with a dirty joint, and cut the panel's bevel and tilt until only thin joints show. |
 | 18 | 1052 | Palms above the roof line, 1920x1080: 805 to 860, 940 to 975 and 1070 to 1105 by 508 to 555 | The crowns are hollow rings of leaf with sky through the middle, and all three have nearly the same shape. | Fill the crown center with overlapping fronds, add a hanging skirt of dead leaves, and vary size, lean and density for each palm. |
+
+## Native review
+
+The lens banks with the petal until the church approach. The dusk band follows the same bank. The Strip and church share moving headlights and distant lamp positions from shine.py at the transition. Review 996 to 1027 in native motion.

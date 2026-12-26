@@ -1,6 +1,31 @@
 # Pick up here
 
-The film was paused on 26 December 2026, on the wish of the owner, so that anyone can go on: a person, or another assistant. Nothing is running. This page is all you need to start; it links to the rest.
+## Daylight
+
+The current edit runs two minutes at 1920x1080 and 24 fps. Start with the [checks and scene times](STATUS.md) and [rebuild instructions](../film/recut/HANDOFF.md). The 78.75 second edit below supplies the original pictures. Keep both editions. Work from the Daylight clock for the new narration, the pullback and the final morning shot.
+
+The route now gives the mountains, desert, city and sea their own spoken cues. The revised three dimensional camera crosses the tower and ocean. The original Blender galaxies lead into the web at a gentler pace. The last blossom brings the audience back to the church in morning light. The two doors, parked vehicles and walking figures are part of the new ending.
+
+The 120 crossing images are already stored. There is no need to request another render to use them. Keep all review material, sound, subtitles, models and the master in private storage. The decision on a public showing remains with the owner.
+
+## Earlier source cut
+
+**The 1920x1080 cut is complete and verified.** It runs for 78.75 seconds at 24 fps. Start with [the picture and sound checks](STATUS.md). The earlier handover remains here for the scene history.
+
+The edit uses the joined scenes, Flight 1, the repaired Giza to Paris transition, the restored church walk, the original stereo mix and [galaxies created in Blender](../film/cosmos/HANDOFF.md). The final space sequence uses the replacement frames 1509 through 1629. Keep the last blossom and the original ending words at their existing times.
+
+For a new edit, start from this branch and the retained chapters. Check the source keys and the current galaxy sequence first. [The chapter join](../tools/README.md#finishing-a-1080p-film-from-checked-chapters) preserves the coded pictures and checks the sound against the original mix. The camera store and the flight draft are separate from the complete film. Keep review files and voice tracks private.
+
+### Previous 4K review
+
+The earlier working pass used 3840x2160. The owner requested 40 machines for the native test and declined the Support inquiry. The separate manual owner test stores the layers in draft releases. It never joins the film. Use the current [status](STATUS.md) and [native test guide](../tools/README.md). Earlier HD and planning notes below describe the pause.
+
+The corrected 4K test replaces the one from 9f02276. Use the new surface of the flying petal and the new walk beside the church door. Check the base of the petal at 270, both views at 294 to 305 and the west side of the entrance at 1058, 1186 and 1266. Wait for the matching light table before judging the flight through the world and city.
+
+[The review branch](https://github.com/lovelaceaml-hub/one-petal/pull/18) holds the changes since the pause. Frames 672 to 817 now use flight 1 and turn the actual lens before tracing. See [status](STATUS.md) for measurements. The instructions below describe the original pause. Keep the approved turns and bending in `petal_motion.py`, and leave the flower release and the landing alone.
+
+
+Work resumed on 26 December 2026 on a separate branch from `work-2026-12-26`. The original handover below describes the starting point. See [status](STATUS.md) for current checks and open decisions.
 
 ## The film in three lines
 One zoom without a cut, 78.75 s, 1890 frames, 24 per second, 3840x2160. Atoms of a cherry blossom, the blossom, the New Jerusalem Pangyo Temple, a petal flies past the Great Wall, Giza, Paris and the Grand Canyon to the Las Vegas Strip, lands at the World Mission Society Church of God in Las Vegas, then out past the Earth to the edge of the universe and back to the blossom. Everything is made by programs in this repository.
@@ -34,7 +59,7 @@ One render runs at a time, one more can wait. Clips and frames land in draft rel
 
 **The line of 6 machine hours stays.** Above it a render stops by itself. Do not cut a large render into small ones to get around it. The final film in 4K needs far more, so GitHub Support has to be asked first (the text is in `tools/README.md`), or the owner decides on another place to render.
 
-## What comes next, in this order
+## Original order at the pause
 | | Task | Where | Done when |
 | --- | --- | --- | --- |
 | 1 | **The owner chose flight 1 on 26 December 2026** ("Bold near and far": the petal leads, the camera follows). Put `flight_1.py` in place, join it with the light from the scene and carry it through the whole flight, 11.75 to 44.6 s | [film/assemble/flight_trials/README.md](../film/assemble/flight_trials/README.md) | the petal looks like a part of each place, in motion |
@@ -44,11 +69,9 @@ One render runs at a time, one more can wait. Clips and frames land in draft rel
 | 5 | Moving clips with sound for the owner | | the owner says yes |
 | 6 | Final film in 4K | [tools/README.md](../tools/README.md) | only after that yes, and after the answer about the machine hours |
 
-## Open questions to the owner
+## Questions still worth checking
 - Grand Canyon: sharp, or a little movement blur (`shut` in `film/world/pc/look.py`)?
 - Does the front of the church look right to somebody who knows it?
-- The pictures of ESO and ESA ask for a readable credit. Where may it stand, without disturbing the approved ending?
-- Final render: ask GitHub Support, or use another place?
 
 ## Decisions of the owner that stay
 - Warm public invitation, few words. The last line is 1 Jn 4:19. No time and no website.

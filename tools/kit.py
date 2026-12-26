@@ -1,6 +1,6 @@
 """Shared parts of the cloud render kit: which frames a section has, which command makes them, and where finished files are kept.
 Every frame number comes from film/spec.py. Nothing here repeats one."""
-import csv, functools, hashlib, json, math, os, re, shutil, signal, subprocess, sys, tarfile, threading, time
+import tempfile, csv, functools, hashlib, json, math, os, re, shutil, signal, subprocess, sys, tarfile, threading, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'film'))
 try: import spec
@@ -19,6 +19,7 @@ assert set(SECTIONS) == set(spec.SECTIONS) | {'petal'}, 'film/spec.py and tools/
 
 
 # ---- frames
+@functools.lru_cache(None)
 def frames_of(section):
     """All frames of a section. The petal is a layer of its own, wherever spec.petal() has a place for it."""
     return [f for f in range(spec.N) if spec.petal(f / spec.FPS) is not None] if section == 'petal' else list(spec.frames(section))
@@ -78,13 +79,27 @@ def sha(path):
         while b := f.read(1 << 22): h.update(b)
     return h.hexdigest()
 
+# Extra inputs the ray tracers share, independent of the data generators.
+FLIGHT = ['film/assemble/__init__.py', 'film/assemble/petal_flight.py',
+          'film/assemble/flight_trials/flight_1.py', 'film/bloom/petal_motion.py',
+          'film/assemble/journey.py',
+          'film/world/path.py', 'film/vegas/path.py', 'film/bloom/route.py']
 @functools.lru_cache(None)
-def key(section):
+def key(section, *, prepared=False):
     """Eight letters for what decides a picture: code, small data and fonts as they are on the disk now, the scans it loads, and the versions of its Python packages (Blender is one of them).
     Frames and scene data with other letters are never mixed in. The compiler and the few fonts that come from the system have no version of ours, so they do not count."""
     lock = re.search(r'tools/lock/\w+\.txt', subprocess.run(['bash', os.path.join(ROOT, 'tools', 'setup_cloud.sh'), section, '--list'], capture_output=True, text=True, check=True).stdout)[0]
-    _, _, code, packs = SECTIONS[section]; p = [os.path.join(ROOT, lock)] + [os.path.join(ROOT, f) for f in in_git(*code, 'film/spec.py') if not re.search(r'\.(md|log|patch)$|/(contact|still_)[^/]*$|/sheets/|/old_simple/', f)]
-    return hashlib.sha256(json.dumps([[os.path.relpath(f, ROOT), sha(f) if os.path.exists(f) else ''] for f in p] + [rows(n) for n in packs]).encode()).hexdigest()[:8]
+    _, _, code, packs = SECTIONS[section]
+    native = []
+    if not prepared and section == 'petal' and os.environ.get('NATIVE_REVIEW') == 'true':
+        code = code + ['tools/native_light.py']
+        native = [[s, key(s)] for s in ('bloom', 'world', 'vegas')]
+    if not prepared and section in ('petal', 'world', 'bloom', 'vegas'):
+        code = code + FLIGHT
+        if section == 'petal':
+            code += ['film/assemble/petal_light.py', 'film/assemble/petal_light*.npy']
+    p = [os.path.join(ROOT, lock)] + [os.path.join(ROOT, f) for f in in_git(*code, 'film/spec.py') if not re.search(r'\.(md|log|patch)$|/(contact|still_)[^/]*$|/sheets/|/old_simple/', f)]
+    return hashlib.sha256(json.dumps([[os.path.relpath(f, ROOT), sha(f) if os.path.exists(f) else ''] for f in p] + [rows(n) for n in packs] + native).encode()).hexdigest()[:8]
 
 def no_token():
     """The environment for a render program. The token is taken out of it. That is not a wall: a program of the same user could still read it from the process that started it."""
@@ -131,15 +146,18 @@ def stop_together():
 # ---- the store: GitHub release files, or a plain folder when ONE_PETAL_STORE names one (for tests and for work on one machine)
 PATIENCE = 120                                           # seconds after which GitHub's program counts as stuck. A file gets more: 1 second for each MB on GitHub's machines, 20 at home, where the line is slower
 class Store:
-    """GitHub allows a repository 1000 requests an hour, shared by all its machines. So the list of files is read once, and every file then costs one request."""
+    """GitHub allows a repository 1000 requests an hour, shared by all its machines. So the list of files is read once, and each write also checks the release is still a draft."""
     def __init__(self, tag):
         self.tag, base = tag, os.environ.get('ONE_PETAL_STORE'); self.dir = os.path.join(base, tag) if base else None; self.at, self.files = None, {}
         self.until = self.end = float('inf')              # times. until: no waiting for another try past this. end: nothing at all runs past this
         if os.environ.get('GITHUB_REPOSITORY'): os.environ.setdefault('GH_REPO', os.environ['GITHUB_REPOSITORY'])
 
     def gh(self, *a, to=None, size=0, tries=5):
-        """Runs GitHub's own program. None: there is no such thing. A busy or silent GitHub is asked again, a used up hour is waited out. size: the bytes that travel."""
+        """Runs GitHub's own program. None only for an absent release on lookup. A busy or silent GitHub is asked again, a used up hour is waited out. size: the bytes that travel."""
         for k in range(tries + 8):
+            # A draft can be published while the service asks us to wait.
+            if k and a[:3] in (('api', '--method', 'POST'), ('api', '--method', 'PATCH')):
+                self.check_write()
             most = max(1, min(PATIENCE + size / 1e6 * (1 if os.environ.get('GITHUB_ACTIONS') else 20), self.end - time.time()))
             try:
                 with open(to or os.devnull, 'wb') as f: r = subprocess.run(['gh', *a], stdin=subprocess.DEVNULL, stdout=f if to else subprocess.PIPE, stderr=subprocess.PIPE, timeout=most)
@@ -148,21 +166,35 @@ class Store:
             except FileNotFoundError: sys.exit('This needs the program "gh" from cli.github.com, signed in. Or set ONE_PETAL_STORE to a folder, which then takes the place of GitHub.')
             except subprocess.TimeoutExpired: err = 'no answer in %.0f s' % most
             low = err.lower()
-            if 'not found' in low: return None
+            if 'not found' in low:
+                if a[:2] == ('release', 'view'): return None
+                raise OSError('Missing GitHub resource during ' + ' '.join(a[:2]))
             if 'gh auth login' in low: sys.exit('Sign in first with "gh auth login", or set ONE_PETAL_STORE to a folder.')
-            if 'HTTP 422' in err: raise FileExistsError(err[:160])
+            # Transport errors can include a signed download URL. Only the
+            # category and HTTP status belong in logs, even on the last try.
+            status = re.search(r'\bHTTP [1-5][0-9]{2}\b', err)
+            detail = status[0] if status else 'request failed'
+            if low.startswith('no answer in '): detail = 'request timed out'
+            if 'HTTP 422' in err: raise FileExistsError('Asset upload refused (HTTP 422)')
             wait = 15 * 3 ** min(k, 4)
             if 'rate limit' in low:
+                detail = 'rate limit'
                 try: q = subprocess.run(['gh', 'api', 'rate_limit', '--jq', '.resources.core|"\\(.remaining) \\(.reset)"'], stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60).stdout.split()           # this question is free
                 except subprocess.TimeoutExpired: q = []
                 wait = min(3700, max(5, int(q[1]) - time.time() + 5)) if len(q) == 2 and q[0] == '0' else 60 * 2 ** min(k, 4)
             elif k + 1 >= tries: break
             if time.time() + wait > min(self.until, self.end): break
-            print('GitHub did not answer (%s), next try in %d s' % (err[-160:] or 'no message', wait), flush=True); time.sleep(wait)
-        raise OSError('GitHub did not answer: gh %s (%s)' % (' '.join(a[:2]), err[-160:]))
+            print('GitHub did not answer (%s), next try in %d s' % (detail, wait), flush=True); time.sleep(wait)
+        raise OSError('GitHub did not answer: gh %s (%s)' % (a[0], detail))
 
     def release(self):
-        if self.at is None: r = self.gh('release', 'view', self.tag, '--json', 'apiUrl,uploadUrl'); self.at = json.loads(r) if r else None
+        if self.at is None:
+            r = self.gh('release', 'view', self.tag, '--json', 'apiUrl,uploadUrl,isDraft')
+            if not r: return None
+            release = json.loads(r)
+            if release.get('isDraft') is not True:
+                raise OSError('Refusing to use a release that is not a draft: ' + self.tag)
+            self.at = release
         return self.at
 
     def ensure(self, title, notes):
@@ -184,13 +216,26 @@ class Store:
             else: self.files[name] = (when, int(size), url)
         return {n: v[0] for n, v in self.files.items()}
 
+    def check_write(self):
+        # A long-running render can outlive the draft state seen at setup.
+        if self.release() is None or self.gh('api', self.at['apiUrl'], '--jq', '.draft').strip() != 'true':
+            raise OSError('Draft release unavailable for writing: ' + self.tag)
+
     def put(self, path):
         n = os.path.basename(path)
         if self.dir: os.makedirs(self.dir, exist_ok=True); shutil.copyfile(path, os.path.join(self.dir, n + '.part')); return os.replace(os.path.join(self.dir, n + '.part'), os.path.join(self.dir, n))
-        if self.release() is None: raise OSError('there is no release named ' + self.tag)
+        self.check_write()
         size = os.path.getsize(path)
         try: self.gh('api', '--method', 'POST', self.at['uploadUrl'].split('{')[0] + '?name=' + n, '-H', 'Content-Type: application/octet-stream', '--input', path, size=size)
-        except FileExistsError: self.gh('release', 'upload', self.tag, path, '--clobber', size=size)                           # an older file of this name, or one that broke off: this takes its place
+        except FileExistsError:
+            if self.tag.startswith('clips-'):
+                raise FileExistsError('This review already exists. Keep it and use another run or attempt.')
+            # If the response went missing after the service accepted the
+            # bytes, an identical retry is complete. Never replace other data.
+            if n in self.list() and self.files[n][1] == size:
+                with tempfile.TemporaryDirectory(dir=os.environ.get('RUNNER_TEMP')) as d:
+                    if sha(self.get(n, d)) == sha(path): return
+            raise FileExistsError('The existing asset cannot be replaced: ' + n)
 
     def get(self, name, folder):
         if name not in self.files: self.list()
@@ -204,7 +249,9 @@ class Store:
 
     def rename(self, name, new):
         if self.dir: os.replace(os.path.join(self.dir, name), os.path.join(self.dir, new))
-        else: self.gh('api', '--method', 'PATCH', self.files[name][2], '-f', 'name=' + new)
+        else:
+            self.check_write()
+            self.gh('api', '--method', 'PATCH', self.files[name][2], '-f', 'name=' + new)
 
 
 # ---- finished frames in the store, a few to a file: section.key.first-last.step.seconds.timed.bytes.tar     seconds: what the last "timed" frames of the file took together

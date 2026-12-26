@@ -33,11 +33,15 @@ dust = K(28,.7, 28.6,.80, 30.4,.80, 30.7,.75, 31.2,.5, 31.6,.75, 33,.8, 34.3,.8)
 RAY = np.array([5.8, 13.5, 33.1])*1e-6
 def sun_vec(t, M): return P.sundir(t)@M.T
 def join_sky(el):
-    """The dusk gradient of ../../vegas/flight.py at the join (linear colour), so both sides agree"""
-    e = np.maximum(el, 0)[..., None]; top, low = lin(spec.C['dusk_top']), lin(spec.C['dusk_low']); return top*(1-.35*np.clip((e-18)/60, 0, 1))+(low-top)*np.exp(-(e/3.3)**1.15)
+    """Match the Strip renderer's dusk gradient in display space first.
+    The distant ridge is 2.2 degrees above the plateau horizon."""
+    e = np.maximum(el, 0)[..., None]
+    g, m = np.exp(-e/2.35), np.exp(-(e/9.)**1.5)
+    top, low, mid = map(np.asarray, (spec.C['dusk_top'], spec.C['dusk_low'], (70, 58, 78)))
+    return lin((top*(1-m)+mid*m)*(1-g)+low*g)
 LANDZ = 408.                                                                             # height of the plateau that makes the horizon at the end: the glow starts there, not at the hidden sea level
 def join_light(el, t):
-    e = np.r_[0, .5, 1, 1.6, 2.3, 3.2, 4.3, 5.7, 7.5, 10, 14, 20, 30, 50, 90.]; c = join_sky(e); c = np.where(c <= .0031308, c*12.92, 1.055*c**(1/2.4)-.055)*255; q = np.array([untone(v, t) for v in c]); return np.stack([np.interp(np.maximum(el, 0), e, q[:, i]) for i in range(3)], -1)
+    e = np.r_[0, .5, 1, 1.6, 2.3, 3.2, 4.3, 5.7, 7.5, 10, 14, 20, 30, 50, 90.]; c = join_sky(e); c = np.where(c <= .0031308, c*12.92, 1.055*c**(1/2.4)-.055)*255; q = np.array([untone(v, t) for v in c]); return np.stack([np.interp(np.maximum(el + 2.2, 0), e, q[:, i]) for i in range(3)], -1)
 skyw = late(K(28,1.0, 30.6,1.0, 30.9,.9, 31.4,.46, 32.6,.44, 33.2,.44, 33.4,1.0), lambda t: 1.); _envk = K(28,1, 31.2,1.0, 31.7,1.15, 32.7,1.25, 33.4,3.0, 33.55,2.2, 33.75,1.0, 33.95,.45, 34.3,.45); envk = late(K(28,1, 31.2,1.0, 31.7,1.15, 32.4,1.22, 32.71,1.6, 32.8,2.15, 32.88,2.8, 32.96,2.75, 33.13,2.6, 33.29,2.75, 33.41,float(_envk(33.41))), _envk)       # sky seen by the lens; strength of the sky as a lamp
 fv = lambda v: ' '.join('%.7g' % q for q in np.ravel(v))
 def frame_file(f, W, H, spp, out, d, crop=None, bounces=3, denoise=1., adapt=.012, seed=None, extra='', t=None, shutter=None):
@@ -70,12 +74,12 @@ def finish(I, t, W, H, x0=0, y0=0):
 def trace(scene, files, threads=4, quiet=False):
     r = subprocess.run([BIN, scene]+files, env=dict(os.environ, WG_THREADS=str(threads)), capture_output=True, text=True); quiet or print(r.stdout+r.stderr, flush=True); r.check_returncode()
 
-WHITE = (238, 233, 226); IN = (28.0, 28.24)                                             # the plain cloud colour the Giza part ends on (../wg/look.py)
+WHITE = (238, 233, 226); IN = (28.0, 28.75)                                             # the plain cloud colour the Giza part ends on (../wg/look.py)
 def untone(rgb, t):
     """scene light that the film response turns into this 8 bit colour"""
     from scipy.optimize import least_squares
     c = np.asarray(rgb, float)/255; r = least_squares(lambda q: tone(np.exp(q)[None].astype(np.float64), (float(contr(t)), 1.16))[0]-c, np.log([.8, .8, .8]), diff_step=.01); return np.exp(r.x)/float(expo(t))
-FOG = K(28,.03, 28.042,.012, 28.084,.006, 28.125,.003, 28.167,.0014, 28.24,0, 34.3,0)      # density per metre, on the way out of the Giza cloud
+FOG = K(28,.03, 28.042,.004, 28.084,.0004, 28.125,0, 34.3,0)      # density per metre, on the way out of the Giza cloud
 def low_sun():
     """Sun for the light inside the clouds: a few degrees up, as the eye expects; on the small stand-in globe it would come from below"""
     v = sun_vec(30.8, P.A_CANYON); v = np.array([v[0], v[1], 0.])/np.hypot(v[0], v[1]); return np.array([v[0], v[1], .045])
@@ -114,4 +118,15 @@ def bank(I, t):
     b_ = cv2.resize(np.minimum(I, 1.6), (w2, h2), interpolation=cv2.INTER_AREA); b_ = cv2.resize(cv2.GaussianBlur(b_, (0, 0), w2*.022), (W, H), interpolation=cv2.INTER_CUBIC); I = I*(1-k)+b_*k                 # cloud scatters what lies behind it
     return I*(1-a)+cv2.resize((L/X_).astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC)*a
 def veil(o, t):
-    k = 1-float(ss_(t, *IN)); return o if k <= 0 else np.clip(o*(1-k)+np.array(WHITE)*k+.5, 0, 255).astype(np.uint8)
+    # The far skyline saw kilometres of fog vanish in a single shutter.
+    # Let the volume clear while the camera is still in the near cloud.
+    # Its last thin folds open outwards at the same speed as the climb.
+    if t >= IN[1]: return o
+    h, w = o.shape[:2]
+    u = (t - IN[0]) / (IN[1] - IN[0])
+    y, x = np.ogrid[-.5:.5:h*1j, -.5:.5:w*1j]
+    scale = 1.0 / (1 + 1.35*u)
+    wisps = np.sin(11*x*scale + 2*y - u) * np.cos(9*y*scale - 2.6*x + u)
+    v = np.clip(u + .18*u*(1-u)*wisps, 0., 1.)
+    clear = (v*v*(3 - 2*v))[..., None]
+    return np.clip(np.array(WHITE) + (o.astype(np.float32) - WHITE)*clear + .5, 0, 255).astype(np.uint8)

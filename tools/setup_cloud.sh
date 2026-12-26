@@ -28,7 +28,7 @@ need=5   # free disk in GB
 case "${1:-}" in
   plan)   py=pictures; apt="" ; need=1 ;;
   micro)  py=blender; apt="$compiler" ; need=4 ;;   # of bpy only the noise filter is used, so it needs no screen libraries
-  cosmos) py=pictures; apt="$compiler" ; need=9 ;;
+  cosmos) py=world; apt="$compiler $screen" ; need=9 ;;
   bloom|petal|ending) py=blender; apt="$compiler $screen fonts-wqy-zenhei fonts-liberation" ;;
   world)  py=world; apt="$compiler $screen" ;;
   vegas)  py=vegas; apt="$compiler $screen libfribidi0 fonts-crosextra-carlito fonts-inter fonts-liberation" ;;
@@ -50,6 +50,6 @@ fi
 python -m pip install --quiet --disable-pip-version-check --only-binary=:all: --retries 10 --require-hashes --no-deps -r "tools/lock/$py.txt"
 # a program compiled on another machine can crash here, so each scene compiles its own
 if [ -n "${CI:-}" ]; then rm -rf film/micro/build film/bloom/cache/libskin.so film/world/wg/wg film/cosmos/cosmos; fi
-free=$(df --output=avail -BG . | tail -1 | tr -dc 0-9)
+free=$(df --output=avail -B1 . | awk 'END {print int($1/1073741824)}')
 echo "$free GB of disk free, $need needed"
 [ "$free" -ge "$need" ] || { echo "Too little disk space on this machine. Start the workflow again."; exit 1; }

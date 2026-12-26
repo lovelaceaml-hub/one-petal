@@ -1,6 +1,6 @@
 # One Petal: for everyone who works on this film
 
-**The work is paused and ready to be picked up. Start with [docs/HANDOVER.md](docs/HANDOVER.md).** After that, [docs/README.md](docs/README.md) says what to read next.
+**The current edit is Daylight, 120 seconds at 1080p. Start with [docs/HANDOVER.md](docs/HANDOVER.md).** After that, [docs/README.md](docs/README.md) says what to read next.
 
 Start a render on GitHub by changing `tools/render_request.json` on your branch and pushing it.
 

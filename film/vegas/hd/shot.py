@@ -66,6 +66,14 @@ class Shot:
         """Lamps of the valley, colour of the night, lens and film."""
         x0, y0 = (0, 0) if crop is None else (int(round(crop[0]*W)), int(round(crop[2]*H))); e = s.lamps(t, W, H) if t < 44.95 or t > 52.6 else None
         if e is not None: x = x+e[y0:y0+x.shape[0], x0:x0+x.shape[1]]*np.float32(1.9*(1-.5*smooth(t, 53.4, 54.2)))
+        if 996 <= f < 1028:
+            # The two scenes have different local lights. Their shared traffic
+            # keeps its actual speed and position as the city falls out of view.
+            strip = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'strip'))
+            if strip not in sys.path: sys.path.append(strip)
+            import shine
+            bridge = shine.road_glow(s, t, W, H, CAM, shut(t)/FPS)
+            x += bridge[y0:y0+x.shape[0], x0:x0+x.shape[1]] * np.float32(.69*(1-smooth(f, 997, 1028)))
         if t > 52.6: x = x*(np.array(mix(np.ones(3), np.array([1.01, 1., .985]), float(smooth(t, 53.0, 54.4))))*mix(1., 1.62, float(smooth(t, 52.6, 54.4)))*mix(1., .83, float(smooth(t, 54.3, 54.5)))).astype('f4')      # the eye now rests on white street light, as in the next part
         if t > 53.95:                                    # the church stays a small warm point at the centre
             r = max(2.4*W/float(spec.W_large(t)), 2.0*W/640); X, Y = np.meshgrid(np.arange(x0, x0+x.shape[1])+.5-W/2, np.arange(y0, y0+x.shape[0])+.5-H/2); x = x+float(smooth(t, 54.0, 54.45))*.18*np.exp(-(X*X+Y*Y)/(2*r*r))[..., None].astype('f4')*lin((255, 206, 146)).astype('f4')
