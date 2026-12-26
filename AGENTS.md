@@ -10,3 +10,4 @@ The rules that matter most:
 - Write down what you did and learned in the same push as the work.
 - Everything here is public. No names of private people, addresses, keys, private links or paths of a private machine.
 - No long dashes in any text.
+- If you work for the owner, read `docs/MEDIA-PRODUCTION-TEAM-GUIDE.md` in the owner's private project index first. If you cannot open it, say so.
