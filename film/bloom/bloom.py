@@ -41,6 +41,7 @@ class Section:
             if q0 is not None and q.dot(q0)<0: q.negate()
             q0=q; co.location=p-P0; co.rotation_quaternion=q; cam.lens=18/math.tan(math.radians(hf)/2)*pk; cam.dof.focus_distance=foc; cam.dof.aperture_fstop=min(max(cam.lens/1000/max(ap,1e-9),1e-6),1e6)
             for o,k in ((co,'location'),(co,'rotation_quaternion'),(cam,'lens'),(cam.dof,'focus_distance'),(cam.dof,'aperture_fstop')): o.keyframe_insert(k,frame=f)
+        SH.linear(co,cam)
         if 'fly' in s.live and max(fs)>=FT.STIR*24: FT.key(s.live['fly'],range(max(min(fs),int(FT.STIR*24))-1,max(fs)+2),lens)      # the loose petal: the lens sees it in the petal layer, here it throws its shadow
     def temple(s,col):
         T_=Matrix.Translation((-P0).tolist())

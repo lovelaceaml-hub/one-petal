@@ -157,6 +157,28 @@ def table(field):
     return result
 
 
+def metered(store, name, root):
+    """A retry must light every petal from the very same bytes. The key
+    includes the cameras, the lighting code and the three background keys."""
+    if name not in store.list():
+        dest = root/name
+        np.save(dest, table(maps()), allow_pickle=False)
+        store.put(str(dest))
+        return kit.sha(dest)
+    dest = store.get(name, root)
+    digest = kit.sha(dest)
+    if not store.dir:
+        expected = store.gh('api', store.files[name][2], '--jq', '.digest').strip()
+        if expected != 'sha256:' + digest:
+            raise ValueError('Saved native light checksum mismatch')
+    data = np.load(dest, allow_pickle=False)
+    if (data.dtype != light.ROW or not np.array_equal(data['frame'], FRAMES)
+            or not all(np.isfinite(data[k]).all() for k in data.dtype.names)):
+        raise ValueError('Incomplete native light table')
+    print('Reusing the verified native light table from the matching scene test')
+    return digest
+
+
 def main():
     if len(sys.argv) != 2 or sys.argv[1] not in ('make', 'get'):
         raise SystemExit('native_light.py make|get')
@@ -166,10 +188,7 @@ def main():
     root = pathlib.Path(os.environ['RUNNER_TEMP'])
     store = kit.Store(kit.DATA_TAG)
     if sys.argv[1] == 'make':
-        dest = root/name
-        np.save(dest, table(maps()), allow_pickle=False)
-        digest = kit.sha(dest)
-        store.put(str(dest))
+        digest = metered(store, name, root)
         with open(os.environ['GITHUB_OUTPUT'], 'a') as stream:
             stream.write('light_sha=%s\n' % digest)
     else:

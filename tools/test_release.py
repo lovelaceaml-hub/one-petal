@@ -2,11 +2,14 @@
 Run with the bloom packages installed, before building any scene data."""
 from pathlib import Path
 import sys
+import math
 import numpy as np
 
 film = Path(__file__).resolve().parents[1] / 'film'
 sys.path[:0] = [str(film / 'bloom'), str(film)]
-import bloom, flight, near, spec
+import bpy
+from mathutils import Matrix
+import bloom, flight, near, spec, grove, shot
 
 
 def check():
@@ -37,5 +40,86 @@ def check():
     print('Checked the attached shadow, slide, release and free flight.')
 
 
+def check_interpolation(owner):
+    modes = {key.interpolation for layer in owner.animation_data.action.layers
+             for strip in layer.strips for bag in strip.channelbags
+             for curve in bag.fcurves for key in curve.keyframe_points}
+    assert modes == {"LINEAR"}, (owner.name, modes)
+
+
+def check_shutter():
+    scene = bpy.context.scene
+    bpy.context.preferences.edit.keyframe_new_interpolation_type = 'LINEAR'
+    co = shot.camera(scene)
+    co.rotation_mode = 'QUATERNION'
+    cam = co.data
+    n = 18
+    mesh = bpy.data.meshes.new('test_mesh')
+    mesh.from_pydata((flight.forms(n)[0]['V'] * 1e-3).tolist(), [], [])
+    petal = shot.link(scene.collection, mesh)
+    petal['n'] = n
+    petal.rotation_mode = 'QUATERNION'
+    leaf = bpy.data.objects.new('test_leaf', None)
+    scene.collection.objects.link(leaf)
+    falling = grove.Falling.__new__(grove.Falling)
+    falling.P = [dict(o=leaf, p=np.array([1., 2., 1.]), t=12.7,
+                      v=np.array([.4, .1, -.6]), a=.10, w=5., sp=3.,
+                      ph=np.arange(4.), ax=np.array([0., 0., 1.]))]
+
+    def setup(first, last):
+        co.animation_data_clear()
+        cam.animation_data_clear()
+        leaf.animation_data_clear()
+        keys = range(first - 1, last + 2)
+        previous = None
+        for f in keys:
+            p, r, up, forward, hf = bloom.lens(f)
+            q = Matrix(np.stack([r, up, -forward], 1).tolist()).to_quaternion()
+            if previous is not None and q.dot(previous) < 0:
+                q.negate()
+            previous = q
+            co.location = p
+            co.rotation_quaternion = q
+            cam.lens = 18 / math.tan(math.radians(hf) / 2)
+            cam.dof.focus_distance = bloom.pose(f / 24)[5]
+            co.keyframe_insert('location', frame=f)
+            co.keyframe_insert('rotation_quaternion', frame=f)
+            cam.keyframe_insert('lens', frame=f)
+            cam.dof.keyframe_insert('focus_distance', frame=f)
+        shot.linear(co, cam)
+        flight.key(petal, keys, bloom.lens)
+        falling.keys(range(first, last + 1), lambda f: bloom.lens(f)[0])
+        for owner in (co, cam, petal, mesh.shape_keys, leaf):
+            check_interpolation(owner)
+
+    def sample(f):
+        scene.frame_set(math.floor(f), subframe=f - math.floor(f))
+        m = np.linalg.inv(np.array(co.matrix_world)) @ np.array(petal.matrix_world)
+        v = m[:3, 3]
+        assert v[2] < 0 and np.isfinite(m).all()
+        xy = v[:2] * np.array([1., -1.]) * (3840 * cam.lens / 36 / -v[2])
+        blocks = mesh.shape_keys.key_blocks[1:]
+        weights = {int(b.name): b.value for b in blocks if b.value > 0}
+        assert abs(sum(weights.values()) - 1) < 1e-6
+        for frame, value in weights.items():
+            assert abs(value - max(0., 1 - abs(frame - f))) < 1e-6
+        return np.r_[xy, m.ravel(), cam.dof.focus_distance, np.array(leaf.matrix_world).ravel()]
+
+    frames = (258, 269, 270, 271, 274, 275, 282, 294, 305)
+    offsets = (-.25, 0., .25)
+    setup(258, 305)
+    expected = {f + k: sample(f + k) for f in frames for k in offsets}
+    peak = 0.
+    for f in frames:
+        setup(f, f)
+        for k in offsets:
+            actual = sample(f + k)
+            reference = expected[f + k]
+            peak = max(peak, np.linalg.norm(actual[:2] - reference[:2]))
+            np.testing.assert_allclose(actual, reference, rtol=0., atol=1.e-6)
+    print(f"{len(expected)} shutter samples agreed across batches. Maximum center difference was {peak:.8f} pixels.")
+
+
 if __name__ == '__main__':
     check()
+    check_shutter()

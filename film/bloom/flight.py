@@ -69,6 +69,7 @@ def build(col,mats,n=300,name='one_petal'):
     import bpy; P=dict(forms(n)[0]); P['M']=np.where(P['M']==0,0,1).astype(np.int32); me=F.to_blender(P,name,mats); o=bpy.data.objects.new(name,me); col.objects.link(o); o.rotation_mode='QUATERNION'; o['n']=n; return o
 def pose(o,keys):
     """Place, turn and shape for a few moments; between two of them the petal moves and bends evenly, also while the shutter is open. keys: frame, time, place, turn."""
+    import shot as SH
     o.animation_data_clear(); o.shape_key_clear(); o.shape_key_add(name='flat'); me=o.data; q0=None
     for i,(f,t,a,q) in enumerate(keys):
         if q0 is not None and q.dot(q0)<0: q.negate()
@@ -76,6 +77,7 @@ def pose(o,keys):
         kb=o.shape_key_add(name='%d'%f); kb.data.foreach_set('co',(body(t,o['n'])*1e-3).astype(np.float32).ravel())
         for j in (i-1,i,i+1):
             if 0<=j<len(keys): kb.value=float(j==i); kb.keyframe_insert('value',frame=keys[j][0])
+    SH.linear(o,me.shape_keys)
 def key(o,frames,cam):
     """The petal in the world for these frames. cam(f) gives the lens as world() wants it."""
     K_=[]

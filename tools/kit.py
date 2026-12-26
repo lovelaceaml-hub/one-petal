@@ -170,16 +170,22 @@ class Store:
                 if a[:2] == ('release', 'view'): return None
                 raise OSError('Missing GitHub resource during ' + ' '.join(a[:2]))
             if 'gh auth login' in low: sys.exit('Sign in first with "gh auth login", or set ONE_PETAL_STORE to a folder.')
-            if 'HTTP 422' in err: raise FileExistsError(err[:160])
+            # Transport errors can include a signed download URL. Only the
+            # category and HTTP status belong in logs, even on the last try.
+            status = re.search(r'\bHTTP [1-5][0-9]{2}\b', err)
+            detail = status[0] if status else 'request failed'
+            if low.startswith('no answer in '): detail = 'request timed out'
+            if 'HTTP 422' in err: raise FileExistsError('Asset upload refused (HTTP 422)')
             wait = 15 * 3 ** min(k, 4)
             if 'rate limit' in low:
+                detail = 'rate limit'
                 try: q = subprocess.run(['gh', 'api', 'rate_limit', '--jq', '.resources.core|"\\(.remaining) \\(.reset)"'], stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60).stdout.split()           # this question is free
                 except subprocess.TimeoutExpired: q = []
                 wait = min(3700, max(5, int(q[1]) - time.time() + 5)) if len(q) == 2 and q[0] == '0' else 60 * 2 ** min(k, 4)
             elif k + 1 >= tries: break
             if time.time() + wait > min(self.until, self.end): break
-            print('GitHub did not answer (%s), next try in %d s' % (err[-160:] or 'no message', wait), flush=True); time.sleep(wait)
-        raise OSError('GitHub did not answer: gh %s (%s)' % (' '.join(a[:2]), err[-160:]))
+            print('GitHub did not answer (%s), next try in %d s' % (detail, wait), flush=True); time.sleep(wait)
+        raise OSError('GitHub did not answer: gh %s (%s)' % (a[0], detail))
 
     def release(self):
         if self.at is None:

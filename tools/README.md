@@ -11,6 +11,8 @@ The owner requested a 40-machine test of the renderer at full quality. The separ
 
 The scene jobs feed one light measurement job. It uses 80 by 80 actual source pixels per light sample. In each of the two dissolves it combines the scene pictures exactly where the compositor does. A checksum ties the light table to every petal worker. The table stays in draft storage. The petal key includes the three background keys and the measurement code.
 
+On retry, an existing matching light table is read back and verified against its stored checksum and the list of 741 frames. A damaged table stops the test. The kit keeps temporary download links out of error reports. The release and shutter checks run before making blossom data, with the same Blender packages as the scene.
+
 For private review, set `NATIVE_REVIEW=true` before looking up the matching frame keys. Check the light table with `tools/native_light.py get` and the digest from the measurement job, set `ONE_PETAL_LIGHT` to that file, then use `tools/check_frames.py` on the local frames and `film/assemble/assemble.py --strict` at 3840x2160. Missing layers and resizing are errors in strict mode. Keep the private sound mix outside the project.
 
 ## Default for all other large runs

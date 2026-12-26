@@ -3,6 +3,8 @@ State: in review. Repair round 1 is done and looked at by the builder. The secon
 
 ### Shadow at release
 
+The camera, its lens, the flying petal, its shape and the falling petals now set linear interpolation on the stored keys. In Blender 5.3.1 the editor preference alone left curves bent between samples. The quarter-frame center of the flying petal could move by several pixels when the same picture was requested alone. The 27 shutter samples in `tools/test_release.py` now agree between the continuous release and isolated jobs. Separate checks of the two camera setups agreed at 21 samples each.
+
 The preparation test stopped when the attached petal tried to use a screen position before frame 270. The flower now supplies the shadow position through the first slide. The existing blend with the free flight starts at frame 271.6. The screen trajectory, rotation and bending are unchanged. With the blossom packages installed, run `python tools/test_release.py`. The check covers 200 positions from frame 257 through 306.75, including times inside the shutter. `tools/data.py` runs it before building the scene data.
 
 How the picture is made, in one line: real geometry and Cycles for everything one can see, own textures computed from vein and cell patterns, a film curve and the motion of the lens in the finished light.

@@ -72,6 +72,8 @@ def base(f):
 def petal(img,f):
     t=f/spec.FPS; p=track.place(t); fn=f'{FR}/petal/{f:05d}.png'
     if p is None: return img
+    if A.strict and os.environ.get('NATIVE_REVIEW') == 'true' and 306 <= f < 1070 and not os.environ.get('ONE_PETAL_LIGHT'):
+        raise ValueError('Strict native assembly needs the measured light table for this flight')
     if not os.path.exists(fn):
         if A.strict: raise FileNotFoundError(f'petal frame {f}')
         return img
@@ -101,7 +103,7 @@ if __name__=='__main__':
     def film(path,pix,*codec): return subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt',pix,'-s',f'{W}x{H}','-r',str(spec.FPS),'-i','-',*SND,'-vf','scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int',*codec,*RATE,*TAG,'-movflags','+faststart',path],stdin=subprocess.PIPE)
     # 8 bit H.264 plays everywhere, but in smooth dark places it draws rings, in brightness and in colour. Fine grain in every colour channel dissolves both, if the colours are kept well (chromaoffset). The master has 10 bits and needs none.
     out=[film(A.out,'rgb24','-c:v','libx264','-preset','slow','-tune','grain','-crf','18','-aq-mode','3','-chromaoffset','-8','-pix_fmt','yuv420p')] if mp4 else []
-    if A.master: out.append(film(A.master,'rgb48le','-c:v','libx265','-preset','medium','-crf','15','-x265-params','log-level=error:aq-mode=3:sao=0:open-gop=0:keyint=48:min-keyint=1','-pix_fmt','yuv420p10le','-tag:v','hvc1'))
+    if A.master: out.append(film(A.master,'rgb48le','-c:v','libx265','-preset','medium','-crf','15','-x265-params','log-level=error:aq-mode=3:sao=0:open-gop=0:keyint=48:min-keyint=1:colorprim=bt709:transfer=bt709:colormatrix=bt709:range=limited','-pix_fmt','yuv420p10le','-tag:v','hvc1'))
     if not mp4: os.makedirs(A.out,exist_ok=True)
     for f in R:
         im=frame(f); n=rng.uniform(-.5,.5,im.shape[:2])[...,None]; g=rng.normal(0,GRAIN,im.shape)+rng.uniform(-.5,.5,im.shape)-n if mp4 else 0; eight=np.clip(im+n+g,0,255).round().astype(np.uint8)

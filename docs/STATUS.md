@@ -2,6 +2,8 @@
 
 ## Native review
 
+The release check now uses a real Blender camera, lens and animated mesh. The 27 shutter samples agreed between one-frame jobs and the continuous release. A saved light table can be reused on a matching retry after checking its digest, frame numbers and values. A strict native join stops if the flying petal needs that table and it is missing. The 10 bit export now declares the BT.709 transfer and primaries in the video stream as well as the container.
+
 The first native setup stored world and city data. The blossom setup found a missing position while the shadow was still attached to the flower. The first run was stopped. The corrected world pose passed the quarter-frame check, including the shutter times before the release. The second run can keep the world and city sources.
 
 The owner requested the highest quality only. The HD check was cancelled during setup. Use native 3840x2160 at final quality throughout. The closing blossom at frame 1800 was rendered and composed at that size. The full test keeps the camera layers separately in drafts. It does not join or publish the film. The approval for the finished film still follows review of the clips with sound.

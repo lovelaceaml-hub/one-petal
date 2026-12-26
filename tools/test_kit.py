@@ -94,6 +94,14 @@ def test_draft():
             try: s.gh('api', '--method', method)
             except OSError: pass
             else: raise AssertionError('missing resource was treated as success')
+    for status in (403, 422):
+        text = 'HTTP %d https://example.invalid/file?temporary=private-test-marker' % status
+        failed = subprocess.CompletedProcess([], 1, b'', text.encode())
+        with unittest.mock.patch('subprocess.run', return_value=failed):
+            try: s.gh('api', 'example', tries=1)
+            except OSError as e:
+                assert 'private-test-marker' not in str(e) and str(status) in str(e)
+            else: raise AssertionError('a failed download was treated as success')
 
     for method in ('POST', 'PATCH'):
         s = kit.Store('private-test')
@@ -166,6 +174,21 @@ def test_flight():
     table = n.table(field)
     assert np.array_equal(table['frame'], n.FRAMES)
     assert np.allclose(np.linalg.norm(table['sun'], axis=1), 1, atol=1.e-5)
+    import pathlib, unittest.mock
+    with tempfile.TemporaryDirectory() as root:
+        store = kit.Store('test-light-retry')
+        dest = pathlib.Path(root)
+        name = 'light-test.npy'
+        with unittest.mock.patch.object(n, 'maps', return_value=field) as meter:
+            digest = n.metered(store, name, dest)
+            assert n.metered(store, name, dest) == digest
+            assert meter.call_count == 1
+            table['frame'][0] = -1
+            np.save(dest/name, table, allow_pickle=False)
+            store.put(dest/name)
+            try: n.metered(store, name, dest)
+            except ValueError as e: assert 'Incomplete' in str(e)
+            else: raise AssertionError('accepted an incorrect frame in a saved light table')
     print('  all tracked positions, 741 light samples and both dissolves checked')
 
 def test_camera_sizes():
