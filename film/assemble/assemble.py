@@ -1,11 +1,6 @@
 """Joins the sections, adds the petal, words and scale bars, and encodes the film."""
-<<<<<<< film/assemble/assemble.py
-import sys,os,subprocess,argparse,json; sys.path.insert(0,os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import numpy as np, spec; from PIL import Image,ImageDraw,ImageFont,ImageFilter
-=======
 import sys,os,subprocess,argparse,json; _R=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0,_R); sys.path.append(os.path.join(_R,'bloom'))
 import numpy as np, spec, petal_motion as PM; from PIL import Image,ImageDraw,ImageFont,ImageFilter
->>>>>>> film/assemble/assemble_new.py
 a=argparse.ArgumentParser(); a.add_argument('--frames',required=True); a.add_argument('--size',default='640x360'); a.add_argument('--start',type=int,default=0); a.add_argument('--end',type=int,default=spec.N); a.add_argument('--step',type=int,default=1); a.add_argument('--list',default=''); a.add_argument('--out',required=True,help='mp4 file, or a folder for stills'); a.add_argument('--audio'); a.add_argument('--master',help='also write a 10 bit HEVC mp4 here, for the finished film'); a.add_argument('--plain',action='store_true'); A=a.parse_args()
 W,H=map(int,A.size.split('x')); U=W/1920; FR=A.frames
 # one exact file for each kind, so every machine draws the same letters: Inter 4.0, in film/assets/fonts. INTER_DIR names another folder that holds the three.

@@ -12,7 +12,7 @@
 | Limits | about 10 minutes and 10 GB for a 4K frame on 4 cores, never less detail to get there. Each frame renders alone. AVX2, the same picture everywhere |
 | Rules | house rules and sources of [STANDARD.md](../../docs/STANDARD.md). Everything pushed is public. No spending |
 | Honesty | say what was measured, looked at, or not checked. Write down what is an artistic choice |
-| Later | no pollen, because film/bloom shows none. Work with the coordinator, who alone decides the merge. Write everything down so that it can be repeated |
+| Later | film/bloom shows no pollen, so none may be there at the join. Work with the coordinator, who alone decides the merge. Write everything down so that it can be repeated |
 
 ## 2. Set up a fresh machine
 ```
@@ -47,12 +47,12 @@ Nothing else has to be loaded: the atoms are in `matter.json`. To write that fil
 | Shapes of molecules | `micro.cpp`, `micro_grid` | The density of an atom falls off as exp(-distance / k). So -k log(sum over all atoms) is the distance to the surface of equal density. One grid for each kind of molecule, placed many thousand times |
 | Strands | `micro.cpp`, `hitSeg` | One turn of real cellulose, 1.038 nm, repeated along a smooth curve. Neighboring pieces are cut by one shared plane, square to their shared direction |
 | The first molecule | `cloud.h` | Its density is marched like smoke. Points are drawn at random from the density itself: the quantum grain |
-| Skin | `skin.h` | A true relief, computed anew for each frame at the size of one picture point, from cells down to grains of 7 nm. Folds are many small waves nearly in step: where they fall out of step, a fold ends or forks |
-| Light | `light.h` | One soft key, a wide sky, one bounce, real shadows. Lens and shutter are sampled. A careful clean up that respects color, slope and light |
+| Skin | `skin.h` | A true relief, computed anew for each frame at the size of one picture point, from cells down to grains of 7 nm. The folds are grown once by an equation for a stiff skin that buckles (`prep_folds.py`) and read from `folds.png`, so they run side by side, kink, fork and end as real ones do |
+| Light | `light.h` | One soft key, a wide sky, one bounce, real shadows. Lens and shutter are sampled. In the skin the light wanders a little before it comes out. The last noise is taken out by Open Image Denoise, which is given the color and the slope of every surface (`clean.py`) |
 | Places | `scene.py` | Every place comes from a fixed random number, so each frame can be made alone and nothing pops |
 | Passing the lens | `scene.py`, `render.py` | Layers dissolve over about five frames, by chance for each ray. Focus moves over several frames |
 | Steady brightness | `render.py`, `MEAN` | The mean color of every frame follows one smooth curve through the approved colors |
-| Join | `render.py`, `calm` | The relief calms down to what the next scene shows, and is there before the fade begins |
+| Join | `render.py`, `calm` and `finish` | Same cells, same light, same mean. Contrast, pigment and the light from behind go to what the next scene shows, and are there before the fade begins |
 
 Which number to turn: colors in `MATS`, brightness in `MEAN`, layers of the wall in `LAYERS`, sharpness in `p.ap`, samples in `rays`, wax and folds in `skin()`.
 
@@ -101,6 +101,6 @@ The short list is under "Lessons" in the handover. The habits behind it:
 - **Do not start the long run too early.** Three full sets of stills were made, and two of them replaced. Crops at every place of a still would have shown most of it.
 - **Do not measure while something else runs.** Times were up to a tenth longer.
 - **Check the house rules on the finished picture.** Two chains that crossed were found only there. Now a rule in the code prevents it.
-- **Ask what the neighbor shows** before adding something near a join. The pollen took hours and had to go.
+- **Ask what the neighbor shows** before adding something near a join. The pollen had to be blown out of the frame before 9 s.
 
 The work took a little over five hours on one machine with 4 cores, from the first look to the last still. Most of it was waiting for pictures.
