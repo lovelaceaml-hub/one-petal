@@ -19,7 +19,8 @@ struct Lamp{float x,y,h,r,g,b,k,s;}; static Map<Lamp>LP; static vector<float>LE;
 static double TRC=1,TRS=0; static const double TRX=1.413,TRY=1.081; static void turn(float lw){double a=.0128327*(1-sm(lw,3.45f,5.2f));TRC=cos(a);TRS=sin(a);}
 static inline float edgefade(){return 1;}
 // lights seen directly from above. Their light is shared out over the pixels they cover, exactly like the ground light
-static void lamps(float gain){if(!LP.p)LP=npy<Lamp>("lamps.npy");if(LE.empty()){LE.resize(LP.n);par(64,[&](int j,int){for(ll i=LP.n*j/64,e=LP.n*(j+1)/64;i<e;i++)LE[i]=landheight(LP.p[i].x,LP.p[i].y);});}double q=C.W/W;float E=256*gain/(q*q);ll n=LP.n;int J=64;par(J,[&](int j,int){for(ll i=n*j/J,e=n*(j+1)/J;i<e;i++){const Lamp&p=LP.p[i];if(p.s<=0)continue;double r2=(double)p.x*p.x+(double)p.y*p.y;float x,y,k0=1;double d;double tx=p.x-TRX,ty=p.y-TRY;if(!proj({tx*TRC-ty*TRS,tx*TRS+ty*TRC,p.h+LE[i]*relk()-r2/(2*RE)},x,y,d))continue;if(x<-8||y<-8||x>W+8||y>H+8)continue;
+static void reliefload();
+static void lamps(float gain){if(!LP.p)LP=npy<Lamp>("lamps.npy");if(LE.empty()){reliefload();LE.resize(LP.n);par(64,[&](int j,int){for(ll i=LP.n*j/64,e=LP.n*(j+1)/64;i<e;i++)LE[i]=landheight(LP.p[i].x,LP.p[i].y);});}double q=C.W/W;float E=256*gain/(q*q);ll n=LP.n;int J=64;par(J,[&](int j,int){for(ll i=n*j/J,e=n*(j+1)/J;i<e;i++){const Lamp&p=LP.p[i];if(p.s<=0)continue;double r2=(double)p.x*p.x+(double)p.y*p.y;float x,y,k0=1;double d;double tx=p.x-TRX,ty=p.y-TRY;if(!proj({tx*TRC-ty*TRS,tx*TRS+ty*TRC,p.h+LE[i]*relk()-r2/(2*RE)},x,y,d))continue;if(x<-8||y<-8||x>W+8||y>H+8)continue;
    if(C.lw>4.35f&&p.x>-11300&&p.x<29300&&p.y>-15600&&p.y<12800){k0=1-sm(C.lw,4.35f,4.72f);if(k0<=0)continue;}   /* from here on the ground map holds every single lamp itself */
    float a=E*k0*p.s*.55f*(C.h/d)*(C.h/d),s=.56f*max(1.f,PX*.85f);if(q<.5){float z=.22f/q;s=sqrtf(s*s+z*z);}spot(M,x,y,s,{a*p.r,a*p.g,a*p.b});}});}
 
