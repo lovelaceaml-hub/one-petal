@@ -2,6 +2,7 @@
 Local axes: x east from the middle of the entrance tower, y north from the main wall (so the street side is minus y), z up from the lot."""
 import math, os, sys
 import numpy as np
+from scipy.interpolate import CubicSpline
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.environ.get('ONE_PETAL_ROOT') or os.path.join(HERE, '..', '..'); ROOT = os.path.abspath(os.path.join(ROOT, 'film') if os.path.isdir(os.path.join(ROOT, 'film')) else ROOT); sys.path.insert(0, ROOT)
 import spec
 EX, EY = spec.CHURCH_ENTRANCE; YWL = EY+2.715; ORG = (EX, YWL, 0.)        # the main wall plane is 2.715 m behind the tower face
@@ -58,7 +59,12 @@ def mesh(bpy, name, V, F, mat, smooth, T=None, C=None, uv=None, loc=ORG, col=Non
     if C is not None: at = me.attributes.new('tint', 'FLOAT_COLOR', 'POINT'); at.data.foreach_set('color', np.asarray(C, 'f4').ravel())
     if uv is not None: u = me.uv_layers.new(name='UVMap'); u.data.foreach_set('uv', np.asarray(uv, 'f4')[lp].ravel())
     if mat: me.materials.append(mat)
-    me.update(); me.validate(); o = bpy.data.objects.new(name, me); o.location = loc; (col or bpy.context.scene.collection).objects.link(o); return o
+    me.update(); me.validate()
+    if smooth and 0 < len(V) < 1500000 and len(me.vertices) == len(V):      # shading follows the large faces and not the thin rounded edges, or every flat board would look like a cushion
+        V = np.asarray(V, float); N = np.zeros((len(V), 3)); n = np.cross(V[F[:, 2]]-V[F[:, 0]], V[F[:, 3]]-V[F[:, 1]]); [np.add.at(N, F[:, i], n) for i in range(4)]
+        if len(T): n = np.cross(V[T[:, 1]]-V[T[:, 0]], V[T[:, 2]]-V[T[:, 0]]); [np.add.at(N, T[:, i], n) for i in range(3)]
+        q = np.linalg.norm(N, axis=1); N[q < 1e-14] = (0, 0, 1); me.normals_split_custom_set_from_vertices((N/np.maximum(q, 1e-14)[:, None]).astype('f4'))
+    o = bpy.data.objects.new(name, me); o.location = loc; (col or bpy.context.scene.collection).objects.link(o); return o
 def tri_of(F):
     """Quads with a doubled corner become triangles."""
     out = []
@@ -66,6 +72,18 @@ def tri_of(F):
         u = list(dict.fromkeys(q.tolist()))
         if len(u) == 3: out.append(u)
     return np.array(out, np.int32).reshape(-1, 3)
+def bed(mort, p, q, D, S, N, L, rng, r, eaves):
+    """Cement pushed under the hip caps by hand. It stands as a lumpy face below the cap edge, rides up over the cut tiles, fills the pans, sags, and here and there a piece has cracked out.
+    eaves: (left end, right end) of the front eave and of the side eave, seen from outside."""
+    dt = .0065; t = np.arange(-.02, L-.02, dt); o = np.concatenate([np.linspace(.062, .100, 5)[:-1], np.linspace(.100, .235, 34)]); low = p[2]-.012
+    def rough(c): x = rng.normal(size=int(len(t)*dt/c)+6); return CubicSpline(np.arange(len(x)), x)(t/c+1.5)
+    for s in (-1, 1):
+        a, b = (np.array(v, float) for v in eaves[0 if s*S[1] < 0 else 1]); W = np.linalg.norm(b-a); U = (b-a)/W; Nf = np.cross(U, D); Nf /= np.linalg.norm(Nf); Nf = Nf*np.sign(Nf[2]); V = np.cross(Nf, U); V = V*np.sign(V[2]); pit = W/int(round(W/PIT)); O, T_ = np.meshgrid(o, t)
+        G = p+T_[..., None]*D+(s*O)[..., None]*S; base = -((G-a)@Nf)/float(N@Nf); f = ((G-a)@U)/pit+.05; row = np.mod((((G-a)@V)+.05)/EXPO, 1.); tile = base+(sprof(f)*(1-.08*row)+.010+.024*(1-row))/float(N@Nf)
+        lump = .0040*wob(G*2.6, 1.)+.0026*wob(G*8., 1.)+.0011*rng.normal(size=O.shape); k = np.clip(1.25*np.exp(.30*rough(.10)+.22*rough(.032)), .55, 2.6)[:, None]
+        face = .071-np.maximum(O-.103, 0)*k-6.*np.maximum(O-.103, 0)**2+lump; ride = np.clip(.030+.014*rough(.07)+.010*rough(.022), .004, .075)[:, None]; over = tile+.007*np.clip(1-(O-.103)/ride, -4, 1)+.55*lump; e = np.where(O < .103+ride, np.maximum(face, over), face); e = np.minimum(e, np.where(O < .103, .074+.3*lump, 9.))
+        e = e-np.clip(rough(.23)-1.45, 0, 1)[:, None]*.07*np.clip((O-.098)/.01, 0, 1); e = np.maximum(e, tile-.02)
+        P = G+e[..., None]*N; P[..., 2] = np.maximum(P[..., 2], low); ok = (((G-a)@V) > -.03) & (((G-a)@U) > -.02) & (((G-a)@U) < W+.02); i = np.arange(O.size).reshape(O.shape); F = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1)[ok[:-1, :-1] & ok[1:, 1:]]; mort.add(P, F[:, ::-1] if s > 0 else F)
 # ---------------------------------------------------------------- walls with openings
 def wall(m, x0, x1, z0, z1, y, holes=(), r=.012, dep=.14, res=.04, wb=.0022, seg=3):
     """Street facing plaster wall in the plane y. holes: (x0, x1, z0, z1, depth). Corners of openings are rounded like real plaster returns."""
@@ -120,8 +138,11 @@ def roof_tiles(m, mort, a, b, c, d, rng, eave=.05, clip=()):
                 elif keep.any():
                     i_ = np.arange(keep.size).reshape(keep.shape); q_ = np.stack([i_[:-1, :-1], i_[:-1, 1:], i_[1:, 1:], i_[1:, :-1]], -1).reshape(-1, 4); q_ = q_[keep.ravel()[q_].all(1)]; m.add(G, q_, tint)
     # mortar and bird stops behind the first row
-    x = np.linspace(0, W, n*18+1); top = sprof((x/pit+.05) % 1.)+.018+rng.normal(0, .0015, len(x)); P = np.stack([a+x[:, None]*U+(-eave+.035)*V-.03*N, a+x[:, None]*U+(-eave+.035)*V+top[:, None]*N]); mort.grid(P)
-def hip(m, mort, p, q, rng, r=.098):
+    x = np.linspace(0, W, n*18+1); top = sprof((x/pit+.05) % 1.)+.018+rng.normal(0, .0015, len(x)); P = np.stack([a+x[:, None]*U+(-eave+.035)*V-.03*N, a+x[:, None]*U+(-eave+.035)*V+top[:, None]*N])
+    if clip:                                                 # none past the hip, where its edge would hang out below the corner
+        ok = np.all([(P[0]-np.array(q))@np.array(nn) > 0 for q, nn in clip], 0); i = np.where(ok)[0]; P = P[:, i[0]:i[-1]+1] if len(i) else P[:, :0]
+    if P.shape[1] > 1: mort.grid(P)
+def hip(m, mort, p, q, rng, r=.098, eaves=None):
     """Barrel caps running down a hip from the top q to the corner p, bedded in mortar, with a stacked end."""
     p, q = np.array(p, float), np.array(q, float); L = np.linalg.norm(q-p); D = (q-p)/L; S = np.cross(D, (0, 0, 1.)); S /= np.linalg.norm(S); N = np.cross(S, D); n = int(L/.335); th = np.linspace(-.12, np.pi+.12, 15)
     for j in range(n+1):
@@ -132,6 +153,7 @@ def hip(m, mort, p, q, rng, r=.098):
         inn = P[0]-.016*((P[0]-(p+s0*D+lift[0]*N))/r); m.grid(np.stack([inn, P[0]]), a=tint); m.grid(np.stack([inn+.25*D, inn]), a=tint)
     for k in range(4):       # stacked ends of the under layers at the corner
         rr = r*(.97-.13*k); th2 = np.linspace(0, np.pi, 13); o = p-.012*D+(.058-.016*k)*N; R0 = o+rr*np.cos(th2)[:, None]*S+rr*.9*np.sin(th2)[:, None]*N; R1 = o+(rr-.011)*np.cos(th2)[:, None]*S+(rr-.011)*.9*np.sin(th2)[:, None]*N; m.grid(np.stack([R1, R0]), a=(.3+.1*k, .5, .5, 950+k)); m.grid(np.stack([R0, R0+.2*D]), a=(.3, .5, .5, 950)); mort.grid(np.stack([R1+.006*D, np.broadcast_to(o+.006*D, R1.shape)]))
+    if eaves is not None: return bed(mort, p, q, D, S, N, L, rng, r, eaves)
     t = np.linspace(0, L, int(L/.03)); b = p+t[:, None]*D; low = p[2]-.010
     for s in (-1, 1):       # the bed ends at the eave line on both sides of the corner and never hangs below it
         w = rng.normal(0, .004, len(t)); room = np.full(len(t), 9.)
