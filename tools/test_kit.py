@@ -66,6 +66,55 @@ def test_plan():
         print('  complete after %d start, %d jobs stopped by the limit, %d files, at most %d in one release' % (began, stopped, len(store), most)); assert began == 1 and stopped == 0 and most < plan.FULL / 2
         if looks == [('all', 48)] and not look: assert .8 < ratio < 1.25, 'the look did not correct the plan'
 
+def test_draft():
+    """A missing or public draft flag must stop the upload before it starts."""
+    for status in ({}, {'isDraft': False}, {'isDraft': 'true'}, {'isDraft': True}):
+        s = kit.Store('test-only')
+        s.dir = None
+        def view(*args):
+            assert args[:2] == ('release', 'view') and 'isDraft' in args[-1]
+            return json.dumps(status)
+        s.gh = view
+        try: s.release()
+        except OSError as e:
+            assert 'not a draft' in str(e) and s.at is None and status.get('isDraft') is not True
+        else: assert status.get('isDraft') is True and s.at == status
+
+    s.at = {'apiUrl': 'https://example.invalid/draft', 'isDraft': True}
+    s.gh = lambda *args: 'false'
+    try: s.check_write()
+    except OSError: pass
+    else: raise AssertionError('the release was no longer a draft')
+    import unittest.mock
+    failed = subprocess.CompletedProcess([], 1, b'', b'Not Found (HTTP 404)')
+    with unittest.mock.patch('subprocess.run', return_value=failed):
+        s = kit.Store('test')
+        assert s.gh('release', 'view') is None
+        for method in ('POST', 'PATCH', 'GET'):
+            try: s.gh('api', '--method', method)
+            except OSError: pass
+            else: raise AssertionError('missing resource was treated as success')
+
+def test_camera_keys():
+    """The camera drives four picture keys. The same meshes can still be used."""
+    def keys():
+        kit.key.cache_clear()
+        return {s: kit.key(s) for s in kit.SECTIONS}, {s: data.list_name(s) for s in ('world','bloom','vegas')}
+    original = kit.sha
+    try:
+        a, p = keys()
+        for file, changed in (('assemble/petal_flight.py', {'world','petal','bloom','vegas'}),
+                              ('assemble/petal_light.npy', {'petal'})):
+            kit.sha = lambda f: 'changed' if f.endswith('film/'+file) else original(f)
+            b, q = keys()
+            assert p == q and {s for s in a if a[s] != b[s]} == changed
+        kit.sha = lambda f: 'changed' if f.endswith('film/bloom/ptex.py') else original(f)
+        _, q = keys()
+        assert p['bloom'] != q['bloom']
+    finally:
+        kit.sha = original
+        kit.key.cache_clear()
+
 def test_wave():
     """A long draft motion test uses all requested workers once, with setup and data counted."""
     a = plan.read_request(['--section', 'vegas', '--size', '960x540', '--step', '1', '--quality', 'draft'])
@@ -175,6 +224,11 @@ class GitHub(http.server.BaseHTTPRequestHandler):
         if now > C['reset']: C['reset'], C['used'] = int(now) + 6, 0
         if path == '/rate_limit': return s.out(200, dict(resources=dict(core=dict(remaining=max(0, s.allow - C['used']), reset=C['reset']))))
         if path == '/graphql': C['graphql'] += 1; return s.out(200, dict(data=dict(repository=dict(release=dict(databaseId=1, isDraft=True)))))
+        # Force a real refusal once even if the host is too slow to spend
+        # the entire allowance in a six-second test window.
+        if C['reject_once']:
+            C['reject_once'] = 0
+            C['used'], C['reset'] = s.allow, int(now) + 1
         C['used'] += 1; C['asked'] += 1
         if C['used'] > s.allow: C['refused'] += 1; return s.out(403, dict(message='API rate limit exceeded for installation.'))
         q = re.fullmatch('/repos/o/r/releases/assets/([0-9]+)', path)
@@ -182,7 +236,11 @@ class GitHub(http.server.BaseHTTPRequestHandler):
         if q and s.command == 'PATCH': s.files[int(q[1])][0] = json.loads(body)['name']; return s.out(200, s.asset(int(q[1])))
         if q and s.command == 'DELETE': del s.files[int(q[1])]; return s.out(200, {})
         if path == '/up' and s.command == 'POST' and name in [v[0] for v in s.files.values()]: return s.out(422, dict(message='Validation Failed', errors=[dict(resource='ReleaseAsset', code='already_exists', field='name')]))
-        if path == '/up' and s.command == 'POST' and C['silent'] and C['id'] == C['silent']: C['silent'] = 0; C['used'], C['reset'] = s.allow - 10, int(now) + kit.PATIENCE + 6; time.sleep(60); s.close_connection = True; return      # an upload that gets no answer. When it is given up, 10 requests and 6 seconds of this hour are left, so on a fast and on a slow machine the next uploads use the hour up
+        if path == '/up' and s.command == 'POST' and C['silent'] and C['id'] == C['silent']:
+            C['silent'], C['reject_once'] = 0, 1
+            time.sleep(60)
+            s.close_connection = True
+            return
         if path == '/up' and s.command == 'POST': C['id'] += 1; s.files[C['id'] + 1000] = [name, body]; return s.out(201, s.asset(C['id'] + 1000))
         if path == '/repos/o/r/releases/1': return s.out(200, dict(id=1, tag_name='x', name='x', draft=True, url=s.base + path, upload_url=s.base + '/up{?name,label}', assets=[s.asset(i) for i in s.files]))
         if path == '/repos/o/r/releases/1/assets': return s.out(200, [s.asset(i) for i in s.files] if 'page=2' not in query else [])
@@ -192,10 +250,28 @@ class GitHub(http.server.BaseHTTPRequestHandler):
 def test_hour():
     """The real program gh against a stand-in for GitHub that refuses after 25 requests and leaves one upload without an answer: storing, joining and setting aside go on and lose nothing."""
     kept = {k: os.environ.pop(k, None) for k in ('ONE_PETAL_STORE', 'GITHUB_REPOSITORY')}; srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), GitHub); threading.Thread(target=srv.serve_forever, daemon=True).start()
-    os.environ.update(GH_HOST='github.localhost', GH_REPO='github.localhost/o/r', GH_TOKEN='stand-in', HTTP_PROXY='http://127.0.0.1:%d' % srv.server_port, http_proxy='http://127.0.0.1:%d' % srv.server_port, NO_PROXY='', no_proxy='', GH_CONFIG_DIR=tempfile.gettempdir(), GITHUB_ACTIONS='true'); C = GitHub.C; C['silent'] = 3; kit.PATIENCE = 5
+    os.environ.update(GITHUB_RUN_ID='1234', GITHUB_RUN_ATTEMPT='2', GH_HOST='github.localhost', GH_REPO='github.localhost/o/r', GH_TOKEN='stand-in', HTTP_PROXY='http://127.0.0.1:%d' % srv.server_port, http_proxy='http://127.0.0.1:%d' % srv.server_port, NO_PROXY='', no_proxy='', GH_CONFIG_DIR=tempfile.gettempdir(), GITHUB_ACTIONS='true'); C = GitHub.C; C['silent'] = 3; kit.PATIENCE = 5
     t = time.time(); assert not render('20-199/1', {}); assert not C['silent']; print('  one upload hung and was tried again, %.0f s in all' % (time.time() - t)); n = len(GitHub.files); print('  stored %d files with %d requests, %d refused' % (n, C['asked'], C['refused'])); assert n == 36 and C['refused']
-    s, p = micro(), os.path.join(os.environ['RUNNER_TEMP'], 'x.txt'); [(open(p, 'w').write(t), s.put(p)) for t in ('one', 'two two')]; s.list(); assert open(s.get('x.txt', tempfile.mkdtemp(dir=os.environ['RUNNER_TEMP']))).read() == 'two two'; print('  a file of the same name is replaced')
-    C['used'] = 0; C['asked'] = C['refused'] = 0; os.environ.update(SECTION='micro', RANGE='20-199', STEP='1', CLIP_SIZES='64x36 128x72', KEEP='same'); assert not ended(job.join); print('  joined two sizes from %d files in 7 releases with %d requests, %d refused' % (n, C['asked'] - C['refused'], C['refused'])); assert C['asked'] - C['refused'] <= n + 32 and C['refused']
+    s, p = micro(), os.path.join(os.environ['RUNNER_TEMP'], 'x.txt')
+    open(p, 'w').write('one')
+    s.put(p)
+    s.put(p)
+    open(p, 'w').write('two')
+    try: s.put(p)
+    except FileExistsError: pass
+    else: raise AssertionError('replaced a different file of the same size')
+    s.list()
+    assert open(s.get('x.txt', tempfile.mkdtemp(dir=os.environ['RUNNER_TEMP']))).read() == 'one'
+    print('  identical retries are safe and different files are kept')
+    C['used'] = 0; C['reject_once'] = 1; C['asked'] = C['refused'] = 0; os.environ.update(SECTION='micro', RANGE='20-199', STEP='1', CLIP_SIZES='64x36 128x72', KEEP='same'); assert not ended(job.join); print('  joined two sizes from %d files in 7 releases with %d requests, %d refused' % (n, C['asked'] - C['refused'], C['refused'])); assert C['asked'] - C['refused'] <= n + 32 + 5 and C['refused']
+    saved = {name: blob for name, blob in GitHub.files.values() if '.r1234-2.' in name}
+    assert 'CREDITS.r1234-2.txt' in saved and sum(k.endswith('.mp4') for k in saved) == 2
+    collision = os.path.join(os.environ['RUNNER_TEMP'], 'CREDITS.r1234-2.txt')
+    open(collision, 'w').write('do not replace the earlier credits')
+    try: kit.Store('clips-64x36-draft').put(collision)
+    except FileExistsError: pass
+    else: raise AssertionError('an old review could be replaced')
+    assert all(saved.get(k, v) == v for k, v in GitHub.files.values())
     i = next(i for i, v in GitHub.files.items() if '.00050-' in v[0]); GitHub.files[i][1] = b'x' * len(GitHub.files[i][1]); assert ended(job.join) == '1' and GitHub.files[i][0].startswith('damaged.') and missing('20-199') == '50-54'; print('  the damaged file is set aside')
     srv.shutdown(); os.environ.update({k: v for k, v in kept.items() if v})
 
@@ -394,5 +470,5 @@ if __name__ == '__main__':
     if any(k in os.environ for k in ('GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE')): sys.exit('This test makes small Git folders of its own. Run it in the clone, without GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE, or it would write into that repository.')
     with tempfile.TemporaryDirectory(prefix='test_kit_') as d:
         os.environ.update(ONE_PETAL_STORE=d + '/store', RUNNER_TEMP=d); [os.environ.pop(k, 0) for k in ('KEY', 'GITHUB_STEP_SUMMARY', 'ONE_PETAL_ROOT', 'ONE_PETAL_DATA')]
-        for n in sys.argv[1:] or 'plan wave frame guard full render stop damage bytes empty scale hour public keys kinds packed voices talk ignore credits fonts sound master numbers request photos'.split(): print(n + ': ' + globals()['test_' + n].__doc__.strip(), flush=True); globals()['test_' + n]()
+        for n in sys.argv[1:] or 'plan wave draft camera_keys frame guard full render stop damage bytes empty scale hour public keys kinds packed voices talk ignore credits fonts sound master numbers request photos'.split(): print(n + ': ' + globals()['test_' + n].__doc__.strip(), flush=True); globals()['test_' + n]()
     print('all good')

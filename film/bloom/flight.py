@@ -2,6 +2,7 @@
 and by the petal layer (film/assemble/petal_layer.py), so both always show the same petal in the same place."""
 import math, functools, numpy as np, spec, flora as F, petal_motion as PM
 from mathutils import Euler, Quaternion, Matrix
+from assemble import petal_flight as track
 S=.013                                                     # one petal width, metres
 T0=270/24; STIR=T0-PM.STIR                                 # comes loose; begins to stir, its foot still held
 SLIDE=(270/24,274.6/24); RISE=(271.6/24,282./24)           # first it slips out from under the stamens along its own length, then the air takes it toward the lens
@@ -45,7 +46,7 @@ def rest_on(t,at):
     up,h,_=ground(t); low=float((_low(t)@up).min()+at@up)+h; k=float(spec.smooth(t,LD['down']-.35,LD['down'])*(1-spec.smooth(t,LD['up'],LD['up']+.15))); d=-low*k; return at+up*(d+max(0.,-(low+d)))
 def view(t,hf,k=9/16):
     """Place in view space: right, up, toward the viewer (negative: in front of the lens), metres. From the path in spec.py. hf: angle of view in degrees."""
-    x,y,w=PM.place(t); hf,sx,sy=lens(t,hf); tx=math.tan(math.radians(hf)/2); d=S/(w*2*tx); return rest_on(t,np.array([(2*(x-sx)-1)*tx*d,(1+2*sy-2*y)*tx*k*d,-d]))
+    x,y,w=track.place(t); hf,sx,sy=lens(t,hf); tx=math.tan(math.radians(hf)/2); d=S/(w*2*tx); return rest_on(t,np.array([(2*(x-sx)-1)*tx*d,(1+2*sy-2*y)*tx*k*d,-d]))
 def world(t,cam):
     """Place (relative to the hero petal in its flower) and turn in the world. cam: lens place relative to the hero petal, right, up, forward, angle of view."""
     p,R,U,Fv,hf=cam; V=np.stack([R,U,-Fv],1); q=np.array(orient(t).to_matrix()); a=p+V@view(t,hf)

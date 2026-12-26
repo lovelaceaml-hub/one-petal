@@ -113,7 +113,9 @@ def inspect(name, fs):
 # ---- parts and their list
 release = functools.lru_cache(None)(lambda: kit.Store(kit.DATA_TAG))
 def make_release(store): store.ensure('Scene data', 'Prepared scene data for the render jobs. As a draft it is seen only by people who can write to the repository. Sources and credits: film/assets/SOURCES.csv')
-def list_name(name): return '%s.%s.json' % (name, kit.key('vegas' if PLATES.fullmatch(name) else name))
+def list_name(name):
+    key = kit.key('vegas') if PLATES.fullmatch(name) else kit.key(name, prepared=True)
+    return '%s.%s.json' % (name, key)
 def stored(name, listing):
     if by_hand(name): p = full(PACKS[name]['hand']); return os.path.exists(p) and all(q['name'] in listing for q in json.load(open(p))['parts'])
     return list_name(name) in listing

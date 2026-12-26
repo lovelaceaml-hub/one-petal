@@ -1,5 +1,12 @@
 # Where the film stands
 
+## Flight 1 and the first camera test
+
+Flight 1 drives the real lens and the petal over Paris, the ocean and the canyon. The scene light table now starts at the Great Wall. The release and landing keep their approved motion. The first joined HD test requested here is frames 672 to 817, every frame, with the music. The rest of the flight still needs the same treatment after looking at that clip.
+
+In the 960x540 scene comparison, the largest mean brightness jump in the Paris reveal fell from 56.4 levels between 677 and 678 to 8.7 across the new reveal. The Great Wall entrance peaked at 11.1 and Giza's exit at 14.8. These were background checks before compositing. The original Strip and church test reached 40 separate machines at once after the data was ready (run 51885094923).
+
+
 **In review, 26 December 2026.** Work resumed from `work-2026-12-26` on a separate branch. The table records the starting point. See [the handover](HANDOVER.md).
 
 The first motion test request covers the original Strip and church cameras, frames 802 to 1317, at 960x540. The planner can assign a long single-scene draft to 40 workers in one wave. It counts setup and scene data toward the same limit. A request is not evidence that workers ran or that pictures passed review.

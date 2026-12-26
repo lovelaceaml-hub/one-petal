@@ -70,12 +70,12 @@ def finish(I, t, W, H, x0=0, y0=0):
 def trace(scene, files, threads=4, quiet=False):
     r = subprocess.run([BIN, scene]+files, env=dict(os.environ, WG_THREADS=str(threads)), capture_output=True, text=True); quiet or print(r.stdout+r.stderr, flush=True); r.check_returncode()
 
-WHITE = (238, 233, 226); IN = (28.0, 28.24)                                             # the plain cloud colour the Giza part ends on (../wg/look.py)
+WHITE = (238, 233, 226); IN = (28.0, 28.75)                                             # the plain cloud colour the Giza part ends on (../wg/look.py)
 def untone(rgb, t):
     """scene light that the film response turns into this 8 bit colour"""
     from scipy.optimize import least_squares
     c = np.asarray(rgb, float)/255; r = least_squares(lambda q: tone(np.exp(q)[None].astype(np.float64), (float(contr(t)), 1.16))[0]-c, np.log([.8, .8, .8]), diff_step=.01); return np.exp(r.x)/float(expo(t))
-FOG = K(28,.03, 28.042,.012, 28.084,.006, 28.125,.003, 28.167,.0014, 28.24,0, 34.3,0)      # density per metre, on the way out of the Giza cloud
+FOG = K(28,.03, 28.042,.004, 28.084,.0004, 28.125,0, 34.3,0)      # density per metre, on the way out of the Giza cloud
 def low_sun():
     """Sun for the light inside the clouds: a few degrees up, as the eye expects; on the small stand-in globe it would come from below"""
     v = sun_vec(30.8, P.A_CANYON); v = np.array([v[0], v[1], 0.])/np.hypot(v[0], v[1]); return np.array([v[0], v[1], .045])
@@ -114,4 +114,15 @@ def bank(I, t):
     b_ = cv2.resize(np.minimum(I, 1.6), (w2, h2), interpolation=cv2.INTER_AREA); b_ = cv2.resize(cv2.GaussianBlur(b_, (0, 0), w2*.022), (W, H), interpolation=cv2.INTER_CUBIC); I = I*(1-k)+b_*k                 # cloud scatters what lies behind it
     return I*(1-a)+cv2.resize((L/X_).astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC)*a
 def veil(o, t):
-    k = 1-float(ss_(t, *IN)); return o if k <= 0 else np.clip(o*(1-k)+np.array(WHITE)*k+.5, 0, 255).astype(np.uint8)
+    # The far skyline saw kilometres of fog vanish in a single shutter.
+    # Let the volume clear while the camera is still in the near cloud.
+    # Its last thin folds open outwards at the same speed as the climb.
+    if t >= IN[1]: return o
+    h, w = o.shape[:2]
+    u = (t - IN[0]) / (IN[1] - IN[0])
+    y, x = np.ogrid[-.5:.5:h*1j, -.5:.5:w*1j]
+    scale = 1.0 / (1 + 1.35*u)
+    wisps = np.sin(11*x*scale + 2*y - u) * np.cos(9*y*scale - 2.6*x + u)
+    v = np.clip(u + .18*u*(1-u)*wisps, 0., 1.)
+    clear = (v*v*(3 - 2*v))[..., None]
+    return np.clip(np.array(WHITE) + (o.astype(np.float32) - WHITE)*clear + .5, 0, 255).astype(np.uint8)

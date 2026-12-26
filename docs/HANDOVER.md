@@ -1,5 +1,8 @@
 # Pick up here
 
+[The review branch](https://github.com/lovelaceaml-hub/one-petal/pull/18) holds the changes since the pause. Frames 672 to 817 now use flight 1 and turn the actual lens before tracing. See [status](STATUS.md) for measurements. The instructions below describe the original pause. Keep the approved turns and bending in `petal_motion.py`, and leave the flower release and the landing alone.
+
+
 Work resumed on 26 December 2026 on a separate branch from `work-2026-12-26`. The original handover below describes the starting point. See [status](STATUS.md) for current checks and open decisions.
 
 ## The film in three lines

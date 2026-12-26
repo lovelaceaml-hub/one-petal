@@ -19,10 +19,10 @@ The preview needs the finished pictures of the scene without the petal, 960x540,
 
 To see a trial with the real petal: `PETAL_FLIGHT=film/assemble/flight_trials/flight_3.py` before `petal_layer.py` and `assemble.py`.
 
-## The light of the place (`../petal_light.py`, `../petal_light.npy`)
-A map of light for every picture from 672 to 817, taken from the finished scene, so that the petal gets the colour of the sky, the sun behind the tower and the haze in front of it. `petal_layer.py` and `assemble.py` on this branch use it. **State: works in first trials, was still being tuned when the work was paused, and was never seen in motion.**
+## The chosen flight
 
-## Go on here
-1. Take the chosen flight, `flight_1.py`, into `../petal_flight.py` (`_flight()`), and compare `petal_layer.py` with the one on `work-2026-12-26`: that one holds the repaired release from the blossom and the landing at the church, and has to stay. Only flight and light come from here.
-2. Render the petal for 672 to 817 at 1920x1080 and look at it in motion with the scene behind it.
-3. Then the rest of the flight, 11.75 to 44.6 s. The camera's answer has to go into the scenes themselves in the end, up to 4 degrees; the turned finished picture is only for trying out.
+On the review branch, `../petal_flight.py` uses flight 1 by default. The camera turns before rendering the scene. There is no trial crop or enlargement in the film. The two ends keep the original takeoff and landing.
+
+The table `../petal_light.npy` covers frames 530 to 817. Each row stores 48 by 27 samples of light, the sun, the light that gets past foreground beams and a cloud estimate. The ocean uses its own sunset clock. The shadow turns gradually when entering and leaving cloud. Use `--tracked` when rebuilding the table from pictures that already include the camera response.
+
+The next check is all frames from 672 to 817 together at 1920x1080. Then carry the chosen movement through the rest of the flight.

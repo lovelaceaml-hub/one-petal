@@ -1,5 +1,8 @@
 # Rendering the film on GitHub's free machines
 
+New clips, contact sheets and credit files in draft releases include a run and attempt number such as `.r1234-1`. Files with the same name are refused in a clips release. Every upload checks that the release is still a draft. The kit also preserves frames and data on a filename clash, accepting a retry only when all bytes match. A change of camera motion invalidates the scene and petal frames, while the keys for reusable source data stay separate.
+
+
 **No large render starts before GitHub Support has said yes.** One final 4K render takes between about 180 and 500 machine hours, not measured on GitHub yet. Whether that is allowed is a gray area. The [terms](https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features#actions) allow the free machines only for work on the software project in the repository, forbid a burden out of proportion to its benefit, and name no number. They also say that Actions may only be used to develop and test your applications, and that excessive use in a public repository can take the free machines away from your whole account. The penalty can fall on the whole account, not only on this repository: GitHub may stop jobs, take the machines away, disable the repository, and in some cases suspend or close the account.
 
 On 25 December 2026 the owner asked for up to 40 machines at a time. That makes a run faster. It does not make the total work smaller, so the line for the total work below stays. How many machines GitHub really gives at a time depends on the plan of the account; the others wait in line.
