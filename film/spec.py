@@ -28,18 +28,31 @@ def hfov(t):
 def up_bearing(t): return 35*smooth(t,52.8,54.2)     # compass bearing at the top of frame while looking straight down
 CHURCH_ENTRANCE=(-13.7,-15.6)                        # metres east, north of building centre: the point kept at frame centre
 CHURCH_LATLON=(36.14498,-115.23897)
-# hero petal (13 mm), a separate layer from 11.25 to about 53.5 s: centre x,y as fractions of frame, width as fraction of frame width
+# hero petal (13 mm), a separate layer from 11.25 to about 53.4 s: centre x,y as fractions of frame, width as fraction of frame width
 _px=_P(*zip((11.25,.5),(12.2,.44),(13.5,.32),(15.5,.30),(18,.36),(20.25,.42),(22.5,.40),(25,.36),(28,.42),(29.5,.47),(31,.42),(33.75,.40),(37.5,.42),(41,.40),(44,.36),(45,.34),(80,.34)))
 _py=_P(*zip((11.25,.5),(12.2,.56),(13.5,.64),(15.5,.60),(18,.48),(20.25,.44),(22.5,.55),(25,.60),(28,.56),(29.5,.50),(31,.58),(33.75,.56),(37.5,.58),(41,.60),(44,.76),(45,.84),(80,.84)))
+LAND=dict(at=(-3.9,-2.5),size=.27,mid=.034,ground=.030,t0=43.,down=45.9,up=52.35,gone=53.4)      # where the petal comes to lie: metres right of the entrance and in front of it, its width, height of its middle over the asphalt, height of the asphalt there; seconds: leaves the lens, touches down, lifts off, has passed the lens
+def _church(t):
+    """The camera at the church, from the one place that describes it: film/vegas/path.py. Right, up, forward are its axes; f is the focal length in frame widths, sx and sy the shifts of the picture."""
+    global _P1
+    if _P1 is None:
+        import importlib.util as U,os; q=U.spec_from_file_location('church_path',os.path.join(os.path.dirname(os.path.abspath(__file__)),'vegas','path.py')); m=U.module_from_spec(q); q.loader.exec_module(m); _P1=m
+    c=_P1.cam(t); R,U_,F=_P1.basis(c); return c['pos'],R,U_,F,.5/np.tan(np.radians(c['hfov']/2)),-c.get('sx',0.),c['s'],c['hfov']
+_P1=None
+def _held(t):
+    """The petal as the lens carries it along."""
+    x=float(_px(t)); y=float(_py(t)); w0=.013/float(W_small(11.25)); w=mix(w0,.10,float(smooth(t,11.25,13.2))); return x,y,mix(w,.062,float(smooth(t,42,45)))
 def petal(t):
     """x, y, width of the petal layer, all as fractions of the frame, or None."""
     if t<11.25 or t>53.6: return None
-    x=float(_px(t)); y=float(_py(t)); w0=.013/float(W_small(11.25))
-    w=mix(w0,.10,float(smooth(t,11.25,13.2))); w=mix(w,.062,float(smooth(t,42,45)))
-    if t>=45:                                        # the lens zooms 24 m to 14 m, then we lift away from it
-        k=24/float(W_large(min(t,52.5))); x=.5+(x-.5)*k**.5; w*=k
-        if t>52.5: r=float(W_large(52.5)/W_large(t))**1.6; w*=r; y=mix(y,.5,1-r); x=mix(x,.5,1-r)
-    return x,y,w
+    x,y,w=_held(t); L=LAND
+    if t<=L['t0']: return x,y,w
+    p,R,U,F,f,sx,sy,_=_church(t); v=np.array([CHURCH_ENTRANCE[0]+L['at'][0],CHURCH_ENTRANCE[1]+L['at'][1],L['ground']+L['mid']])-p; d=float(v@F); X=.5+sx+f*float(v@R)/d; Y=.5+sy-f*16/9*float(v@U)/d; Z=L['size']*f/d          # the place on the ground as the lens sees it
+    if t<L['up']:                                    # it drifts away from the lens, swings from side to side as a falling petal does, and touches down
+        k=float(smooth(t,L['t0'],L['down'])); y=mix(y,.70,float(smooth(t,43.,44.2))); e=float(np.sin(np.pi*np.clip((t-L['t0'])/(L['down']-L['t0']),0,1))**2); u=t-L['t0']; ky=float(smooth(t,L['t0']+.25,L['down']))
+        return mix(x,X,k)+.026*e*float(np.sin(4.6*u)),mix(y,Y,ky)+.012*e*float(np.sin(9.2*u+.6)),float(np.exp(mix(np.log(w),np.log(Z),k)))
+    a=float(smooth(t,L['up'],L['up']+.62)); b=float(smooth(t,L['up']+.38,L['gone']))      # the wind of the lift takes it up toward the lens, and the lens leaves it behind below
+    return mix(mix(X,.30,a),.20,b),mix(mix(Y,.60,a),1.36,b),float(np.exp(mix(np.log(max(Z,.004)),np.log(.21),float(smooth(t,L['up'],L['up']+.78)))))
 # sRGB 0..255 colours that both sides of a join must hit
 C=dict(petal=(233,216,224),petal_edge=(226,170,190),throat=(206,110,146),glow=(255,196,170),cloud=(226,232,239),night=(7,9,16),dusk_top=(28,36,66),dusk_low=(226,140,92),street=(255,190,120))
 TEXT=[(0.2,3.6,'main','Love made this.'),(15.1,17.9,'place','New Jerusalem Pangyo Temple, South Korea'),(18.2,21.2,'main','Love travels far.'),(34.0,37.0,'place','Las Vegas'),

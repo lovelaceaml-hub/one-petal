@@ -1,6 +1,11 @@
 """Joins the sections, adds the petal, words and scale bars, and encodes the film."""
+<<<<<<< film/assemble/assemble.py
 import sys,os,subprocess,argparse,json; sys.path.insert(0,os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np, spec; from PIL import Image,ImageDraw,ImageFont,ImageFilter
+=======
+import sys,os,subprocess,argparse,json; _R=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0,_R); sys.path.append(os.path.join(_R,'bloom'))
+import numpy as np, spec, petal_motion as PM; from PIL import Image,ImageDraw,ImageFont,ImageFilter
+>>>>>>> film/assemble/assemble_new.py
 a=argparse.ArgumentParser(); a.add_argument('--frames',required=True); a.add_argument('--size',default='640x360'); a.add_argument('--start',type=int,default=0); a.add_argument('--end',type=int,default=spec.N); a.add_argument('--step',type=int,default=1); a.add_argument('--list',default=''); a.add_argument('--out',required=True,help='mp4 file, or a folder for stills'); a.add_argument('--audio'); a.add_argument('--master',help='also write a 10 bit HEVC mp4 here, for the finished film'); a.add_argument('--plain',action='store_true'); A=a.parse_args()
 W,H=map(int,A.size.split('x')); U=W/1920; FR=A.frames
 # one exact file for each kind, so every machine draws the same letters: Inter 4.0, in film/assets/fonts. INTER_DIR names another folder that holds the three.
@@ -63,19 +68,15 @@ def base(f):
     for s in ORDER:
         lo=next((b for A_,B_,a,b in spec.FADES if B_==s),-1); hi=next((a for A_,B_,a,b in spec.FADES if A_==s),1e9)
         if lo<t<hi or(lo==-1 and t<hi): return load(s,f)
-YY,XX=np.mgrid[0:H,0:W].astype(np.float32)
 def petal(img,f):
-    t=f/spec.FPS; p=spec.petal(t); fn=f'{FR}/petal/{f:05d}.png'
+    t=f/spec.FPS; p=PM.place(t); fn=f'{FR}/petal/{f:05d}.png'
     if p is None or not os.path.exists(fn): return img
     x,y,w=p; S=w*W*1.5; im=Image.open(fn).convert('RGBA'); cx,cy=x*W,y*H; k=im.size[0]/S
     q=im.convert('RGBa').transform((W,H),Image.AFFINE,(k,0,im.size[0]/2-cx*k,0,k,im.size[1]/2-cy*k),Image.BICUBIC) if k<1.4 else None
     if q is None:
         n=max(4,int(round(S))); sm=im.convert('RGBa').resize((n,n),Image.LANCZOS); kk=n/S; q=sm.transform((W,H),Image.AFFINE,(kk,0,n/2-cx*kk,0,kk,n/2-cy*kk),Image.BICUBIC)
-    q=np.asarray(q,np.float32); al=q[...,3:]/255; vis=float(1-spec.smooth(t,53.1,53.55)) if t>53 else 1
-    g=float(spec.smooth(t,44.3,45.05)*(1-spec.smooth(t,52.6,53.2)))
-    if g>0:
-        r=w*W; sh=np.exp(-(((XX-cx-.05*r)/(.46*r))**2+((YY-cy-.27*r)/(.10*r))**2)); img=img*(1-(sh*.62*g)[...,None])
-    return img*(1-al*vis)+q[...,:3]*vis
+    q=np.asarray(q,np.float32); al=q[...,3:]/255
+    return img*(1-al)+q[...,:3]          # its shadow on the asphalt is part of the petal pictures, and it leaves the frame by itself
 def frame(f):
     t=f/spec.FPS; img=base(f)
     if img is None: img=np.full((H,W,3),(60,0,60),np.float32)

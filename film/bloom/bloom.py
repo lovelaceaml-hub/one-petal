@@ -2,7 +2,7 @@
 import bpy, math, os, numpy as np
 from mathutils import Matrix, Quaternion
 from scipy.interpolate import PchipInterpolator as Pc, CubicSpline
-import spec, geom as G, post, ptex as T, flora as F, look as K, cherry as CH, near as NR, grove as GV, film as FL, shot as SH
+import spec, flight as FT, geom as G, post, ptex as T, flora as F, look as K, cherry as CH, near as NR, grove as GV, film as FL, shot as SH
 from common import *
 P0=np.array([40.,-57.,5.])                     # hero petal in building space (front centre of the temple on the ground is 0,0,0)
 FWD=0.; EL0=math.radians(9.)    # the lens looks this way (from +y toward +x) and this far down at the petal
@@ -39,6 +39,7 @@ Z1,Z2=246,306                                   # first frames of zone 1 (cluste
 MB1=346                                         # up to here the shutter is open during the render itself; later the blur is made from depth
 def zone(f): return 0 if f<Z1 else 1 if f<Z2 else 2
 def early(t): return _early(t)-P0
+def lens(f): p,R,U,Fv,hf,_,_=pose(f/24); return p-P0,R,U,Fv,hf
 class Section:
     note=''
     def __init__(s,a,RW,RH,FR):
@@ -52,14 +53,16 @@ class Section:
         sc.cycles.transparent_max_bounces=24 if z==2 else 8; old=set(bpy.data.materials)
         s.live=GV.build(col,early,s.FI,zone=z,far_trees=[(q[0]-P0[0],q[1]-P0[1],q[2],q[3]) for q in FAR_TREES])
         near_=set(bpy.data.materials)-old; s.temple(col);      # also in zone 0, out of sight: ground and building shape the light in the shadows
+        if z<2: lighten()
         s.hz=[haze(m) for m in bpy.data.materials if m not in near_]
         fall=GV.Falling(col,s.live,z)
-        s.shoot=SH.Shooter(sc,30000. if z==2 else 0); fall.keys(sorted(s.need_z)[:1]+[f for f in range(min(s.need_z)+1,min(max(s.need_z),470)+1)],lambda f: pose(f/24)[0]-P0); co=SH.camera(sc); cam=co.data; s.cam=cam; co.rotation_mode='QUATERNION'; q0=None; fs=s.need_z
+        s.shoot=SH.Shooter(sc,30000. if z==2 else 0); pk=SH.padk(s.W); fall.keys(sorted(s.need_z)[:1]+[f for f in range(min(s.need_z)+1,min(max(s.need_z),470)+1)],lambda f: pose(f/24)[0]-P0); co=SH.camera(sc); cam=co.data; s.cam=cam; co.rotation_mode='QUATERNION'; q0=None; fs=s.need_z
         for f in range(min(fs)-1,max(fs)+2):
             p,R,U,Fv,hf,foc,ap=pose(f/24); q=Matrix(np.stack([R,U,-Fv],1).tolist()).to_quaternion()
             if q0 is not None and q.dot(q0)<0: q.negate()
-            q0=q; co.location=p-P0; co.rotation_quaternion=q; cam.lens=18/math.tan(math.radians(hf)/2); cam.dof.focus_distance=foc; cam.dof.aperture_fstop=min(max(cam.lens/1000/max(ap,1e-9),1e-6),1e6)
+            q0=q; co.location=p-P0; co.rotation_quaternion=q; cam.lens=18/math.tan(math.radians(hf)/2)*pk; cam.dof.focus_distance=foc; cam.dof.aperture_fstop=min(max(cam.lens/1000/max(ap,1e-9),1e-6),1e6)
             for o,k in ((co,'location'),(co,'rotation_quaternion'),(cam,'lens'),(cam.dof,'focus_distance'),(cam.dof,'aperture_fstop')): o.keyframe_insert(k,frame=f)
+        if 'fly' in s.live and max(fs)>=FT.STIR*24: FT.key(s.live['fly'],range(max(min(fs),int(FT.STIR*24))-1,max(fs)+2),lens)      # the loose petal: the lens sees it in the petal layer, here it throws its shadow
     def temple(s,col):
         T_=Matrix.Translation((-P0).tolist())
         g=lambda *a,**k: simple(*a,**k); M={}
@@ -130,19 +133,28 @@ class Section:
         if t>=WH1: # full soft cloud, a hint of drifting tone within about 3 levels
             y,x=np.mgrid[0:s.H,0:s.W]/s.W; z=(t-22)*.12; v=sum(post_wave(x*k+z*k*.7+p,y*k*1.6+p*2) for k,p in ((2.1,.3),(3.7,1.9)))*.5; return SH.to8(cl*(1+.018*v[...,None]),f)
         if zone(f)!=s.z: s.start(zone(f))
-        sh=getattr(s.a,'shutter',.5); inside=f<=MB1 and sh>0; s.sc.render.use_motion_blur=inside; s.live['petal0'].hide_render=t>=GV.HAND1-1e-6
+        sh=getattr(s.a,'shutter',.5); inside=f<=MB1 and sh>0; s.sc.render.use_motion_blur=inside; s.live['petal0'].hide_render=t>=FT.STIR-1e-6; K.foot(2e6*float(DIST(min(t,TF)))*math.tan(math.radians(float(spec.hfov(t)))/2)/s.W)
+        if 'fly' in s.live: s.live['fly'].hide_render=t<FT.STIR-1e-6; s.live['fly'].visible_camera=t<GV.HAND1-1e-6          # it stirs, foot still held, in the scene; loose, the lens sees it in the petal layer
         for v in s.hz: v.default_value=-1/haze_len(t)
         img,dist,_=s.shoot.shoot(f); img=img.astype(np.float32); p,R,U,Fv,hf,foc,ap=pose(t); tx=math.tan(math.radians(hf)/2); ty=tx*s.H/s.W; crop=getattr(s.a,'crop',None)
         if s.z==2 and t>19. and not crop: # the lens rises through soft cloud
             L=haze_len(t); dens=.030*float(spec.smooth(t,19.0,19.9)); img=post.air(img,dist.astype(np.float32),p,R,U,Fv,tx,ty,post.SUN,s.N,s.M,L,dens,0.,(cl*1.45).astype(np.float32),0)
         if not inside and sh>0 and not crop: # motion blur in the picture plane: only the lens moves, so depth plus two lens positions give the exact path of each pixel
             a,b=pose(t-sh/48),pose(t+sh/48); ta,tb=(math.tan(math.radians(q[4])/2) for q in (a,b)); k=s.H/s.W; img=post.mblur(img,dist,p,R,U,Fv,tx,ty,*a[:4],ta,ta*k,*b[:4],tb,tb*k)
-        h=SH.halation(img,s.W,.02); del img,dist; k=1-float(spec.smooth(t,9.2,10.3)); wh=float(spec.smooth(t,WH0,WH1)); P_=np.array(spec.C['petal'],np.float32)/255; out=np.empty(h.shape,np.uint8)
+        h=SH.halation(img,s.W,.02); del img,dist; k=1-float(spec.smooth(t,9.2,10.3)); kc=1-float(spec.smooth(t,9.3,11.6)); wh=float(spec.smooth(t,WH0,WH1)); P_=np.array(spec.C['petal'],np.float32)/255; g_=P_/PET0; g_=1+(g_/g_.mean()-1)*kc; out=np.empty(h.shape,np.uint8)
         for q in range(0,len(h),240): # in strips: little memory at 4K
             o=FL.film(h[q:q+240],ev(t))
-            if k>0: o=o*(1-k)+np.clip(P_+(o-PET0)*.52,0,1)*k                     # the join with the cell pictures: same colour, same softness, then the daylight of the garden takes over
+            if kc>0: o=np.clip(o*g_,0,1)                                        # the join with the cell pictures: the blush stays for two seconds,
+            if k>0: o=o*(1-k)+np.clip(P_+(o-PET0*g_)*.75,0,1)*k               # the brightness and softness change over sooner
             out[q:q+240]=SH.to8(post.lin(o*np.float32(255))*(1-wh)+cl*wh,f*4096+q)
         return out
+def lighten():
+    """While the lens is within an arm's length of the flower the house and its garden are a wash of soft colour far out of focus: needles are thinned and the far city, which nothing shows, is left out. Saves two gigabytes."""
+    import bmesh; r=np.random.default_rng(6)
+    for me in list(bpy.data.meshes):
+        if me.name=='city_far': [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.data==me]; bpy.data.meshes.remove(me)
+        elif me.name=='land': bm=bmesh.new(); bm.from_mesh(me); bmesh.ops.delete(bm,geom=[f for f in bm.faces if f.calc_center_median_weighted().to_2d().length>700],context='FACES'); bm.to_mesh(me); bm.free()
+        elif me.name.startswith('pine_') and len(me.polygons)>60000: bm=bmesh.new(); bm.from_mesh(me); k=r.random(len(bm.faces))<.68; bmesh.ops.delete(bm,geom=[f for f,q in zip(bm.faces,k) if q and len(f.verts)<=4],context='FACES'); bm.to_mesh(me); bm.free()
 def sky_file(size):
     """The sky photograph without its sun disc (a lamp stands in for it), at the size needed."""
     from PIL import Image; fn=os.path.join(T.CACHE,'sky_%s.exr'%size)
@@ -158,6 +170,8 @@ def haze(m):
     v=t.n.new('ShaderNodeValue'); v.outputs[0].default_value=-1/9000.; f=t.math('MULTIPLY',t.math('SUBTRACT',1.,t.math('EXPONENT',t.math('MULTIPLY',lp.outputs['Ray Length'],v.outputs[0]))),lp.outputs['Is Camera Ray']); x=t.n.new('ShaderNodeMixShader'); t.l.new(f,x.inputs[0]); t.l.new(sh,x.inputs[1]); t.l.new(em.outputs[0],x.inputs[2]); t.l.new(x.outputs[0],o.inputs[0]); return v.outputs[0]
 def post_wave(x,y): return np.sin(x*2.1+np.sin(y*1.7)*1.1)*np.cos(y*1.9+np.sin(x*1.3))
 EV=.42                                         # exposure
-def ev(t): return .28+(EV-.28)*float(spec.smooth(t,11.6,13.4))      # a little less light for white petals that fill the picture
-PET0=np.array([222.8,213.1,213.5],np.float32)/255             # what this scene gives at the middle of the petal in the join frames, before matching
+def ev(t):
+    """Exposure of the moment: a little less light for white petals that fill the picture. Also sets how deep the shadows of the print are, from the whole flower to the tree."""
+    FL.DEPTH[0]=.55*float(spec.smooth(t,10.3,11.6)*(1-spec.smooth(t,12.4,14.))); return .28+(EV-.28)*float(spec.smooth(t,11.6,13.4))
+PET0=np.array([221.0,211.0,211.0],np.float32)/255             # what this scene gives at the middle of the petal in the join frames, before matching
 FAR_TREES=((13.,6.,1.7,.93),(27.,7.5,3.6,1.0))  # the other cherries of the first version: place in building space, turn, size
