@@ -74,6 +74,7 @@ def make(name):
         if not all(os.path.exists(full('film/assets/' + r['file'])) for r in rows('vegas') if r['use'] == 'render'): make('vegas')
         return run([sys.executable, full(kit.SECTIONS['vegas'][0]), '--plates', '--size', m[1], '--quality', m[2], '--threads', str(os.cpu_count()), '--tile', '%s/%s' % (m[3], m[4])])
     if by_hand(name): return trial(name)
+    if name == 'bloom': run([sys.executable, full('tools/test_release.py')])
     fetch_all(name); script, extra, _, _ = kit.SECTIONS[name]
     if '--prepare' in open(full(script)).read(): run([sys.executable, full(script), *extra, '--prepare'])
     elif PACKS[name]['make']: run(PACKS[name]['make'])

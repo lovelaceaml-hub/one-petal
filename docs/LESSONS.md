@@ -5,6 +5,7 @@ Newest first within each part. One row each: what happened, why, what helps.
 ## Pictures
 | What happened | Why | What helps |
 | --- | --- | --- |
+| The flower setup stopped before the release | The moving shadow starts while the petal is attached, before any separate screen layer exists | Use the flower position until the lift starts. Test the actual world pose at every quarter frame across the release before building the flower. |
 | Faint rings on dark backgrounds in the finished clip | 8 bit video cannot hold slow changes from dark to darker. The rendered pictures were smooth | The film is written as 10 bit HEVC from unrounded pictures. The H.264 copy gets fine grain, a different one in each color channel. The same grain in all three still left steps of color |
 | The petal showed double for four frames as it came loose | A dissolve between two pictures of the same thing | The scene renders the petal itself until both show the same outline and light, then hand over in one frame |
 | The petal looked like a shell a metre wide at the church | Its size was set by the picture, not by the place | Size and shadow come from its real place in the scene. It has to touch the ground |

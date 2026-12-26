@@ -49,10 +49,15 @@ def view(t,hf,k=9/16):
     x,y,w=track.place(t); hf,sx,sy=lens(t,hf); tx=math.tan(math.radians(hf)/2); d=S/(w*2*tx); return rest_on(t,np.array([(2*(x-sx)-1)*tx*d,(1+2*sy-2*y)*tx*k*d,-d]))
 def world(t,cam):
     """Place (relative to the hero petal in its flower) and turn in the world. cam: lens place relative to the hero petal, right, up, forward, angle of view."""
-    p,R,U,Fv,hf=cam; V=np.stack([R,U,-Fv],1); q=np.array(orient(t).to_matrix()); a=p+V@view(t,hf)
+    p,R,U,Fv,hf=cam; V=np.stack([R,U,-Fv],1); q=np.array(orient(t).to_matrix())
     if t<RISE[1]:
-        import near as NR; tip=math.cos(TIP)*NR.RT+math.sin(TIP)*NR.UP; s=float(spec.smooth(t,*SLIDE)); b=tip*.0056*s+NR.NN*.0011*s; k=float(spec.smooth(t,*RISE)); a=b*(1-k)+a*k
-    return a,V@q
+        import near as NR; tip=math.cos(TIP)*NR.RT+math.sin(TIP)*NR.UP; s=float(spec.smooth(t,*SLIDE)); b=tip*.0056*s+NR.NN*.0011*s
+        # The attached petal already casts a moving shadow. Its screen track
+        # starts later. Until lift the position belongs entirely to the flower.
+        if t<=RISE[0]: return b,V@q
+        k=float(spec.smooth(t,*RISE))
+        return b*(1-k)+(p+V@view(t,hf))*k,V@q
+    return p+V@view(t,hf),V@q
 @functools.lru_cache(4)
 def forms(n=300):
     """Two shapes of the petal around its middle (x from foot to tip, z out of the face), millimetres: as it sits in the flower, and curled as a loose petal dries."""
