@@ -93,3 +93,7 @@ The dark crest at 33.4 to 34.2 s does not exist at that place. It belongs to the
 | The builder had looked at these stills and found them good | After many hours one sees what was meant, not what is there | Someone new judges every final still, before the clip is rendered |
 | Pale columns stood in dark towers, another tower seemed transparent | Perfectly flat glass mirrors a lit hotel as one clean picture | Tilt every pane a little at random and make the glass a little rough |
 | Two copies of one render ran at once | A background command ended with `&`, so the first went on unseen | Let the tool put it in the background, and look at the running programs before a new start |
+
+## 4K review
+
+The horizon band now rolls with the lens. The church approach uses the same road geometry and the same cars until frame 1027. Plan traffic through 43 seconds including the shutter, so car lights stay on their own lanes. The shared road lights are gradually hidden by the church neighbourhood.

@@ -36,7 +36,7 @@ def light_map(L, edges, R, deck=()):
     M += cv2.GaussianBlur(T, (0, 0), 1.1)*1.3+cv2.GaussianBlur(T, (0, 0), 3.)*.7
     M += cv2.GaussianBlur(cv2.resize(M, None, fx=.125, fy=.125, interpolation=cv2.INTER_AREA), (0, 0), 3.).repeat(8, 0).repeat(8, 1)[:LH, :LW]*.10 if False else cv2.resize(cv2.GaussianBlur(cv2.resize(M, None, fx=.125, fy=.125, interpolation=cv2.INTER_AREA), (0, 0), 3.), (LW, LH), interpolation=cv2.INTER_LINEAR)*.10
     return M
-def traffic(R, t0=33.4, t1=42.):
+def traffic(R, t0=33.4, t1=43.):
     """Every car: its lane, where it is at time t0, its speed. It stays on its own piece of road for the whole flight, so none appears or vanishes."""
     lo, lc, vel, st = R['lo'], R['lc'], R['lvel'], R['lstrip']; v = R['lv'][:, :2].astype('f8'); d = np.hypot(*np.diff(v, axis=0).T); s = np.r_[0, np.cumsum(d)]; r = np.random.default_rng(21); out = []; gap = np.array([34., 60., 46., 70., 95., 1100., 700., 520., 900.])
     for i in range(len(lo)-1):

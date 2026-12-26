@@ -10,7 +10,7 @@ The camera now uses flight 1 through the whole journey. Its acceleration and hea
 
 At the canyon exit the camera lowers the distant ridge in the view direction, bringing its image up to the Strip skyline. Both skies use the Strip palette. The warm band follows the bank of the lens. The approach to the church carries the same streetlights and moving headlights through frames 996 to 1027. A native projection test at 999, 1004, 1015 and 1027 found finite, nonempty lamp images. Check the moving result once the backgrounds are available.
 
-The native pass measures reflected light on the 4K backgrounds, including both dissolves, before rendering the petal. The fill meter samples behind the petal even when it flies to one side. The closing blossom and the church invitation have been composed at full size. The church picture uses its existing native background and a newly rendered petal. The full native test has been planned. Check the runs for its result.
+The native pass measures reflected light on the 4K backgrounds, including both dissolves, before rendering the petal. The fill meter samples behind the petal even when it flies to one side. The closing blossom and the church invitation have been composed at full size. The church picture uses its existing native background and a newly rendered petal. The light gradient now continues below the mathematical horizon. The shared traffic lanes were checked through frame 1027. The full native test has been planned. Check the runs for its result.
 
 ## Checking the size of the moving petal
 

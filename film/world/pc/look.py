@@ -35,13 +35,13 @@ def sun_vec(t, M): return P.sundir(t)@M.T
 def join_sky(el):
     """Match the Strip renderer's dusk gradient in display space first.
     The distant ridge is 2.2 degrees above the plateau horizon."""
-    e = np.maximum(el + 2.2, 0)[..., None]
+    e = np.maximum(el, 0)[..., None]
     g, m = np.exp(-e/2.35), np.exp(-(e/9.)**1.5)
     top, low, mid = map(np.asarray, (spec.C['dusk_top'], spec.C['dusk_low'], (70, 58, 78)))
     return lin((top*(1-m)+mid*m)*(1-g)+low*g)
 LANDZ = 408.                                                                             # height of the plateau that makes the horizon at the end: the glow starts there, not at the hidden sea level
 def join_light(el, t):
-    e = np.r_[0, .5, 1, 1.6, 2.3, 3.2, 4.3, 5.7, 7.5, 10, 14, 20, 30, 50, 90.]; c = join_sky(e); c = np.where(c <= .0031308, c*12.92, 1.055*c**(1/2.4)-.055)*255; q = np.array([untone(v, t) for v in c]); return np.stack([np.interp(np.maximum(el, 0), e, q[:, i]) for i in range(3)], -1)
+    e = np.r_[0, .5, 1, 1.6, 2.3, 3.2, 4.3, 5.7, 7.5, 10, 14, 20, 30, 50, 90.]; c = join_sky(e); c = np.where(c <= .0031308, c*12.92, 1.055*c**(1/2.4)-.055)*255; q = np.array([untone(v, t) for v in c]); return np.stack([np.interp(np.maximum(el + 2.2, 0), e, q[:, i]) for i in range(3)], -1)
 skyw = late(K(28,1.0, 30.6,1.0, 30.9,.9, 31.4,.46, 32.6,.44, 33.2,.44, 33.4,1.0), lambda t: 1.); _envk = K(28,1, 31.2,1.0, 31.7,1.15, 32.7,1.25, 33.4,3.0, 33.55,2.2, 33.75,1.0, 33.95,.45, 34.3,.45); envk = late(K(28,1, 31.2,1.0, 31.7,1.15, 32.4,1.22, 32.71,1.6, 32.8,2.15, 32.88,2.8, 32.96,2.75, 33.13,2.6, 33.29,2.75, 33.41,float(_envk(33.41))), _envk)       # sky seen by the lens; strength of the sky as a lamp
 fv = lambda v: ' '.join('%.7g' % q for q in np.ravel(v))
 def frame_file(f, W, H, spp, out, d, crop=None, bounces=3, denoise=1., adapt=.012, seed=None, extra='', t=None, shutter=None):

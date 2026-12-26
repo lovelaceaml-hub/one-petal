@@ -120,3 +120,7 @@ Worked well: open map and lidar data in place of invented buildings, real trees 
 
 ## Messages
 To the coordinator: comments in the pull request of this branch. The owner has allowed them on 25 December 2026. The coordinator decides about merging.
+
+## 4K review
+
+The canyon camera keeps flight 1 and uses a small pitch correction between 32.71 and 33.35 seconds. The new sky follows the same display palette as the Strip. Add the 2.2 degree elevation offset before clamping to the light table. Applying it to the palette itself gives a flat strip near the ridge. Check the skyline in motion at 806 to 814.
