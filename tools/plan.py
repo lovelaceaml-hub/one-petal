@@ -203,7 +203,7 @@ def prove():
     print('film frames %d, pictures planned %d, different pictures %d, needed for joining %d, needed but not planned %d' % (spec.N, len(got), len(set(got)), len(need), len(need - set(got))))
     assert len(got) == len(set(got)) == sum(len(kit.frames_of(s)) for s in kit.SECTIONS) and not need - set(got); print('covered: every frame once, overlaps included')
 
-def native_review(a, hours):
+def native_review(a, hours, *, announce=True):
     """One full native pass by the owner, with assembly disabled by the workflow."""
     if os.environ.get('NATIVE_REVIEW') != 'true':
         return False
@@ -212,7 +212,7 @@ def native_review(a, hours):
             a.range or a.step != 1 or a.keep != 'same' or a.machines != 40 or
             not 0 <= hours <= 90):
         sys.exit('The native test requires the owner, final 1080p, every frame of all scenes, matching code and up to 40 standard workers within the approved test plan.')
-    kit.say('Owner requested a native 1080p test of the renderer on up to 40 machines. Only matching layers go into draft storage. No film will be joined. This is an owner decision, with no Support attestation.')
+    if announce: kit.say('Owner requested a native 1080p test of the renderer on up to 40 machines. Only matching layers go into draft storage. No film will be joined. This is an owner decision, with no Support attestation.')
     return True
 
 def main():
@@ -220,6 +220,17 @@ def main():
     if a.prove: return prove()
     F, D = {s: kit.frame_store(a.size, a.quality, s) for s in kit.wanted(a.section, a.range, a.step)}, kit.Store(kit.DATA_TAG)
     lists = {s: f.list() for s, f in F.items()}; want, todo, kept, jobs, prepare = plan(a, {n: t for l in lists.values() for n, t in l.items()}, D.list())
+    if os.environ.get('NATIVE_REVIEW') == 'true' and a.github:
+        # Validate the complete request before writing to any draft. Never
+        # count these transfers as new ray tracing in the timing history.
+        limit = sum(j['minutes'] for j in jobs) / 60 + 2
+        limit += sum(map(Times(a.size, a.quality).making, prepare)) / 3600
+        if native_review(a, limit, announce=False):
+            from reuse import transfer
+            saved = sum(transfer(s, todo.get(s, []), F[s]) for s in ('micro', 'vegas'))
+            if saved:
+                lists = {s: f.list() for s, f in F.items()}
+                want, todo, kept, jobs, prepare = plan(a, {n: t for l in lists.values() for n, t in l.items()}, D.list())
     if absent := [s for s in todo if not os.path.exists(os.path.join(kit.ROOT, kit.SECTIONS[s][0]))]: sys.exit('Not in the project yet: %s. Choose another section.' % ', '.join(absent))
     if bad := sorted({g for s in todo for p in kit.SECTIONS[s][3] for g in data.gaps(p)}): sys.exit('\n'.join(bad))
     for p in prepare:

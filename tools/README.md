@@ -7,6 +7,8 @@ New clips, contact sheets and credit files in draft releases include a run and a
 
 The owner requested a 40-machine test of the renderer at full quality. The separate manual input `native_review` only accepts an owner dispatch from a working branch, on the public project, for all scenes at 1920x1080 with final settings, every frame, using matching code. It stops if the plan exceeds 90 machine hours. It stores only layers in draft releases. It cannot invoke the join or attest to a Support decision. No voices enter the workflow. An ordinary push cannot select this mode. Keep the review private. The finished film needs a separate yes after the review.
 
+The planner checks the request before it can add a file to a draft. For the opening and city it looks for matching final images already saved at twice the width and height. It verifies their archive digests, reduces them once with Lanczos and checks the 1080p images. Existing 1080p images are kept. The planner then assigns only missing frames to the workers. Earlier movies and the original files stay in place.
+
 ### Checking the native test
 
 The petal is almost one third of the width of the picture at release. The earlier 4K close-up used six tiles. The current plan uses the area of the 1080p window. During the handoff at 294 to 305, the flower camera and the flying camera each have work to finish before the first combined PNG appears. In a native job containing any of 270 to 305, allow at least 120 minutes for a new PNG and store each completed picture immediately. The total job limit stays at 320 minutes. These settings apply when the plan is made. A plan already running uses its original settings.

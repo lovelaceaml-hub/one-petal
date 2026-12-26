@@ -492,6 +492,27 @@ def test_native():
         os.environ.pop('NATIVE_REVIEW')
         assert not plan.native_review(a, 75)
 
+def test_reuse():
+    """Only exact final scene images can be carried to 1080p, leaving the source untouched."""
+    import reuse
+    from PIL import Image
+    from pathlib import Path
+    import unittest.mock
+    with tempfile.TemporaryDirectory() as tmp, unittest.mock.patch.dict(os.environ, ONE_PETAL_STORE=tmp):
+        src = kit.frame_store('3840x2160', 'final', 'micro')
+        dst = kit.frame_store('1920x1080', 'final', 'micro')
+        key = kit.key('micro')
+        Image.new('RGB', (3840, 2160), (164, 190, 188)).save(Path(tmp)/'00001.png')
+        kit.store_frames(src, 'micro', key, [1], tmp)
+        kit.store_frames(src, 'micro', 'bad0bad0', [1], tmp)
+        before = src.list()
+        assert reuse.transfer('micro', [1, 2], dst) == 1
+        assert set(kit.finished(dst.list(), 'micro')) == {1}
+        assert reuse.transfer('micro', [2], dst) == 0
+        assert not reuse.transfer('world', [1], dst)
+        assert before == src.list()
+
+
 def test_guard():
     """The real plan program as the workflow calls it: more than 6 planned machine hours stop with a sentence before anything is stored, a tick lets them through, and a look at full size needs none. The scene data counts too: while the church pictures are missing, that same look is over the line."""
     base, out = os.environ['ONE_PETAL_STORE'], os.environ['RUNNER_TEMP'] + '/output'; gaps, by_hand, width, views = data.gaps, data.by_hand, plan.png_width, plan.still_views; assert views() or not plan.plates('3840x2160', 'final', [1100]); data.gaps, data.by_hand, plan.png_width, plan.still_views = lambda n: [], lambda n: False, lambda p: 9999, lambda: [('tight', '1.12'), ('wide', '1.5')]
@@ -600,5 +621,5 @@ if __name__ == '__main__':
     if any(k in os.environ for k in ('GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE')): sys.exit('This test makes small Git folders of its own. Run it in the clone, without GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE, or it would write into that repository.')
     with tempfile.TemporaryDirectory(prefix='test_kit_') as d:
         os.environ.update(ONE_PETAL_STORE=d + '/store', RUNNER_TEMP=d); [os.environ.pop(k, 0) for k in ('KEY', 'GITHUB_STEP_SUMMARY', 'ONE_PETAL_ROOT', 'ONE_PETAL_DATA')]
-        for n in sys.argv[1:] or 'plan wave draft camera_keys flight camera_sizes frame native guard full render stop damage bytes empty scale hour public keys kinds packed voices talk ignore credits fonts sound master numbers request photos'.split(): print(n + ': ' + globals()['test_' + n].__doc__.strip(), flush=True); globals()['test_' + n]()
+        for n in sys.argv[1:] or 'plan wave draft camera_keys flight camera_sizes frame native reuse guard full render stop damage bytes empty scale hour public keys kinds packed voices talk ignore credits fonts sound master numbers request photos'.split(): print(n + ': ' + globals()['test_' + n].__doc__.strip(), flush=True); globals()['test_' + n]()
     print('all good')
