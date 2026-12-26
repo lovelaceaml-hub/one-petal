@@ -2,9 +2,15 @@
 
 ## Native review
 
-Forty distinct runners were working together at 04:03 UTC on 26 December. The first 97 opening and city images passed the local archive and frame checks. A review of the real 4K church approach found a missing 55 cm slab to the left of the entrance. Its polygon, projected through shutter time, matches the dark triangle on the pavement at 1266. The repair is being checked separately. Keep the current work under its original keys.
+The native test from 9f02276 stopped on 26 December after two defects showed up at full size. Forty distinct runners had been working together at 04:03 UTC. Keep the source archives and the 72 matching opening frames. Rebuild the affected layers from the current branch. Do not use the older church or petal for the new clips.
 
-Two short tests from the opening kept the original sound sample for sample. All 12 decoded 4K pictures matched the separate test files across a test join. The check rejected a deliberate swap of presentation times. A first petal test also showed that several tiles can take longer than the planner assumes. New plans give the two camera passes time to complete and store each early petal image as it arrives. The test that started from 9f02276 continues on its original plan.
+The black triangle on the walk to the left of the church door was a missing 55 cm of concrete. A center test dropped an entire slab that straddled the west wall. Clipping to the wall restores the missing surface. The existing curbs, stops, slab joints and random sequence stay put. Native camera tests at 1058 and 1266 showed the pavement behind the previous opening. Check again in motion.
+
+The close-up at 270 showed a sharp line across the base of the petal. The detailed mesh now wraps relief and tint across the angle boundary. The moving surface tapers the angular ripple near its pole. The original five camera survey points, rigid attachment and contact geometry stay fixed. The flight controls in petal_motion.py are unchanged. Tests on 1,029 frame times found no change to the bend outside the 1.9 mm correction region. All 193 contact poses matched exactly. Run `python tools/test_release.py` with the blossom packages to repeat the seam, contact and shutter checks.
+
+The first full 1956 pixel petal window at 270 took 46 minutes 9 seconds including about 4 minutes 36 seconds of scene setup on four cores. For the native test only, plan the 36 early windows by their pixel area, including both passes at 294 through 305. Keep each image separately. The updated plan assigns 138 camera jobs and 40 petal jobs, with the native light test between them. This is an estimate. No final film has been joined.
+
+Two short tests from the opening kept the original sound sample for sample. All 12 decoded 4K pictures matched the separate test files across a test join. The check rejected a deliberate swap of presentation times.
 
 The saved world and city source manifests matched the digests of all six archive parts. A simulated space worker with limited disk stored all 12 test frames in three batches and stopped before a new batch when no room remained. Empty light measurements fail the retry check.
 

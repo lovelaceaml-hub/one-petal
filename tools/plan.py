@@ -95,7 +95,7 @@ def plates(size, quality, frames):
     n = 8 if size == '3840x2160' and quality == 'final' else 2
     return ['vegas-plates-%s-%s-%dof%d' % (size, quality, i, n) for i in range(n)]
 
-def review_wave(todo, cost, setup, machines, seconds):
+def review_wave(todo, cost, setup, machines, seconds, minimum=2):
     """One long, single-scene motion test. Share its consecutive frames by
     estimated work, including setup in the budget. Never add duplicate frames.
     Keep the ordinary planner for short, multi-scene or expensive jobs."""
@@ -112,12 +112,31 @@ def review_wave(todo, cost, setup, machines, seconds):
     edges = np.r_[0., work]
     cuts = np.searchsorted((edges[:-1] + edges[1:]) * .5,
                            np.linspace(0, work[-1], machines + 1))
-    if np.min(np.diff(cuts)) < 2:
+    if np.min(np.diff(cuts)) < minimum:
         return
     jobs = [(section, frames[i:j], float(edges[j] - edges[i] + start))
             for i, j in zip(cuts, cuts[1:])]
     if max(j[2] for j in jobs) <= JOB_HOURS * 3600:
         return sorted(jobs, key=lambda j: -j[2])
+
+
+def release_cost(frames, baseline):
+    """The first petal takes the whole temple scene. A final 1956 square
+    crop took 46:09 including about 4:36 of setup in the four-core test.
+    Scale the remaining seconds by the area of each actual window.
+    From 294 to 305 add the second pass in flight as well.
+    """
+    from assemble import petal_flight as track
+    cost = baseline.copy()
+    for i, f in enumerate(frames):
+        if not 270 <= f < 306:
+            continue
+        t = f / spec.FPS
+        w = track.place(t)[2]
+        n = np.ceil(w * 3840 * track.canvas(t) * (1.6 if w < .05 else 1.2 if w < .15 else 1.))
+        seconds = (2769 - 276) * (n / 1956) ** 2
+        cost[i] = max(seconds, cost[i]) if f < 294 else seconds + cost[i]
+    return cost
 
 
 def checkpoints(section, frames, slow, each, native):
@@ -139,22 +158,27 @@ def plan(a, listing, stored):
     for s, fs in want.items():
         done = kit.finished(listing, s, a.keep); left = [f for f in fs if f not in done]; kept[s] = len(fs) - len(left)
         if left: todo[s], cost[s], setup[s], packs[s] = left, T.of(s, left, done), T.setup[s], kit.SECTIONS[s][3]
+    native = os.environ.get('NATIVE_REVIEW') == 'true'
+    if native and 'petal' in todo:
+        cost['petal'] = release_cost(todo['petal'], cost['petal'])
+        setup['petal'] = max(276, setup['petal'])
     jobs, prepare, slowest = [], [], {s: max(c) for s, c in cost.items()}
+    per_frame = dict(zip(todo.get('petal', []), cost.get('petal', [])))
     wave = None
     if a.quality == 'draft' and len(todo) == 1:
         packaging = sum(T.making(n) for n in next(iter(packs.values())) if not data.stored(n, stored))
         wave = review_wave(todo, cost, setup, a.machines, SUPPORT_HOURS * 3600 - packaging)
     batch = (wave or balance(todo, cost, setup, a.machines)) if todo else []
-    native = os.environ.get('NATIVE_REVIEW') == 'true'
     if native and 'petal' in todo:
         # Light is measured after the backgrounds. The independent layer
         # pass can then use all available workers, with setup still counted.
-        layers = review_wave({'petal': todo['petal']}, cost, setup, a.machines, 240*3600)
+        layers = review_wave({'petal': todo['petal']}, cost, setup, a.machines, 240*3600, minimum=1)
         if layers:
             batch = [j for j in batch if j[0] != 'petal'] + layers
     for s, fs, sec in batch:
         p = packs[s] + (plates(a.size, a.quality, fs) if s == 'vegas' else []); each = (sec - setup[s]) / len(fs)
-        limit, piece = checkpoints(s, fs, slowest[s], each, native)
+        slow = max(per_frame[f] for f in fs) if native and s == 'petal' else slowest[s]
+        limit, piece = checkpoints(s, fs, slow, each, native)
         jobs.append(dict(name='%s %d to %d' % (s, fs[0], fs[-1]), section=s,
                          runs=' '.join(kit.runs(fs)), key=kit.key(s), limit=limit,
                          piece=piece, packs=' '.join(p), minutes=round(sec / 60, 1)))

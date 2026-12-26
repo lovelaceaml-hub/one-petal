@@ -467,6 +467,9 @@ def test_native():
     import unittest.mock
     opts = dict(OWNER_RUN='true', NATIVE_REVIEW='true', SUPPORT_AGREED='false')
     with unittest.mock.patch.dict(os.environ, opts):
+        pilot = plan.release_cost([270, 282, 294, 305, 306], np.full(5, 80.))
+        assert pilot[0] == 2493 and np.all(np.diff(pilot) < 0) and pilot[-1] == 80
+        assert pilot[2] > 80 + 2493 * (1150 / 1956)**2
         # The cost of a short retry can be much smaller than the time
         # before two camera views are ready to blend into the first PNG.
         for fs in ([270], [293, 294], [299], [305, 306], list(range(294, 306))):

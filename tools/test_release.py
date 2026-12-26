@@ -120,6 +120,38 @@ def check_shutter():
     print(f"{len(expected)} shutter samples agreed across batches. Maximum center difference was {peak:.8f} pixels.")
 
 
+def check_surface():
+    """The visible surface wraps at the claw. Keep the old contact and attachment samples."""
+    F, motion = flight.F, flight.PM
+    shape = F.shape(0)
+    hero = F.Form(0, hero=True)
+    y = np.linspace(0., shape.cy, 1800)
+    x = np.full_like(y, 1.e-7)
+    assert np.max(np.abs(hero.small(x, y, shape) - hero.small(-x, y, shape))) < 1.e-5
+    theta = np.linspace(-math.pi, math.pi, 721)
+    z = hero.small(np.sin(theta)*1.e-7, shape.cy + np.cos(theta)*1.e-7, shape)
+    assert np.ptp(z) < 1.e-5
+    # Check close pairs across the angular cut and the center of the ripple.
+    points = np.array([[-7.55, -1.e-8, .1], [-7.55, 1.e-8, .1],
+                       [-7., -1.e-8, .1], [-7., 1.e-8, .1],
+                       [-5., .2, .3], [3., .5, .5]])
+    for f in (270, 282, 294, 305, 530, 672, 818, 1070, 1186, 1270):
+        t = f / spec.FPS
+        v = flight.skin(points, t)
+        np.testing.assert_allclose(v[:4:2], v[1:4:2], atol=1.e-6, rtol=0)
+        assert np.array_equal(v[4:], motion.bend(points, t)[4:])
+    for n in (18, 70):
+        first, last = [q['V'] for q in flight.forms(n, reference=True)]
+        mask = first[:, 0] < first[:, 0].min() + .7
+        a, b = flight.attachment(n)
+        assert np.array_equal(a, first[mask]) and np.array_equal(b, last[mask])
+    for f in range(1078, 1271):
+        t = f / spec.FPS
+        assert np.array_equal(flight.body(t, 70), motion.bend(first + flight.curl(t) * (last - first), t))
+    print('Checked the rim, the bend, the attachment and 193 landing samples.')
+
+
 if __name__ == '__main__':
     check()
     check_shutter()
+    check_surface()
