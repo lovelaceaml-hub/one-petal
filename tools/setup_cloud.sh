@@ -50,6 +50,6 @@ fi
 python -m pip install --quiet --disable-pip-version-check --only-binary=:all: --retries 10 --require-hashes --no-deps -r "tools/lock/$py.txt"
 # a program compiled on another machine can crash here, so each scene compiles its own
 if [ -n "${CI:-}" ]; then rm -rf film/micro/build film/bloom/cache/libskin.so film/world/wg/wg film/cosmos/cosmos; fi
-free=$(df --output=avail -BG . | tail -1 | tr -dc 0-9)
+free=$(df --output=avail -B1 . | awk 'END {print int($1/1073741824)}')
 echo "$free GB of disk free, $need needed"
 [ "$free" -ge "$need" ] || { echo "Too little disk space on this machine. Start the workflow again."; exit 1; }

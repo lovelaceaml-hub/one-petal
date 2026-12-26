@@ -13,6 +13,8 @@ The scene jobs feed one light measurement job. It uses 80 by 80 actual source pi
 
 On retry, an existing matching light table is read back and verified against its stored checksum and the list of 741 frames. A damaged table stops the test. The kit keeps temporary download links out of error reports. The release and shutter checks run before making blossom data, with the same Blender packages as the scene.
 
+The space scene can have more than 300 frames on one machine. After unpacking its data, the worker checks the free bytes and leaves room for an archive and the compiler. If needed it renders fewer pictures at once inside that same job. It stores finished pictures before continuing, with the original camera, sampling and resolution. A light table with a blank measurement is rejected on a retry, just as on the first measurement.
+
 For private review, set `NATIVE_REVIEW=true` before looking up the matching frame keys. Check the light table with `tools/native_light.py get` and the digest from the measurement job, set `ONE_PETAL_LIGHT` to that file, then use `tools/check_frames.py` on the local frames and `film/assemble/assemble.py --strict` at 3840x2160. Missing layers and resizing are errors in strict mode. Keep the private sound mix outside the project.
 
 ## Default for all other large runs

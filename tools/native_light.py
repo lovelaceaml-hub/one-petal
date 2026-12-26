@@ -173,6 +173,7 @@ def metered(store, name, root):
             raise ValueError('Saved native light checksum mismatch')
     data = np.load(dest, allow_pickle=False)
     if (data.dtype != light.ROW or not np.array_equal(data['frame'], FRAMES)
+            or np.any(data['light'].max(axis=(1, 2, 3)) <= 0)
             or not all(np.isfinite(data[k]).all() for k in data.dtype.names)):
         raise ValueError('Incomplete native light table')
     print('Reusing the verified native light table from the matching scene test')

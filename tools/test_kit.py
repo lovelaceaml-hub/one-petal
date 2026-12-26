@@ -189,6 +189,13 @@ def test_flight():
             try: n.metered(store, name, dest)
             except ValueError as e: assert 'Incomplete' in str(e)
             else: raise AssertionError('accepted an incorrect frame in a saved light table')
+            table['frame'][0] = n.FIRST
+            table['light'][9] = 0
+            np.save(dest/name, table, allow_pickle=False)
+            store.put(dest/name)
+            try: n.metered(store, name, dest)
+            except ValueError as e: assert 'Incomplete' in str(e)
+            else: raise AssertionError('accepted a blank light measurement')
     print('  all tracked positions, 741 light samples and both dissolves checked')
 
 def test_camera_sizes():
@@ -238,6 +245,18 @@ def missing(span): os.environ.update(SECTION='micro', RANGE=span, STEP='1', KEEP
 
 def test_render():
     """One bad frame costs only itself, a picture that is still being written is left alone, and a job with gaps starts its program once."""
+    assert job.space_capacity(2 * 1024**3, '3840x2160', 40) < 40
+    assert 40 <= job.space_capacity(4 * 1024**3, '3840x2160', 40) < 321
+    assert job.space_capacity(12 * 1024**3, '3840x2160', 40) >= 321
+    import unittest.mock
+    with tempfile.TemporaryDirectory() as d, unittest.mock.patch.dict(os.environ, ONE_PETAL_STORE=d):
+        starts.clear()
+        with unittest.mock.patch.object(job, 'space_capacity', return_value=6):
+            assert not render('1380-1391/1', {}, piece=5, section='cosmos')
+            assert starts == [(1380,1384,1), (1385,1389,1), (1390,1391,1)]
+        with unittest.mock.patch.object(job, 'space_capacity', return_value=0):
+            assert render('1392-1396/1', {}, piece=5, section='cosmos')
+            assert len(starts) == 3
     e = render('100-139/1', {'105': 'crash', '111': 'crash once', '117': 'black once', '122': 'size', '130': 'never', '131': 'crash', '132': 'crash'}); print('  ' + e); assert missing('100-139') == '105, 122, 130-132', missing('100-139')
     e = render('140-149/1', {'143': 'hang'}, .1); print('  ' + e); assert missing('140-149') == '143' and 'Stuck: 143' in e
     t = time.time(); e = render('150-189/1', {str(f): 'crash' for f in range(150, 190)}); print('  a program that never works is given up after %.0f s' % (time.time() - t)); assert e and time.time() - t < 60 and 'setup_cloud.sh micro' in e

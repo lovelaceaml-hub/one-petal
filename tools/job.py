@@ -16,6 +16,14 @@ LIMIT = float(E.get('LIMIT', 60))                 # minutes without a new pictur
 late = lambda: time.time() > BEGAN + MINUTES * 60
 gone = lambda p: pathlib.Path(p).unlink(missing_ok=True)
 
+def space_capacity(free, size, piece):
+    """Room for RGB pictures while a space worker is waiting to upload.
+    Leave space for one archive, PNG headers and the compiler."""
+    w, h = map(int, size.split('x'))
+    bound = 3 * w * h + 256 * 1024
+    capacity = (free - 1024**3) // bound
+    return max(0, capacity - piece)
+
 def cpu():
     try: return next(l.split(':')[1].strip() for l in open('/proc/cpuinfo') if l.startswith('model name'))
     except (OSError, StopIteration): return 'unknown processor'
@@ -68,7 +76,22 @@ def render():
         """Renders frames. The one that stops the program is set aside, so the frames behind it are still made. patience: starts in a row that may bring nothing."""
         todo, dry = [sorted(frames)], 0
         while todo and not late() and dry < patience:
-            fs = todo.pop(0); came, hang = start(fs); miss = [f for f in fs if f not in came]; parts = [miss]
+            fs = todo.pop(0)
+            if section == 'cosmos':
+                # A single job can have over 300 frames. If the service
+                # stalls, drain full archives before starting more work.
+                room = space_capacity(shutil.disk_usage(out).free, size, n)
+                if room < min(n, len(fs)):
+                    sweep(True)
+                    room = space_capacity(shutil.disk_usage(out).free, size, n)
+                if room < min(n, len(fs)):
+                    print('Waiting frames leave too little disk for another archive.', flush=True)
+                    break
+                if room < len(fs):
+                    cut = room // n * n
+                    todo.insert(0, fs[cut:])
+                    fs = fs[:cut]
+            came, hang = start(fs); miss = [f for f in fs if f not in came]; parts = [miss]
             if miss and (came or not dry or len(miss) == 1):                   # the programs work from the first frame to the last, some in stretches of their own order: the one after the newest picture is the one that failed
                 newest = max(came, key=lambda f: clock[f][1]) if came else -1; bad = next((f for f in miss if f > newest), miss[0]); aside.add(bad); stuck.update([bad] if hang else []); miss.remove(bad)
             elif miss: parts = [miss[len(miss) // 2:], miss[:len(miss) // 2]]  # nothing came, twice in a row: look for the frames that work by halves
