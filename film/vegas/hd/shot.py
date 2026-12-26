@@ -4,111 +4,92 @@ import numpy as np, cv2
 import scene as S, mats, site_, far, props
 from scene import *
 import lights as LT
-FPS = spec.FPS; T0, T1 = 45.0, 52.5                      # the camera rests between these times
-def amb(t): return float(mix(.075, 1., smooth(t, 41.2, 43.9))*mix(1., .82, smooth(t, 45.4, 49.0))*(1-.78*smooth(t, 52.9, 54.2)))
-def dusk(t): return float(1-smooth(t, 41.6, 44.6))      # afterglow, joins the valley flight
-def warm(t): return 1.3*float(smooth(t, 45.5, 48.5))
-def street(t): return float(mix(1., .72, smooth(t, 42., 44.5)))
-KLUX = 17.5                                             # .25 kilolux in the light maps, at this exposure
-def pools(t): return .18*float(1-smooth(t, 42.8, 43.3)) if t < 45 else .30*float(smooth(t, 53.2, 54.05))      # street lamps on the ground: beside the evening sky, then alone in the night
+FPS = spec.FPS
+# One dusk from 41.5 to 54.9 s. The eye opens to it on arrival, the sky sinks by a fifth while the lamps come on, and it closes to the brightness of the street lamps during the lift. Every change takes two seconds or more.
+def amb(t): return float(mix(.42, 1., smooth(t, 41.6, 44.4))*mix(1., .80, smooth(t, 45.4, 50.0))*mix(1., .235, smooth(t, 52.2, 54.4)))
+def street(t): return float(mix(1.15, .80, smooth(t, 41.5, 44.5)))
+def pools(t): return float(mix(.19, .17, smooth(t, 41.5, 44.)) if t < 50 else mix(.17, .30, smooth(t, 52.2, 54.3)))      # street lamps on the ground
+FULL = 1.3
+def warm(t):
+    """The church wakes: two banks of lights in the foyer, the west rooms, each porch when its own eye finds it dark enough, and the four wall lamps, which strike dimly and need two seconds to burn up."""
+    up = lambda t0, d: float(1-np.exp(-max(t-t0, 0)/d*3.2)) if t > t0 else 0.; hid = lambda t0: (.10*up(t0, .15)+.90*float(smooth(t, t0+.45, t0+2.5)))*(1+.012*math.sin(t*2.1+t0*7)*float(smooth(t, t0+2, t0+3)))
+    return {k: FULL*v for k, v in dict(room=.58*up(45.62, .22)+.42*up(46.08, .22), west=up(47.05, .25), porchL=up(46.55, .30), porchR=up(46.88, .30), pack0=hid(46.30), pack1=hid(45.95), pack2=hid(46.70), pack3=hid(46.42)).items()}
 def shut(t): return .4-.10*float(smooth(t, 41.5, 41.9))*(1-float(smooth(t, 52.5, 53.2)))-.18*float(smooth(t, 53.4, 54.0))-.16*float(smooth(t, 53.9, 54.3))
-def camrow(c, W, H): R, U, F = CAM.basis(c); f = .5/np.tan(np.radians(c['hfov']/2))*W; return np.array([c['pos'], R, U, F, [f, f, c['s']]])
+def camrow(c, W, H): R, U, F = CAM.basis(c); f = .5/np.tan(np.radians(c['hfov']/2))*W; R = R-c.get('sx', 0.)*W/f*F; return np.array([c['pos'], R, U, F, [f, f, c['s']]])
 lin = lambda c: np.where(np.asarray(c, float)/255 <= .04045, np.asarray(c, float)/255/12.92, ((np.asarray(c, float)/255+.055)/1.055)**2.4)
-def mode_of(f):
-    t = f/FPS; return 'still' if T0 <= t <= T1 else ('near' if 1040 <= f < 1285 else 'far')
+def mode_of(f): return 'near' if 1040 <= f < 1285 else 'far'
 class Shot:
-    def __init__(s, threads, mode='near', fine=2.4):
-        """near: fine lot surface and the part of the valley behind the church. far: the whole valley, plain lot. still: no valley at all."""
-        s.nt = threads; s.mode = mode; s.fine = fine; s.built = False
-        if mode != 'still': s.build()
+    def __init__(s, threads, mode='near'):
+        """near: fine lot surface and the part of the valley behind the church. far: the whole valley, plain lot."""
+        s.nt = threads; s.mode = mode; s.built = False; s.build()
     def build(s):
         if s.built: return
-        threads, mode, s.built = s.nt, s.mode, True; S.LAMPS.clear(); s.PAR = S.reset(threads); S.world(); S.camera(); s.PAR['moving'] = mode != 'still'; s.MT = mats.make(bpy, s.PAR); S.more_mats(s.MT, s.PAR); _, _, inf = S.church(s.MT, s.PAR); props.build(s.MT, s.PAR, inf, mode != 'far'); site_.build.fan = mode != 'far'
-        if mode != 'far': S.lot_near(s.MT, S.coll('lot'), fine=s.fine if mode == 'still' else .6)
-        s.cars = site_.build(s.MT, s.PAR); s.L, s.N = far.build(s.MT, s.PAR, mode == 'near') if mode != 'still' else (None, None); s.hg = far.shade_grid() if s.L is not None else None; half(mode); S.quiet(); bpy.context.preferences.edit.keyframe_new_interpolation_type = 'LINEAR'
-    def levels(s, a, w, t):
-        S.glow(dusk(t), float(smooth(t, 53.1, 54.2))); S.light(a, w, street(t)); VAL['city'].outputs[0].default_value = 1.; VAL['pool'].outputs[0].default_value = pools(t)*KLUX
-    # ------------------------------------------------ still camera: evening light and lamp light as two clean pictures per view
-    VIEWS = dict(tight=(52.0, 1.12), wide=(45.0, 1.5))        # time whose view is framed, picture width over output width. The middle of the wide one is never made: the tight one lies there
-    def plate(s, name, W, spp, light, tiles=True):
-        t, k = s.VIEWS[name]; spp = spp if k < 1.3 else spp*2//3; w = int(round(W*k/16))*16; h = w*9//16; f = os.path.join(PLATES, '%s_%s_%d_%d.png' % (name, light, w, spp)); g = os.path.join(DATA, 'plates', '%s_%s.png' % (name, light))
-        if tiles is True and os.path.exists(g):
-            p = unpack(g)
-            if p.shape[1] >= w: return p
-        if tiles is True and os.path.exists(f): return unpack(f)
-        def ready():                                         # the scene is only built when a tile is missing
-            s.build()
-            for o in (S.camera.o, S.camera.c): o.animation_data_clear()
-            S.pose(CAM.cam(t), w, h, 22.57); s.move(49.); s.levels(1. if light == 'sky' else 0., 0. if light == 'sky' else 1., 49.)
-            if light == 'sky': VAL['city'].outputs[0].default_value = 1.; S.light(1., 0., street(49.))
-            else: VAL['city'].outputs[0].default_value = 0.; S.light(0., 1., 0.)
-        p = big(w, h, spp, name, light, 48, tiles, ready)
-        if p is None: return None
-        pack(f, p); return p
-    def hold(s, t, W, H, spp):
-        c = CAM.cam(t); out = None
-        if not hasattr(s, 'P') or s.P[0] != (W, spp): s.P = ((W, spp), {})
-        def pl(n, l):
-            if (n, l) not in s.P[1]: s.P[1][n, l] = s.plate(n, W, spp, l)
-            return s.P[1][n, l]
-        view = {}
-        for n in ('tight', 'wide'):                              # where each picture covers the frame, and how much of it to use there
-            t0, kw = s.VIEWS[n]; c0 = CAM.cam(t0); PW = int(round(W*kw/16))*16; PH = PW*9//16; k = np.tan(np.radians(c['hfov']/2))/np.tan(np.radians(c0['hfov']/2))
-            X = .5-.5*k+(np.arange(W)+.5)*k/W; Y = .5+c0['s']-(.5+c['s'])*k+(np.arange(H)+.5)*k/H; e = np.minimum(np.minimum(X, 1-X)[None], np.minimum(Y, 1-Y)[:, None]*PH/PW)
-            full = min(X[0], Y[0], 1-X[-1], 1-Y[-1]) > -1.5/W; view[n] = X, Y, np.clip(e/.0093, 0, 1)[..., None].astype('f4') if n == 'tight' and not full else np.float32(1)
-            if n == 'tight' and full: break
-        for n in ('wide', 'tight'):
-            if n not in view or np.max(view[n][2]) <= 0: continue
-            X, Y, wt = view[n]; A = pl(n, 'sky'); B = pl(n, 'lamp') if warm(t) > 0 else None; X, Y = X*A.shape[1], Y*A.shape[0]
-            q = cubic(A, X, Y)*np.float32(amb(t))+(0 if B is None else cubic(B, X, Y)*np.float32(warm(t))); out = q if out is None else out*(1-wt)+q*wt
-        g = .5*float(smooth(t, 52.1, T1)); return cv2.GaussianBlur(out, (0, 0), g) if g > .15 else out      # the clean pictures are a touch crisper than the moving camera: ease over before it takes off
+        threads, mode, s.built = s.nt, s.mode, True; S.LAMPS.clear(); s.PAR = S.reset(threads); S.world(); S.camera(); s.PAR['moving'] = True; s.MT = mats.make(bpy, s.PAR); S.more_mats(s.MT, s.PAR); _, _, inf = S.church(s.MT, s.PAR); props.build(s.MT, s.PAR, inf, mode != 'far'); site_.build.fan = mode != 'far'
+        if mode != 'far': S.lot_near(s.MT, S.coll('lot'))
+        s.cars, s.palms = site_.build(s.MT, s.PAR); s.L, s.N = far.build(s.MT, s.PAR, mode == 'near'); s.hg = far.shade_grid(); half(mode); slim_all(); S.quiet(); bpy.context.preferences.edit.keyframe_new_interpolation_type = 'LINEAR'
+        import gc, ctypes; gc.collect(); ctypes.CDLL('libc.so.6').malloc_trim(0)      # hands back what the building took
+    def levels(s, t):
+        S.night(float(smooth(t, 53.0, 54.4))); S.light(amb(t), warm(t), street(t), pools(t), float(smooth(t, 52.45, 53.1))); VAL['city'].outputs[0].default_value = 1.; VAL['lotk'].outputs[0].default_value = float(smooth(t, 53.5, 54.4))
     # ------------------------------------------------ moving camera
     def move(s, t, key=None):
-        """Traffic on the avenue starts from where the aerial photograph shows it, once for the arrival and once for the lift, so no car ever has to jump back."""
-        c = 42.7 if t < 47 else (53.7 if t > 52 else t)
-        for o, x, y, z, v in s.cars:
-            o.location.x = x+v*(t-c)
+        """Traffic flows along the avenue the whole time and reaches the places where the next part of the film has the same cars just as that part takes over. The palms sway."""
+        c = -.3*math.log1p(math.exp(min((54.4-t)/.3, 60.)))
+        for o, x, y, z, vx, vy in s.cars:
+            o.location.x = x+vx*c; o.location.y = y+vy*c
             if key is not None: o.keyframe_insert('location', frame=key)
-    def moving(s, f, W, H, spp):
-        t = f/FPS; c = CAM.cam(t); s.levels(amb(t), warm(t), t)
-        for o in (S.camera.o, S.camera.c)+tuple(q[0] for q in s.cars): o.animation_data_clear()
+        for i, (o, a, b) in enumerate(s.palms):
+            o.rotation_euler[0] = a+.010*math.sin(1.31*t+i*1.7)+.005*math.sin(3.7*t+i*2.9); o.rotation_euler[1] = b+.009*math.sin(1.13*t+i*2.3)+.005*math.sin(4.1*t+i*.7)
+            if key is not None: o.keyframe_insert('rotation_euler', frame=key)
+    def moving(s, f, W, H, spp, crop=None):
+        t = f/FPS; c = CAM.cam(t); s.levels(t)
+        for o in (S.camera.o, S.camera.c)+tuple(q[0] for q in s.cars)+tuple(q[0] for q in s.palms): o.animation_data_clear()
         S.camera.q = None
         for u in (f-.5, f-.25, f, f+.25, f+.5): cu = CAM.cam(u/FPS); S.pose(cu, W, H, max(float(np.linalg.norm(cu['pos']-np.array([EX, EY, 2.]))), 5.), key=u); s.move(u/FPS, u)
-        linear(); bpy.context.scene.frame_set(f); 
-        if t > 54.72: q = np.zeros((H, W, 3), 'f4')      # the next part has taken over
-        else: q = tiled(W, H, 2 if W > 2000 else 1, 40, lambda c: S.shoot(W, H, spp, c, shut(t))[..., :3])      # four parts keep a 4K frame inside a small machine
-        return q
+        linear(); bpy.context.scene.frame_set(f)
+        if crop is not None: return S.denoise(S.shoot(W, H, spp, crop, shut(t)), s.nt)
+        if t > 54.72: return np.zeros((H, W, 3), 'f4')      # the next part has taken over
+        return S.denoise(tiled(W, H, 2 if W > 2000 else 1, lambda c: S.shoot(W, H, spp, c, shut(t))), s.nt)      # four parts keep a 4K frame inside a small machine
+    def thin(s, L, C):
+        """From a low camera most lamps of a city stand behind trees and walls, the more so the flatter one looks. Each lamp has its own luck, so they go one by one, and whole neighbourhoods are darker than others."""
+        if not hasattr(s, 'luck'):
+            r = np.random.default_rng(31); s.luck = r.random(len(L)); g = far.gaussian_filter(r.normal(size=(400, 400)), 1.6, mode='wrap'); g /= g.std(); i, j = (np.floor(L[:, 1]/330).astype(int) % 400), (np.floor(L[:, 0]/330).astype(int) % 400); s.town = np.clip(.55+.5*g[i, j], .10, 1.35)
+        d = np.hypot(L[:, 0]-C[0], L[:, 1]-C[1]); p = np.clip((C[2]-L[:, 2]+3)/np.maximum(d, 1)*42, .035, 1)*np.clip(s.town, 0, 1); k = np.clip((p-s.luck)/.06+.5, 0, 1); o = L.copy(); o[:, 6] *= np.where(d < 260, 1., k*s.town)*np.exp(-d/9000.); q = np.clip(d/9000, 0, 1)[:, None]; o[:, 3:6] = o[:, 3:6]*(1-.55*q)+np.array([1., .62, .36])*(.55*q); return o      # dust in the air reddens the far ones
     def lamps(s, t, W, H):
-        US = W/640; c = CAM.cam(t); sg = max(.30*US, .5); sh = shut(t)/2/FPS; ca, cb = camrow(CAM.cam(t-sh), W, H), camrow(CAM.cam(t+sh), W, H); up = float(smooth(t, 53.4, 54.2)); k = float(1-.45*smooth(t, 42, 44.6))
+        US = W/640; c = CAM.cam(t); sg = max(.30*US, .5); sh = shut(t)/2/FPS; ca, cb = camrow(CAM.cam(t-sh), W, H), camrow(CAM.cam(t+sh), W, H); up = float(smooth(t, 53.4, 54.2)); k = float(1-.35*smooth(t, 42, 44.6))
         if t > 52.6: k = float(smooth(t, 52.7, 53.7))
         K = 3.2*US*US*k; pw = 1.25
         if t > 52.6: K *= (max(np.linalg.norm(c['pos']-[EX, EY, 0]), 120.)/1000)**pw*mix(1., 1.3, up)
         L = s.L if t < 52.6 else s.N
+        if t < 52.6: L = s.thin(L, c['pos'])
         X0, Y1, m = s.hg[1:4]; e = LT.splat(L, ca, cb, W, H, s.hg[0], X0, Y1, m, float(s.hg[0].max()), K, sg*mix(1., 1.9, up), .16, 7500., pw, s.nt, t < 53.4).astype('f4'); b = lambda r: cv2.GaussianBlur(e, (0, 0), r*US); return e*.86+.09*b(1.3)+.05*b(5.)
-    def frame(s, f, W, H, spp):
-        t = f/FPS
-        if T0 <= t <= T1: x = s.hold(t, W, H, spp)
-        else:
-            x = s.moving(f, W, H, spp); e = s.lamps(t, W, H) if t < 44.95 or t > 52.6 else None
-            if e is not None: x = x+e*np.float32(1.9*(1-.5*smooth(t, 53.4, 54.2)))
-        if t > 53: x = x*(np.array(mix(np.ones(3), np.array([.95, 1., 1.06]), float(smooth(t, 53.1, 54.1))))*mix(1., 1.2, float(smooth(t, 54.1, 54.5)))).astype('f4')      # the eye now rests on white street light, as in the next part
+    def finish(s, x, t, f, W, H, crop=None):
+        """Lamps of the valley, colour of the night, lens and film."""
+        x0, y0 = (0, 0) if crop is None else (int(round(crop[0]*W)), int(round(crop[2]*H))); e = s.lamps(t, W, H) if t < 44.95 or t > 52.6 else None
+        if e is not None: x = x+e[y0:y0+x.shape[0], x0:x0+x.shape[1]]*np.float32(1.9*(1-.5*smooth(t, 53.4, 54.2)))
+        if t > 52.6: x = x*(np.array(mix(np.ones(3), np.array([1.01, 1., .985]), float(smooth(t, 53.0, 54.4))))*mix(1., 1.62, float(smooth(t, 52.6, 54.4)))*mix(1., .83, float(smooth(t, 54.3, 54.5)))).astype('f4')      # the eye now rests on white street light, as in the next part
         if t > 53.95:                                    # the church stays a small warm point at the centre
-            r = max(2.4*W/float(spec.W_large(t)), 2.0*W/640); X, Y = np.meshgrid(np.arange(W)+.5-W/2, np.arange(H)+.5-H/2); x = x+float(smooth(t, 54.0, 54.45))*.6*np.exp(-(X*X+Y*Y)/(2*r*r))[..., None].astype('f4')*lin((255, 206, 146)).astype('f4')
-        d = S.film(x)
-        return S.lens(d.astype('f4'), W, f, .0075*float(1-.6*smooth(t, 53.9, 54.5)))
-PLATES = os.path.join(CACHE, 'plates')
+            r = max(2.4*W/float(spec.W_large(t)), 2.0*W/640); X, Y = np.meshgrid(np.arange(x0, x0+x.shape[1])+.5-W/2, np.arange(y0, y0+x.shape[0])+.5-H/2); x = x+float(smooth(t, 54.0, 54.45))*.18*np.exp(-(X*X+Y*Y)/(2*r*r))[..., None].astype('f4')*lin((255, 206, 146)).astype('f4')
+        return S.lens(S.film(S.glare(x, W)).astype('f4'), W, f, .0075*float(1-.6*smooth(t, 53.9, 54.5)))
+    def frame(s, f, W, H, spp): return s.finish(s.moving(f, W, H, spp), f/FPS, f, W, H)
+def slim_all():
+    """The 16 bit pictures of the plant and furniture models go in as 8 bit ones, a quarter of the memory. Leaves, bark and pots show no difference."""
+    for im in bpy.data.images:
+        p = bpy.path.abspath(im.filepath)
+        if not im.users or not p.endswith('.png') or os.path.dirname(os.path.abspath(p)) == os.path.dirname(CACHE): continue
+        f = CACHE+'lib_'+os.path.basename(p)[:-4]+'_8bit.png'
+        if not os.path.exists(f):
+            a = cv2.imread(p, cv2.IMREAD_UNCHANGED)
+            if a is None or a.dtype != np.uint16: continue
+            cv2.imwrite(f+'.tmp.png', np.clip(a/257.+np.random.default_rng(3).random(a.shape)-.5, 0, 255).round().astype('u1')); os.replace(f+'.tmp.png', f)
+        im.filepath = f; im.reload()
 def half(mode):
-    """The moving camera is content with the lot paintings at half size, 5 mm a pixel, which saves 300 MB."""
-    if mode == 'still': return
-    for n in ('lot_tone', 'lot_crack'):
+    """The far camera is content with the lot paintings at half size, 5 mm a pixel, which saves 150 MB."""
+    if mode == 'near': return
+    for n in ('lot_all',):
         f = CACHE+n+'_half.png'
         if not os.path.exists(f): cv2.imwrite(f+'.tmp.png', cv2.resize(cv2.imread(CACHE+n+'.png', cv2.IMREAD_UNCHANGED), None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA)); os.replace(f+'.tmp.png', f)
         for im in bpy.data.images:
             if im.filepath.endswith(n+'.png'): im.filepath = f; im.reload()
-def pack(f, p):
-    """Linear light as a 16 bit picture with a cube root scale, 0 to 64. Steps stay under half a percent."""
-    os.makedirs(os.path.dirname(f), exist_ok=True); g = f[:-4]+'.%d.png' % os.getpid(); cv2.imwrite(g, np.round(np.cbrt(np.clip(p[..., 2::-1], 0, 64)/64)*16383).astype('u2'), [cv2.IMWRITE_PNG_COMPRESSION, 7]); os.replace(g, f)
-def unpack(f): return ((cv2.imread(f, cv2.IMREAD_UNCHANGED)[..., ::-1].astype('f4')/16383)**3*64)
 def linear():
     """Straight lines between keys, so blur follows the path."""
     for o in [S.camera.o, S.camera.c]:
@@ -119,30 +100,10 @@ def linear():
                     for bag in st.channelbags:
                         for fc in bag.fcurves:
                             for k in fc.keyframe_points: k.interpolation = 'LINEAR'
-def cubic(P, X, Y):
-    mx, my = np.meshgrid((X-.5).astype('f4'), (Y-.5).astype('f4')); d = max(X[1]-X[0], Y[1]-Y[0])
-    if d > 1.25: P = cv2.GaussianBlur(P, (0, 0), .42*math.sqrt(d*d-1))
-    return np.maximum(cv2.remap(P, mx, my, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE), 0)
-def tiled(w, h, n, o, fn):
-    """n by n overlapping parts, blended. fn gets x0, x1, y0, y1 as fractions, or None for the whole picture."""
+def tiled(w, h, n, fn):
+    """n by n parts side by side. fn gets x0, x1, y0, y1 as fractions, or None for the whole picture."""
     if n == 1: return fn(None)
-    out = np.zeros((h, w, 3), 'f4'); ws = np.zeros((h, w, 1), 'f4'); g = lambda a, b, m: np.minimum(np.where(a > 0, (np.arange(b-a)+.5)/(2*o), 1), np.where(b < m, (b-a-np.arange(b-a)-.5)/(2*o), 1)).clip(0, 1).astype('f4')
+    X, Y = [w*i//n for i in range(n+1)], [h*j//n for j in range(n+1)]; R = []
     for j in range(n):
-        for i in range(n):
-            x0, x1, y0, y1 = max(w*i//n-o, 0), min(w*(i+1)//n+o, w), max(h*j//n-o, 0), min(h*(j+1)//n+o, h); q = fn((x0/w, x1/w, y0/h, y1/h)); assert q.shape[:2] == (y1-y0, x1-x0), (q.shape, y1-y0, x1-x0); k = g(y0, y1, h)[:, None, None]*g(x0, x1, w)[None, :, None]; out[y0:y1, x0:x1] += q*k; ws[y0:y1, x0:x1] += k
-    return out/ws
-def big(w, h, spp, name='', light='', o=48, part=True, ready=None):
-    """Large still in overlapping blended tiles so memory stays low. Finished tiles are kept, so a stopped run goes on where it was. part=(i, n): only every nth tile. part=(j, ..., 'rows'): only these rows."""
-    n = max(1, int(math.ceil(w/1150))); out = np.zeros((h, w, 3), 'f4'); ws = np.zeros((h, w, 1), 'f4'); d = os.path.join(CACHE, 'tiles'); os.makedirs(d, exist_ok=True)
-    for j in range(n):
-        for i in range(n):
-            if part is not True and (j not in part if part[-1] == 'rows' else (j*n+i) % part[1] != part[0]): continue
-            if name == 'wide' and .23*n <= i <= .77*n-1 and .315*n <= j <= .86*n-1: continue
-            x0, x1, y0, y1 = max(w*i//n-o, 0), min(w*(i+1)//n+o, w), max(h*j//n-o, 0), min(h*(j+1)//n+o, h); f = os.path.join(d, '%s_%s_%d_%d_%d%d.npy' % (name, light, w, spp, j, i))
-            if os.path.exists(f): q = np.load(f).astype('f4')
-            else:
-                if ready: ready(); ready = None
-                t = time.time(); q = S.shoot(w, h, spp, (x0/w, x1/w, y0/h, y1/h))[..., :3]; np.save(f, q.astype('f2')); print('tile %s %s %d %d %.0f s' % (name, light, j, i, time.time()-t), flush=True)
-            if part is not True: continue
-            assert y1-y0 == q.shape[0] and 0 <= x1-x0-q.shape[1] <= 1, (q.shape, y1-y0, x1-x0); x1 = x0+q.shape[1]; g = lambda a, b, m: np.minimum(np.where(a > 0, (np.arange(b-a)+.5)/(2*o), 1), np.where(b < m, (b-a-np.arange(b-a)-.5)/(2*o), 1)).clip(0, 1).astype('f4'); k = g(y0, y1, h)[:, None, None]*g(x0, x1, w)[None, :, None]; out[y0:y1, x0:x1] += q*k; ws[y0:y1, x0:x1] += k
-    return out/np.maximum(ws, 1e-6) if part is True else None
+        q = [fn((X[i]/w, X[i+1]/w, Y[j]/h, Y[j+1]/h)) for i in range(n)]; assert all(a.shape[:2] == (Y[j+1]-Y[j], X[i+1]-X[i]) for i, a in enumerate(q)), [a.shape for a in q]; R.append(np.concatenate(q, 1))
+    return np.concatenate(R)

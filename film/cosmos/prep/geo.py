@@ -26,3 +26,16 @@ def noise(x,y,cell,seed):
     """smooth 0..1 field used to give neighbourhoods their own kind of lamp"""
     g=np.random.default_rng(seed).random((512,512)); u,v=np.asarray(x)/cell+200,np.asarray(y)/cell+200; i,j=np.floor(u).astype(int),np.floor(v).astype(int); a,b_=u-i,v-j; a=a*a*(3-2*a); b_=b_*b_*(3-2*b_); i%=511;j%=511
     return (g[i,j]*(1-a)+g[i+1,j]*a)*(1-b_)+(g[i,j+1]*(1-a)+g[i+1,j+1]*a)*b_
+
+# two orange roads cross here and would draw a sign on the ground from above: the lamps of one of the two are kept low, the other stays as it is. x0,y0,x1,y1 metres, half width, what is left
+HUSH=[(1630,-1500,2075,-2125,95,.10)]
+def hushat(x,y):
+    f=np.ones(np.broadcast(x,y).shape,np.float32)
+    for a,b,c,d,r,m in HUSH: t=np.clip(((x-a)*(c-a)+(y-b)*(d-b))/((c-a)**2+(d-b)**2),0,1); w=np.clip(2-2*np.hypot(x-a-t*(c-a),y-b-t*(d-b))/r,0,1); f*=(1-(1-m)*w*w*(3-2*w)).astype(np.float32)
+    return f
+def hush(k):
+    f=np.ones((LH,LW),np.float32); p=px(k)
+    for a,b,c,d,r,m in HUSH:
+        x0,x1=[int(np.clip(v/p+LW/2,0,LW)) for v in(min(a,c)-r,max(a,c)+r)]; y0,y1=[int(np.clip(LH/2-v/p,0,LH)) for v in(max(b,d)+r,min(b,d)-r)]
+        if x1>x0 and y1>y0: yy,xx=np.mgrid[y0:y1,x0:x1]; f[y0:y1,x0:x1]=hushat((xx+.5-LW/2)*p,(LH/2-yy-.5)*p)
+    return f

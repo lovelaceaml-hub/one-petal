@@ -27,6 +27,9 @@ def build(col,M,mt,nh=(420,260),nc=90,hi=2):
     pl=[]; q=s[2]*.55; a=.6
     while q<s[-1]-.004: # umbels along the twig, away from the hero umbel
         c=cs(q); t_=F.norm(cs(q,1)); a+=2.39996+rng.normal(0,.25); fr=F.frame_from(t_); o=fr[:,0]*math.cos(a)+fr[:,1]*math.sin(a); o=F.norm(o+.30*t_+NN*.25+np.array([0,0,.12])); d=np.linalg.norm(c-node)
-        if d>.030: pl.append((c+o*(np.interp(q,s,[.0115,.0088,.0062,.0049,.0042,.0038,.0033,.0028,.0023,.0017])+.0075),o))
-        q+=rng.uniform(.020,.034) if d>.05 else .012
+        if d>.045: # a spur with one to three umbels, then a bare stretch
+            rad=np.interp(q,s,[.0115,.0088,.0062,.0049,.0042,.0038,.0033,.0028,.0023,.0017])+.0075; pl.append((c+o*rad,o)); b_=np.cross(t_,o)
+            for g_,pr in ((1.2,.6),(-1.3,.35)):
+                if rng.random()<pr: o2=F.norm(o*math.cos(g_)+b_*math.sin(g_)+t_*rng.normal(0,.3)); pl.append((c+t_*rng.normal(0,.004)+o2*rad,o2))
+        q+=rng.uniform(.045,.095) if d>.05 else .015
     pl.append((C[-1]+.004*F.norm(cs(s[-1],1)),F.norm(cs(s[-1],1)))); out['umbels']=pl; return out

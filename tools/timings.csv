@@ -1,7 +1,7 @@
 # Processor seconds one 3840x2160 frame takes at final quality. tools/plan.py reads between the lines, scales by picture size, and corrects itself with frames that GitHub machines have finished.
 # how: measured = from a render log at this size; scaled = measured on smaller pictures; assumed = not measured yet. "setup" rows are wall seconds of a job before its first frame. "data" rows are wall seconds of the machines that make the scene data once, installing included; the church pictures (vegas-plates) are shared by up to 8 machines and scale with the size.
 section,frame,size,core_seconds,how
-micro,setup,,60,assumed
+micro,setup,,120,assumed
 bloom,setup,,240,assumed
 petal,setup,,200,assumed
 world,setup,,240,assumed
@@ -13,14 +13,13 @@ world,data,,1100,assumed
 vegas,data,,900,assumed
 vegas-plates,setup,,600,assumed
 vegas-plates,data,3840x2160,7500,assumed
-micro,10,3840x2160,1200,measured
-micro,60,3840x2160,1960,measured
-micro,96,3840x2160,1900,measured
-micro,110,960x540,180,scaled
-micro,118,3840x2160,2290,measured
-micro,150,3840x2160,800,measured
-micro,185,3840x2160,760,measured
-micro,210,3840x2160,810,measured
+micro,10,3840x2160,850,measured
+micro,60,3840x2160,1280,measured
+micro,96,3840x2160,1060,measured
+micro,118,3840x2160,1200,measured
+micro,150,3840x2160,750,measured
+micro,185,3840x2160,960,measured
+micro,210,3840x2160,660,measured
 bloom,214,1280x720,250,assumed
 bloom,252,1280x720,267,scaled
 bloom,264,1280x720,329,scaled
@@ -59,8 +58,8 @@ vegas,1010,3840x2160,2100,scaled
 vegas,1034,3840x2160,2000,scaled
 vegas,1046,3840x2160,2400,scaled
 vegas,1079,3840x2160,2400,scaled
-vegas,1080,3840x2160,40,assumed
-vegas,1260,3840x2160,40,assumed
+vegas,1080,3840x2160,2079,measured
+vegas,1260,3840x2160,2079,measured
 vegas,1264,3840x2160,3500,scaled
 vegas,1284,3840x2160,3000,scaled
 vegas,1294,3840x2160,3700,scaled

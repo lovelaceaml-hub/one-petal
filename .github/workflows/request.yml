@@ -1,0 +1,29 @@
+name: Request
+
+# Starts the render program for somebody who can push a branch but cannot press a button on GitHub.
+# Change tools/render_request.json on a branch and push it. It never runs on main, and it cannot say that GitHub Support has agreed to a large load.
+on:
+  push:
+    branches-ignore: [main]
+    paths: [tools/render_request.json]
+
+permissions: {}
+
+jobs:
+  request:
+    if: ${{ !github.event.repository.private && !github.event.deleted }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write # to start render.yml, nothing else
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the wishes and start the render
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+        run: python3 tools/request.py tools/render_request.json

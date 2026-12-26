@@ -32,7 +32,9 @@ def peaks(D,B,lo):
                             d=float(D[(i+a)%K,(j+b)%K,(k+c)%K]); X+=d*a; Y+=d*b; Z+=d*c; S+=d
                 if top and n[i]<20000: o=O[i,n[i]]; o[0]=(i+.5+X/S)/K; o[1]=(j+.5+Y/S)/K; o[2]=(k+.5+Z/S)/K; o[3]=v; n[i]+=1
     return O,n
+import sys
 for name,lo in(('A',70),('B',34)):
+    if sys.argv[1:] and name not in sys.argv[1:]: continue
     t0=time.time(); f=DATA+f'web{name}.bin'; hd=np.fromfile(f,np.float64,4); N=int(hd[0]); m=np.memmap(f,np.int16,'r',32,(N**3,4)); D=np.zeros((G,G,G),np.uint16)
     for r in range(0,N,16): drop(D,np.asarray(m[r*N*N:(r+16)*N*N,:3]),G,r*N*N,N,hd[2])
     B=box(D); O,n=peaks(D,B,lo); H=np.concatenate([O[i,:n[i]] for i in range(G)]); H=H[np.argsort(-H[:,3])]; H.tofile(DATA+f'halos{name}.f32'); print(name,'halos',len(H),'particles pct',np.percentile(H[:,3],[1,50,90,99,100]),'box million parsecs',hd[1]/.7,'%.0f s'%(time.time()-t0),flush=True)

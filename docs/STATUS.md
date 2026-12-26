@@ -1,33 +1,26 @@
 # Where the film stands
 
-Last change: 25 December 2026, about 22:35 UTC, by the coordinator.
+Last change: 26 December 2026, by the coordinator. **The work is paused.** How to go on: [HANDOVER.md](HANDOVER.md). The newest state of all scenes is on the branch `work-2026-12-26`.
 
-| Part | Time | State |
+| Part | Time | State at the pause |
 | --- | --- | --- |
-| Atoms to petal skin | 0 to 9.5 s | Brought in with [pull request 8](https://github.com/lovelaceaml-hub/one-petal/pull/8). All 228 frames rendered at 960x540 as a motion test, clip handed to the owner. Not seen in motion at 4K yet |
-| Blossom | 8.9 to 13 s | First moving clip made and reviewed. In repair |
-| Pangyo Temple | 13 to 22.9 s | In repair after the first review (`scene-temple`) |
-| Great Wall and Giza | 22.1 to 28 s | In repair after its review |
-| Paris, ocean, Grand Canyon | 28 to 34.1 s | Brought in with [pull request 4](https://github.com/lovelaceaml-hub/one-petal/pull/4) and [pull request 11](https://github.com/lovelaceaml-hub/one-petal/pull/11). The sharper canyon walls are rendered in HD and no single frame stands out. The ocean is on screen for four frames only and the clouds around it flicker: to be repaired |
-| Las Vegas from the air | 33.4 to 41.8 s | In repair after the second review (`scene-strip`) |
-| Church | 41.8 to 54.9 s | First moving clip made. In repair after its review |
-| Out to the edge of the universe | 54.1 to 71.6 s | Built. Its data has to be uploaded once when it is final (about 5 GB) |
-| Ending | 70.9 to 78.75 s | First moving clip made and reviewed. In repair |
-| Petal, words, scale bars, joining | whole film | Works, also in 10 bit. The owner found the petal too stiff. The new motion (branch `petal-motion`) bends, swings and turns over. An HD clip from Paris to the canyon is handed to the owner, no answer yet. The values are joined with the repaired release and landing, which are still being checked |
-| Sound | whole film | Music and both voices are mixed. Nobody has judged the voices by ear except the owner |
-| Media for the owner | | First package handed over on 25 December 2026: 4 clips, 24 stills, previews, sound. The coordinator copies media into the private folder in Google Drive. One part of the first package is there, the rest waits for its download |
-| Rendering on GitHub | | Works with up to 40 machines. Small runs only |
-
-## Next
-1. After the answer of the owner, bring the new motion of the petal into the whole flight.
-2. Repair the clouds around the ocean (30.4 to 31.2 s). The owner chooses between a sharp canyon and one with a little blur. Bring in the temple and the Strip when each is ready, and check their joins.
-3. Render the blossom, church and ending clips again after their repairs.
-4. Show the owner four finished 4K stills, then clips with sound.
-5. The final film, after a yes of the owner. It is planned at about 202 machine hours at 4K, an estimate that already holds the measured times of the opening, and needs the answer of GitHub Support first.
+| Atoms to petal skin | 0 to 9.5 s | An older version was seen as a clip. The newest one (finer folds, grain) was seen as stills by its maker only |
+| Blossom | 8.9 to 13 s | Repair done by its builder, the second outside look is missing. The first clip shows the state before the repair |
+| Pangyo Temple | 13 to 22.9 s | Two reviews, all faults worked on. Five 4K stills. An outside look at the newest ones is missing |
+| Great Wall and Giza | 22.1 to 28 s | Repair not finished: the ledges of the Giza plateau (627 to 645) were changed last and never rendered. New 4K stills 562 and 586 |
+| Paris, ocean, Grand Canyon | 28 to 34.1 s | Calm clouds and a slower evening are in, seen small and as stills only |
+| Las Vegas from the air | 33.4 to 41.8 s | Five looks. 826, 906, 962, 1002 passed, 850 repaired after it. No clip yet |
+| Church | 41.8 to 54.9 s | Repair far along. New 4K stills 1186 and 1250. No clip of the new state yet |
+| Out to the edge of the universe | 54.1 to 71.6 s | Finished by its builder. Its data has to be made again and uploaded (5 GB) |
+| Ending | 70.9 to 78.75 s | Repair done by its builder, the second outside look is missing |
+| Petal | 11.25 to 53.6 s | Turning and bending approved by the owner. Three trial flights near and far are made for 28 to 34 s, on `petal-motion` |
+| Joining, words, scale bars | whole film | Works, also in 10 bit |
+| Sound | whole film | Music and both voices are mixed. Only the owner has judged the voices by ear |
+| Rendering on GitHub | | Works with up to 40 machines, by hand or by a push. Small runs only |
 
 ## Known faults across scenes
 - The light dips shortly between 41.5 and 41.8 s, where the city meets the church. Decided: the church starts at the light of the city and only gets brighter. Calculated, not rendered yet.
-- From 30.4 to 31.2 s the picture goes dark, bright, dark, bright, dark, partly within one frame.
-- Between frames 245 and 246 the fine veins of the petal switch from crisp to soft. They should fade.
+- From 30.4 to 31.2 s the picture went dark, bright, dark, bright, dark. Repaired in the newest state, to be checked in motion.
+- Between frames 245 and 246 the fine veins of the petal switched from crisp to soft. They should fade. To be checked in the newest state.
 
 Questions for the owner are at the end of [PLAN.md](PLAN.md).

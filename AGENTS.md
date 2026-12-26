@@ -1,6 +1,8 @@
 # One Petal: for everyone who works on this film
 
-Read [docs/README.md](docs/README.md) first. It says what to read next.
+**The work is paused and ready to be picked up. Start with [docs/HANDOVER.md](docs/HANDOVER.md).** After that, [docs/README.md](docs/README.md) says what to read next.
+
+Start a render on GitHub by changing `tools/render_request.json` on your branch and pushing it.
 
 The rules that matter most:
 - Work on your own branch, push it often, and keep one open pull request for it. The coordinator merges.

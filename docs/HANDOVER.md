@@ -1,0 +1,70 @@
+# Pick up here
+
+The film was paused on 26 December 2026, on the wish of the owner, so that anyone can go on: a person, or another assistant. Nothing is running. This page is all you need to start; it links to the rest.
+
+## The film in three lines
+One zoom without a cut, 78.75 s, 1890 frames, 24 per second, 3840x2160. Atoms of a cherry blossom, the blossom, the New Jerusalem Pangyo Temple, a petal flies past the Great Wall, Giza, Paris and the Grand Canyon to the Las Vegas Strip, lands at the World Mission Society Church of God in Las Vegas, then out past the Earth to the edge of the universe and back to the blossom. Everything is made by programs in this repository.
+
+## Where the work is
+| Branch | What it holds | Use it for |
+| --- | --- | --- |
+| `work-2026-12-26` | **the newest state of every scene, joined**: temple, Strip, Paris, blossom, ending, church, Great Wall, Giza, universe, opening, the petal with its approved motion | **go on from here** |
+| `petal-motion` | the trial of task 1 joined with an older state: here `petal_layer.py` and `assemble.py` already use the new flight and light. The trial files themselves are in the first branch too | to look things up for task 1 |
+| `main` | the documents and the older scenes that were looked at and accepted | the safe state |
+| `scene-temple`, `scene-strip`, `scene-paris-canyon` | the same work as in the first branch, scene by scene, with the talk in pull requests 6, 7, 14 | history |
+
+Make a new branch from `work-2026-12-26`. Bring a scene into `main` when its pictures were looked at in motion and in 4K.
+
+## Start in ten minutes
+```bash
+git clone https://github.com/lovelaceaml-hub/one-petal && cd one-petal && git checkout work-2026-12-26
+bash tools/setup_cloud.sh micro
+python film/micro/render.py --start 60 --end 61 --step 1 --size 960x540 --out /tmp/look --quality final
+```
+- The opening needs no download, so it is the best first test. Every other scene fetches its data by itself (`bash tools/setup_cloud.sh PART`, see [SETUP.md](SETUP.md)).
+- Linux x64 with AVX2, Python 3.13, 4 cores. 16 GB of memory for 3840x2160, 8 GB is enough for small looks. No graphics card. About 10 GB of disk per scene.
+- The machine needs the internet for the first start of a scene: the addresses are in `film/assets/SOURCES.csv` and `tools/sources.csv`. If your workspace blocks the internet while you work, allow it, or run the setup lines in the setup step.
+
+## Render on GitHub, even without a login
+Heavy pictures are made by GitHub's free machines, not on yours. Two ways:
+1. **By a push (made for assistants):** change `tools/render_request.json` on your branch and push. Example: `[{"section": "vegas", "range": "1024-1250", "step": 1, "size": "960x540", "quality": "final"}]`. One or two renders per push.
+2. **By hand:** on GitHub, Actions, Render, Run workflow.
+
+One render runs at a time, one more can wait. Clips and frames land in draft releases, which only people with write access see. The clips carry music only. More: [tools/README.md](../tools/README.md).
+
+**The line of 6 machine hours stays.** Above it a render stops by itself. Do not cut a large render into small ones to get around it. The final film in 4K needs far more, so GitHub Support has to be asked first (the text is in `tools/README.md`), or the owner decides on another place to render.
+
+## What comes next, in this order
+| | Task | Where | Done when |
+| --- | --- | --- | --- |
+| 1 | The owner picks one of three trial flights of the petal ("Bold near and far"). Then join it with the light from the scene and carry it through the whole flight, 11.75 to 44.6 s | [film/assemble/flight_trials/README.md](../film/assemble/flight_trials/README.md) | the petal looks like a part of each place, in motion |
+| 2 | Look at every scene in motion at 1920x1080 and repair. Start with Great Wall to Paris (530 to 817) and Strip to church (802 to 1317): they were never seen as clips in their newest state | `HANDOFF.md` of each scene, heading "Go on here" or "To go on" | no jump, no flicker, no light step at a join |
+| 3 | Four finished 4K stills for the owner: temple, Strip, church, final blossom | | the owner has seen them |
+| 4 | Data of the universe made again and uploaded (5 GB) | [film/cosmos/HANDOFF.md](../film/cosmos/HANDOFF.md) | `tools/cosmos.pack.json` is in Git |
+| 5 | Moving clips with sound for the owner | | the owner says yes |
+| 6 | Final film in 4K | [tools/README.md](../tools/README.md) | only after that yes, and after the answer about the machine hours |
+
+## Open questions to the owner
+- Which petal flight: 1, 2 or 3?
+- Grand Canyon: sharp, or a little movement blur (`shut` in `film/world/pc/look.py`)?
+- Does the front of the church look right to somebody who knows it?
+- The pictures of ESO and ESA ask for a readable credit. Where may it stand, without disturbing the approved ending?
+- Final render: ask GitHub Support, or use another place?
+
+## Decisions of the owner that stay
+- Warm public invitation, few words. The last line is 1 Jn 4:19. No time and no website.
+- "I only want the highest possible level of detail."
+- Voices: Nora and Alexander only. "Come and see" is said by one voice, Nora.
+- "The petal lands by the entrance." How it turns and bends (`film/bloom/petal_motion.py`) is approved: do not change it.
+- Distance of the petal: "Bold near and far."
+- No crosses, doves, halos or Christmas look. The full list is in [STANDARD.md](STANDARD.md).
+- Ask before anything that costs money, deletes something or changes who can see something.
+
+## What is not here, and why
+- **Voices and the finished mix:** never on GitHub. They are in the owner's private folder in Google Drive, with the script. `tools/add_sound.py` puts them under a clip at home.
+- **Clips and 4K stills:** in the same private folder, and as draft releases.
+- **Data of the universe:** see task 4.
+- Pictures of places used only for comparing are not kept anywhere, because their owners do not allow it.
+
+## Before you push
+`python tools/test_kit.py` (or some of its tests by name) and `python tools/public_check.py`. Everything here can be read by everyone.

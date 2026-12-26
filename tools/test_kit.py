@@ -274,7 +274,7 @@ def test_numbers():
 
 def test_guard():
     """The real plan program as the workflow calls it: more than 6 planned machine hours stop with a sentence before anything is stored, a tick lets them through, and a look at full size needs none. The scene data counts too: while the church pictures are missing, that same look is over the line."""
-    base, out = os.environ['ONE_PETAL_STORE'], os.environ['RUNNER_TEMP'] + '/output'; gaps, by_hand, width = data.gaps, data.by_hand, plan.png_width; data.gaps, data.by_hand, plan.png_width = lambda n: [], lambda n: False, lambda p: 9999
+    base, out = os.environ['ONE_PETAL_STORE'], os.environ['RUNNER_TEMP'] + '/output'; gaps, by_hand, width, views = data.gaps, data.by_hand, plan.png_width, plan.still_views; assert views() or not plan.plates('3840x2160', 'final', [1100]); data.gaps, data.by_hand, plan.png_width, plan.still_views = lambda n: [], lambda n: False, lambda p: 9999, lambda: [('tight', '1.12'), ('wide', '1.5')]
     def asked(step, **more):
         os.environ.update(ONE_PETAL_STORE=base + '_guard', GITHUB_OUTPUT=out, SECTION='all', RANGE='', STEP=step, SIZE='3840x2160', QUALITY='final', KEEP='same', **more); open(out, 'w').close(); shutil.rmtree(base + '_guard', True)
         with contextlib.redirect_stdout(io.StringIO()) as o: sys.argv = ['plan.py', '--github']; e = ended(plan.main)
@@ -283,7 +283,7 @@ def test_guard():
         for more in {}, {'SUPPORT_AGREED': ''}, {'SUPPORT_AGREED': 'false'}: e, o, go, made = asked('1', **more); assert e and not go and not made and 'GitHub Support' in o and 'Our own line is 6 machine hours' in o and 'the terms name no number' in o and re.search('about [1-9][0-9][0-9] machine hours', o.replace('**', '')), (e, o[-600:], go, made)
         print('  ' + next(l for l in o.split('\n') if 'Stopped' in l)); assert (q := asked('1', SUPPORT_AGREED='true'))[2:] == (True, True) and not q[0], q[:2]; q = asked('48', SUPPORT_AGREED='false'); assert q[2:] == (True, True) and not q[0], q[:2]; print('  ' + next(l for l in q[1].split('\n') if 'Estimate' in l))
         plan.png_width = lambda p: 0; e, o, go, made = asked('48', SUPPORT_AGREED='false'); print('  without the church pictures: ' + next(l for l in o.split('\n') if 'Stopped' in l)[:110]); assert e and not go and not made, o
-    finally: data.gaps, data.by_hand, plan.png_width = gaps, by_hand, width; shutil.rmtree(base + '_guard', True); os.environ['ONE_PETAL_STORE'] = base; [os.environ.pop(k, 0) for k in ('GITHUB_OUTPUT', 'SUPPORT_AGREED')]
+    finally: data.gaps, data.by_hand, plan.png_width, plan.still_views = gaps, by_hand, width, views; shutil.rmtree(base + '_guard', True); os.environ['ONE_PETAL_STORE'] = base; [os.environ.pop(k, 0) for k in ('GITHUB_OUTPUT', 'SUPPORT_AGREED')]
 
 def test_sound():
     """The join takes the music alone, also when a mix with voices lies in the project. At home add_sound.py puts a mix under a clip: the picture stream stays the same, the sound is in step, the voices are in the credits, and a wrong length, a clip that did not arrive complete and a missing folder end with a sentence."""
@@ -306,7 +306,7 @@ def test_sound():
 
 def test_fonts():
     """A font is missing: the join ends with one sentence that says where to put it, before it does any work, and names INTER_DIR only when the person has set it."""
-    p = Sample(); shutil.copytree(HERE, p.top + '/tools', dirs_exist_ok=True, ignore=shutil.ignore_patterns('__pycache__')); shutil.copy(HERE + '/gitignore.txt', p.top + '/.gitignore'); shutil.copy(kit.ROOT + '/film/spec.py', p.top + '/film/'); shutil.copytree(kit.ROOT + '/film/assemble', p.top + '/film/assemble', ignore=shutil.ignore_patterns('__pycache__')); p.put('film/micro/render.py', ''); p.git('add', '-A')
+    p = Sample(); shutil.copytree(HERE, p.top + '/tools', dirs_exist_ok=True, ignore=shutil.ignore_patterns('__pycache__')); shutil.copy(HERE + '/gitignore.txt', p.top + '/.gitignore'); shutil.copy(kit.ROOT + '/film/spec.py', p.top + '/film/'); shutil.copytree(kit.ROOT + '/film/assemble', p.top + '/film/assemble', ignore=shutil.ignore_patterns('__pycache__')); shutil.copy(kit.ROOT + '/film/bloom/petal_motion.py', p.top + '/film/bloom/petal_motion.py') if os.path.isdir(p.top + '/film/bloom') else p.put('film/bloom/petal_motion.py', open(kit.ROOT + '/film/bloom/petal_motion.py').read()); p.put('film/micro/render.py', ''); p.git('add', '-A')
     env = dict({k: v for k, v in os.environ.items() if k != 'INTER_DIR'}, ONE_PETAL_STORE=p.top + '/../store_fonts', SECTION='micro', RUNS='100-101/1', RANGE='100-101', STEP='1', SIZE='64x36', QUALITY='draft', KEEP='same', CLIP_SIZES='64x36', PIECE='5', FAULT='{}')
     do = lambda what, **more: subprocess.run([sys.executable, 'tools/test_kit.py', '--program', 'job.py', what], cwd=p.top, capture_output=True, text=True, env={**env, **more}); r = do('render'); assert not r.returncode, r.stderr
     fonts = [f for f in os.listdir(kit.ROOT + '/film/assets/fonts') if f.startswith('Inter')]; [p.put('film/assets/fonts/' + f, open(kit.ROOT + '/film/assets/fonts/' + f, 'rb').read()) for f in fonts if f != 'Inter-Medium.otf']
@@ -361,9 +361,24 @@ def test_credits():
         for lic in 'CC BY 4.0', 'CC BY 3.0', 'ODbL': assert re.search('^%s, https://' % re.escape(lic), text, re.M) and lic + ', https://' in short
         assert not [l for b in text.split(chr(10) * 2) if b.startswith('CC BY') for l in b.split(chr(10))[1:] if l.strip() and 'changed' not in l and 'adapted' not in l]; print('  %s voices: %d letters in CREDITS.txt, %d in the clip, open questions: %d' % ('with' if voices else 'without', len(text), len(short), len(doubts)))
 
+def test_request():
+    """The file that starts a render by a push: good wishes come out complete, anything else ends with one sentence, and nobody can say there that GitHub Support has agreed."""
+    import request as rq; assert rq.read('[{"section": "world", "range": "530-671", "step": 1}]') == [dict(section='world', range='530-671', step='1', size='960x540', quality='draft', keep='same')]
+    for bad in '[]', '{}', '[1]', 'x', '[{"section": "sun"}]', '[{}]', '[{"section": "all", "support_agreed": true}]', '[{"section": "all", "full_size_film": true}]', '[{"section": "all", "range": "1-2; ls"}]', '[{"section": "all", "step": "0"}]', '[{"section": "all"}, {"section": "all"}, {"section": "all"}]':
+        try: rq.read(bad)
+        except (AssertionError, ValueError): continue
+        raise AssertionError('let through: ' + bad)
+    kit_inputs = set(re.findall(r'^      (\w+):$', open(kit.ROOT + '/.github/workflows/render.yml').read(), re.M)); assert {'section', 'range', 'step', 'size', 'quality', 'keep'} <= kit_inputs; rq.read(open(HERE + '/render_request.json').read()); print('  1 good and 11 bad ones, and the file in the folder')
+
+def test_photos():
+    """Every surface photo that the Great Wall and Giza read is on the list of downloads, in the size the code asks for."""
+    code = ''.join(open(kit.ROOT + '/film/world/wg/%s.py' % f).read() for f in ('wall_land', 'giza_build')); size = re.search(r"def tex\(n, res='(\w+)'", open(kit.ROOT + '/film/world/wg/texprep.py').read())[1]
+    used = set(re.findall(r"texprep\.to\('(\w+)'", code)) | {n for m in re.findall(r'for \w+, s in \((.*?)\): texprep\.add', code) for n in re.findall(r"\('\w+', '(\w+)'\)", m)}; have = {r['file'] for r in kit.rows('world')}
+    miss = [f for n in sorted(used) for m in ('diff', 'disp') if (f := 'wall_giza/tex/%s_%s_%s.jpg' % (n, m, size)) not in have]; assert len(used) > 5 and not miss, miss; print('  %d photos in %s' % (len(used), size))
+
 if __name__ == '__main__':
     if any(k in os.environ for k in ('GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE')): sys.exit('This test makes small Git folders of its own. Run it in the clone, without GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE, or it would write into that repository.')
     with tempfile.TemporaryDirectory(prefix='test_kit_') as d:
         os.environ.update(ONE_PETAL_STORE=d + '/store', RUNNER_TEMP=d); [os.environ.pop(k, 0) for k in ('KEY', 'GITHUB_STEP_SUMMARY', 'ONE_PETAL_ROOT', 'ONE_PETAL_DATA')]
-        for n in sys.argv[1:] or 'plan frame guard full render stop damage bytes empty scale hour public keys kinds packed voices talk ignore credits fonts sound master numbers'.split(): print(n + ': ' + globals()['test_' + n].__doc__.strip(), flush=True); globals()['test_' + n]()
+        for n in sys.argv[1:] or 'plan frame guard full render stop damage bytes empty scale hour public keys kinds packed voices talk ignore credits fonts sound master numbers request photos'.split(): print(n + ': ' + globals()['test_' + n].__doc__.strip(), flush=True); globals()['test_' + n]()
     print('all good')

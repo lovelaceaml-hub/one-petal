@@ -25,10 +25,10 @@ SEG = np.dtype([('a', 'f4', 3), ('b', 'f4', 3), ('ta', 'f4', 3), ('tb', 'f4', 3)
 def inst(R, p, g, mat, idn, a, s=1.):
     n = len(p); o = np.zeros(n, INST); o['R'] = np.asarray(R).reshape(n, 9); o['p'] = p; o['s'] = s; o['g'] = g; o['mat'] = mat; o['id'] = idn; o['a'] = a; return o[o['a'] > .004]
 # materials
-HERO, PIGMENT, WATER, SUGAR, ION, ACID, HEAD, PROT_A, PROT_B, PROT_C, CELLULOSE, TETHER, PECTIN = range(13)
+HERO, PIGMENT, WATER, SUGAR, ION, ACID, HEAD, PROT_A, PROT_B, PROT_C, CELLULOSE, TETHER, PECTIN, POLLEN = range(14)
 TAN = np.tan(np.radians(25.))                         # half the lens angle, 50 degrees in this part
 R_ISO = dict(C=.113, N=.108, O=.107, H=.062, S=.125, P=.125, K=.15)   # radius of the drawn surface of equal density around one atom, nm
-ATOL = .026                                           # fall off of the density, nm
+ATOL = .019                                           # fall off of the density, nm
 # height of the top, thickness, direction of the strands on screen at the end (degrees), spread within the layer
 LAYERS = [(94., 22., 126, 13), (236., 36., 106, 13), (520., 60., 127, 12)]
 
@@ -47,12 +47,13 @@ class Matter:
     def grid(s, k):
         if k not in s.g:
             el, X = s.M[k]; per = 1.038 if k in ('CELL', 'CHAIN', 'XYLO') else 0.; big = k in ('AQP', 'CSC', 'PUMP'); vx = .055 if big else .016 if k in ('HOH', 'ION') else .024
-            grow = 1.72 if per else 1.15 if big else 1.0         # these have no hydrogens in the file: each carbon is drawn as a united atom
-            A = np.c_[X, [R_ISO[e] * grow for e in el]].astype(np.float32); A[:, 0] %= per if per else 1e9; s.g[k] = -1
+            grow = (1.72 if k == 'CELL' else 1.55) if per else 1.15 if big else 1.0         # these have no hydrogens in the file: each carbon is drawn as a united atom
+            A = np.c_[X, [(.084 if k == 'HOH' and e == 'H' else R_ISO[e]) * grow for e in el]].astype(np.float32); A[:, 0] %= per if per else 1e9; s.g[k] = -1
             if not per: A[:, 0] = X[:, 0]
             if k == 'CELL':                            # hydrogen bonds hold neighbouring chains together: the density there closes the gaps to shallow grooves
-                x = np.arange(0, 1.037, .1298); mid = [((q - (n - 1) / 2 + .5) * .82, (r - 2.5) * .39) for r, n in enumerate((2, 3, 4, 4, 3, 2)) for q in range(n - 1)] + [((q - (n - 1) / 2) * .80, (r - 2.5) * .37) for r, n in enumerate((2, 3, 4, 4, 3, 2)) for q in range(n)]; A = np.r_[A, np.array([(a, y, z, .345) for y, z in mid for a in x], np.float32)]
-            A = np.ascontiguousarray(A); s.g[k] = s.lib.micro_grid(A.ctypes.data, len(A), F(vx), F(.052 if per else ATOL), F(per), s.nt)
+                from scipy.spatial import ConvexHull; H = ConvexHull(X[:, 1:]).equations; Y, Z = np.meshgrid(np.arange(-2.2, 2.21, .2), np.arange(-1.6, 1.61, .2)); q = np.c_[Y.ravel(), Z.ravel()]; q = q[(q @ H[:, :2].T + H[:, 2]).max(1) < -.13]
+                A = np.r_[A, np.array([(a, y, z, .25) for y, z in q for a in np.arange(0, 1.037, .1298)], np.float32)]
+            A = np.ascontiguousarray(A); s.g[k] = s.lib.micro_grid(A.ctypes.data, len(A), F(vx), F(.040 if per else .013 if k == 'HOH' else ATOL), F(per), s.nt)
         return s.g[k]
 
     # ---------------------------------------------------------------- the sap
@@ -132,18 +133,20 @@ class Matter:
                 G = 17.; ng = int(hw * 1.15 / G) + 2; i, j = np.meshgrid(np.arange(-ng, ng), np.arange(-ng, ng)); i, j = i.ravel(), j.ravel(); k = hs(i, j, sd + 9) < .62; i, j = i[k], j[k]; m = 11; v = np.arange(m)[None, :] * 2.4; x0, y0 = (i + hs(i, j, sd + 10)) * G, (j + hs(i, j, sd + 11)) * G; an = a + np.where(hs(i, j, sd + 12) < .5, 1, -1) * (.15 + .75 * hs(i, j, sd + 13)); wob = .8 * n1(v / 11. + i[:, None] * 1.3, i[:, None] * 613 + j[:, None], sd + 14); an = an[:, None] + wob
                 dx, dy = np.cumsum(np.cos(an), 1) * 2.4, np.cumsum(np.sin(an), 1) * 2.4; hz = z - q * gz + .9 - 5.5 * np.abs(v / v.max() * 2 - 1) ** 6 + 1.5 * n1(v / 9. + j[:, None], i[:, None] * 613 + j[:, None], sd + 15); thin.append((q, np.stack([x0[:, None] + dx, y0[:, None] + dy, hz], 2), s.grid('XYLO'), TETHER, (hu(i, j, sd + 16) >> U(12)).astype(np.int64), .5 + .6 * hs(i, j, sd + 17), hs(i, j, sd + 18)))
                 # pectin: a loose net of single chains in the spaces between
-                G = 10.5; ng = int(hw * 1.15 / G) + 2; i, j = np.meshgrid(np.arange(-ng, ng), np.arange(-ng, ng)); i, j = i.ravel(), j.ravel(); k = hs(i, j, sd + 19) < .62; i, j = i[k], j[k]; m = 15; v = np.arange(m)[None, :] * 1.9; x0, y0 = (i + hs(i, j, sd + 20)) * G, (j + hs(i, j, sd + 21)) * G; an = hs(i, j, sd + 22)[:, None] * 6.283 + 1.9 * n1(v / 11. + i[:, None] * 1.3, i[:, None] * 613 + j[:, None], sd + 23)
+                G = 10.5; ng = int(hw * 1.15 / G) + 2; i, j = np.meshgrid(np.arange(-ng, ng), np.arange(-ng, ng)); i, j = i.ravel(), j.ravel(); k = hs(i, j, sd + 19) < .62; i, j = i[k], j[k]; m = 15; v = np.arange(m)[None, :] * 1.9; x0, y0 = (i + hs(i, j, sd + 20)) * G, (j + hs(i, j, sd + 21)) * G; an = hs(i, j, sd + 22)[:, None] * 6.283 + 1.7 * n1(v / 6. + i[:, None] * 1.3, i[:, None] * 613 + j[:, None], sd + 23)
                 dx, dy = np.cumsum(np.cos(an), 1) * 1.9, np.cumsum(np.sin(an), 1) * 1.9; hz = z - (q + .5) * gz - 5.0 * np.abs(v / v.max() * 2 - 1) ** 6 + 2.2 * n1(v / 9. + j[:, None], i[:, None] * 613 + j[:, None], sd + 24); thin.append((q, np.stack([x0[:, None] + dx, y0[:, None] + dy, hz], 2), s.grid('CHAIN'), PECTIN, (hu(i, j, sd + 25) >> U(12)).astype(np.int64), .8 + .8 * hs(i, j, sd + 26), hs(i, j, sd + 27)))
             keep = s.uncrossed([(P, idn) for q, P, _, _, idn, _, _ in thin if q < 3])
             for (q, P, g, mat, idn, tw, s0), k in zip(thin, keep + [np.ones(len(t[1]), bool) for t in thin[len(keep):]]): S.append(s.strand(P[k], g, mat, l, idn[k], tw[k], s0[k]))
         return np.concatenate(S) if S else np.zeros(0, SEG)
     @staticmethod
     def uncrossed(sets):
-        """Two thin chains that cross steeply would read as a cross. Of each such pair the one with the larger number is left out. Only fixed places decide, so nothing pops."""
+        """Two thin chains that cross steeply would read as a cross. Of each such pair one is left out. Only fixed places decide, so nothing pops."""
         mid = np.concatenate([(P[:, 1:, :2] + P[:, :-1, :2]).reshape(-1, 2) / 2 for P, _ in sets]); d = np.concatenate([np.diff(P[:, :, :2], axis=1).reshape(-1, 2) for P, _ in sets]); d /= np.linalg.norm(d, axis=1)[:, None]; n0 = np.cumsum([0] + [len(P) for P, _ in sets])
         zz = np.concatenate([(P[:, 1:, 2] + P[:, :-1, 2]).ravel() / 2 for P, _ in sets])
         who = np.concatenate([np.repeat(np.arange(len(P)) + n0[i], P.shape[1] - 1) for i, (P, _) in enumerate(sets)]); num = np.concatenate([idn for _, idn in sets]); pr = cKDTree(mid).query_pairs(1.7, output_type='ndarray'); a, b = pr[:, 0], pr[:, 1]
-        bad = (who[a] != who[b]) & (np.abs((d[a] * d[b]).sum(1)) < .60) & (np.abs(zz[a] - zz[b]) < 4.5); A, B = who[a[bad]], who[b[bad]]; out = np.zeros(n0[-1], bool); out[np.where(num[A] > num[B], A, B)] = True
+        bad = (who[a] != who[b]) & (np.abs((d[a] * d[b]).sum(1)) < .55) & (np.abs(zz[a] - zz[b]) < 4.0); A, B = who[a[bad]], who[b[bad]]; swap = num[A] > num[B]; A, B = np.where(swap, B, A), np.where(swap, A, B); keep, out = np.zeros((2, n0[-1]), bool)
+        for _ in range(6): open_ = ~(keep | out); k = open_[A] & open_[B]; first = open_.copy(); first[B[k]] = False; keep |= first; out[B[k & first[A]]] = True; out[A[k & first[B]]] = True     # the smallest number of a group stays, its partners go, then the rest is looked at again
+        out = ~keep
         return [~out[n0[i]:n0[i + 1]] for i in range(len(sets))]
     @staticmethod
     def layer_alpha(l, D): return float(sm(.035, .42, np.array((D - LAYERS[l][0]) / D)))

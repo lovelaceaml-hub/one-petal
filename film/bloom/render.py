@@ -10,7 +10,7 @@ ap.add_argument('--section',choices=['bloom','ending']); ap.add_argument('--thre
 ap.add_argument('--quality',choices=['draft','final'],default='final'); ap.add_argument('--shutter',type=float,default=.5); ap.add_argument('--crop',type=lambda q:[float(x) for x in q.split(',')]); ap.add_argument('--save-blend'); a=ap.parse_args()
 os.environ.setdefault('OMP_NUM_THREADS',str(a.threads)); os.environ['NUMBA_NUM_THREADS']=str(a.threads); os.environ.setdefault('NUMBA_CACHE_DIR',os.path.join(HERE,'__pycache__'))
 import numpy as np, spec
-RW,RH=map(int,a.size.split('x')); FR=[int(x) for x in a.list.split(',')] if a.list else list(range(a.start,a.end,a.step))
+RW,RH=map(int,a.size.split('x')); a.crop=a.crop and [round(v*n)/n for v,n in zip(a.crop,(RW,RH,RW,RH))]; FR=[int(x) for x in a.list.split(',')] if a.list else list(range(a.start,a.end,a.step))
 SPLIT=spec.fr(spec.SECTIONS['ending'][0])-24
 if a.section is None: a.section='ending' if FR and FR[0]>=SPLIT else 'bloom'
 FR=[f for f in FR if f in spec.frames(a.section)]
@@ -39,7 +39,9 @@ def trim(): # hand memory freed after the build back to the system
     import gc,ctypes; gc.collect()
     try: ctypes.CDLL('libc.so.6').malloc_trim(0)
     except OSError: pass
-sec=__import__(a.section); t0=time.time(); S=sec.Section(a,RW,RH,FR); r0=rss(); trim(); print('build %.1f s, memory %.2f to %.2f GB'%(time.time()-t0,r0,rss()),flush=True); ts=[]; cs=[]
+sec=__import__(a.section)
+if a.section=='bloom' and os.path.isdir(os.path.join(HERE,'temple')): import temple; temple.attach(sec)                      # the temple and the departure live in their own folder
+t0=time.time(); S=sec.Section(a,RW,RH,FR); r0=rss(); trim(); print('build %.1f s, memory %.2f to %.2f GB'%(time.time()-t0,r0,rss()),flush=True); ts=[]; cs=[]
 if a.save_blend: S.save(a.save_blend)
 for f in FR:
     t=time.time(); c=time.process_time(); save(f,S.frame(f)); ts.append(time.time()-t); cs.append(time.process_time()-c); print('frame %d wall %.2f s cpu %.2f s'%(f,ts[-1],cs[-1]),flush=True)

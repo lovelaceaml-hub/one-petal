@@ -26,16 +26,20 @@ PL = placement()
 def to_flat(p): d = np.asarray(p)-PL['p0']; return np.stack([XO+d@PL['r'], YO+d@PL['f']], -1)
 def to_en(x, y): return PL['p0'][0]+(x-XO)*PL['r'][0]+(y-YO)*PL['f'][0], PL['p0'][1]+(x-XO)*PL['r'][1]+(y-YO)*PL['f'][1]
 def dem(x, y): E, N = to_en(x, y); return jin(E, N)+PL['dz']
-def snow_dem():
-    """USGS 3DEP elevation (public domain) of a high ridge, used at .29 scale as an unnamed snow range."""
-    f = ASSETS+'/terrain/usgs_3dep_snow_ridge.tif'; b = (-107.96, 37.930, -107.53, 38.045); W, H = 4720, 1600
+SK, SLON, SLAT, SX = .29, -107.745, 37.9987, 1700.            # size used, and the place on the map that lies at x = SX, y = 2450
+def usgs(name, b, W, H, parts):
+    """USGS 3DEP elevation (public domain), fetched in upright strips"""
+    f = ASSETS+'/terrain/'+name
     if not os.path.exists(f):
-        P = []
-        for k in range(2):
-            x0 = b[0]+(b[2]-b[0])*k/2; u = 'https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?'+urllib.parse.urlencode(dict(bbox='%f,%f,%f,%f' % (x0, b[1], x0+(b[2]-b[0])/2, b[3]), bboxSR=4326, imageSR=4326, size='%d,%d' % (W//2, H), format='tiff', pixelType='F32', interpolation='RSP_BilinearInterpolation', f='image')); P.append(tifffile.imread(io.BytesIO(fetch.get(u))))
-        tifffile.imwrite(f, np.concatenate(P, 1).astype(np.float32), compression='zlib')
-        fetch.log([('terrain/usgs_3dep_snow_ridge.tif', 'https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer', 'public domain', 'U.S. Geological Survey 3D Elevation Program')])
-    Z = tifffile.imread(f)[::-1]; k = .29; dx = (b[2]-b[0])*111320*np.cos(np.radians(37.99))/W*k; dy = (b[3]-b[1])*111000/H*k; return Z, dx, dy, k
+        P = []; U = []
+        for k in range(parts): x0 = b[0]+(b[2]-b[0])*k/parts; u = 'https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?'+urllib.parse.urlencode(dict(bbox='%f,%f,%f,%f' % (x0, b[1], x0+(b[2]-b[0])/parts, b[3]), bboxSR=4326, imageSR=4326, size='%d,%d' % (W//parts, H), format='tiff', pixelType='F32', interpolation='RSP_BilinearInterpolation', f='image')); U.append(u); P.append(tifffile.imread(io.BytesIO(fetch.get(u))))
+        tifffile.imwrite(f, np.concatenate(P, 1).astype(np.float32), compression='zlib', predictor=3); fetch.log([('terrain/'+name, 'https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer', 'public domain', 'U.S. Geological Survey 3D Elevation Program', U[0]+' ('+str(parts)+' strips side by side)')])
+    return tifffile.imread(f)[::-1]
+def snow_range():
+    """A high ridge used as an unnamed snow range at .29 of its size. Returns two samplers (heights, x0, y0, dx, dy), wide and fine, and the zero level."""
+    o = []; bs = [('usgs_3dep_snow_ridge.tif', (-107.96, 37.930, -107.53, 38.045), 4720, 1600, 2), ('usgs_3dep_snow_crest.tif', (-107.8730, 37.9870, -107.7510, 38.0195), 6688, 2254, 4)]
+    for n, b, W, H, k in bs: Z = usgs(n, b, W, H, k); dx = (b[2]-b[0])*111320*np.cos(np.radians(38.))/W*SK; dy = (b[3]-b[1])*111000/H*SK; o += [(Z, (b[0]-SLON)*111320*np.cos(np.radians(38.))*SK+SX, (b[1]-SLAT)*111000*SK+2450, dx, dy), dx]
+    return o[0], o[1], o[2], o[3], float(np.percentile(o[0][0][:300], 20))*SK
 def smax(a, b, k): h = np.clip(.5+.5*(a-b)/k, 0, 1); return b+(a-b)*h+k*h*(1-h)
 def build():
     # mapped wall in flat coordinates, smoothed, and the ridge height it stands on
@@ -51,11 +55,9 @@ def build():
     H = mix(H, np.minimum(H, crest+.4*d)*.35+.65*(crest-.10*np.maximum(d-4, 0)-.012*np.maximum(d-4, 0)**2), 1-ss(d, 7, 34))
     # ---- rock outcrops: steep ribs broken into blocks
     gy, gx = np.gradient(gaussian_filter(H, 1.5), 2.); sl = np.hypot(gx, gy); n = fbm(X/85+wx/90, Y/85, 5, 31); sc = sl+.42*n; q = np.percentile(sc[::4, ::4], [92.5, 96.5]); rock = ss(sc, q[0], q[1])*ss(d, 9, 16)
-    w1 = worley((X+wx*.4)/13, (Y+wy*.4)/9, 40); w2 = worley(X/5.2, Y/4.1, 44); H = H+rock*(2.6*(w1[..., 2]-.35)*ss(w1[..., 1]-w1[..., 0], .02, .22)+1.2*(w2[..., 2]-.4)*ss(w2[..., 1]-w2[..., 0], .02, .2)+1.0)
+    H = H+rock*(1.0+1.6*fbm(X/17+wx/40, Y/13, 4, 40))
     far = np.maximum(ss(Y, 1450, 2100), ss(np.abs(X-80), 1150, 1500)*0); H = H-far*170                                                     # hills sink below the sea of cloud
-    # ---- snow range
-    Z, dx, dy, k = snow_dem(); Z = Z*k; zb = np.percentile(Z[:300], 20); Z = (Z-zb)*1.0; ny, nx = Z.shape; print('snow range', Z.min(), Z.max(), nx*dx, ny*dy)
-    np.savez(CACHE+'/wall_land.npz', x=x, y=y, H=H.astype(np.float32), rock=rock.astype(np.float32), d=d, flow=flow, wall=W, crest=zc, ws=s, SZ=Z.astype(np.float32), sdx=dx, sdy=dy)
+    np.savez(CACHE+'/wall_land.npz', x=x, y=y, H=H.astype(np.float32), rock=rock.astype(np.float32), d=d, flow=flow, wall=W, crest=zc, ws=s)
     print('heading %.1f' % PL['heading'], 'H', H.min(), H.max(), 'rock share', (rock > .5).mean(), 'crest', zc.min(), zc.max())
 if __name__ == '__main__':
     f = os.path.join(HERE, 'data_wall_line.json')

@@ -1,7 +1,7 @@
 """Loads what the scene is built from into the work folder (ONE_PETAL_WORK, by default film/cosmos/build), 1.8 GB plus about 0.3 GB of map queries. Can be repeated: what is there is not loaded again.
 Fixed files: downloads.csv next to this script, each with its address and sha256.
 Queries: roads, buildings and land use from Overture Maps (one named release; Overture keeps a release online for a limited time only) and the bright minor planets from the JPL small body database (a living list, so a later copy can differ by a few bodies).
-Air photographs and map tiles are loaded by fetch_ground.py."""
+Air photographs and map tiles are loaded by fetch_ground.py, the laser survey by lidar.py, land height by relief.py and globe_height.py."""
 import csv,hashlib,os,sys,time,urllib.request; from concurrent.futures import ThreadPoolExecutor
 from geo import DL
 UA={'User-Agent':'asset-fetch/1.0'}; REL='2026-12-16.0'
