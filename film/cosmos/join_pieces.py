@@ -4,7 +4,7 @@ The pieces "One Petal universe data, piece N of 9.bin", one after the other, are
 import glob, hashlib, json, os, re, sys
 ORDER = ['cosmos-c1e645f81decff54.tar.zst', 'cosmos-0f3ea8ab914cf27a.tar.zst', 'cosmos-0fc1f0966dc4147c.tar.zst', 'cosmos-002d03007eb6daf8.tar.zst', 'cosmos-ff8b4a91cc55a55b.tar.zst']
 def main(src, out):
-    parts = {p['name']: p for p in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cosmos.pack.json')))['parts']}
+    parts = {p['name']: p for p in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'tools', 'cosmos.pack.json')))['parts']}
     fs = {int(re.search(r'piece (\d+) of 9', f)[1]): f for f in glob.glob(os.path.join(src, '*piece * of 9*.bin'))}; miss = [n for n in range(1, 10) if n not in fs]
     if miss: sys.exit('These pieces are missing: %s' % miss)
     os.makedirs(out, exist_ok=True); k = 1; f = open(fs[1], 'rb')

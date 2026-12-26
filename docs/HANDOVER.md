@@ -40,7 +40,7 @@ One render runs at a time, one more can wait. Clips and frames land in draft rel
 | 1 | **The owner chose flight 1 on 26 December 2026** ("Bold near and far": the petal leads, the camera follows). Put `flight_1.py` in place, join it with the light from the scene and carry it through the whole flight, 11.75 to 44.6 s | [film/assemble/flight_trials/README.md](../film/assemble/flight_trials/README.md) | the petal looks like a part of each place, in motion |
 | 2 | Look at every scene in motion at 1920x1080 and repair. Start with Great Wall to Paris (530 to 817) and Strip to church (802 to 1317): they were never seen as clips in their newest state | `HANDOFF.md` of each scene, heading "Go on here" or "To go on" | no jump, no flicker, no light step at a join |
 | 3 | Four finished 4K stills for the owner: temple, Strip, church, final blossom | | the owner has seen them |
-| 4 | Data of the universe: upload the 7 packed files (4.3 GB) from the owner's Drive, folder "5 Universe data" (all there and checked), into the draft release `scene-data`. Two commands, by a person signed in to GitHub | [film/cosmos/HANDOFF.md](../film/cosmos/HANDOFF.md) | `python tools/data.py get cosmos` works |
+| 4 | ~~Data of the universe on GitHub~~ | [film/cosmos/HANDOFF.md](../film/cosmos/HANDOFF.md) | **done on 26 December 2026**, all 7 files checked. Look at 1298 to 1717 as a clip next |
 | 5 | Moving clips with sound for the owner | | the owner says yes |
 | 6 | Final film in 4K | [tools/README.md](../tools/README.md) | only after that yes, and after the answer about the machine hours |
 
@@ -62,7 +62,8 @@ One render runs at a time, one more can wait. Clips and frames land in draft rel
 ## What is not here, and why
 - **Voices and the finished mix:** never on GitHub. They are in the owner's private folder in Google Drive, with the script. `tools/add_sound.py` puts them under a clip at home.
 - **Clips and 4K stills:** in the same private folder, and as draft releases.
-- **Data of the universe:** see task 4.
+- **Data of the universe:** too large for Git. It is in the draft release `scene-data`, with a second copy in the owner's private folder.
+- **Pictures of the temple and the Strip in 4K (five each), made by their builders:** they were sent to the owner in the chats of those scenes. If they are gone, render the frames again: 348, 372, 408, 456, 492 and 826, 850, 906, 962, 1002.
 - Pictures of places used only for comparing are not kept anywhere, because their owners do not allow it.
 
 ## What was tried on the joined state

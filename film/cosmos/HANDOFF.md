@@ -26,7 +26,6 @@ NOT FINISHED
 THINGS TO KNOW
 - I broke the machine-sharing rule for part of this work. Several check renders of up to about two minutes, and one map rebuild of about four minutes, ran outside the heavy.sh queue while other builders were waiting. After I noticed, all longer jobs went through the slots, using my own waiting script on the same lock files.
 - For the large rebuilt maps, only the version from before this repair and the current one were kept, not the ones in between. The previous eight stills were moved to (a working file that was not kept)
-- Needs another builder: the cosmos file list in tools/data.py lacks top_L0.npy, top_L1.npy, top_L2.npy, relief.npy and slope.bin, so a data pack made now would be incomplete. tools/cosmos.pack.json does not exist yet, and the cosmos times in tools/timings.csv are old. I sent this to the main conversation and did not edit tools/.
 
 ## Time and memory
 - 1920x1080: Measured at 1920x1080 final quality, 2 threads, machine load 4.0 to 4.2, each frame started on its own: 1310 5.5 s, 1335 3.8 s, 1390 7.3 s, 1476 2.0 s, 1540 6.0 s, 1566 4.0 s, 1612 32.1 s, 1630 39.4 s, 1637 53.9 s (slowest measured, two webs drawn), 1656 34.4 s, 1672 30.6 s. The mean of these 11 frames is 19.9 s, but that is not the mean of the scene: five of the 11 are web frames, which are a smaller part of it.
@@ -34,18 +33,15 @@ THINGS TO KNOW
 - Most memory: 3.4 GB
 
 ## The data
-`film/cosmos/data` is 5.7 GB and too large for Git. The cloud session that built it cannot upload files to the releases of GitHub: its connection lets only text through (tried again on 26 December 2026). On 26 December 2026 it was packed into 7 files, `cosmos-*.tar.zst`, 4.3 GB together, every file checked against its sha256, and copied into the private folder of the film in the owner's Google Drive ("5 Universe data"). All 7 were checked again there. The list with all sha256 values is `film/cosmos/cosmos.pack.json`.
+`film/cosmos/data` is 5.7 GB and too large for Git. It is packed into 7 files, `cosmos-*.tar.zst`, 4.3 GB together. Since 26 December 2026 they lie in the draft release `scene-data`, like the data of the other scenes. The sha256 that GitHub names for each one is the same as in the list, `tools/cosmos.pack.json`.
 
-They are whole there. Should you only find the nine pieces in which five of them travelled ("piece N of 9.bin"), `python film/cosmos/join_pieces.py FOLDER RESULT` joins and checks them (run completely once, all five right).
+    python tools/data.py get cosmos         # fetches, checks and unpacks it; needs a login that may read drafts
 
-**Putting it in place, once, by a person who is signed in to GitHub** (it needs about 5 GB of disk and the 7 files in one folder):
+A second copy is in the private folder of the film in the owner's Google Drive ("5 Universe data"). From there it also works without GitHub: put the 7 files into `FOLDER/scene-data/` and set `ONE_PETAL_STORE=FOLDER`. Should you only find the nine pieces in which five of the files travelled ("piece N of 9.bin"), `python film/cosmos/join_pieces.py FOLDER RESULT` joins and checks them.
 
-    gh release upload scene-data cosmos-*.tar.zst --repo lovelaceaml-hub/one-petal
-    git mv film/cosmos/cosmos.pack.json tools/cosmos.pack.json     # then commit and push
+A cloud session may not be able to upload to the releases itself: the one that built the data could only send text, so the files went up from the owner's computer.
 
-`scene-data` is the draft release that already holds the data of the other scenes. After that, `python tools/data.py get cosmos` works on every machine like for the other scenes, and so do the renders on GitHub. The list stays in this folder until then, because the tools take a list in `tools/` as the sign that the files are there.
-
-**Only on one computer, without GitHub:** put the 7 files into `FOLDER/scene-data/`, move the list as above, and set `ONE_PETAL_STORE=FOLDER`.
+The times of this scene in `tools/timings.csv` are estimates from another computer. The first larger render on GitHub shows the real ones.
 
 ### If the 7 files are lost: making the data again
 Everything in it comes from public sources and fixed random numbers.
