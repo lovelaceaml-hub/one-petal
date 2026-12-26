@@ -40,7 +40,7 @@ One render runs at a time, one more can wait. Clips and frames land in draft rel
 | 1 | The owner picks one of three trial flights of the petal ("Bold near and far"). Then join it with the light from the scene and carry it through the whole flight, 11.75 to 44.6 s | [film/assemble/flight_trials/README.md](../film/assemble/flight_trials/README.md) | the petal looks like a part of each place, in motion |
 | 2 | Look at every scene in motion at 1920x1080 and repair. Start with Great Wall to Paris (530 to 817) and Strip to church (802 to 1317): they were never seen as clips in their newest state | `HANDOFF.md` of each scene, heading "Go on here" or "To go on" | no jump, no flicker, no light step at a join |
 | 3 | Four finished 4K stills for the owner: temple, Strip, church, final blossom | | the owner has seen them |
-| 4 | Data of the universe: upload the 7 packed files (4.3 GB) from the owner's Drive into the draft release `scene-data`. Two commands, by a person signed in to GitHub | [film/cosmos/HANDOFF.md](../film/cosmos/HANDOFF.md) | `python tools/data.py get cosmos` works |
+| 4 | Data of the universe: upload the 7 packed files (4.3 GB) from the owner's Drive, folder "5 Universe data" (all there and checked), into the draft release `scene-data`. Two commands, by a person signed in to GitHub | [film/cosmos/HANDOFF.md](../film/cosmos/HANDOFF.md) | `python tools/data.py get cosmos` works |
 | 5 | Moving clips with sound for the owner | | the owner says yes |
 | 6 | Final film in 4K | [tools/README.md](../tools/README.md) | only after that yes, and after the answer about the machine hours |
 
@@ -65,6 +65,9 @@ One render runs at a time, one more can wait. Clips and frames land in draft rel
 - **Clips and 4K stills:** in the same private folder, and as draft releases.
 - **Data of the universe:** see task 4.
 - Pictures of places used only for comparing are not kept anywhere, because their owners do not allow it.
+
+## What was tried on the joined state
+On 26 December 2026 the scenes were joined, and small frames of every scene were rendered from the result, because each scene had only been tested on its own branch. This found one break: the Strip used code of the church that the church's repair had changed. It now keeps its own copy (`film/vegas/strip/shared`). If you change code that another scene also uses, render one small frame of that scene too. A search for its name shows who uses it.
 
 ## Before you push
 `python tools/test_kit.py` (or some of its tests by name) and `python tools/public_check.py`. Everything here can be read by everyone.
