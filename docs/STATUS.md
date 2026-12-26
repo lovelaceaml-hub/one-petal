@@ -13,7 +13,7 @@ Last change: 26 December 2026, by the coordinator. **The work is paused.** How t
 | Church | 41.8 to 54.9 s | Repair far along. New 4K stills 1186 and 1250. No clip of the new state yet |
 | Out to the edge of the universe | 54.1 to 71.6 s | Finished by its builder. Its data is packed (7 files, 4.3 GB) and still has to be uploaded |
 | Ending | 70.9 to 78.75 s | Repair done by its builder, the second outside look is missing |
-| Petal | 11.25 to 53.6 s | Turning and bending approved by the owner. Three trial flights near and far are made for 28 to 34 s, on `petal-motion` |
+| Petal | 11.25 to 53.6 s | Turning and bending approved by the owner. Of three trial flights near and far for 28 to 34 s the owner chose number 1. It is not built into the film yet |
 | Joining, words, scale bars | whole film | Works, also in 10 bit |
 | Sound | whole film | Music and both voices are mixed. Only the owner has judged the voices by ear |
 | Rendering on GitHub | | Works with up to 40 machines, by hand or by a push. Small runs only |

@@ -11,7 +11,7 @@ The owner on 26 December 2026: "Will it also be designed to look like its part o
 
 Each has `state(t)` with x, y (part of the picture), w (width as a part of the picture width, the petal is 13 mm wide), and pan, tilt, roll of the lens in degrees. All three cover 28.0 to 34.0 s and join today's flight before and after.
 
-**State:** first versions, seen by the coordinator as small contact sheets, given to the owner side by side as a small clip. The owner has not chosen yet. Nobody has compared them at full size.
+**State:** first versions, seen by the coordinator as small contact sheets, given to the owner side by side as a small clip. **The owner chose flight 1 on 26 December 2026**, from that small clip. Nobody has compared them at full size.
 
     python film/assemble/flight_trials/bench.py film/assemble/flight_trials/flight_3.py OUT        # quick preview with a simple petal, needs OpenCV and ffmpeg
 
@@ -23,6 +23,6 @@ To see a trial with the real petal: `PETAL_FLIGHT=film/assemble/flight_trials/fl
 A map of light for every picture from 672 to 817, taken from the finished scene, so that the petal gets the colour of the sky, the sun behind the tower and the haze in front of it. `petal_layer.py` and `assemble.py` on this branch use it. **State: works in first trials, was still being tuned when the work was paused, and was never seen in motion.**
 
 ## Go on here
-1. Take the flight the owner chooses into `../petal_flight.py` (`_flight()`), and compare `petal_layer.py` with the one on `work-2026-12-26`: that one holds the repaired release from the blossom and the landing at the church, and has to stay. Only flight and light come from here.
+1. Take the chosen flight, `flight_1.py`, into `../petal_flight.py` (`_flight()`), and compare `petal_layer.py` with the one on `work-2026-12-26`: that one holds the repaired release from the blossom and the landing at the church, and has to stay. Only flight and light come from here.
 2. Render the petal for 672 to 817 at 1920x1080 and look at it in motion with the scene behind it.
 3. Then the rest of the flight, 11.75 to 44.6 s. The camera's answer has to go into the scenes themselves in the end, up to 4 degrees; the turned finished picture is only for trying out.

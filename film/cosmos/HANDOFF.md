@@ -34,7 +34,7 @@ THINGS TO KNOW
 - Most memory: 3.4 GB
 
 ## The data
-`film/cosmos/data` is 5.7 GB and too large for Git. The session that built it was not allowed to upload it to the releases of GitHub. On 26 December 2026 it was packed into 7 files, `cosmos-*.tar.zst`, 4.3 GB together, every file checked against its sha256, and copied into the private folder of the film in the owner's Google Drive ("5 Universe data"). All 7 were checked again there. The list with all sha256 values is `film/cosmos/cosmos.pack.json`.
+`film/cosmos/data` is 5.7 GB and too large for Git. The cloud session that built it cannot upload files to the releases of GitHub: its connection lets only text through (tried again on 26 December 2026). On 26 December 2026 it was packed into 7 files, `cosmos-*.tar.zst`, 4.3 GB together, every file checked against its sha256, and copied into the private folder of the film in the owner's Google Drive ("5 Universe data"). All 7 were checked again there. The list with all sha256 values is `film/cosmos/cosmos.pack.json`.
 
 They are whole there. Should you only find the nine pieces in which five of them travelled ("piece N of 9.bin"), `python film/cosmos/join_pieces.py FOLDER RESULT` joins and checks them (run completely once, all five right).
 

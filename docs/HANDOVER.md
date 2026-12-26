@@ -37,7 +37,7 @@ One render runs at a time, one more can wait. Clips and frames land in draft rel
 ## What comes next, in this order
 | | Task | Where | Done when |
 | --- | --- | --- | --- |
-| 1 | The owner picks one of three trial flights of the petal ("Bold near and far"). Then join it with the light from the scene and carry it through the whole flight, 11.75 to 44.6 s | [film/assemble/flight_trials/README.md](../film/assemble/flight_trials/README.md) | the petal looks like a part of each place, in motion |
+| 1 | **The owner chose flight 1 on 26 December 2026** ("Bold near and far": the petal leads, the camera follows). Put `flight_1.py` in place, join it with the light from the scene and carry it through the whole flight, 11.75 to 44.6 s | [film/assemble/flight_trials/README.md](../film/assemble/flight_trials/README.md) | the petal looks like a part of each place, in motion |
 | 2 | Look at every scene in motion at 1920x1080 and repair. Start with Great Wall to Paris (530 to 817) and Strip to church (802 to 1317): they were never seen as clips in their newest state | `HANDOFF.md` of each scene, heading "Go on here" or "To go on" | no jump, no flicker, no light step at a join |
 | 3 | Four finished 4K stills for the owner: temple, Strip, church, final blossom | | the owner has seen them |
 | 4 | Data of the universe: upload the 7 packed files (4.3 GB) from the owner's Drive, folder "5 Universe data" (all there and checked), into the draft release `scene-data`. Two commands, by a person signed in to GitHub | [film/cosmos/HANDOFF.md](../film/cosmos/HANDOFF.md) | `python tools/data.py get cosmos` works |
@@ -45,7 +45,6 @@ One render runs at a time, one more can wait. Clips and frames land in draft rel
 | 6 | Final film in 4K | [tools/README.md](../tools/README.md) | only after that yes, and after the answer about the machine hours |
 
 ## Open questions to the owner
-- Which petal flight: 1, 2 or 3?
 - Grand Canyon: sharp, or a little movement blur (`shut` in `film/world/pc/look.py`)?
 - Does the front of the church look right to somebody who knows it?
 - The pictures of ESO and ESA ask for a readable credit. Where may it stand, without disturbing the approved ending?
@@ -56,7 +55,7 @@ One render runs at a time, one more can wait. Clips and frames land in draft rel
 - "I only want the highest possible level of detail."
 - Voices: Nora and Alexander only. "Come and see" is said by one voice, Nora.
 - "The petal lands by the entrance." How it turns and bends (`film/bloom/petal_motion.py`) is approved: do not change it.
-- Distance of the petal: "Bold near and far."
+- Distance of the petal: "Bold near and far." Flight: number 1, the petal leads and the camera follows.
 - No crosses, doves, halos or Christmas look. The full list is in [STANDARD.md](STANDARD.md).
 - Ask before anything that costs money, deletes something or changes who can see something.
 
