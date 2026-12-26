@@ -1,5 +1,7 @@
 # One Petal: for everyone who works on this film
 
+**The work was paused on 26 December 2026 and is ready to be picked up.** The newest state of every scene is on the branch `work-2026-12-26`, not here on `main`. Run `git fetch origin work-2026-12-26 && git checkout work-2026-12-26`, then read `docs/HANDOVER.md` there ([open it](https://github.com/lovelaceaml-hub/one-petal/blob/work-2026-12-26/docs/HANDOVER.md)).
+
 Read [docs/README.md](docs/README.md) first. It says what to read next.
 
 The rules that matter most:

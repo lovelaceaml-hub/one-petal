@@ -1,5 +1,7 @@
 # One Petal
 
+**Going on with this film? Start here: [pick-up guide](https://github.com/lovelaceaml-hub/one-petal/blob/work-2026-12-26/docs/HANDOVER.md).**
+
 A 78.75 second film made with code: one unbroken move from an atom in a cherry blossom, to the New Jerusalem Pangyo Temple in South Korea, around the world to Las Vegas, to the World Mission Society Church of God there, out past the observable universe, and back into the blossom.
 
 3840 x 2160, 24 frames per second, 1890 frames. Work in progress: the scenes are added here as each one passes its review.
