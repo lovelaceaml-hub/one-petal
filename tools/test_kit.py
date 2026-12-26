@@ -66,6 +66,20 @@ def test_plan():
         print('  complete after %d start, %d jobs stopped by the limit, %d files, at most %d in one release' % (began, stopped, len(store), most)); assert began == 1 and stopped == 0 and most < plan.FULL / 2
         if looks == [('all', 48)] and not look: assert .8 < ratio < 1.25, 'the look did not correct the plan'
 
+def test_wave():
+    """A long draft motion test uses all requested workers once, with setup and data counted."""
+    a = plan.read_request(['--section', 'vegas', '--size', '960x540', '--step', '1', '--quality', 'draft'])
+    want, _, _, jobs, packs = plan.plan(a, {}, {})
+    assert len(jobs) == a.machines == 40
+    assert sorted(f for j in jobs for f in kit.unrun(j['runs'])) == want['vegas']
+    hours = sum(j['minutes'] for j in jobs)/60 + sum(plan.Times(a.size, a.quality).making(p) for p in packs)/3600
+    assert hours < plan.SUPPORT_HOURS
+    costs = {'s': np.ones(440)}
+    assert not plan.review_wave({'s': list(range(440))}, costs, {'s': 20}, 40, 1000)
+    assert not plan.review_wave({'s': list(range(0, 880, 2))}, costs, {'s': 20}, 40, 2000)
+    assert not plan.review_wave({'s': list(range(2))}, costs, {'s': 20}, 40, 2000)
+    print('  %d unique frames in %d jobs, %.2f machine hours estimated' % (len(want['vegas']), len(jobs), hours))
+
 def test_frame():
     """Two frames that take 2.5 and 7 hours by the estimate get a job each, planned for 4.5 hours at the most. All other jobs stay under 1.7 hours."""
     of = plan.Times.of; plan.Times.of = lambda s, section, frames, done={}: np.array([{612: 9000., 640: 25000.}.get(f, 600.) for f in frames])
@@ -380,5 +394,5 @@ if __name__ == '__main__':
     if any(k in os.environ for k in ('GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE')): sys.exit('This test makes small Git folders of its own. Run it in the clone, without GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE, or it would write into that repository.')
     with tempfile.TemporaryDirectory(prefix='test_kit_') as d:
         os.environ.update(ONE_PETAL_STORE=d + '/store', RUNNER_TEMP=d); [os.environ.pop(k, 0) for k in ('KEY', 'GITHUB_STEP_SUMMARY', 'ONE_PETAL_ROOT', 'ONE_PETAL_DATA')]
-        for n in sys.argv[1:] or 'plan frame guard full render stop damage bytes empty scale hour public keys kinds packed voices talk ignore credits fonts sound master numbers request photos'.split(): print(n + ': ' + globals()['test_' + n].__doc__.strip(), flush=True); globals()['test_' + n]()
+        for n in sys.argv[1:] or 'plan wave frame guard full render stop damage bytes empty scale hour public keys kinds packed voices talk ignore credits fonts sound master numbers request photos'.split(): print(n + ': ' + globals()['test_' + n].__doc__.strip(), flush=True); globals()['test_' + n]()
     print('all good')

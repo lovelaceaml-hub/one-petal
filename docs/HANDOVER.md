@@ -1,6 +1,6 @@
 # Pick up here
 
-The film was paused on 26 December 2026, on the wish of the owner, so that anyone can go on: a person, or another assistant. Nothing is running. This page is all you need to start; it links to the rest.
+Work resumed on 26 December 2026 on a separate branch from `work-2026-12-26`. The original handover below describes the starting point. See [status](STATUS.md) for current checks and open decisions.
 
 ## The film in three lines
 One zoom without a cut, 78.75 s, 1890 frames, 24 per second, 3840x2160. Atoms of a cherry blossom, the blossom, the New Jerusalem Pangyo Temple, a petal flies past the Great Wall, Giza, Paris and the Grand Canyon to the Las Vegas Strip, lands at the World Mission Society Church of God in Las Vegas, then out past the Earth to the edge of the universe and back to the blossom. Everything is made by programs in this repository.

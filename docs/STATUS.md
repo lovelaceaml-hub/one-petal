@@ -1,6 +1,8 @@
 # Where the film stands
 
-Last change: 26 December 2026, by the coordinator. **The work is paused.** How to go on: [HANDOVER.md](HANDOVER.md). The newest state of all scenes is on the branch `work-2026-12-26`.
+**In review, 26 December 2026.** Work resumed from `work-2026-12-26` on a separate branch. The table records the starting point. See [the handover](HANDOVER.md).
+
+The first motion test request covers the original Strip and church cameras, frames 802 to 1317, at 960x540. The planner can assign a long single-scene draft to 40 workers in one wave. It counts setup and scene data toward the same limit. A request is not evidence that workers ran or that pictures passed review.
 
 | Part | Time | State at the pause |
 | --- | --- | --- |

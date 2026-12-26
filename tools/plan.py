@@ -95,6 +95,31 @@ def plates(size, quality, frames):
     n = 8 if size == '3840x2160' and quality == 'final' else 2
     return ['vegas-plates-%s-%s-%dof%d' % (size, quality, i, n) for i in range(n)]
 
+def review_wave(todo, cost, setup, machines, seconds):
+    """One long, single-scene motion test. Share its consecutive frames by
+    estimated work, including setup in the budget. Never add duplicate frames.
+    Keep the ordinary planner for short, multi-scene or expensive jobs."""
+    if len(todo) != 1 or machines < 2:
+        return
+    section, frames = next(iter(todo.items()))
+    if len(frames) < 10 * machines or frames[-1] - frames[0] + 1 != len(frames):
+        return
+    work = np.cumsum(cost[section])
+    start = setup[section]
+    if work[-1] + machines * start > seconds:
+        return
+    # The nearest boundary at each multiple of a worker's fair share.
+    edges = np.r_[0., work]
+    cuts = np.searchsorted((edges[:-1] + edges[1:]) * .5,
+                           np.linspace(0, work[-1], machines + 1))
+    if np.min(np.diff(cuts)) < 2:
+        return
+    jobs = [(section, frames[i:j], float(edges[j] - edges[i] + start))
+            for i, j in zip(cuts, cuts[1:])]
+    if max(j[2] for j in jobs) <= JOB_HOURS * 3600:
+        return sorted(jobs, key=lambda j: -j[2])
+
+
 def plan(a, listing, stored):
     """The jobs for a request, and the scene data that must be prepared first."""
     want = kit.wanted(a.section, a.range, a.step); T = Times(a.size, a.quality); todo, cost, setup, packs, kept = {}, {}, {}, {}, {}
@@ -102,7 +127,11 @@ def plan(a, listing, stored):
         done = kit.finished(listing, s, a.keep); left = [f for f in fs if f not in done]; kept[s] = len(fs) - len(left)
         if left: todo[s], cost[s], setup[s], packs[s] = left, T.of(s, left, done), T.setup[s], kit.SECTIONS[s][3]
     jobs, prepare, slowest = [], [], {s: max(c) for s, c in cost.items()}
-    for s, fs, sec in balance(todo, cost, setup, a.machines) if todo else []:
+    wave = None
+    if a.quality == 'draft' and len(todo) == 1:
+        packaging = sum(T.making(n) for n in next(iter(packs.values())) if not data.stored(n, stored))
+        wave = review_wave(todo, cost, setup, a.machines, SUPPORT_HOURS * 3600 - packaging)
+    for s, fs, sec in (wave or balance(todo, cost, setup, a.machines)) if todo else []:
         p = packs[s] + (plates(a.size, a.quality, fs) if s == 'vegas' else []); each = (sec - setup[s]) / len(fs)
         jobs.append(dict(name='%s %d to %d' % (s, fs[0], fs[-1]), section=s, runs=' '.join(kit.runs(fs)), key=kit.key(s), limit=int(20 + 6 * slowest[s] / 60), piece=int(np.clip(PIECE_MINUTES * 60 / each, -(-len(kit.frames_of(s)) // 600), PIECE_FRAMES)), packs=' '.join(p), minutes=round(sec / 60, 1)))
         prepare += [q for q in p if q not in prepare and not data.stored(q, stored)]
