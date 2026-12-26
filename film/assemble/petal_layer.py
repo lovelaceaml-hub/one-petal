@@ -96,7 +96,20 @@ for f in OUT:
         scene_sun.angle=ang
         scene_sun.color=(c/max(c.max(),1.e-9)).tolist()
         scene_sun.energy=float(c.max())*weight/2**ev
-        key.energy*=1-weight
+        if os.environ.get('ONE_PETAL_LIGHT'):
+            # A real sky and a real sun already light the flower. Keep the
+            # sun until cloud takes it away. At dusk the signs pick up the
+            # colour and intensity of actual street and window lights.
+            key.energy*=1-weight*float(spec.smooth(f, 496, 530))
+            if 805 <= f < 1047:
+                m=illumination['light']
+                for lamp_,strip_ in ((s1,m[:, :15]),(s2,m[:, -15:])):
+                    source=np.mean(strip_**1.55, axis=(0,1))**(1/1.55)
+                    hue=source/max(float(source.max()), 1.e-5)
+                    lamp_.color=(.50*np.array(lamp_.color)+.50*hue).tolist()
+                    lamp_.energy*=float(np.clip(.38+6.*(source@light.LUM), .46, 1.14))
+        else:
+            key.energy*=1-weight
     floor.hide_render=not 44.9<t<52.95; lamp.energy=1e-6
     if t>43.5: # the church: up is the true way up, the light of the sky sinks, the lamps come on
         U_,h_,at_=FT.ground(t); a=FT.view(t,hf); k=float(spec.smooth(t,43.5,45.)); up.default_value=F.norm(np.array(up.default_value)*(1-k)+U_*k).tolist(); bg.inputs[1].default_value=sky_(t); key.energy*=sky_(t); aim(keyo,F.norm(keydir(t)*(1-k)+(np.stack([(1,0,0),U_,np.cross((1,0,0),U_)],1)@F.norm((-.3,.85,.35)))*k)); aim(lampo,F.norm(at_(PORCH)-a)); lamp.energy=4.2*lamps(t)+1e-6; low=FT.contact(t,a); floor.location=low-U_*(low@U_+h_+2e-5); floor.rotation_quaternion=Matrix(F.frame_from(U_+.12*F.norm(np.array((0,0,1.))-U_*U_[2])).tolist()).to_quaternion()          # asphalt is rough: seen this flat, its grain leans toward the lens and shows the shadow that a smooth floor would hide

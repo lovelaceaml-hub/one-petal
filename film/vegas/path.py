@@ -54,7 +54,7 @@ def cam(t):
         p = pn*(1-float(smooth(t, 42.6, 44.4))); s = yh-.5+F(t)*np.tan(np.radians(p))
         e = .12; hd = lambda u: mix(float(_hf(np.clip(u, 33, 40.2))), float(B_app(u)), float(smooth(u, 39.0, 40.2)))
         rate = (hd(t+e)-hd(t-e))/(2*e); r = .2*rate*float(smooth(t, 34.2, 35.2))*(1-float(smooth(t, 42.2, 43.8)))
-        return dict(pos=np.array([xy[0], xy[1], z]), h=h, p=float(p), r=float(r), s=float(s), hfov=f)
+        return dict(time=t, pos=np.array([xy[0], xy[1], z]), h=h, p=float(p), r=float(r), s=float(s), hfov=f)
     o = drift(t); sx = -o/float(spec.W_large(t))
     if t < 52.5: return dict(pos=np.array([EX+o, EY-D0*q, EYE]), h=360., p=0., r=0., s=float(Yhold(t))-.5, sx=sx, hfov=f)
     el, d = lift(t); b = float(spec.up_bearing(t)); e, br = np.radians(el), np.radians(b)
@@ -63,7 +63,12 @@ def cam(t):
 def basis(c):
     h, p, r = np.radians([c['h'], c['p'], c['r']]); f = np.array([np.cos(p)*np.sin(h), np.cos(p)*np.cos(h), -np.sin(p)])
     u = np.array([np.sin(p)*np.sin(h), np.sin(p)*np.cos(h), np.cos(p)]); R = np.array([np.cos(h), -np.sin(h), 0.])
-    return R*np.cos(r)-u*np.sin(r), u*np.cos(r)+R*np.sin(r), f      # right, up, forward. Positive roll banks right
+    axes = R*np.cos(r)-u*np.sin(r), u*np.cos(r)+R*np.sin(r), f
+    # The church projection uses this basis too. The lens has settled before landing.
+    if 'time' in c and c['time'] < spec.LAND['t0']:
+        from assemble import petal_flight as track
+        return track.axes(c['time'], *axes)
+    return axes
 if __name__ == '__main__':
     pv = None
     for t in np.arange(33.4, 55.0, .1):

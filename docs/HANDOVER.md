@@ -1,5 +1,7 @@
 # Pick up here
 
+The current working branch uses final-quality 3840x2160 for all further pictures and clips. The owner requested 40 machines for the native test and declined the Support inquiry. The separate manual owner test stores the layers in draft releases. It never joins the film. Use the current [status](STATUS.md) and [native test guide](../tools/README.md). Earlier HD and planning notes below describe the pause.
+
 [The review branch](https://github.com/lovelaceaml-hub/one-petal/pull/18) holds the changes since the pause. Frames 672 to 817 now use flight 1 and turn the actual lens before tracing. See [status](STATUS.md) for measurements. The instructions below describe the original pause. Keep the approved turns and bending in `petal_motion.py`, and leave the flower release and the landing alone.
 
 

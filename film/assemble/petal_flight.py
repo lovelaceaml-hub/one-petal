@@ -16,8 +16,8 @@ def _today(t):
 def _flight():
     p = os.environ.get('PETAL_FLIGHT')
     if not p:
-        from assemble.flight_trials import flight_1
-        return flight_1.state
+        from assemble import journey
+        return journey.state
     import importlib.util as I; q = I.spec_from_file_location('flight_on_trial', p); m = I.module_from_spec(q); q.loader.exec_module(m); return m.state
 def state(t):
     if t <= 11.75 or t >= 44.6: return _today(t)

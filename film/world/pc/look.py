@@ -33,8 +33,12 @@ dust = K(28,.7, 28.6,.80, 30.4,.80, 30.7,.75, 31.2,.5, 31.6,.75, 33,.8, 34.3,.8)
 RAY = np.array([5.8, 13.5, 33.1])*1e-6
 def sun_vec(t, M): return P.sundir(t)@M.T
 def join_sky(el):
-    """The dusk gradient of ../../vegas/flight.py at the join (linear colour), so both sides agree"""
-    e = np.maximum(el, 0)[..., None]; top, low = lin(spec.C['dusk_top']), lin(spec.C['dusk_low']); return top*(1-.35*np.clip((e-18)/60, 0, 1))+(low-top)*np.exp(-(e/3.3)**1.15)
+    """Match the Strip renderer's dusk gradient in display space first.
+    The distant ridge is 2.2 degrees above the plateau horizon."""
+    e = np.maximum(el + 2.2, 0)[..., None]
+    g, m = np.exp(-e/2.35), np.exp(-(e/9.)**1.5)
+    top, low, mid = map(np.asarray, (spec.C['dusk_top'], spec.C['dusk_low'], (70, 58, 78)))
+    return lin((top*(1-m)+mid*m)*(1-g)+low*g)
 LANDZ = 408.                                                                             # height of the plateau that makes the horizon at the end: the glow starts there, not at the hidden sea level
 def join_light(el, t):
     e = np.r_[0, .5, 1, 1.6, 2.3, 3.2, 4.3, 5.7, 7.5, 10, 14, 20, 30, 50, 90.]; c = join_sky(e); c = np.where(c <= .0031308, c*12.92, 1.055*c**(1/2.4)-.055)*255; q = np.array([untone(v, t) for v in c]); return np.stack([np.interp(np.maximum(el, 0), e, q[:, i]) for i in range(3)], -1)

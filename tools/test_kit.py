@@ -140,6 +140,34 @@ def test_wave():
     assert not plan.review_wave({'s': list(range(2))}, costs, {'s': 20}, 40, 2000)
     print('  %d unique frames in %d jobs, %.2f machine hours estimated' % (len(want['vegas']), len(jobs), hours))
 
+def test_flight():
+    """The tracked camera preserves the chosen shot, the release and the landing. Native light uses a complete and continuous set of scenes."""
+    import native_light as n
+    from assemble import petal_flight as track
+    from assemble.flight_trials import flight_1
+    from vegas import path as city
+    options = n.ingredients()
+    assert np.allclose(sum(options.values()), 1)
+    assert options['vegas'][810-n.FIRST] == .5
+    assert np.all(options['vegas'][815-n.FIRST:] == 1.)
+    assert options['world'][540-n.FIRST] == .5
+    for t in np.arange(11.25, 53.60, 1/24):
+        place = track.place(t)
+        if t <= 11.75 or t >= 44.6: assert place == track.PM.place(t)
+        if flight_1.A <= t <= flight_1.B: assert track.state(t) == flight_1.state(t)
+        if 11.75 < t < 44.6:
+            x, y, w = place
+            assert min(x, 1-x, y*9/16, (1-y)*9/16) > .60*w > 0
+            assert np.isfinite(track.canvas(t)) and track.canvas(t) >= 1.5
+        if 33.4 <= t < 45:
+            basis = np.stack(city.basis(city.cam(t)))
+            assert np.allclose(basis@basis.T, np.eye(3), atol=1.e-10)
+    field = np.ones((len(n.FRAMES), n.light.MH, n.light.MW, 3), np.float32)*.15
+    table = n.table(field)
+    assert np.array_equal(table['frame'], n.FRAMES)
+    assert np.allclose(np.linalg.norm(table['sun'], axis=1), 1, atol=1.e-5)
+    print('  all tracked positions, 741 light samples and both dissolves checked')
+
 def test_camera_sizes():
     """A distant or very near petal passes the same size check the renderer uses. Truncated, black and empty layers fail."""
     from assemble import petal_flight as track
@@ -517,5 +545,5 @@ if __name__ == '__main__':
     if any(k in os.environ for k in ('GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE')): sys.exit('This test makes small Git folders of its own. Run it in the clone, without GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE, or it would write into that repository.')
     with tempfile.TemporaryDirectory(prefix='test_kit_') as d:
         os.environ.update(ONE_PETAL_STORE=d + '/store', RUNNER_TEMP=d); [os.environ.pop(k, 0) for k in ('KEY', 'GITHUB_STEP_SUMMARY', 'ONE_PETAL_ROOT', 'ONE_PETAL_DATA')]
-        for n in sys.argv[1:] or 'plan wave draft camera_keys camera_sizes frame native guard full render stop damage bytes empty scale hour public keys kinds packed voices talk ignore credits fonts sound master numbers request photos'.split(): print(n + ': ' + globals()['test_' + n].__doc__.strip(), flush=True); globals()['test_' + n]()
+        for n in sys.argv[1:] or 'plan wave draft camera_keys flight camera_sizes frame native guard full render stop damage bytes empty scale hour public keys kinds packed voices talk ignore credits fonts sound master numbers request photos'.split(): print(n + ': ' + globals()['test_' + n].__doc__.strip(), flush=True); globals()['test_' + n]()
     print('all good')

@@ -82,6 +82,7 @@ def sha(path):
 # Extra inputs the ray tracers share, independent of the data generators.
 FLIGHT = ['film/assemble/__init__.py', 'film/assemble/petal_flight.py',
           'film/assemble/flight_trials/flight_1.py', 'film/bloom/petal_motion.py',
+          'film/assemble/journey.py',
           'film/world/path.py', 'film/vegas/path.py', 'film/bloom/route.py']
 @functools.lru_cache(None)
 def key(section, *, prepared=False):
@@ -89,12 +90,16 @@ def key(section, *, prepared=False):
     Frames and scene data with other letters are never mixed in. The compiler and the few fonts that come from the system have no version of ours, so they do not count."""
     lock = re.search(r'tools/lock/\w+\.txt', subprocess.run(['bash', os.path.join(ROOT, 'tools', 'setup_cloud.sh'), section, '--list'], capture_output=True, text=True, check=True).stdout)[0]
     _, _, code, packs = SECTIONS[section]
+    native = []
+    if not prepared and section == 'petal' and os.environ.get('NATIVE_REVIEW') == 'true':
+        code = code + ['tools/native_light.py']
+        native = [[s, key(s)] for s in ('bloom', 'world', 'vegas')]
     if not prepared and section in ('petal', 'world', 'bloom', 'vegas'):
         code = code + FLIGHT
         if section == 'petal':
             code += ['film/assemble/petal_light.py', 'film/assemble/petal_light*.npy']
     p = [os.path.join(ROOT, lock)] + [os.path.join(ROOT, f) for f in in_git(*code, 'film/spec.py') if not re.search(r'\.(md|log|patch)$|/(contact|still_)[^/]*$|/sheets/|/old_simple/', f)]
-    return hashlib.sha256(json.dumps([[os.path.relpath(f, ROOT), sha(f) if os.path.exists(f) else ''] for f in p] + [rows(n) for n in packs]).encode()).hexdigest()[:8]
+    return hashlib.sha256(json.dumps([[os.path.relpath(f, ROOT), sha(f) if os.path.exists(f) else ''] for f in p] + [rows(n) for n in packs] + native).encode()).hexdigest()[:8]
 
 def no_token():
     """The environment for a render program. The token is taken out of it. That is not a wall: a program of the same user could still read it from the process that started it."""

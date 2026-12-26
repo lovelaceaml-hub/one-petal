@@ -7,6 +7,12 @@ New clips, contact sheets and credit files in draft releases include a run and a
 
 The owner requested a 40-machine test of the renderer at full quality. The separate manual input `native_review` only accepts an owner dispatch from a working branch, on the public project, for all scenes at 3840x2160 with final settings, every frame, using matching code. It stops if the plan exceeds 240 machine hours. It stores only layers in draft releases. It cannot invoke the join or attest to a Support decision. No voices enter the workflow. An ordinary push cannot select this mode. Keep the review private. The finished film needs a separate yes after the review.
 
+### Checking the native test
+
+The scene jobs feed one light measurement job. It uses 80 by 80 actual source pixels per light sample. In each of the two dissolves it combines the scene pictures exactly where the compositor does. A checksum ties the light table to every petal worker. The table stays in draft storage. The petal key includes the three background keys and the measurement code.
+
+For private review, set `NATIVE_REVIEW=true` before looking up the matching frame keys. Check the light table with `tools/native_light.py get` and the digest from the measurement job, set `ONE_PETAL_LIGHT` to that file, then use `tools/check_frames.py` on the local frames and `film/assemble/assemble.py --strict` at 3840x2160. Missing layers and resizing are errors in strict mode. Keep the private sound mix outside the project.
+
 ## Default for all other large runs
 
 **Ask GitHub Support before a large run under the ordinary policy.** One final 4K render takes between about 180 and 500 machine hours, not measured on GitHub yet. Whether that is allowed is a gray area. The [terms](https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features#actions) allow the free machines only for work on the software project in the repository, forbid a burden out of proportion to its benefit, and name no number. They also say that Actions may only be used to develop and test your applications, and that excessive use in a public repository can take the free machines away from your whole account. The penalty can fall on the whole account, not only on this repository: GitHub may stop jobs, take the machines away, disable the repository, and in some cases suspend or close the account.

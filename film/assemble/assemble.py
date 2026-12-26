@@ -2,7 +2,7 @@
 import sys,os,subprocess,argparse,json; _R=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0,_R); sys.path.append(os.path.join(_R,'bloom'))
 from assemble import petal_flight as track, petal_light as light
 import numpy as np, spec; from PIL import Image,ImageDraw,ImageFont,ImageFilter
-a=argparse.ArgumentParser(); a.add_argument('--frames',required=True); a.add_argument('--size',default='640x360'); a.add_argument('--start',type=int,default=0); a.add_argument('--end',type=int,default=spec.N); a.add_argument('--step',type=int,default=1); a.add_argument('--list',default=''); a.add_argument('--out',required=True,help='mp4 file, or a folder for stills'); a.add_argument('--audio'); a.add_argument('--master',help='also write a 10 bit HEVC mp4 here, for the finished film'); a.add_argument('--plain',action='store_true'); A=a.parse_args()
+a=argparse.ArgumentParser(); a.add_argument('--frames',required=True); a.add_argument('--size',default='640x360'); a.add_argument('--start',type=int,default=0); a.add_argument('--end',type=int,default=spec.N); a.add_argument('--step',type=int,default=1); a.add_argument('--list',default=''); a.add_argument('--out',required=True,help='mp4 file, or a folder for stills'); a.add_argument('--audio'); a.add_argument('--master',help='also write a 10 bit HEVC mp4 here, for the finished film'); a.add_argument('--plain',action='store_true'); a.add_argument('--strict', action='store_true', help='Require every native layer, with no resizing or placeholder frames'); A=a.parse_args()
 W,H=map(int,A.size.split('x')); U=W/1920; FR=A.frames
 # one exact file for each kind, so every machine draws the same letters: Inter 4.0, in film/assets/fonts. INTER_DIR names another folder that holds the three.
 FONTS=dict(Light='InterDisplay-Light.otf',Regular='Inter-Regular.otf',Medium='Inter-Medium.otf')
@@ -51,8 +51,13 @@ def bars(img,t):
     return img
 def load(sec,f):
     p=f'{FR}/{sec}/{f:05d}.png'
-    if not os.path.exists(p): return None
-    im=Image.open(p).convert('RGB'); im=im if im.size==(W,H) else im.resize((W,H),Image.LANCZOS); return np.asarray(im,np.float32)
+    if not os.path.exists(p):
+        if A.strict: raise FileNotFoundError(f'{sec} frame {f}')
+        return None
+    im=Image.open(p).convert('RGB')
+    if A.strict and im.size != (W,H): raise ValueError(f'{sec} {f} requires {W}x{H}, found {im.size}')
+    im=im if im.size==(W,H) else im.resize((W,H),Image.LANCZOS)
+    return np.asarray(im,np.float32)
 ORDER=list(spec.SECTIONS)
 def base(f):
     t=f/spec.FPS
@@ -66,8 +71,13 @@ def base(f):
         if lo<t<hi or(lo==-1 and t<hi): return load(s,f)
 def petal(img,f):
     t=f/spec.FPS; p=track.place(t); fn=f'{FR}/petal/{f:05d}.png'
-    if p is None or not os.path.exists(fn): return img
+    if p is None: return img
+    if not os.path.exists(fn):
+        if A.strict: raise FileNotFoundError(f'petal frame {f}')
+        return img
     x,y,w=p; S=w*W*track.canvas(t); im=Image.open(fn).convert('RGBA'); cx,cy=x*W,y*H; k=im.size[0]/S
+    if A.strict and (im.width != im.height or k < .95):
+        raise ValueError(f'petal {f} is too small for native assembly')
     q=im.convert('RGBa').transform((W,H),Image.AFFINE,(k,0,im.size[0]/2-cx*k,0,k,im.size[1]/2-cy*k),Image.BICUBIC) if k<1.4 else None
     if q is None:
         n=max(4,int(round(S))); sm=im.convert('RGBa').resize((n,n),Image.LANCZOS); kk=n/S; q=sm.transform((W,H),Image.AFFINE,(kk,0,n/2-cx*kk,0,kk,n/2-cy*kk),Image.BICUBIC)
@@ -75,6 +85,7 @@ def petal(img,f):
     return light.lay(img,q[...,:3],al,t)          # its shadow on the asphalt is part of the petal pictures, and it leaves the frame by itself
 def frame(f):
     t=f/spec.FPS; img=base(f)
+    if img is None and A.strict: raise ValueError(f'no background at {f}')
     if img is None: img=np.full((H,W,3),(60,0,60),np.float32)
     if A.plain: return img
     img=petal(img,f)

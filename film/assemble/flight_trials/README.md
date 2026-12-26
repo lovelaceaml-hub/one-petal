@@ -25,4 +25,4 @@ On the review branch, `../petal_flight.py` uses flight 1 by default. The camera 
 
 The table `../petal_light.npy` covers frames 530 to 817. Each row stores 48 by 27 samples of light, the sun, the light that gets past foreground beams and a cloud estimate. The ocean uses its own sunset clock. The shadow turns gradually when entering and leaving cloud. Use `--tracked` when rebuilding the table from pictures that already include the camera response.
 
-The next check is all frames from 672 to 817 together at 1920x1080. Then carry the chosen movement through the rest of the flight.
+The owner asked for native 4K throughout. `../journey.py` keeps this trial unchanged. Before and after the trial it reads the other three camera paths, follows acceleration and turning with the same spring and meets the original motion at the release and landing. `tools/native_light.py` meters the actual native pictures, and keeps the table separate from the trial. Inspect every frame of the resulting 4K clips.

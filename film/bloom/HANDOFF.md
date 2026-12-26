@@ -54,3 +54,7 @@ MEASURED
 | A step between frames 245 and 246 | The second zone used a coarser petal and coarser veins | The same mesh and the same fine veins in both zones. Compare one frame made both ways before calling a join good |
 | Smeared rows at the edge of the frame | Motion blur had nothing to take from outside the picture | Render 8 pixels more on each side and cut them off |
 | A petal lying on the ground looked like a dark bowl | Its true resting place shows only the shaded inside to a low lens | Lean it to the light and say so |
+
+## Native review
+
+Camera coordinates are in route.py so the flight can read them without Blender. The lens turns before tracing the flower and temple. Run temple/scale.py again if the path changes.

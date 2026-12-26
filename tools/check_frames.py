@@ -22,7 +22,8 @@ def fault(path, section, f, size):
         solid = a[a[..., 3] > 128][:, :3]; first = kit.frames_of('petal')[0]
         return None if f < first + kit.spec.FPS / 2 or (len(solid) and np.percentile(solid.max(1), 99) >= 12) else 'is empty or black'
     if a.shape[:2] != (H, W): return 'has the wrong size, %dx%d' % (a.shape[1], a.shape[0])
-    top = np.sort(a[..., :3].max(-1).ravel())[-max(4, W * H // 20000):]                     # space is dark, so look at the brightest 1 in 20000 points
+    n = max(4, W * H // 20000)
+    top = np.partition(a[..., :3].max(-1).ravel(), -n)[-n:]  # space is dark, use the brightest 1 in 20000
     return 'is black' if top.mean() < 6 else None
 
 def main():

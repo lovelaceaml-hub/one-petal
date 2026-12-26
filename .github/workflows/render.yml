@@ -70,6 +70,7 @@ jobs:
       contents: write # draft releases are only visible with write access
     outputs:
       render: ${{ steps.plan.outputs.render }}
+      petal: ${{ steps.plan.outputs.petal }}
       prepare: ${{ steps.plan.outputs.prepare }}
       machines: ${{ steps.plan.outputs.machines }}
       section: ${{ steps.plan.outputs.section }}
@@ -177,6 +178,82 @@ jobs:
         run: |
           read -ra packs <<< "$PACKS"
           python tools/data.py get --stored "${packs[@]}"
+      - name: Render, check and store the frames
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/job.py render
+
+  light:
+    needs: [plan, render]
+    if: ${{ !cancelled() && inputs.native_review && needs.plan.result == 'success' && needs.plan.outputs.petal != '[]' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 210
+    permissions:
+      contents: write
+    outputs:
+      sha: ${{ steps.measure.outputs.light_sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: bash tools/setup_cloud.sh join
+      - id: measure
+        name: Measure the light in each native frame and verify both dissolves
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NATIVE_REVIEW: "true"
+          OPENBLAS_NUM_THREADS: "1"
+        run: python tools/native_light.py make
+
+  petal:
+    needs: [plan, prepare, light]
+    if: ${{ !cancelled() && needs.light.result == 'success' && needs.plan.outputs.petal != '[]' }}
+    name: ${{ matrix.job.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    permissions:
+      contents: write # stores finished frames in the draft release
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(needs.plan.outputs.machines) }}
+      matrix:
+        job: ${{ fromJSON(needs.plan.outputs.petal) }}
+    env:
+      NATIVE_REVIEW: "true"
+      LIGHT_SHA: ${{ needs.light.outputs.sha }}
+      NAME: ${{ matrix.job.name }}
+      SECTION: ${{ matrix.job.section }}
+      RUNS: ${{ matrix.job.runs }}
+      KEY: ${{ matrix.job.key }}
+      PIECE: ${{ matrix.job.piece }}
+      LIMIT: ${{ matrix.job.limit }}
+      PACKS: ${{ matrix.job.packs }}
+      SIZE: ${{ needs.plan.outputs.size }}
+      QUALITY: ${{ needs.plan.outputs.quality }}
+    steps:
+      - run: echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV" # the job stops itself in time and stores what is done
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: bash tools/setup_cloud.sh "$SECTION"
+      - name: Put the scene data in place and check it
+        if: matrix.job.packs != ''
+        timeout-minutes: 100
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          read -ra packs <<< "$PACKS"
+          python tools/data.py get --stored "${packs[@]}"
+      - name: Verify the light measured from the matching full-size scenes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/native_light.py get
       - name: Render, check and store the frames
         env:
           GH_TOKEN: ${{ github.token }}

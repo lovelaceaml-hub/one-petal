@@ -55,10 +55,19 @@ class Cars:
         self.R = R; self.v = R['lv'][:, :2].astype('f8'); z = R['lv'][:, 2].astype('f8'); self.z = z_of(self.v, z); self.p = to_plan(self.v); self.s = np.r_[0, np.cumsum(np.hypot(*np.diff(self.v, axis=0).T))]; self.c = traffic(R); r = np.random.default_rng(5); n = len(self.c); self.kind = r.random(n); self.b = r.lognormal(0, .7, n); self.led = r.random(n) < .55
     def at(self, t):
         s = self.c[:, 1]+self.c[:, 2]*(t-33.4); i = np.clip(np.searchsorted(self.s, s, 'right')-1, 0, len(self.s)-2); f = ((s-self.s[i])/np.maximum(self.s[i+1]-self.s[i], 1e-6)).clip(0, 1)[:, None]; u = self.p[i+1]-self.p[i]; u /= np.maximum(np.hypot(*u.T), 1e-6)[:, None]; return self.p[i]*(1-f)+self.p[i+1]*f, self.z[i]*(1-f[:, 0])+self.z[i+1]*f[:, 0], u
+def beams(tr, t, cam):
+    """Head lamps and tail lamps of the cars at time t. A head lamp is seen from the side its beam goes to."""
+    p, z, u = tr.at(t); n = np.stack([-u[:, 1], u[:, 0]], 1); v = cam[:2]-p; v /= np.maximum(np.hypot(*v.T), 1)[:, None]; c = (v*u).sum(1); fr = np.clip(c, 0, 1)**2.2; bk = np.clip(-c, 0, 1); b = tr.b; hc = np.where(tr.led[:, None], [.92, .96, 1.], [1., .80, .55]); brake = np.where(tr.c[:, 2] < 1., 2.2, 1.); o = []
+    for s in (-.68, .68): o += [np.c_[p+u*2.2+n*s, z+.72, hc, b*(.9*fr+.02)], np.c_[p-u*2.3+n*s, z+.85, np.tile([1., .05, .02], (len(p), 1)), b*brake*(.30*bk+.01)]]
+    return np.concatenate(o)
+
+def street_points(L, r):
+    k = np.where(L[:, 4] == 1., np.where(L[:, 5] < .6, 1.5, .62), .55); return np.c_[L[:, :2], L[:, 2]+L[:, 3], L[:, 4:7], L[:, 7]*k*np.minimum(r.lognormal(-.25, .95, len(L)), 4.)]
+
 def fixed(R, L, houses, HD, edges, signs, spots, deck):
     """Small sources that stand still: x y z, colour, strength toward the lens."""
     r = np.random.default_rng(17); o = []
-    k = np.where(L[:, 4] == 1., np.where(L[:, 5] < .6, 1.5, .62), .55); o.append(np.c_[L[:, :2], L[:, 2]+L[:, 3], L[:, 4:7], L[:, 7]*k*np.minimum(r.lognormal(-.25, .95, len(L)), 4.)])
+    o.append(street_points(L, r))
     # houses: porch, garage and window light
     n = len(houses); a = r.random(n) < .42; h = houses[a]; th = h[:, 3]; sd = r.integers(0, 4, a.sum()); u = np.where((sd % 2)[:, None] > 0, np.c_[np.cos(th), np.sin(th)], np.c_[-np.sin(th), np.cos(th)])*np.where(sd > 1, 1, -1)[:, None]; e = np.where(sd % 2 > 0, h[:, 4], h[:, 5])/2+.35; w = r.uniform(-.35, .35, len(h))[:, None]*np.minimum(h[:, 4], h[:, 5])[:, None]*np.c_[-u[:, 1], u[:, 0]]
     c = np.array([WARM, LED, SODIUM, COOL])[r.choice(4, len(h), p=(.52, .26, .14, .08))]; o.append(np.c_[h[:, :2]+u*e[:, None]+w, h[:, 2]+r.uniform(1.9, 2.6, len(h)), c, r.lognormal(-2.0, .7, len(h))])
@@ -131,3 +140,21 @@ def _draw(out, col, px, py, v, fl, sig, bands):
 def splat(L, L2, CA, W, H, hg, x0, y1, m, K, sig, fog, nt, s0):
     """L, L2: sources at shutter open and close. CA: cameras through the open shutter. Light arrives by the inverse square law and is spread by the lens over sig pixels; what moves draws its true path."""
     n, nc = len(L), len(CA); px, py, v, fl = np.zeros((n, nc), 'f4'), np.zeros((n, nc), 'f4'), np.zeros((n, nc-1), 'f4'), np.zeros(n, 'f4'); _aim(L, L2, CA, W, H, hg, x0, y1, m, K, fog, s0, px, py, v, fl); k = fl > 0; out = np.zeros((H, W, 3), 'f4'); _draw(out, L[k, 3:6].astype('f4'), px[k], py[k], v[k], fl[k], sig, 24); return out
+
+def road_glow(shot, t, w, h, path, shutter):
+    """Keep the Strip's traffic and lamp positions on the approach to the church.
+    Project through the church camera with its own roof and tree occlusion.
+    Only distant roads pass from one set to the other."""
+    if not hasattr(shot, '_road'):
+        R = roads()
+        shot._road = Cars(R), street_points(lamps(R), np.random.default_rng(17))
+    tr, lamps0 = shot._road
+    ts = np.linspace(t-shutter/2, t+shutter/2, 6)
+    rays = np.stack([cam_rays(path.cam(x), w, h, path) for x in ts])
+    c = path.cam(t)['pos']
+    lights = [np.concatenate([lamps0, beams(tr, u, c)]).astype('f8') for u in (ts[0], ts[-1])]
+    d = np.linalg.norm(lights[0][:, :2]-c[:2], axis=1)
+    fade = path.smooth(d, 200., 510.)*(1 - .30*path.smooth(d, 240., 1800.))
+    for a in lights: a[:, 6] *= fade
+    sig = max(.62*w/3840*1.15, .50)
+    return splat(*lights, rays, w, h, *shot.hg[:4], 13.5, sig, 8500., shot.nt, 4.)

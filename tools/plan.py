@@ -131,7 +131,14 @@ def plan(a, listing, stored):
     if a.quality == 'draft' and len(todo) == 1:
         packaging = sum(T.making(n) for n in next(iter(packs.values())) if not data.stored(n, stored))
         wave = review_wave(todo, cost, setup, a.machines, SUPPORT_HOURS * 3600 - packaging)
-    for s, fs, sec in (wave or balance(todo, cost, setup, a.machines)) if todo else []:
+    batch = (wave or balance(todo, cost, setup, a.machines)) if todo else []
+    if os.environ.get('NATIVE_REVIEW') == 'true' and 'petal' in todo:
+        # Light is measured after the backgrounds. The independent layer
+        # pass can then use all available workers, with setup still counted.
+        layers = review_wave({'petal': todo['petal']}, cost, setup, a.machines, 240*3600)
+        if layers:
+            batch = [j for j in batch if j[0] != 'petal'] + layers
+    for s, fs, sec in batch:
         p = packs[s] + (plates(a.size, a.quality, fs) if s == 'vegas' else []); each = (sec - setup[s]) / len(fs)
         jobs.append(dict(name='%s %d to %d' % (s, fs[0], fs[-1]), section=s, runs=' '.join(kit.runs(fs)), key=kit.key(s), limit=int(20 + 6 * slowest[s] / 60), piece=int(np.clip(PIECE_MINUTES * 60 / each, -(-len(kit.frames_of(s)) // 600), PIECE_FRAMES)), packs=' '.join(p), minutes=round(sec / 60, 1)))
         prepare += [q for q in p if q not in prepare and not data.stored(q, stored)]
@@ -180,6 +187,10 @@ def main():
             'gh release view %s --json assets --jq ".assets[].name" | grep -v "^%s\\.%s\\." | xargs -n1 gh release delete-asset %s --yes' % (len(old), s, kit.key(s), F[s].tag, s, kit.key(s), F[s].tag)) if old else 'Ask for fewer frames.'))
     kit.say('**Plan**: %s, step %d, %s, %s. %d pictures asked, %d already finished, %d to render.' % (a.section + (' frames ' + a.range if a.range else ''), a.step, a.size, a.quality, sum(map(len, want.values())), sum(kept.values()), sum(map(len, todo.values()))))
     if jobs: kit.say('Estimate: %.1f machine hours in %d jobs on up to %d machines, about %.1f hours in all, longest job %.1f hours. Scene data to prepare first: %s.' % (hours, len(jobs), a.machines, wall([j['minutes'] / 60 for j in jobs], a.machines), longest / 60, '%s. This is estimated to take %.1f machine hours more, once' % (', '.join(prepare), making) if prepare else 'none'))
+    if os.environ.get('NATIVE_REVIEW') == 'true' and 'petal' in todo:
+        # Include a conservative reservation for a single light worker.
+        making += 2
+        kit.say('Allow two additional machine hours for metering native frames. Petal jobs run only after that pass.')
     native = native_review(a, hours + making)
     if a.github and hours + making > SUPPORT_HOURS and not a.support_agreed and not native:
         kit.say('**Stopped before any machine renders.** This run is planned for about %.0f machine hours. Whether large renders are allowed on GitHub\'s free machines is a gray area, the terms name no number, and the penalty can fall on the whole account. Our own line is %d machine hours: above it, ask GitHub Support first (tools/README.md has the text). After a yes, start again and tick "GitHub Support has agreed to this load".' % (hours + making, SUPPORT_HOURS)); sys.exit(1)
@@ -188,6 +199,8 @@ def main():
         data.make_release(D)
     for j in jobs: print('  %-20s %5.0f min  %-28s files of %d  data: %s' % (j['name'], j['minutes'], j['runs'][:60], j['piece'], j['packs'] or 'none'))
     if a.github and os.environ.get('GITHUB_OUTPUT'):
+        petal = [j for j in jobs if j['section'] == 'petal'] if native else []
+        if native: jobs = [j for j in jobs if j['section'] != 'petal']
         with open(os.environ['GITHUB_OUTPUT'], 'a') as o:
-            for k, v in dict(render=json.dumps(jobs), prepare=json.dumps(prepare), machines=a.machines, section=a.section, range=a.range, step=a.step, size=a.size, quality=a.quality, keep=a.keep).items(): o.write('%s=%s\n' % (k, v))
+            for k, v in dict(render=json.dumps(jobs), petal=json.dumps(petal), prepare=json.dumps(prepare), machines=a.machines, section=a.section, range=a.range, step=a.step, size=a.size, quality=a.quality, keep=a.keep).items(): o.write('%s=%s\n' % (k, v))
 if __name__ == '__main__': main()

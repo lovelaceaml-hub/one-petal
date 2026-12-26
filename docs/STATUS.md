@@ -4,6 +4,14 @@
 
 The owner requested the highest quality only. The HD check was cancelled during setup. Use native 3840x2160 at final quality throughout. The closing blossom at frame 1800 was rendered and composed at that size. The full test keeps the camera layers separately in drafts. It does not join or publish the film. The approval for the finished film still follows review of the clips with sound.
 
+### From the flower to the church
+
+The camera now uses flight 1 through the whole journey. Its acceleration and heading come from the actual flower, world and city routes. The selected trial at 28 to 34.0417 seconds is unchanged. The original release and landing match at all sampled times. The 10 meter scale at the temple was measured again through the new lens.
+
+At the canyon exit the camera lowers the distant ridge in the view direction, bringing its image up to the Strip skyline. Both skies use the Strip palette. The warm band follows the bank of the lens. The approach to the church carries the same streetlights and moving headlights through frames 996 to 1027. A native projection test at 999, 1004, 1015 and 1027 found finite, nonempty lamp images. Check the moving result once the backgrounds are available.
+
+The native pass measures reflected light on the 4K backgrounds, including both dissolves, before rendering the petal. The fill meter samples behind the petal even when it flies to one side. The closing blossom and the church invitation have been composed at full size. The church picture uses its existing native background and a newly rendered petal. The full native test has been planned. Check the runs for its result.
+
 ## Checking the size of the moving petal
 
 The frame checker used to expect a fixed width. It would turn away 31 valid HD frames at 715 to 739 and 776 to 781. The check now reads both the distance and the shutter margin from the same flight as the renderer. The small Strip and church test finished all 516 frames on 40 machines. The old join was stopped to keep the earlier credits file. All frames were read back and the review clip was joined privately at its native 960x540.

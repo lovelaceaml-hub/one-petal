@@ -85,7 +85,10 @@ def camera(t, follow=True):
     """Position in world metres and rows right, up, back (Blender camera axes), plus altitude."""
     M = frame(t); r, f, u = M; h = float(height(t))
     y = np.radians(float(yaw(t))); f2 = f*np.cos(y)+r*np.sin(y); r2 = np.cross(f2, u)
-    dip = np.arccos(R/(R+h)); pit = -dip-np.arctan((.5-float(hory(t)))*VF)
+    # The crest on the Las Vegas side hides more of the horizon than the
+    # plateau. Bring the two visible ridges together before crossing them.
+    crest = .068*float(spec.smooth(t, 32.71, 33.35))
+    dip = np.arccos(R/(R+h)); pit = -dip-np.arctan((.5-float(hory(t))+crest)*VF)
     d = f2*np.cos(pit)+u*np.sin(pit); up = np.cross(r2, d)
     b = -float(bank(t)); Q = rot(d, b); r3 = Q@r2; up = Q@up
     if follow:

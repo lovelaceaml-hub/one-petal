@@ -27,7 +27,13 @@ def unfilm(y):
     F = _curve(); y = np.clip(np.asarray(y, np.float64), 0, .985); y = np.where(y <= .04045, y / 12.92, ((y + .055) / 1.055) ** 2.4); y = np.clip(y @ np.linalg.inv(F._G).T, 0, .97); return np.maximum((y * F.K / (1 - y)) ** (1 / F.C) @ np.linalg.inv(F._F).T, 0)
 # ------------------------------------------------------------ reading the table
 @functools.lru_cache(1)
-def tables(): return sorted((np.load(p) for p in glob.glob(os.path.join(HERE, 'petal_light*.npy'))), key=lambda a: a['frame'][0])
+def tables():
+    if p := os.environ.get('ONE_PETAL_LIGHT'):
+        table = np.load(p, allow_pickle=False)
+        if table.dtype != ROW or not np.array_equal(table['frame'], np.arange(306, 1047)):
+            raise ValueError('The native light pass is incomplete')
+        return [table]
+    return sorted((np.load(p) for p in glob.glob(os.path.join(HERE, 'petal_light*.npy'))), key=lambda a: a['frame'][0])
 def at(t):
     """Light at film time t, evenly between two pictures, with k = how much it counts against the old lamps. None where no table is near."""
     f = t * spec.FPS; best = None
@@ -35,6 +41,10 @@ def at(t):
         a, b = int(T['frame'][0]), int(T['frame'][-1]); k = float(smooth((f - a + IN) / IN) * smooth((b + OUT - f) / OUT))
         if k > 0 and (best is None or k > best['k']):
             g = min(max(f - a, 0), b - a); i = min(int(g), max(b - a - 1, 0)); u = g - i; p, q = T[i], T[min(i + 1, b - a)]; best = {n: np.asarray(p[n], np.float64) * (1 - u) + np.asarray(q[n], np.float64) * u for n in ROW.names[1:]}; best['k'] = k; n = np.linalg.norm(best['sun']); best['sun'] = best['sun'] / max(n, 1e-9)
+    if best and os.environ.get('ONE_PETAL_LIGHT') and f < 530:
+        # Keep the temple HDR environment and direct sun. Only a modest
+        # contribution comes from the colour of the actual ground and walls.
+        best['k'] *= float(spec.smooth(f, 306, 330)*(.20+.80*spec.smooth(f, 496, 530)))
     return best
 # ------------------------------------------------------------ what the petal sees
 def view(t, middle):
@@ -57,7 +67,9 @@ def _ball(n=240): i = np.arange(n) + .5; z = 1 - 2 * i / n; a = i * np.pi * (1 +
 def fill(L, t, middle=True):
     """Strength of that soft light: what is missing to the brightness it should have, after the light of the place itself (thrown back and let through) is counted."""
     D = _ball(); a = around(L, t, D, middle, 0.) @ LUM; z = D[:, 2]; front, back = (a * np.maximum(z, 0)).mean() * 4, (a * np.maximum(-z, 0)).mean() * 4; v, c, _ = lamp(L, t, middle); e = float(c @ LUM) / np.pi * (.59 * max(v[2], 0) + .27 * max(-v[2], 0) + .08)
-    has = .59 * front + .27 * back + e; o = np.array([0, 0, -1.]) @ view(t, middle).T; h = math.tan(math.radians(float(spec.hfov(t))) / 2); y = L['light'] @ LUM; from_ = _pick(_soft(np.repeat(y[..., None], 3, -1), 3.), np.array([(o[0] / -o[2] / h + 1) / 2]), np.array([.5 - o[1] / -o[2] / h * 8 / 9]))[0, 0]
+    # The fill meter looks through the middle of the petal, including on
+    # an off-axis film window. The light directions still use the real lens.
+    has = .59 * front + .27 * back + e; o = np.array([0, 0, -1.]) @ view(t, True).T; h = math.tan(math.radians(float(spec.hfov(t))) / 2); y = L['light'] @ LUM; from_ = _pick(_soft(np.repeat(y[..., None], 3, -1), 3.), np.array([(o[0] / -o[2] / h + 1) / 2]), np.array([.5 - o[1] / -o[2] / h * 8 / 9]))[0, 0]
     return max(0., min(MOST, max(ABOVE * from_, SHARE * y.mean())) - has) / .59 * 1.5
 def around(L, t, D, middle=True, lift=None):
     """Light that reaches the petal from the ways D (n x 3, as the petal picture has them). In front: the scene picture itself. Beside it: its edges, softer with every degree. Behind the lens: what the picture says about left, right, above and below, a little darker."""
