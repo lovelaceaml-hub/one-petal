@@ -4,13 +4,15 @@
 
 [Run 51940806977](https://github.com/lovelaceaml-hub/one-petal/actions/runs/51940806977) retained the matching camera layers. The Strip and church now have all 516 backgrounds. The 741 light measurements matched an independent local calculation byte for byte. Forty workers ran the petal pass together at 12:23:57 UTC. A second worker lost contact on the opening at 135 to 140. See the [surface memory repair](../film/micro/HANDOFF.md#first-contact-at-frame-135) and its regression check.
 
+[Run 51949066916](https://github.com/lovelaceaml-hub/one-petal/actions/runs/51949066916) finished all six missing opening views at 1920x1080, including frame 135. All 2,993 camera and petal images were read back and checked. These are overlapping source layers. The film has 1,890 pictures. The galaxy replacement below takes the place of 121 earlier space views.
+
 The owner stopped 4K at 05:50 UTC on 26 December. Run 51902335056 ended as cancelled with zero active workers. Keep all four scene packs, Flight 1, the wider Paris reveal and both model repairs. The private mix stays outside GitHub.
 
 The 76 matching camera pictures cover 0 to 19, 52 to 65, 110 to 124, 142 to 157, 183 to 189, 1060 to 1061, 1289 and 1294. Use a twofold Lanczos reduction for these frames. Check their boundaries in motion. Earlier 1080p tests have older scene keys and remain available for comparison.
 
-[Run 51906218711](https://github.com/lovelaceaml-hub/one-petal/actions/runs/51906218711) from 8e43362 used 40 distinct workers together at 06:04 UTC. The 76 carried pictures matched the independently reduced copies byte for byte. No source packs needed rebuilding. A three-second selection from the five finished opening stretches preserved the first 144,000 samples of each channel. This selection has cuts. The continuous opening is still in progress.
+[Run 51906218711](https://github.com/lovelaceaml-hub/one-petal/actions/runs/51906218711) from 8e43362 used 40 distinct workers together at 06:04 UTC. The 76 carried pictures matched the independently reduced copies byte for byte. No source packs needed rebuilding. A three-second selection from the five finished opening stretches preserved the first 144,000 samples of each channel. This selection has cuts. Use the complete camera range for the continuous opening.
 
-With those inputs the local plan estimates 2,917 more layer images in 40 camera jobs and 40 petal jobs. The planner balances the two stages separately. Each of the 741 light readings uses 40 by 40 source pixels per cell. Tests for camera framing, lighting, release cost and the owner restriction passed. Verify live timing against the run.
+The original plan covered 2,917 new layer images across 40 camera jobs and 40 petal jobs. The measured lighting links the two stages. Each of the 741 light readings uses 40 by 40 source pixels per cell. Tests for camera framing, lighting, release cost and the owner restriction passed.
 
 After the flight has been seen in motion, use the [separate flight check](../tools/README.md#saving-the-flight-review) to keep a score-only test in the draft. It reads the saved layers without scheduling a render. It refuses a different frame range, a damaged frame, a missing lighting table or changed sound. A 72-frame test kept the samples exactly and rejected the wrong starting position. The workflow has yet to save the flight clip.
 

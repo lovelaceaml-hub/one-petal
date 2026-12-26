@@ -7,6 +7,8 @@ Two hosted jobs lost contact while rendering intervals that included 135. At thi
 
 `skin.h` keeps a floating point height for every sample. Above 400 million samples it computes the first shadow maximum from its four corners on demand. `light.h` reads the exact material at the rounded hit coordinate. The other shadow levels, ray count, lens and surface functions remain the same. The grid arrays now need about 9.1 GB for this exposure. Both figures are allocation estimates. The planner in `tools/plan.py` saves each individual picture for a job containing 135 and allows more time for the transition.
 
+[The recovery run](https://github.com/lovelaceaml-hub/one-petal/actions/runs/51949066916) completed on 26 December. All six 1920x1080 PNGs from 135 to 140 were read back and verified. The receipt for each uses scene key `e8729c73`. The rest of this cut uses the 222 checked opening pictures under `62943a28`. Those keys describe specific inputs. Matching a frame number alone is insufficient.
+
 Run this check from the repository root. It compares all heights, material bytes, shadow levels and 16,384 ray tests with both memory layouts. Odd and even edge dimensions are covered.
 
 ```bash
