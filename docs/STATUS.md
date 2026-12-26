@@ -1,12 +1,16 @@
 # Where the film stands
 
+## Native review
+
+The owner requested the highest quality only. The HD check was cancelled during setup. Use native 3840x2160 at final quality throughout. The closing blossom at frame 1800 was rendered and composed at that size. The full test keeps the camera layers separately in drafts. It does not join or publish the film. The approval for the finished film still follows review of the clips with sound.
+
 ## Checking the size of the moving petal
 
 The frame checker used to expect a fixed width. It would turn away 31 valid HD frames at 715 to 739 and 776 to 781. The check now reads both the distance and the shutter margin from the same flight as the renderer. The small Strip and church test finished all 516 frames on 40 machines. The old join was stopped to keep the earlier credits file. All frames were read back and the review clip was joined privately at its native 960x540.
 
 ## Flight 1 and the first camera test
 
-Flight 1 drives the real lens and the petal over Paris, the ocean and the canyon. The scene light table now starts at the Great Wall. The release and landing keep their approved motion. The first joined HD test requested here is frames 672 to 817, every frame, with the music. The rest of the flight still needs the same treatment after looking at that clip.
+Flight 1 drives the real lens and the petal over Paris, the ocean and the canyon. The scene light table now starts at the Great Wall. The release and landing keep their approved motion. The first stretch to inspect is 672 to 817, every frame with sound.
 
 In the 960x540 scene comparison, the largest mean brightness jump in the Paris reveal fell from 56.4 levels between 677 and 678 to 8.7 across the new reveal. The Great Wall entrance peaked at 11.1 and Giza's exit at 14.8. These were background checks before compositing. The original Strip and church test reached 40 separate machines at once after the data was ready (run 51885094923).
 

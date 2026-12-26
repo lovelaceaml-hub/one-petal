@@ -95,6 +95,17 @@ def test_draft():
             except OSError: pass
             else: raise AssertionError('missing resource was treated as success')
 
+    for method in ('POST', 'PATCH'):
+        s = kit.Store('private-test')
+        s.at = dict(apiUrl='check', isDraft=True)
+        refused = subprocess.CompletedProcess([], 1, b'', b'connection lost')
+        closed = subprocess.CompletedProcess([], 0, b'false', b'')
+        with unittest.mock.patch('subprocess.run', side_effect=[refused, closed]) as calls, unittest.mock.patch('time.sleep'):
+            try: s.gh('api', '--method', method, 'example')
+            except OSError as e: assert 'Draft release' in str(e)
+            else: raise AssertionError('write retried after publication')
+        assert calls.call_args.args[0][2] == 'check'
+
 def test_camera_keys():
     """The camera drives four picture keys. The same meshes can still be used."""
     def keys():
@@ -381,6 +392,23 @@ def test_numbers():
     chance = {'one colour repeated': table(roof), 'a photo': table(photo), 'a photo, newer kind of file': table(photo, (2, 0))}; real = {'a key among the colours': planted(roof, b' ' + key + b' '), 'an address in the photo': planted(photo, b' ' + mail + b' '), 'words': table(np.array(['x', mail.decode()])), 'bytes': table(np.array([b'x', mail])), 'anything': table(np.array([mail.decode(), 1], object), allow_pickle=True)}
     said = {k: look(b) for k, b in {**chance, **real}.items()}; print('  ' + ', '.join('%s: %s' % (k, v or 'fine') for k, v in said.items())); assert not any(said[k] for k in chance) and all(said[k] for k in real), said
 
+def test_native():
+    """Only an explicit owner test of the whole native timeline can use the review path. Ordinary starts keep the six hour guard."""
+    import unittest.mock
+    opts = dict(OWNER_RUN='true', NATIVE_REVIEW='true', SUPPORT_AGREED='false')
+    with unittest.mock.patch.dict(os.environ, opts):
+        a = plan.read_request(['--github', '--step', '1', '--section', 'all', '--range', '', '--size', '3840x2160', '--quality', 'final', '--keep', 'same', '--machines', '40'])
+        assert plan.native_review(a, 210)
+        for key, value in dict(size='1920x1080', quality='draft', section='vegas', range='10-41', step=2, keep='any', machines=39, github=False, support_agreed=True).items():
+            with unittest.mock.patch.object(a, key, value):
+                assert ended(lambda: plan.native_review(a, 210))
+        for h in (241, float('nan'), -1):
+            assert ended(lambda: plan.native_review(a, h))
+        os.environ['OWNER_RUN'] = 'false'
+        assert ended(lambda: plan.native_review(a, 210))
+        os.environ.pop('NATIVE_REVIEW')
+        assert not plan.native_review(a, 210)
+
 def test_guard():
     """The real plan program as the workflow calls it: more than 6 planned machine hours stop with a sentence before anything is stored, a tick lets them through, and a look at full size needs none. The scene data counts too: while the church pictures are missing, that same look is over the line."""
     base, out = os.environ['ONE_PETAL_STORE'], os.environ['RUNNER_TEMP'] + '/output'; gaps, by_hand, width, views = data.gaps, data.by_hand, plan.png_width, plan.still_views; assert views() or not plan.plates('3840x2160', 'final', [1100]); data.gaps, data.by_hand, plan.png_width, plan.still_views = lambda n: [], lambda n: False, lambda p: 9999, lambda: [('tight', '1.12'), ('wide', '1.5')]
@@ -489,5 +517,5 @@ if __name__ == '__main__':
     if any(k in os.environ for k in ('GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE')): sys.exit('This test makes small Git folders of its own. Run it in the clone, without GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE, or it would write into that repository.')
     with tempfile.TemporaryDirectory(prefix='test_kit_') as d:
         os.environ.update(ONE_PETAL_STORE=d + '/store', RUNNER_TEMP=d); [os.environ.pop(k, 0) for k in ('KEY', 'GITHUB_STEP_SUMMARY', 'ONE_PETAL_ROOT', 'ONE_PETAL_DATA')]
-        for n in sys.argv[1:] or 'plan wave draft camera_keys camera_sizes frame guard full render stop damage bytes empty scale hour public keys kinds packed voices talk ignore credits fonts sound master numbers request photos'.split(): print(n + ': ' + globals()['test_' + n].__doc__.strip(), flush=True); globals()['test_' + n]()
+        for n in sys.argv[1:] or 'plan wave draft camera_keys camera_sizes frame native guard full render stop damage bytes empty scale hour public keys kinds packed voices talk ignore credits fonts sound master numbers request photos'.split(): print(n + ': ' + globals()['test_' + n].__doc__.strip(), flush=True); globals()['test_' + n]()
     print('all good')

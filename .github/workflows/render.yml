@@ -39,6 +39,10 @@ on:
         description: "Also join the film at the size above (only for the finished film)"
         type: boolean
         default: false
+      native_review:
+        description: "Owner requested a native 4K test of all scenes. Store layers only. No film, publication or extra cost."
+        type: boolean
+        default: false
       support_agreed:
         description: "GitHub Support has agreed to this load (our own rule above 6 machine hours, see tools/README.md)"
         type: boolean
@@ -93,6 +97,8 @@ jobs:
           QUALITY: ${{ inputs.quality }}
           KEEP: ${{ inputs.keep }}
           SUPPORT_AGREED: ${{ inputs.support_agreed }}
+          NATIVE_REVIEW: ${{ inputs.native_review }}
+          OWNER_RUN: ${{ github.actor == github.repository_owner && github.triggering_actor == github.repository_owner && github.event_name == 'workflow_dispatch' && github.ref_type == 'branch' && github.ref_name != github.event.repository.default_branch && !inputs.full_size_film }}
         run: python tools/plan.py --github
 
   prepare:
@@ -178,7 +184,8 @@ jobs:
 
   join:
     needs: [plan, prepare, render]
-    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    # The native software test stops with checked layers. The film needs a separate decision.
+    if: ${{ !cancelled() && needs.plan.result == 'success' && !inputs.native_review }}
     runs-on: ubuntu-24.04
     timeout-minutes: 340
     permissions:
@@ -190,7 +197,7 @@ jobs:
       SIZE: ${{ needs.plan.outputs.size }}
       QUALITY: ${{ needs.plan.outputs.quality }}
       KEEP: ${{ needs.plan.outputs.keep }}
-      CLIP_SIZES: ${{ inputs.full_size_film && format('1920x1080 {0}', needs.plan.outputs.size) || '1920x1080' }}
+      CLIP_SIZES: ${{ inputs.full_size_film && needs.plan.outputs.size || '1920x1080' }}
     steps:
       - run: echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

@@ -150,6 +150,9 @@ class Store:
     def gh(self, *a, to=None, size=0, tries=5):
         """Runs GitHub's own program. None only for an absent release on lookup. A busy or silent GitHub is asked again, a used up hour is waited out. size: the bytes that travel."""
         for k in range(tries + 8):
+            # A draft can be published while the service asks us to wait.
+            if k and a[:3] in (('api', '--method', 'POST'), ('api', '--method', 'PATCH')):
+                self.check_write()
             most = max(1, min(PATIENCE + size / 1e6 * (1 if os.environ.get('GITHUB_ACTIONS') else 20), self.end - time.time()))
             try:
                 with open(to or os.devnull, 'wb') as f: r = subprocess.run(['gh', *a], stdin=subprocess.DEVNULL, stdout=f if to else subprocess.PIPE, stderr=subprocess.PIPE, timeout=most)

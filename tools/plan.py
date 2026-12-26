@@ -152,6 +152,18 @@ def prove():
     print('film frames %d, pictures planned %d, different pictures %d, needed for joining %d, needed but not planned %d' % (spec.N, len(got), len(set(got)), len(need), len(need - set(got))))
     assert len(got) == len(set(got)) == sum(len(kit.frames_of(s)) for s in kit.SECTIONS) and not need - set(got); print('covered: every frame once, overlaps included')
 
+def native_review(a, hours):
+    """One full native pass by the owner, with assembly disabled by the workflow."""
+    if os.environ.get('NATIVE_REVIEW') != 'true':
+        return False
+    if (not a.github or os.environ.get('OWNER_RUN') != 'true' or a.support_agreed or
+            a.size != '3840x2160' or a.quality != 'final' or a.section != 'all' or
+            a.range or a.step != 1 or a.keep != 'same' or a.machines != 40 or
+            not 0 <= hours <= 240):
+        sys.exit('The native test requires the owner, final 4K, every frame of all scenes, matching code and up to 40 standard workers within the approved test plan.')
+    kit.say('Owner requested a native 4K test of the renderer on up to 40 machines. Only matching layers go into draft storage. No film will be joined. This is an owner decision, with no Support attestation.')
+    return True
+
 def main():
     a = read_request()
     if a.prove: return prove()
@@ -168,7 +180,8 @@ def main():
             'gh release view %s --json assets --jq ".assets[].name" | grep -v "^%s\\.%s\\." | xargs -n1 gh release delete-asset %s --yes' % (len(old), s, kit.key(s), F[s].tag, s, kit.key(s), F[s].tag)) if old else 'Ask for fewer frames.'))
     kit.say('**Plan**: %s, step %d, %s, %s. %d pictures asked, %d already finished, %d to render.' % (a.section + (' frames ' + a.range if a.range else ''), a.step, a.size, a.quality, sum(map(len, want.values())), sum(kept.values()), sum(map(len, todo.values()))))
     if jobs: kit.say('Estimate: %.1f machine hours in %d jobs on up to %d machines, about %.1f hours in all, longest job %.1f hours. Scene data to prepare first: %s.' % (hours, len(jobs), a.machines, wall([j['minutes'] / 60 for j in jobs], a.machines), longest / 60, '%s. This is estimated to take %.1f machine hours more, once' % (', '.join(prepare), making) if prepare else 'none'))
-    if a.github and hours + making > SUPPORT_HOURS and not a.support_agreed:
+    native = native_review(a, hours + making)
+    if a.github and hours + making > SUPPORT_HOURS and not a.support_agreed and not native:
         kit.say('**Stopped before any machine renders.** This run is planned for about %.0f machine hours. Whether large renders are allowed on GitHub\'s free machines is a gray area, the terms name no number, and the penalty can fall on the whole account. Our own line is %d machine hours: above it, ask GitHub Support first (tools/README.md has the text). After a yes, start again and tick "GitHub Support has agreed to this load".' % (hours + making, SUPPORT_HOURS)); sys.exit(1)
     if a.github:
         for s, f in F.items(): f.ensure('Frames %s %s %s' % (s, a.size, a.quality), 'Finished frames of the film, kept only until the film is approved. Delete this draft then.')
