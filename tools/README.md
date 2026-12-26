@@ -9,6 +9,8 @@ The owner requested a 40-machine test of the renderer at full quality. The separ
 
 ### Checking the native test
 
+The petal is almost one third of the width of the 4K picture at release. Its first camera image uses six tiles. During the handoff at 294 to 305, the flower camera and the flying camera each have work to finish before the first combined PNG appears. In a native job containing any of 270 to 305, allow at least 120 minutes for a new PNG and store each completed picture immediately. The total job limit stays at 320 minutes. These settings apply when the plan is made. A plan already running uses its original settings.
+
 The scene jobs feed one light measurement job. It uses 80 by 80 actual source pixels per light sample. In each of the two dissolves it combines the scene pictures exactly where the compositor does. A checksum ties the light table to every petal worker. The table stays in draft storage. The petal key includes the three background keys and the measurement code.
 
 On retry, an existing matching light table is read back and verified against its stored checksum and the list of 741 frames. A damaged table stops the test. The kit keeps temporary download links out of error reports. The release and shutter checks run before making blossom data, with the same Blender packages as the scene.

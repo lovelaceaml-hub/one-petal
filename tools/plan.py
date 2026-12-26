@@ -120,6 +120,19 @@ def review_wave(todo, cost, setup, machines, seconds):
         return sorted(jobs, key=lambda j: -j[2])
 
 
+def checkpoints(section, frames, slow, each, native):
+    """Minutes without a complete image and images per saved archive."""
+    limit = int(20 + 6 * slow / 60)
+    piece = int(np.clip(PIECE_MINUTES * 60 / each,
+                        -(-len(kit.frames_of(section)) // 600), PIECE_FRAMES))
+    if native and section == 'petal' and any(270 <= f < 306 for f in frames):
+        # The attached petal may need six tiles. At 294 to 305 both views
+        # must finish before any picture of the handoff can be written.
+        # A retry for a single missing picture still needs that setup.
+        return max(limit, 120), 1
+    return limit, piece
+
+
 def plan(a, listing, stored):
     """The jobs for a request, and the scene data that must be prepared first."""
     want = kit.wanted(a.section, a.range, a.step); T = Times(a.size, a.quality); todo, cost, setup, packs, kept = {}, {}, {}, {}, {}
@@ -132,7 +145,8 @@ def plan(a, listing, stored):
         packaging = sum(T.making(n) for n in next(iter(packs.values())) if not data.stored(n, stored))
         wave = review_wave(todo, cost, setup, a.machines, SUPPORT_HOURS * 3600 - packaging)
     batch = (wave or balance(todo, cost, setup, a.machines)) if todo else []
-    if os.environ.get('NATIVE_REVIEW') == 'true' and 'petal' in todo:
+    native = os.environ.get('NATIVE_REVIEW') == 'true'
+    if native and 'petal' in todo:
         # Light is measured after the backgrounds. The independent layer
         # pass can then use all available workers, with setup still counted.
         layers = review_wave({'petal': todo['petal']}, cost, setup, a.machines, 240*3600)
@@ -140,7 +154,10 @@ def plan(a, listing, stored):
             batch = [j for j in batch if j[0] != 'petal'] + layers
     for s, fs, sec in batch:
         p = packs[s] + (plates(a.size, a.quality, fs) if s == 'vegas' else []); each = (sec - setup[s]) / len(fs)
-        jobs.append(dict(name='%s %d to %d' % (s, fs[0], fs[-1]), section=s, runs=' '.join(kit.runs(fs)), key=kit.key(s), limit=int(20 + 6 * slowest[s] / 60), piece=int(np.clip(PIECE_MINUTES * 60 / each, -(-len(kit.frames_of(s)) // 600), PIECE_FRAMES)), packs=' '.join(p), minutes=round(sec / 60, 1)))
+        limit, piece = checkpoints(s, fs, slowest[s], each, native)
+        jobs.append(dict(name='%s %d to %d' % (s, fs[0], fs[-1]), section=s,
+                         runs=' '.join(kit.runs(fs)), key=kit.key(s), limit=limit,
+                         piece=piece, packs=' '.join(p), minutes=round(sec / 60, 1)))
         prepare += [q for q in p if q not in prepare and not data.stored(q, stored)]
     got = collections.Counter((j['section'], f) for j in jobs for f in kit.unrun(j['runs']))              # the proof: every missing frame once, no other frame
     assert got == collections.Counter((s, f) for s in todo for f in todo[s]), 'the plan does not cover the request exactly once'

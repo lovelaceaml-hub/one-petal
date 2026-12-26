@@ -467,6 +467,14 @@ def test_native():
     import unittest.mock
     opts = dict(OWNER_RUN='true', NATIVE_REVIEW='true', SUPPORT_AGREED='false')
     with unittest.mock.patch.dict(os.environ, opts):
+        # The cost of a short retry can be much smaller than the time
+        # before two camera views are ready to blend into the first PNG.
+        for fs in ([270], [293, 294], [299], [305, 306], list(range(294, 306))):
+            assert plan.checkpoints('petal', fs, 80, 80, True) == (120, 1)
+        assert plan.checkpoints('petal', [305], 1200, 80, True) == (140, 1)
+        assert plan.checkpoints('petal', [306], 80, 80, True) == (28, 22)
+        assert plan.checkpoints('petal', [299], 80, 80, False) == (28, 22)
+        assert plan.checkpoints('bloom', [299], 80, 80, True) == (28, 22)
         a = plan.read_request(['--github', '--step', '1', '--section', 'all', '--range', '', '--size', '3840x2160', '--quality', 'final', '--keep', 'same', '--machines', '40'])
         assert plan.native_review(a, 210)
         for key, value in dict(size='1920x1080', quality='draft', section='vegas', range='10-41', step=2, keep='any', machines=39, github=False, support_agreed=True).items():

@@ -2,6 +2,10 @@
 
 ## Native review
 
+Forty distinct runners were working together at 04:03 UTC on 26 December. The first 97 opening and city images passed the local archive and frame checks. A review of the real 4K church approach found a missing 55 cm slab to the left of the entrance. Its polygon, projected through shutter time, matches the dark triangle on the pavement at 1266. The repair is being checked separately. Keep the current work under its original keys.
+
+Two short tests from the opening kept the original sound sample for sample. All 12 decoded 4K pictures matched the separate test files across a test join. The check rejected a deliberate swap of presentation times. A first petal test also showed that several tiles can take longer than the planner assumes. New plans give the two camera passes time to complete and store each early petal image as it arrives. The test that started from 9f02276 continues on its original plan.
+
 The saved world and city source manifests matched the digests of all six archive parts. A simulated space worker with limited disk stored all 12 test frames in three batches and stopped before a new batch when no room remained. Empty light measurements fail the retry check.
 
 The release check now uses a real Blender camera, lens and animated mesh. The 27 shutter samples agreed between one-frame jobs and the continuous release. A saved light table can be reused on a matching retry after checking its digest, frame numbers and values. A strict native join stops if the flying petal needs that table and it is missing. The 10 bit export now declares the BT.709 transfer and primaries in the video stream as well as the container.
