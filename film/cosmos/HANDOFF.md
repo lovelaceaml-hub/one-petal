@@ -41,6 +41,7 @@ THINGS TO KNOW
     python tools/data.py prepare cosmos         # packs it, renders 18 tiny pictures as a test, uploads about 5 GB
 
 - `python film/cosmos/prep/build.py list` names the steps, and a finished step is not done again.
+- **This rebuild has never been run from start to end on an empty machine.** The data in use grew step by step. On 26 December 2026 the order of the city levels was corrected (level 2 needs 0 and 1 first), checked by reading what every level opens, not by running it. If a step stops because a file is missing, look for the step that writes it.
 - The last command needs a login on GitHub that may write releases. A person's own `gh auth login` can do that.
 - The gravity run of the small box (webA) takes the longest. The one used so far was coarser than the one `build.py` makes. So the clusters around frames 1605 to 1625 will look a little different, and probably sharper. Look at 1596 to 1684 again afterwards.
 - `prep/downloads.csv` lists every download with its checksum.

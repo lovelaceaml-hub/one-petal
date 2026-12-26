@@ -370,9 +370,15 @@ def test_request():
         raise AssertionError('let through: ' + bad)
     kit_inputs = set(re.findall(r'^      (\w+):$', open(kit.ROOT + '/.github/workflows/render.yml').read(), re.M)); assert {'section', 'range', 'step', 'size', 'quality', 'keep'} <= kit_inputs; rq.read(open(HERE + '/render_request.json').read()); print('  1 good and 11 bad ones, and the file in the folder')
 
+def test_photos():
+    """Every surface photo that the Great Wall and Giza read is on the list of downloads, in the size the code asks for."""
+    code = ''.join(open(kit.ROOT + '/film/world/wg/%s.py' % f).read() for f in ('wall_land', 'giza_build')); size = re.search(r"def tex\(n, res='(\w+)'", open(kit.ROOT + '/film/world/wg/texprep.py').read())[1]
+    used = set(re.findall(r"texprep\.to\('(\w+)'", code)) | {n for m in re.findall(r'for \w+, s in \((.*?)\): texprep\.add', code) for n in re.findall(r"\('\w+', '(\w+)'\)", m)}; have = {r['file'] for r in kit.rows('world')}
+    miss = [f for n in sorted(used) for m in ('diff', 'disp') if (f := 'wall_giza/tex/%s_%s_%s.jpg' % (n, m, size)) not in have]; assert len(used) > 5 and not miss, miss; print('  %d photos in %s' % (len(used), size))
+
 if __name__ == '__main__':
     if any(k in os.environ for k in ('GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE')): sys.exit('This test makes small Git folders of its own. Run it in the clone, without GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE, or it would write into that repository.')
     with tempfile.TemporaryDirectory(prefix='test_kit_') as d:
         os.environ.update(ONE_PETAL_STORE=d + '/store', RUNNER_TEMP=d); [os.environ.pop(k, 0) for k in ('KEY', 'GITHUB_STEP_SUMMARY', 'ONE_PETAL_ROOT', 'ONE_PETAL_DATA')]
-        for n in sys.argv[1:] or 'plan frame guard full render stop damage bytes empty scale hour public keys kinds packed voices talk ignore credits fonts sound master numbers request'.split(): print(n + ': ' + globals()['test_' + n].__doc__.strip(), flush=True); globals()['test_' + n]()
+        for n in sys.argv[1:] or 'plan frame guard full render stop damage bytes empty scale hour public keys kinds packed voices talk ignore credits fonts sound master numbers request photos'.split(): print(n + ': ' + globals()['test_' + n].__doc__.strip(), flush=True); globals()['test_' + n]()
     print('all good')

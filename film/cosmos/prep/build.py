@@ -20,7 +20,8 @@ STEPS=dict(
     lamps=lambda:py('lamps.py'),
     photo=lambda:py('photo.py','sharp','register','match'),     # the city as an astronaut saw it: every lamp takes its strength and colour from there
     region=lambda:py('region.py'),
-    city=lambda:[py('-c','import bake; bake.albedo(9)'),rm('night_L5.npy'),py('near_city.py','cars','2'),py('wide_city.py','5'),py('near_city.py','0','1','2','3','4'),py('wide_city.py',*'6 7 8 9 10 11'.split())],
+    # each level takes its middle from the finer one before it. The first round of 0, 1, 2 measures how strong the photograph is, level 5 needs that number, and the second round fits 1 to 4 to level 5
+    city=lambda:[py('-c','import bake; bake.albedo(9)'),rm('night_L5.npy'),py('near_city.py','cars','0','1','2'),py('wide_city.py','5'),py('near_city.py','1','2','3','4'),py('wide_city.py',*'6 7 8 9 10 11'.split())],
     globe=lambda:[py('globe_maps.py','land','clouds','lights'),py('trim_far_side.py'),py('globe_height.py')],
     solar=lambda:py('solar.py'),
     stars=lambda:py('stars.py'),

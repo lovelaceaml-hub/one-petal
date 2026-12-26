@@ -7,7 +7,7 @@ def tex(n, res='4k', size=None):
     o = []
     for m in ('diff', 'disp'):
         f = glob.glob(ASSETS+'/wall_giza/tex/%s_%s_%s.*' % (n, m, res)); c = CACHE+'/tex_%s_%s_%s.npy' % (n, m, res)
-        if not f: o.append(None); continue
+        if not f: raise SystemExit('The surface photo %s_%s_%s is missing in film/assets/wall_giza/tex. Its address belongs in tools/sources.csv; then run: python tools/data.py get world' % (n, m, res))
         if not os.path.exists(c):
             i = Image.open(f[0]); i = i.convert('RGB') if m == 'diff' else i.convert('L')
             if size: i = i.resize((size, size), Image.LANCZOS)
