@@ -36,6 +36,8 @@ THINGS TO KNOW
 ## The data
 `film/cosmos/data` is 5.7 GB and too large for Git. The session that built it was not allowed to upload it to the releases of GitHub. On 26 December 2026 it was packed into 7 files, `cosmos-*.tar.zst`, 4.3 GB together, every file checked against its sha256, and handed to the owner for the private folder of the film in Google Drive ("5 Universe data"). The list with all sha256 values is `film/cosmos/cosmos.pack.json`.
 
+If five of the seven are still in nine pieces ("piece N of 9.bin"), `python film/cosmos/join_pieces.py FOLDER RESULT` joins and checks them.
+
 **Putting it in place, once, by a person who is signed in to GitHub** (it needs about 5 GB of disk and the 7 files in one folder):
 
     gh release upload scene-data cosmos-*.tar.zst --repo lovelaceaml-hub/one-petal
