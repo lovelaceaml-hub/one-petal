@@ -1,7 +1,7 @@
 """Joins the sections, adds the petal, words and scale bars, and encodes the film."""
 import sys,os,subprocess,argparse,json; sys.path.insert(0,os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import numpy as np, spec, petal_motion as PM; from PIL import Image,ImageDraw,ImageFont,ImageFilter
-a=argparse.ArgumentParser(); a.add_argument('--frames',required=True); a.add_argument('--size',default='640x360'); a.add_argument('--start',type=int,default=0); a.add_argument('--end',type=int,default=spec.N); a.add_argument('--step',type=int,default=1); a.add_argument('--list',default=''); a.add_argument('--out',required=True,help='mp4 file, or a folder for stills'); a.add_argument('--audio'); a.add_argument('--master',help='also write a 10 bit HEVC mp4 here, for the finished film'); a.add_argument('--plain',action='store_true'); A=a.parse_args()
+import numpy as np, spec, petal_flight as FT, petal_light as PL; from PIL import Image,ImageDraw,ImageFont,ImageFilter
+a=argparse.ArgumentParser(); a.add_argument('--frames',required=True); a.add_argument('--size',default='640x360'); a.add_argument('--start',type=int,default=0); a.add_argument('--end',type=int,default=spec.N); a.add_argument('--step',type=int,default=1); a.add_argument('--list',default=''); a.add_argument('--out',required=True,help='mp4 file, or a folder for stills'); a.add_argument('--audio'); a.add_argument('--master',help='also write a 10 bit HEVC mp4 here, for the finished film'); a.add_argument('--enlarge',default='auto',help='while the answer of the lens is tried on finished scene pictures: how much larger they are shown, so that no edge comes into view. auto: 1.07 as soon as the lens answers in any picture of this run, else 1. For a film joined in several runs give the number'); a.add_argument('--plain',action='store_true'); A=a.parse_args()
 W,H=map(int,A.size.split('x')); U=W/1920; FR=A.frames
 # one exact file for each kind, so every machine draws the same letters: Inter 4.0, in film/assets/fonts. INTER_DIR names another folder that holds the three.
 FONTS=dict(Light='InterDisplay-Light.otf',Regular='Inter-Regular.otf',Medium='Inter-Medium.otf')
@@ -25,7 +25,7 @@ def text(items,shadow=.55):
 LAY={'main':lambda s:[(s,'Light',76,.5,.83,'ms',0)],'place':lambda s:[(s,'Medium',42,.075,.845,'ls',.01)],'invite':lambda s:[(s,'Light',84,.5,.545,'ms',0)],'address':lambda s:[(s,'Regular',44,.5,.945,'ms',.01)]}
 def card():
     x=.075; return [('World Mission Society','Medium',62,x,.375,'ls',0),('Church of God','Medium',62,x,.445,'ls',0),('6720 W Sahara Ave, Las Vegas','Regular',42,x,.535,'ls',.005),('We love because he first loved us.','Light',42,x,.655,'ls',0),('1 Jn 4:19','Regular',40,x,.712,'ls',.01)]
-CACHE={}
+CACHE={}; ZOOM=1.
 def layer(key,mk):
     if key not in CACHE: CACHE[key]=text(mk())
     return CACHE[key]
@@ -65,9 +65,9 @@ def base(f):
         if lo<t<hi or(lo==-1 and t<hi): return load(s,f)
 YY,XX=np.mgrid[0:H,0:W].astype(np.float32)
 def petal(img,f):
-    t=f/spec.FPS; p=PM.place(t); fn=f'{FR}/petal/{f:05d}.png'
+    t=f/spec.FPS; p=FT.place(t); fn=f'{FR}/petal/{f:05d}.png'
     if p is None or not os.path.exists(fn): return img
-    x,y,w=p; S=w*W*1.5; im=Image.open(fn).convert('RGBA'); cx,cy=x*W,y*H; k=im.size[0]/S
+    x,y,w=p; S=w*W*FT.canvas(t); im=Image.open(fn).convert('RGBA'); cx,cy=x*W,y*H; k=im.size[0]/S
     q=im.convert('RGBa').transform((W,H),Image.AFFINE,(k,0,im.size[0]/2-cx*k,0,k,im.size[1]/2-cy*k),Image.BICUBIC) if k<1.4 else None
     if q is None:
         n=max(4,int(round(S))); sm=im.convert('RGBa').resize((n,n),Image.LANCZOS); kk=n/S; q=sm.transform((W,H),Image.AFFINE,(kk,0,n/2-cx*kk,0,kk,n/2-cy*kk),Image.BICUBIC)
@@ -75,12 +75,12 @@ def petal(img,f):
     g=float(spec.smooth(t,44.3,45.05)*(1-spec.smooth(t,52.6,53.2)))
     if g>0:
         r=w*W; sh=np.exp(-(((XX-cx-.05*r)/(.46*r))**2+((YY-cy-.27*r)/(.10*r))**2)); img=img*(1-(sh*.62*g)[...,None])
-    return img*(1-al*vis)+q[...,:3]*vis
+    return PL.lay(img,q[...,:3]*vis,al*vis,t)
 def frame(f):
     t=f/spec.FPS; img=base(f)
     if img is None: img=np.full((H,W,3),(60,0,60),np.float32)
     if A.plain: return img
-    img=petal(img,f)
+    img=petal(FT.look(img,t,ZOOM),f)          # first the lens answers, then the petal is laid on: its place always means the finished picture. Grain is added after that, for scene and petal together
     for a0,b0,k,s in spec.TEXT:
         if a0<=t<=b0 and k in LAY:
             if s=='God is love.': img=put(img,layer(s,lambda:[(s,'Light',104,.5,.52,'ms',0)]),ramp(t,a0,b0))
@@ -88,7 +88,7 @@ def frame(f):
     if t>=73.5: img=put(img,layer('card',card),float(spec.smooth(t,73.5,74.2)))
     return bars(img,t)
 if __name__=='__main__':
-    R=[int(x) for x in A.list.split()] if A.list else range(A.start,A.end,A.step); mp4=A.out.endswith('.mp4'); rng=np.random.default_rng(1)
+    R=[int(x) for x in A.list.split()] if A.list else range(A.start,A.end,A.step); ZOOM=float(A.enlarge) if A.enlarge!='auto' else FT.ZOOM if FT.answers(f/spec.FPS for f in R) else 1.; mp4=A.out.endswith('.mp4'); rng=np.random.default_rng(1)
     TAG='-colorspace bt709 -color_primaries bt709 -color_trc bt709'.split(); RATE='-maxrate 120M -bufsize 240M'.split(); SND=['-ss',str(A.start/spec.FPS),'-i',A.audio,'-c:a','aac','-b:a','224k','-shortest'] if A.audio else []      # the ceiling only matters at 3840x2160: a whole film stays under 1.3 GB
     def film(path,pix,*codec): return subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt',pix,'-s',f'{W}x{H}','-r',str(spec.FPS),'-i','-',*SND,'-vf','scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int',*codec,*RATE,*TAG,'-movflags','+faststart',path],stdin=subprocess.PIPE)
     # 8 bit H.264 plays everywhere, but in smooth dark places it draws rings, in brightness and in colour. Fine grain in every colour channel dissolves both, if the colours are kept well (chromaoffset). The master has 10 bits and needs none.
