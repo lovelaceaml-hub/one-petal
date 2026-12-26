@@ -10,6 +10,12 @@ g=np.linspace(np.log(.01),np.log(9),4000); pdf=np.exp(g*(-.2)-np.exp(g)); cd=np.
 S=[l.split()[0] for l in open(DATA+'sprites.txt')]; ix={k:[i for i,s in enumerate(S) if s==k] for k in 'SELIG'}; dens=np.clip((wide-112)/50,0,1); t=rng.random(n); early=.16+.66*dens; kind=np.where(t<early*.45,'G',np.where(t<early*.9,'L',np.where(t<early,'E',np.where((lum<.06)|(rng.random(n)>.95),'I',np.where(rng.random(n)<.12,'E','S')))))
 half=np.where(np.isin(kind,['G','L']),9.5*lum**.52,14.5*lum**.36)*np.exp(rng.normal(size=n)*.24)
 H=np.fromfile(DATA+'halosA.f32',np.float32).reshape(-1,4); c=H[H[:,3]>9000]; c2=c[rng.random(len(c))<.4].copy(); c2[:,:3]+=rng.normal(size=(len(c2),3))*.10/L; c=np.r_[c,c2]; print('clusters with a giant in the middle',len(c))
+# every heavy cluster is a crowd: a few hundred separate galaxies round the giant, closer together towards the middle, old yellow ones inside, blue ones at the rim
+cl=H[H[:,3]>1800]; M=[]
+for x,y,z,w in cl:
+    k=int(np.clip(230*(w/9000)**.80,45,900)); R=1.25*(w/9000)**.33; rr=R*.13*np.sqrt(1/(1-rng.random(k)*.985)**(1/1.05)-1); v=rng.normal(size=(k,3)); v/=np.linalg.norm(v,axis=1,keepdims=True); v*=np.array([1.,rng.uniform(.6,1),rng.uniform(.6,1)]); M.append(np.c_[np.array([x,y,z])+v*np.minimum(rr,R*1.6)[:,None]/L,rr/R])
+M=np.concatenate(M); mk=len(M); ml=np.exp(np.interp(rng.random(mk)*cd[-1],cd,g)); ml=np.maximum(ml,.02); near=np.clip(1-M[:,3]/.9,0,1); q=rng.random(mk); k2=np.where(q<.35+.55*near,np.where(rng.random(mk)<.5,'G','L'),np.where(rng.random(mk)<.7,'S','E')); h2=np.where(np.isin(k2,['G','L']),10.5*ml**.50,14.5*ml**.36)*np.exp(rng.normal(size=mk)*.30); print('galaxies in the crowds of',len(cl),'clusters:',mk)
+X=np.r_[X,M[:,:3]]; lum=np.r_[lum,ml]; kind=np.r_[kind,k2]; half=np.r_[half,h2]
 X=np.r_[X,c[:,:3]]; lum=np.r_[lum,np.clip(3*(c[:,3]/9000)**.45,3,9)*np.where(np.arange(len(c))>=len(c)-len(c2),.5,1)]; kind=np.r_[kind,np.full(len(c),'G')]; half=np.r_[half,np.clip(27*(c[:,3]/9000)**.33,25,60)*np.where(np.arange(len(c))>=len(c)-len(c2),.65,1)]; n=len(lum)
 r2=rng.random(n); spr=np.array([ix[k][int(a*len(ix[k]))] for k,a in zip(kind,r2)]); sq=np.where(kind=='S',np.clip(rng.random(n)**.75,.2,1),np.where(np.isin(kind,['G','L']),rng.uniform(.6,1,n),1)); br=np.clip(.62*lum**.27*np.exp(rng.normal(size=n)*.22),.16,1.5)
 o=np.argsort(-lum); np.c_[X,br,half,spr,rng.uniform(0,6.283,n),sq].astype(np.float32)[o].tofile(DATA+'gals.f32')

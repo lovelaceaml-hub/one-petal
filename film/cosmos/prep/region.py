@@ -14,7 +14,7 @@ if __name__=='__main__':
     cl=np.asarray(d['class']).astype('U4'); x,y,dx,dy=[np.asarray(d[k],np.float64) for k in('x','y','dx','dy')]; Ln=np.hypot(dx*111.3e3*np.cos(np.radians(y)),dy*111e3); w=np.full(len(x),.4,np.float32)
     for k,v in dict(moto=2.6,trun=2.4,prim=3.2,seco=2.8,tert=1.7,resi=1.25,uncl=.45,serv=1.1,livi=1.).items(): w[cl==k]=v
     w*=np.maximum(Ln,20); print('pieces',len(x),'%.0f'%(time.time()-t0),flush=True)
-    rng=np.random.default_rng(5); n=np.clip(np.ceil(Ln/170),1,40).astype(np.int32); i=np.repeat(np.arange(len(x)),n); print('points',len(i)); sg=np.where(rng.random(len(x))<.5,1,-1)[i]; f=rng.random(len(i))-.5; px_,py_=x[i]+f*dx[i],y[i]+f*dy[i]*sg; w=(w/n)[i]*np.exp(rng.normal(size=len(i))*.55).astype(np.float32); arterial=np.isin(cl,['moto','trun','prim','seco'])[i]; del x,y,dx,dy,Ln,cl,i,f,sg,d
+    rng=np.random.default_rng(5); n=np.clip(np.ceil(Ln/170),1,40).astype(np.int32); i=np.repeat(np.arange(len(x)),n); print('points',len(i)); sg=np.where(rng.random(len(x))<.5,1,-1)[i]; f=rng.random(len(i))-.5; px_,py_=x[i]+f*dx[i],y[i]+f*dy[i]*sg; w=(w/n)[i]*np.exp(rng.normal(size=len(i))*.8-.2).astype(np.float32); arterial=np.isin(cl,['moto','trun','prim','seco'])[i]; del x,y,dx,dy,Ln,cl,i,f,sg,d
     r=((latN-py_)*PPD).astype(np.int32); q=((px_-lonW)*PPD).astype(np.int32); ok=(r>=0)&(q>=0)&(r<nr)&(q<nc); px_,py_,w,r,q,arterial=[a[ok] for a in(px_,py_,w,r,q,arterial)]
     area=(111000/PPD)*(111320/PPD*np.cos(np.radians(latN-(np.arange(nr)+.5)/PPD)))[:,None]; S=np.bincount(r*nc+q,w,nr*nc).reshape(nr,nc).astype(np.float32); Ss=gaussian_filter(S,.9)+14
     # the satellite is burnt out over the great cities, a flat plate. There the density of the streets, over its own 5 km mean, gives the light its unevenness; the local sum stays
@@ -24,7 +24,9 @@ if __name__=='__main__':
     k=fl>1e-4*np.median(fl[fl>0]); px_,py_,fl,arterial=px_[k],py_[k],fl[k],arterial[k]; rr,qq=np.nonzero(rest>1e-3*rest.max()); m=np.clip((rest[rr,qq]/np.percentile(rest[rr,qq],60)).astype(int)+1,1,6); j=np.repeat(np.arange(len(rr)),m); px_=np.r_[px_,lonW+(qq[j]+rng.random(len(j)))/PPD]; py_=np.r_[py_,latN-(rr[j]+rng.random(len(j)))/PPD]; fl=np.r_[fl,(rest[rr,qq]/m)[j]]; arterial=np.r_[arterial,np.zeros(len(j),bool)]
     X,Y=np.empty(len(px_),np.float32),np.empty(len(px_),np.float32)
     for a in range(0,len(px_),2000000): X[a:a+2000000],Y[a:a+2000000]=ll2xy(px_[a:a+2000000],py_[a:a+2000000])
-    from geo import noise; u=rng.random(len(X)); town=noise(X,Y,9000,31)*.6+noise(X,Y,2300,32)*.4; hp=(u*.35+town*.65+arterial*.06)>.56; HPS=np.array([1.55,.70,.115]); L4=np.array([1.05,1.0,.76]); L3=np.array([1.22,.92,.52]); col=np.where(hp[:,None],HPS,np.where((u<.5)[:,None],L4,L3)).astype(np.float32); F=col*fl[:,None].astype(np.float32); print('kept',len(X),'%.0f'%(time.time()-t0),flush=True); del px_,py_,town,u,hp,col,fl
+    # one kind of lamp to a quarter, as towns buy them
+    from geo import noise; u=rng.random(len(X)); town=noise(X,Y,9000,31)*.45+noise(X,Y,1900,32)*.55; hp=np.where(arterial,noise(X,Y,5200,35)>.56,town>.50); u=noise(X,Y,1300,36); HPS=np.array([1.55,.70,.115]); L4=np.array([1.05,1.0,.76]); L3=np.array([1.22,.92,.52]); col=np.where(hp[:,None],HPS,np.where((u<.5)[:,None],L4,L3)).astype(np.float32); rural=(S[np.clip(((latN-py_)*PPD).astype(int),0,nr-1),np.clip(((px_-lonW)*PPD).astype(int),0,nc-1)]<np.percentile(S[S>0],55))&arterial; col[rural]=np.where((rng.random(rural.sum())<.45)[:,None],[1.55,.42,.30],[1.16,1.0,.74])   # on the open road only head lamps and tail lamps
+    F=col*fl[:,None].astype(np.float32); print('kept',len(X),'on the open road',rural.sum(),'%.0f'%(time.time()-t0),flush=True); del px_,py_,town,u,hp,col,fl,rural
     # the same lights for the view from orbit: dim ones are thinned at random and the ones that stay carry their light
     f_=F.mean(1); lo_f,hi_f=1e-3,1e4
     for _ in range(40): f0=(lo_f*hi_f)**.5; lo_f,hi_f=(f0,hi_f) if np.minimum(1,f_/f0).sum()>2.6e6 else (lo_f,f0)
