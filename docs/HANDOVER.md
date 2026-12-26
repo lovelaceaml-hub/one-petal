@@ -1,8 +1,10 @@
 # Pick up here
 
-**The owner selected 1920x1080 at final quality on 26 December.** Continue from the joined scenes and corrections on this branch. Keep 24 frames per second, 1,890 frames, the original stereo mix and Flight 1. See [the current review](STATUS.md). Earlier size notes below are history.
+**The 1920x1080 cut is complete and verified.** It runs for 78.75 seconds at 24 fps. Start with [the picture and sound checks](STATUS.md). The earlier handover remains here for the scene history.
 
-The owner approved the private 1080p film. The space sequence uses [original Blender galaxies](../film/cosmos/HANDOFF.md). Replace frames 1509 through 1629 in earlier space studies. The stellar neighborhood starts changing before the large spiral fills the frame. Keep the original sound and the last blossom at their existing times. No extra credit card is planned.
+The edit uses the joined scenes, Flight 1, the repaired Giza to Paris transition, the restored church walk, the original stereo mix and [galaxies created in Blender](../film/cosmos/HANDOFF.md). The final space sequence uses the replacement frames 1509 through 1629. Keep the last blossom and the original ending words at their existing times.
+
+For a new edit, start from this branch and the retained chapters. Check the source keys and the current galaxy sequence first. [The chapter join](../tools/README.md#finishing-a-1080p-film-from-checked-chapters) preserves the coded pictures and checks the sound against the original mix. The camera store and the flight draft are separate from the complete film. Keep review files and voice tracks private.
 
 ### Previous 4K review
 

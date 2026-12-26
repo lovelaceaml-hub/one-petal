@@ -1,4 +1,9 @@
 # Las Vegas from the air, 33.4 to 41.8 s
+
+The 1080p flight from the canyon through the Strip and up to the church has been checked in motion. The lower left glass at 826 and 850 shows broken reflections moving with the camera. The transition at 996 to 1004 keeps the moving traffic and the increasing light. See [the measurements](../../../docs/STATUS.md).
+
+## Earlier aerial review
+
 State: PAUSED on 26 December 2026 at the owner's wish, not finished. The code is complete and every frame can be rendered. What is missing are checks, listed under "Open".
 How it was set up, how it works and how to do it again: [HOWTO.md](HOWTO.md).
 

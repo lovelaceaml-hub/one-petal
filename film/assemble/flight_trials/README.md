@@ -1,5 +1,9 @@
 # Trial flights of the petal, near and far
 
+The film uses Flight 1. The first 146-frame review, the full 789-frame flight and the score-only check are complete. See [the final measurements](../../../docs/STATUS.md).
+
+## Original trials
+
 The owner on 26 December 2026: "Will it also be designed to look like its part of the environment? right now it just looks overlayed. Maybe the camera and the petal distance and path needs to be more fluid and varied." And to the question how strong: **"Bold near and far"**.
 
 | File | Idea |

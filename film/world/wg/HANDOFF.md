@@ -2,6 +2,10 @@
 
 **Review update, 26 December 2026.** The cloud veil eases the Great Wall entrance and the last part of Giza before the Paris reveal. The largest mean brightness steps in the small background check were 11.1 and 14.8 levels. The shared flight, light table and render kit are described in docs/STATUS.md. The notes below give the earlier state.
 
+The 1080p motion check is complete. See [the full review](../../../docs/STATUS.md).
+
+## Earlier scene notes
+
 State: in repair, paused on 26 December 2026. The code here is the repair. It was stopped before its own report, while the ledges of the Giza plateau were being rebuilt.
 
 A path tracer of its own in C++ (`wg.cpp`, Embree and Open Image Denoise). The scenes are built by Python.

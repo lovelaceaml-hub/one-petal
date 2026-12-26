@@ -2,6 +2,10 @@
 
 **Review update, 26 December 2026.** The first eighteen frames of the Paris reveal now share a smooth curve with the cloud at the end of Giza. Flight 1 turns the lens in the shared world path. The mean brightness step in the 960x540 reveal fell from 56.4 to 8.7 levels. A joined HD review follows. The notes below give the earlier state.
 
+The 1080p motion check is complete. See [the full review](../../../docs/STATUS.md).
+
+## Earlier scene notes
+
 State: **paused on 26 December 2026, in good order.** Every frame renders. The near walls are merged. The calm cloud passage (724 to 759) and the slower evening (773 to 801) are new, looked at small by the builder only, and wait for a render in HD.
 
 ## Start here when you go on

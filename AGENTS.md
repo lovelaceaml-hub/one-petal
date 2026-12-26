@@ -1,6 +1,6 @@
 # One Petal: for everyone who works on this film
 
-**Work resumed from the joined scenes. Start with [docs/HANDOVER.md](docs/HANDOVER.md).** After that, [docs/README.md](docs/README.md) says what to read next.
+**The 1080p edit is verified. Start with [docs/HANDOVER.md](docs/HANDOVER.md).** After that, [docs/README.md](docs/README.md) says what to read next.
 
 Start a render on GitHub by changing `tools/render_request.json` on your branch and pushing it.
 

@@ -2,7 +2,7 @@
 
 A 78.75 second film made with code: one unbroken move from an atom in a cherry blossom, to the New Jerusalem Pangyo Temple in South Korea, around the world to Las Vegas, to the World Mission Society Church of God there, out past the observable universe, and back into the blossom.
 
-The current target is 1920 x 1080 at 24 frames per second for 1,890 frames. The owner stopped 4K. See [the active review](docs/STATUS.md).
+The verified 1920 x 1080 edit has 1,890 frames at 24 frames per second. See [the review and frame ranges](docs/STATUS.md) and [the original Blender galaxies](film/cosmos/HANDOFF.md).
 
 ## Before anyone starts a large render on GitHub
 The owner requested a private review on up to 40 machines. [The review plan](tools/README.md) records the limits and the separate decision on the finished film. Ordinary runs still use the six hour project limit.

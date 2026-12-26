@@ -1,4 +1,9 @@
 # The church, 41.5 to 54.9 s (frames 996 to 1317)
+
+The 1080p review covers all 516 frames from 802 through 1317. The light increases smoothly through 996 to 1004. Clipping the concrete at the wall restored the missing strip at the left door. Checks at 1058, 1186 and 1266 show the repair over the approach, hold and departure. Both porch lamps light in sequence. The jump in movement around 1305 follows the camera as it turns above the neighborhood. See [the finished review](../../docs/STATUS.md).
+
+## Earlier church review
+
 State: in repair, paused on 26 December 2026. The code here is the repair, far along by the look of its stills. It was stopped before its own report.
 
 The flight over the city before it (33.4 to 41.8 s) has its own notes in [strip/HANDOFF.md](strip/HANDOFF.md).

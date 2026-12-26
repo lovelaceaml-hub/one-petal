@@ -1,6 +1,30 @@
 # Where the film stands
 
-## Current target of 1920x1080
+## Verified 1080p cut
+
+The edit continues the joined work on `work-2026-12-26`. It runs for 78.75 seconds at 24 frames per second. The six sections use 24 adjacent camera intervals. The join preserved every coded picture and its original display time. A separate sample comparison confirmed the complete 48 kHz stereo mix. Keep the mix and all review copies private.
+
+| Section | First and last frame | Pictures | Samples per channel |
+| --- | --- | ---: | ---: |
+| Atom to blossom | 0 to 267 | 268 | 536,000 |
+| Petal and temple | 268 to 532 | 265 | 530,000 |
+| Great Wall to Las Vegas | 533 to 894 | 362 | 724,000 |
+| Strip and invitation | 895 to 1337 | 443 | 886,000 |
+| Earth, original Blender galaxies and cosmic web | 1338 to 1719 | 382 | 764,000 |
+| Last blossom | 1720 to 1889 | 170 | 340,000 |
+| **Total** | **0 to 1889** | **1,890** | **3,780,000** |
+
+### What changed in motion
+
+* The pullback clears the pigment, fibers, outer folds and pollen before the flower appears. The fine detail softens gradually at 245 to 246. The recovered surface between 135 and 140 sits between the same surrounding frames. The first 268 pictures have no repeats or black frames.
+* Flight 1 uses the same release, turns, bending and landing as the approved motion. The camera follows the leading petal. Light comes from the measured scene along its path. The two identical background plates in the haze at 672 and 673 carry different views of the turning petal. The camera passes under the Paris ironwork at 717 to 724 and clears the clouds into a continuous sun reflection at 728 to 751.
+* The first flight review covered 672 to 817. The next covered 282 to 1070. All 789 pictures in the latter review changed and none was black. The sharpest changes followed the arch crossing overhead. [The score check](https://github.com/lovelaceaml-hub/one-petal/actions/runs/51952612162) uses the stored pictures. No voice track goes into a draft.
+* The Vegas review covered 802 to 1317. All 516 pictures changed and none was black. The city grows steadily brighter through 996 to 1004. Its average Rec. 709 luma rose from 86.3 to 95.6 with a largest change of 2.35 on a scale of 0 to 255. Near the door, the repaired concrete edge holds at 1058, 1186 and 1266. The second lamp comes on at 1126. The lens rises past the roof at 1273 and the departing petal leaves below the frame.
+* The space edit uses the [new galaxy models](../film/cosmos/HANDOFF.md). Its lens images at 1509 to 1629 supersede the older study. The last blossom, invitation and ending words keep their original timing.
+
+For the brightness check, decode to RGB with the recorded Rec. 709 matrix and range, area average to 416 by 234, then weight the three channel means by 0.2126, 0.7152 and 0.0722. In this finished edit the largest change between neighboring pictures measured 11.18 at the Wall, 14.96 in the Giza cloud and 8.65 on the way into Paris. The corresponding intervals are 548 to 563, 660 to 672 and 672 to 690. The original four-frame Paris opening reached 56.4 in the comparison test. The replacement takes 18 frame intervals.
+
+## Source and render history
 
 [Run 51940806977](https://github.com/lovelaceaml-hub/one-petal/actions/runs/51940806977) retained the matching camera layers. The Strip and church now have all 516 backgrounds. The 741 light measurements matched an independent local calculation byte for byte. Forty workers ran the petal pass together at 12:23:57 UTC. A second worker lost contact on the opening at 135 to 140. See the [surface memory repair](../film/micro/HANDOFF.md#first-contact-at-frame-135) and its regression check.
 
@@ -8,13 +32,13 @@
 
 The owner stopped 4K at 05:50 UTC on 26 December. Run 51902335056 ended as cancelled with zero active workers. Keep all four scene packs, Flight 1, the wider Paris reveal and both model repairs. The private mix stays outside GitHub.
 
-The 76 matching camera pictures cover 0 to 19, 52 to 65, 110 to 124, 142 to 157, 183 to 189, 1060 to 1061, 1289 and 1294. Use a twofold Lanczos reduction for these frames. Check their boundaries in motion. Earlier 1080p tests have older scene keys and remain available for comparison.
+The 76 matching camera pictures cover 0 to 19, 52 to 65, 110 to 124, 142 to 157, 183 to 189, 1060 to 1061, 1289 and 1294. The twofold Lanczos reduction retains these frames. Motion checks across their boundaries showed no jump in lighting. Earlier 1080p tests have older scene keys and remain available for comparison.
 
 [Run 51906218711](https://github.com/lovelaceaml-hub/one-petal/actions/runs/51906218711) from 8e43362 used 40 distinct workers together at 06:04 UTC. The 76 carried pictures matched the independently reduced copies byte for byte. No source packs needed rebuilding. A three-second selection from the five finished opening stretches preserved the first 144,000 samples of each channel. This selection has cuts. Use the complete camera range for the continuous opening.
 
 The original plan covered 2,917 new layer images across 40 camera jobs and 40 petal jobs. The measured lighting links the two stages. Each of the 741 light readings uses 40 by 40 source pixels per cell. Tests for camera framing, lighting, release cost and the owner restriction passed.
 
-After the flight has been seen in motion, use the [separate flight check](../tools/README.md#saving-the-flight-review) to keep a score-only test in the draft. It reads the saved layers without scheduling a render. It refuses a different frame range, a damaged frame, a missing lighting table or changed sound. A 72-frame test kept the samples exactly and rejected the wrong starting position. The workflow has yet to save the flight clip.
+The [separate flight check](../tools/README.md#saving-the-flight-review) saved the score-only test for 282 through 1070. Reopening that draft confirmed 789 frames at 24 fps and 1,578,000 samples per channel from the score. It leaves the camera and lighting stores alone.
 
 ### Galaxies made in Blender
 
@@ -28,7 +52,7 @@ The 170-frame blossom chapter at 1720 through 1889 kept the original 340,000 ste
 
 ### Checking the 1080p edit
 
-The measured peak change in average Rec. 709 luma across the rebuilt 1080p backgrounds is 11.22 for the Wall (548 to 563), 14.96 for the cloud over Giza (660 to 672) and 8.70 for Paris (672 to 690), on a scale of 0 to 255. The two solid haze backgrounds at 672 and 673 match. Check the moving petal across them. The larger changes at 717 and 724 follow the camera passing under the tower. Above the canyon, the warm band stays visible at the ridge through the darkest frame at 814.
+Compare the completed edit above with its background plates. The peak change in average Rec. 709 luma across the 1080p backgrounds was 11.22 for the Wall (548 to 563), 14.96 for Giza (660 to 672) and 8.70 for Paris (672 to 690), on a scale of 0 to 255. The dark ridge stays visible on the way into the valley.
 
 The [lossless chapter join](../tools/README.md#finishing-a-1080p-film-from-checked-chapters) is a separate manual step. The local synthetic test kept all 20 pictures and 40,000 samples per channel. It rejected missing and reversed chapters and a second write to the same name. This step changes no rendering keys.
 
@@ -66,7 +90,7 @@ The frame checker used to expect a fixed width. It would turn away 31 valid HD f
 
 ## Flight 1 and the first camera test
 
-Flight 1 drives the real lens and the petal over Paris, the ocean and the canyon. The scene light table now starts at the Great Wall. The release and landing keep their approved motion. The first stretch to inspect is 672 to 817, every frame with sound.
+Flight 1 drives the real lens and the petal over Paris, the ocean and the canyon. The scene light table now starts at the Great Wall. The release and landing keep their approved motion. The first stretch checked was 672 to 817, every frame with sound.
 
 In the 960x540 scene comparison, the largest mean brightness jump in the Paris reveal fell from 56.4 levels between 677 and 678 to 8.7 across the new reveal. The Great Wall entrance peaked at 11.1 and Giza's exit at 14.8. These were background checks before compositing. The original Strip and church test reached 40 separate machines at once after the data was ready (run 51885094923).
 
@@ -91,7 +115,10 @@ The first motion test request covers the original Strip and church cameras, fram
 | Sound | whole film | Music and both voices are mixed. Only the owner has judged the voices by ear |
 | Rendering on GitHub | | Works with up to 40 machines, by hand or by a push. Small runs only |
 
-## Known faults across scenes
+## Faults recorded at the original pause
+
+The 1080p checks at the top of this page supersede these earlier findings.
+
 - The light dips shortly between 41.5 and 41.8 s, where the city meets the church. Decided: the church starts at the light of the city and only gets brighter. Calculated, not rendered yet.
 - From 30.4 to 31.2 s the picture went dark, bright, dark, bright, dark. Repaired in the newest state, to be checked in motion.
 - Between frames 245 and 246 the fine veins of the petal switched from crisp to soft. They should fade. To be checked in the newest state.
