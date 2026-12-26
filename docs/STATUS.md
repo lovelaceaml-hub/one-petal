@@ -1,5 +1,7 @@
 # Where the film stands
 
+**Paused on 26 December 2026.** This page shows the state of `main` before the pause. The newest state, what is open and how to go on: [HANDOVER.md on the branch `work-2026-12-26`](https://github.com/lovelaceaml-hub/one-petal/blob/work-2026-12-26/docs/HANDOVER.md).
+
 Last change: 25 December 2026, about 22:35 UTC, by the coordinator.
 
 | Part | Time | State |
