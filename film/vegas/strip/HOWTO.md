@@ -53,7 +53,7 @@ For another place change: the box and the centre in `common.py`, `lidar_index.py
 | `scene_strip.py` | Materials and the Blender scene. `m_glass`: a room behind each window. `show`: loads only what the frame can see |
 | `strip.py` | Light over time, sky and cloud, one frame |
 
-Sky, lens and film curve are those of the church scene (`film/vegas/hd/scene.py`), so both parts meet.
+Sky, lens and film curve are those of the church scene as it was on 25 December (`shared/scene.py`, a copy, see `shared/README.md`), so both parts meet.
 
 ## 6. What decides the look
 All in `strip.py` unless named.

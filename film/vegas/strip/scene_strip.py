@@ -2,7 +2,7 @@
 import ctypes, math, os, subprocess, sys, time
 import numpy as np, cv2
 HERE = os.path.dirname(os.path.abspath(__file__))
-for d in ('../..', '..', '../hd', '.'):
+for d in ('../..', '..', 'shared', '.'):                                  # shared: the Strip's own copy, see shared/README.md
     d = os.path.abspath(os.path.join(HERE, d))
     if d in sys.path: sys.path.remove(d)
     sys.path.insert(0, d)
