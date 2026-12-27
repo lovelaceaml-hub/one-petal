@@ -24,4 +24,4 @@ The daytime entrance now combines the separate members, door motion and parked f
 
 The camera passes close to the surface of the river. Nine moments of reflected light per picture and a low pass on the smallest waves keep the highlights moving without a diagonal pattern. At the next city, a short glow from the display softens the first view of the Strip. One bank of bulbs casts a warm light onto the petal as it crosses the signs. The view over the fountains now gives back the outer streets to the wide camera wherever the old projection runs out of picture.
 
-The [review clips](excerpts.py) use the same packets and sound clock as the master. In particular, `lights` includes the Manhattan approach, moving panel, boulevard, fountains and turn toward the church. Check this whole passage as one shot.
+The [review clips](excerpts.py) use the checked master reels and the same sound clock as the film. The Wall passage includes the approach and the words over the water. In particular, `lights` includes the Manhattan approach, moving panel, boulevard, fountains and turn toward the church. Check this whole passage as one shot.

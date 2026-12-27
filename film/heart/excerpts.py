@@ -12,7 +12,7 @@ from heart import edit
 from recut import deliver
 
 SHOTS = {
-    'wall': (666, 1104, 'From-the-Wall-to-Paris'),
+    'wall': (612, 1296, 'Wall-to-the-Atlantic'),
     'river': (984, 1296, 'Paris-to-Sea'),
     'harbor': (1296, 1692, 'Harbor-at-Twilight'),
     'lights': (1536, 2148, 'City-Lights'),
@@ -27,8 +27,12 @@ SHOTS = {
 def extract(key, folder, threads=2):
     start, end, title = SHOTS[key]
     count = end - start
-    if not (start in edit.CUTS and end in edit.CUTS and count > 24):
-        raise ValueError('The clip needs whole reels and room for the sound fades')
+    if not (0 <= start < end and end in edit.CUTS and count > 24):
+        raise ValueError('The clip needs room for the sound fades and a valid reel end')
+    # The first spoken word over the Wall starts before the change of
+    # reel. Seek from the preceding boundary in the lossless edit copy.
+    origin = max(c for c in edit.CUTS if c <= start)
+    trim = ['-ss', '%.9f' % ((start-origin)/deliver.RATE)] if start > origin else []
     if threads < 1:
         raise ValueError('Expected one or more encoder threads')
     target = folder / (title + '.mp4')
@@ -39,9 +43,9 @@ def extract(key, folder, threads=2):
     with tempfile.TemporaryDirectory(dir=folder) as work:
         edit_copy = Path(work) / 'cut.mp4'
         result = Path(work) / 'checked.mp4'
-        edit.join(edit_copy, start, end)
+        edit.join(edit_copy, origin, end)
         args = [*deliver.FFMPEG, '-threads', '1', '-filter_threads', '1',
-                '-i', str(edit_copy), '-map', '0:v:0', '-map', '0:a:0',
+                *trim, '-i', str(edit_copy), '-map', '0:v:0', '-map', '0:a:0',
                 '-c:v', 'libx264', '-threads:v', str(threads),
                 '-preset', 'fast', '-crf', '14', '-pix_fmt', 'yuv420p',
                 '-color_range', 'tv', '-color_primaries', 'bt709',
