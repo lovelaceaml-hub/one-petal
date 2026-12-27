@@ -7,6 +7,7 @@
 | [WORKING-TOGETHER.md](WORKING-TOGETHER.md) | before you start: branches, messages, merging, what to write down |
 | [STANDARD.md](STANDARD.md) | before you build or judge a picture: the level of detail, the sources, the house rules |
 | [PLAN.md](PLAN.md) | when you need the plan of the film: shots, words, places, decisions of the owner |
+| [SHOT-NOTES.md](SHOT-NOTES.md) | How to stage and check the journey, entrance, spiral and landing |
 | [SETUP.md](SETUP.md) | on a new machine: installing, getting the data, rendering, checking |
 | [LESSONS.md](LESSONS.md) | before you repair or automate something: what went wrong and what helped |
 | [REPAIR-NOTES.md](REPAIR-NOTES.md) | the reasons behind many small repairs |

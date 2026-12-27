@@ -11,7 +11,11 @@ import cv2
 import numpy as np
 import soundfile as sf
 
+from heart import revision
+from heart.harbor.sunset import sun, sunset
 from heart.invitation import harbor, twilight
+from heart.welcome import Rays, wood
+from heart.welcome.porch import aperture, paint_porch
 from heart.sound import crossing, edit, pickups
 from heart.welcome.replace import splice_reels
 
@@ -82,6 +86,55 @@ class RecordingTest(unittest.TestCase):
 
 
 class PictureTest(unittest.TestCase):
+    def test_unobstructed_wall(self):
+        # Both panes see warm timber. A framed sheet used to obscure the
+        # change in grain across this precise part of the wall.
+        for j in (1556, 1575, 1626, 1697, 1744):
+            rays = Rays(j, porch=True)
+            blank = np.zeros((*rays.dx.shape, 3), np.uint16)
+            lit = paint_porch(j, rays, blank, 1., np.zeros(3, 'f'), wood)
+            x, z = rays.at(3.817)
+            patch = (np.abs(x - 6.30) < .268) & (np.abs(z - 1.545) < .34)
+            patch &= aperture(rays) > .99
+            self.assertGreater(int(patch.sum()), 600)
+            self.assertLess(float(np.percentile(lit[patch, 2], 99))/257, 135)
+            self.assertGreater(float(np.std(lit[patch, 2]))/257, 4)
+            self.assertTrue(np.array_equal(lit[0], blank[0]))
+
+    def test_setting_sun(self):
+        values = np.array([sun(i / 24) for i in range(1226, 1419)])
+        height = values[:, 3] - values[:, 1]
+        self.assertTrue(np.all(np.diff(height) < 0))
+        self.assertTrue(1366 <= int(np.argmin(abs(height))) + 1226 <= 1369)
+        self.assertGreater(height[0], values[0, 5])
+        self.assertLess(height[-1], -values[-1, 5])
+        grey = np.full((1080, 1920, 3), 50200, dtype=np.uint16)
+        self.assertIs(sunset(grey, 1225, None), grey)
+        self.assertIs(sunset(grey, 1419, None), grey)
+        # A fully opaque foreground patch blocks both glare and disc.
+        cover = np.ones((132, 132), dtype='f')
+        x, y = np.rint(sun(1345 / 24)[:2]).astype(int)
+        with patch('heart.harbor.sunset.matte', return_value=(x-66, y-66, cover)):
+            frame = sunset(grey, 1345, Path('.'))
+        self.assertTrue(np.array_equal(grey[y-66:y+66, x-66:x+66], frame[y-66:y+66, x-66:x+66]))
+        self.assertFalse(np.array_equal(grey, frame))
+        self.assertTrue(np.array_equal(grey[:, -200:], frame[:, -200:]))
+
+    def test_revision_boundaries(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            src, out = root / 'source.mp4', root / 'out.mp4'
+            cuts = [(a, b) for a, b, _ in revision.parts(root)]
+            self.assertEqual(cuts, [(1200, 1296), (1296, 1368), (1368, 1536),
+                                    (2148, 2352), (2352, 2520), (2736, 3408)])
+            with self.assertRaises(FileNotFoundError):
+                revision.join(src, root, out)
+            self.assertFalse(out.exists())
+            out.write_bytes(b'original')
+            with self.assertRaises(ValueError):
+                revision.join(src, root, out)
+            self.assertEqual(out.read_bytes(), b'original')
+
     def test_cuts(self):
         with tempfile.TemporaryDirectory() as work:
             root = Path(work)

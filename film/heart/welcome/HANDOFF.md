@@ -3,6 +3,8 @@ In review. Background mode projects ten seconds of silent local video on the TV 
 
 ## Background television
 
+The right window now shows the fluted wall. Leave its mount, print and shadow geometry out. The glass, window posts, indirect light and independent TV remain in place. Check frames 2263 through 2490 for a stationary wall behind the moving glass. For the full three-shot revision see [the rebuild order](../../../docs/SHOT-NOTES.md#rebuild-only-these-changes).
+
 For the approved exterior montage use the prepared silent 24 fps inset from the private editing package at offset zero. The master supplies the [final narration](../sound/HANDOFF.md#final-narration). Set `FINAL_WAV` to its lossless stereo recording for the comparison. An earlier master requires the sound replacement in that guide.
 
 Start with the private Invitation master, the original Daylight master and a local video. This path does not require the archived close-up layers. Pick the in point in seconds with at least ten seconds remaining. The video stream is the only input from that file.

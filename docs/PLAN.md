@@ -2,6 +2,8 @@
 
 ## Heart revision
 
+Use the [shot notes](SHOT-NOTES.md) alongside the illustrated plan in the private review folder. For each revision, identify what should hold the eye, the word or beat it belongs to, and the motion to preserve on each side. Save the reference timestamp and a frame from the resulting film in the private guide.
+
 Keep Flight 1 and the existing 1080p film. Follow the Great Wall paving to sand, round a pyramid to reveal Paris, then look down at the Seine and up over the ocean. Reach Liberty Island at twilight and Manhattan at night. Follow the reflection in an office window onto the Strip. Stay over the traffic long enough to see the tower, balloon and fountains before turning for the church. Use the real landmarks without hotel names or logos.
 
 Make the first galaxy appear smoothly. Use the original Blender galaxies. Form a heart at the declaration of love. Return to a daylight church through the gently falling blossom. Fill the lot with modern vehicles. Give the arrivals independent timing and keep them gently out of focus. Finish on the landed flower. Keep the petal, the entrance and the invitation in view. The television plays quietly behind the glass in the same MP4. Use the church exteriors from the supplied introduction. Keep the city cue over Paris. Time the single ocean cue to visible open water. Carry the invitation from the petal to the lit windows and the entrance, then complete the spoken thought over the spiral.

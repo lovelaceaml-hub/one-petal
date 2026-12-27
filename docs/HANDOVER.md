@@ -2,6 +2,8 @@
 
 ## Invitation
 
+Start with the revised Invitation master. It contains the setting sun, a plain side window and a slower first spiral. The [shot notes](SHOT-NOTES.md) give the exact rebuild order from the preceding master. The full film, sound clips and illustrated reference guide are in the private review folder.
+
 Use the [wide entrance](../film/heart/HANDOFF.md#invitation) for a continuous MP4. The picture clock remains 1920 by 1080 at 24 fps for 162 seconds. [Checks](STATUS.md) cover the joins, audio and caption timing.
 
 * Keep the earlier masters. Start a TV change with the Invitation master and original Daylight master. The [background TV option](../film/heart/welcome/HANDOFF.md#background-television) takes a local movie and a start time in seconds. Only two picture reels need to change.

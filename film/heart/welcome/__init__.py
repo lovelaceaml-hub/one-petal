@@ -11,7 +11,7 @@ import cv2
 
 from recut.timing import source
 from vegas.path import EX, EY, basis, cam
-from .porch import paint_porch
+from .porch import WALL as PORCH_WALL, paint_porch
 from .programme import Programme, H, W, CW, CH, HEIGHT, curve, mix
 
 FIRST, STOP = 1525, 1779
@@ -58,7 +58,7 @@ class Rays:
         if porch:
             corners = points(mat, [4.62, 6.50, 6.50, 4.62],
                              2.781, [2.18, 2.18, .73, .73])
-            width, target, pane = 1.88, 3.817, 2.781
+            width, target, pane = 1.88, PORCH_WALL, 2.781
         else:
             corners = points(mat, [-1.825, 1.825, 1.825, -1.825],
                              GLASS, [2.324, 2.324, .914, .914])
@@ -308,5 +308,5 @@ class Screen:
         if 1542 < index < 1771:
             porch = Rays(index, porch=True)
             green = screen[::12, ::12].mean((0, 1))
-            out[porch.area] = paint_porch(index, porch, q[porch.area], room, green, wood, rectangle)
+            out[porch.area] = paint_porch(index, porch, q[porch.area], room, green, wood)
         return out

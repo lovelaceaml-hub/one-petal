@@ -2,6 +2,8 @@
 
 ## Invitation checks
 
+The [latest picture revision](SHOT-NOTES.md) retains 3,023 of 3,888 compressed pictures byte for byte and the original lossless stereo track. The wide entrance was rebuilt from Daylight. The side window was checked across 228 frames, including 186 unobstructed views. The 240 moving TV frames are unchanged in timing. The spiral now takes 4.67 seconds from entry to within 48 pixels of center. See the earlier measurements below for comparison.
+
 Check the city cue at 42.678 seconds against the Eiffel Tower and the sea cue at 51.888 against open water. Verify each of the 240 frames on the display from frame 2232 through 2471. The TV should contribute only pictures. Use the [final sound procedure](../film/heart/sound/HANDOFF.md#final-narration) when rebuilding from the earlier base.
 
 The [wide entrance](../film/heart/HANDOFF.md#invitation) and [local TV](../film/heart/welcome/HANDOFF.md#background-television) share the Heart clock. The background option uses the original entrance lens. The earlier close-up measurements below apply only to that camera.

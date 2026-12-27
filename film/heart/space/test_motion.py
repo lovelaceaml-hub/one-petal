@@ -24,7 +24,19 @@ def check():
     prev,current=map(entrance,(day,new))
     print('Peak on-screen nucleus speed (px/frame), acceleration (px/frame²), edge to 48 px from centre (s)')
     print('Daylight',*prev);print('Heart',*current)
-    assert current[0]<21 and current[1]<.64 and current[2]>3.4
+    assert current[0] < 14.3 and current[1] < .41 and 4.65 < current[2] < 4.70
+    # No speed-up after the luminous centre becomes visible. Compare in
+    # screen space since a smooth dolly can still accelerate across the image.
+    x = new.nucleus(q, new.pan(q))
+    speed = -np.gradient(x, f)
+    crossing = (x < 960.) & (x > 1.)
+    assert np.max(np.diff(speed[crossing])) <= 1.e-7
+    # The new spline meets the old one through the second derivative.
+    ends = np.array([new.REVEAL[0], new.REVEAL[-1]])
+    for d in range(3):
+        assert np.allclose(new.SPIRAL(ends, d), new.S(ends, d), rtol=0, atol=2.e-12)
+    fixed = (f <= new.FIRST + ends[0]) | (f >= new.FIRST + ends[1])
+    assert np.array_equal(q[fixed], new.S(f[fixed] - new.FIRST))
     size=1920*spec.SPHERE_D/10**new.logwidth(np.arange(3240,3292))
     assert size.max()<1080 and size.min()>870
     print('Heart width range during the line',size.min(),size.max())
