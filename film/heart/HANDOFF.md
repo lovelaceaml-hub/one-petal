@@ -58,6 +58,12 @@ python -m heart.harbor.port 1160:1724 --samples 8 --threads 2
 
 The paving and sand share the camera tilt. An advected field catches the last bricks in drifting sand. On the close passage at Giza, each row of stone is located in the survey coordinates. The far sky beyond the stone changes first. Paris is visible as the near corner moves away. A small amount of light from each course extends under its moving edge to keep the old valley from forming a halo. Later, the reflection in the Seine follows the same wave normals and camera projection as the incoming sea.
 
+## City pass
+
+Use fresh work folders for changed city backgrounds and the flight petal. To update an existing Heart build that still has the earlier signs, keep the plates through frame 1489 and the aerial flight from 2004. Run the new harbor camera for 1490 through 1723, the boulevard camera for 1660 through 2003 and the petal for 1630 through 2003. The clocks overlap by design. Inspect the reflection in motion and encode the four reels from 1368 to 2004 exclusive. Regenerate the Manhattan and Strip stills and the harbor, lights, preview and strip clips.
+
+The new survey mesh contains 2,969,257 triangles. The ten initial 1920 by 1080 renders with nine samples averaged 15.711 seconds each in a shared CPU workspace. Peak resident memory reported by that process was 1,112 MiB. The camera keeps the balloon envelope and tower in the picture for 5.46 seconds. The real silhouettes and fountain layout carry the geography. The individual light patterns, traffic, building surfaces and jets are an interpretation of the location. There are no commercial signs in the new view.
+
 ## Church and space
 
 Use the [lobby](welcome/HANDOFF.md), [galaxy camera](space/README.md) and [blossom](fall/README.md) instructions. The galaxy camera file goes in `space/pullback.mkv`. Only geometry and rendered light from the original Blender galaxy builds feed this camera. It does not use telescope photographs.

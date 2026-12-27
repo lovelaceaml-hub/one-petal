@@ -5,6 +5,7 @@ Newest first within each part. One row each: what happened, why, what helps.
 ## Pictures
 | What happened | Why | What helps |
 | --- | --- | --- |
+| The city looked generic under rows of invented glowing signs | Large rectangles hid the building outlines and the water | Block the shot against the actual road survey. Keep the tower and balloon in frame through the spoken destination, then bank over the lake |
 | A pyramid corner ran across the picture in a few exposures | The camera passed very close to the masonry | Track the width of the visible stone courses and ease the clock at their fastest point |
 | The river went nearly dark on the way to the sea | Looking straight down removed the visible reflection of the sky | Carry the wave detail through the tilt with a narrow, moving reflection in world coordinates |
 | The sea cue sounded while land was still visible | A single recording covered two short views | Give each noun a place in the edit and watch its whole syllable over the intended landscape, including both cloud banks |
