@@ -11,3 +11,9 @@ This is work in progress on the longer cut. The previously delivered Daylight re
 * The [soundtrack](sound/HANDOFF.md) and captions run 162 seconds. The waves must be visible before the spoken word "seas". The Strip sign should be in view for the destination line.
 
 Use the same Python environment as Daylight, with `film` on the import path. The working directory for the private build comes from `ONE_PETAL_WORK`. The new cut will be saved separately. Nothing here authorizes publication of the film or its sound.
+
+## Second pass
+
+The Paris job has completed on 40 workers. All 144 full-size backgrounds passed the checks on retrieval. The [wall, desert and river](reproject.md) use the actual depth of each new view to carry the camera between exposures. [The harbor](harbor/README.md) turns from open sea towards the torch, crosses the water at night and follows a display into [the Strip](boulevard/README.md). The new Strip shot lasts 13 seconds and joins the previous aerial camera with another six seconds to reach the evening church.
+
+The daytime entrance now combines the separate members, door motion and parked fleet in `entrance.py`. The focus and lettering in `last.py` allow the audience to see the full rows of cars, then follow the foreground flower as it comes to rest. The last 34 frames have no lettering. The foreground render, travel composite, motion review and sound check of the whole film are still in progress.
