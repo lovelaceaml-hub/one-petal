@@ -2,6 +2,8 @@
 
 ## Invitation checks
 
+Check the city cue at 42.678 seconds against the Eiffel Tower and the sea cue at 51.888 against open water. Verify each of the 240 frames on the display from frame 2232 through 2471. The TV should contribute only pictures. Use the [final sound procedure](../film/heart/sound/HANDOFF.md#final-narration) when rebuilding from the earlier base.
+
 The [wide entrance](../film/heart/HANDOFF.md#invitation) and [local TV](../film/heart/welcome/HANDOFF.md#background-television) share the Heart clock. The background option uses the original entrance lens. The earlier close-up measurements below apply only to that camera.
 
 * Run `python -m heart.welcome.test_movie` to check all four corners of the display at both faces of the window posts over 240 samples. The synthetic source exercises a nonzero in point, a different aspect ratio and a 30 fps time base.

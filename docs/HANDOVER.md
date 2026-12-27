@@ -6,7 +6,7 @@ Use the [wide entrance](../film/heart/HANDOFF.md#invitation) for a continuous MP
 
 * Keep the earlier masters. Start a TV change with the Invitation master and original Daylight master. The [background TV option](../film/heart/welcome/HANDOFF.md#background-television) takes a local movie and a start time in seconds. Only two picture reels need to change.
 * Keep both arches and the sign in view. Check for the petal at the window and the upward turn over the roof. The Close-up camera and online screening are separate modes.
-* Use the [Crossing sound and caption files](../film/heart/sound/HANDOFF.md#crossing) together. Check the travel cue against open water and preserve the original pause around the landing.
+* Keep the [final narration](../film/heart/sound/HANDOFF.md#final-narration) with its 19 captions. The Crossing files are the base mix. Listen for one city cue over Paris, one sea cue after the horizon appears, then a pause for the piano at the entrance.
 
 Keep all film media outside this checkout. Public use requires its own review.
 

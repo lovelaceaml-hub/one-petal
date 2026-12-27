@@ -29,6 +29,11 @@ Newest first within each part. One row each: what happened, why, what helps.
 | The night in the scene became dusk | Two parts of one scene used different clocks | One clock for sun and sky, from `spec.py` |
 | Stills passed and the moving clip did not | Flicker, ghosts and jumps show only in movement | Always look at 10 or more consecutive frames in final quality |
 
+## Sound
+| What happened | Why | What helps |
+| --- | --- | --- |
+| A city cue disappeared during a correction to the ocean line | The city and sea phrases sounded similar and shared a take | Check the dry recording against the full travel list. Protect the two sample ranges independently and listen to both phrases in the finished movie. |
+
 ## Programs
 | What happened | Why | What helps |
 | --- | --- | --- |

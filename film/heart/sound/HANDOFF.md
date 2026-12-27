@@ -1,5 +1,29 @@
 # Heart soundtrack and captions
-Finished. The Crossing tools edit a stereo mix and the matching caption and word tracks together.
+Finished. The six recorded edits use the same clock as the wide entrance.
+
+## Final narration
+
+For a picture change, retain the lossless sound from the latest master. For an audio rebuild, take the base WAV and the Pickups folder from the private editing package. The base is also reproducible with [Crossing](#crossing) below. Use the stored base for an exact match across different versions of the audio libraries.
+
+```sh
+export PYTHONPATH="$PWD/film:$PWD"
+python -m heart.sound.pickups "$PICKUPS/Base/base.wav" "$PICKUPS" "$FINAL_WAV"
+python -m heart.test_invitation
+```
+
+The edit list holds sample bounds and checksums of signed PCM, with both channels interleaved. Six complete stereo intervals carry the new readings, score and room sound. The assembler verifies the source, each edit, the complete result and the file after reopening. The short room return after the approach ends before the original piano attack. Use the matching final SRT with 19 captions and the timing table with 25 marks.
+
+To replace the base sound without encoding any pictures, use the joined wide master as input. Check the output against the final WAV. Keep the private recordings, timed text and all review files outside the checkout.
+
+```sh
+ffmpeg -nostdin -n -i "$WIDE_MASTER" -i "$FINAL_WAV" -map 0:v:0 -map 1:a:0 \
+  -c:v copy -tag:v hvc1 -c:a alac -sample_fmt s32p -video_track_timescale 24000 \
+  -map_metadata -1 -map_chapters -1 -movflags +faststart "$MASTER"
+python -m heart.playback "$MASTER" "$VIEW" --threads 3
+python -m heart.compare "$MASTER" "$VIEW" "$FINAL_WAV"
+```
+
+Run the comparison on the two-track view. If adding optional subtitles, then check the decoded subtitle stream against the final SRT, confirm the track is off by default and compare every video packet with the two-track view.
 
 ## Crossing
 
@@ -11,9 +35,9 @@ python film/heart/sound/crossing.py --music "$MUSIC" --mix "$ORIGINAL_MIX" \
   --words "$HEART_CSV" --out "$CROSSING"
 ```
 
-Keep all four outputs together. The WAV is stereo PCM at 48 kHz and 24 bits. The SRT contains 15 captions. The CSV contains 18 word marks. The JSON records the active parts of each phrase.
+Keep all four outputs together. The WAV is stereo PCM at 48 kHz and 24 bits. The SRT contains 16 captions. The CSV contains 19 word marks. The JSON records the active parts of each phrase.
 
-The two joins cover 33.30 through 37.60 seconds and 41.55 through 45.60 seconds. The first leaves the second noun on its own at 34.588 seconds. The second restores the score under the transition to Paris and removes the similar-sounding city cue. The word for open water stays at 51.888 seconds. Every sample outside the two joins matches the earlier Heart WAV. The invitation, both voices and the ending keep their original timing.
+The only audio edit runs from 33.30 to 37.60 seconds. The desert cue starts at 34.588 seconds. Keep the city cue over Paris at 42.678 seconds and the open water cue at 51.888 seconds, each once. Every sample outside the edit must match the earlier Heart WAV. Check the city and ocean phrases by listening to the finished movie. Verify that both marks are in the captions and the CSV.
 
 ## Earlier Heart mix
 

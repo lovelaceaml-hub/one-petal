@@ -1,4 +1,4 @@
-"""Rebuild two dialogue edits on the private 162-second stereo master."""
+"""Rebuild the desert phrase on the private 162-second stereo master."""
 import argparse
 import csv
 import io
@@ -16,10 +16,9 @@ else:
 
 S = edit.S
 source = edit.original
-# Leave the music between the two edits and the entire ocean reveal untouched.
-# Each interval includes handles for both the room and the score recovery.
-EDITS = ((33.3, 37.6), (41.55, 45.6))
-SHIFTS = edit.SHIFTS[:6] + edit.SHIFTS[7:]
+# Keep the city and ocean phrases sample-identical to the reference.
+# The handles include both the room return and the score recovery.
+EDITS = ((33.3, 37.6),)
 
 
 def recut(lines):
@@ -29,17 +28,16 @@ def recut(lines):
     # Between consonants, before the attack of the second noun.
     word = lines[4][S(1.415):].copy()
     word[:S(.012)] *= edit.ramp(S(.012))
-    parts[5] = (5, S(34.58)-S(SHIFTS[5]), source.lengthen(word, 1.18), 0.)
-    del parts[6]
+    parts[5] = (5, S(34.58)-S(edit.SHIFTS[5]), source.lengthen(word, 1.18), 0.)
     return parts
 
 
 def text_tracks(captions, cues, marks):
-    """Only the island around the two edits changes. Do not log private text."""
+    """Keep the original cue order and retain every spoken landmark."""
     groups = re.split(r'\n\s*\n', captions.strip())
     rows = list(csv.reader(io.StringIO(cues)))
     if (len(groups) != len(edit.SHIFTS) or len(rows) != len(edit.WORDS)+1
-            or len(marks) != len(SHIFTS)):
+            or len(marks) != len(edit.SHIFTS)):
         raise ValueError('Expected the close-up captions and reference cues')
     out, spans = [], []
     start = round(marks[5]['start']*1000)
@@ -49,11 +47,9 @@ def text_tracks(captions, cues, marks):
         a, b = map(edit.milliseconds, interval.split(' --> '))
         if str(i) != number or not words.strip():
             raise ValueError('Check source numbering and text')
-        if i == 7:
-            if a != 42678 or len(words.split()) != 1:
-                raise ValueError('Unexpected city cue')
-            continue
-        if i == 5:
+        if i == 7 and (a != 42678 or len(words.split()) != 1):
+            raise ValueError('Unexpected city cue')
+        if i in (5, 7):
             words = words.rstrip().rstrip(',') + ','
         if i == 6:
             if a != 34327 or len(words.split()) != 2:
@@ -68,12 +64,10 @@ def text_tracks(captions, cues, marks):
     writer = csv.writer(result, lineterminator='\n')
     writer.writerow(rows[0])
     for row, original in zip(rows[1:], edit.WORDS, strict=True):
-        if original == 7:
-            continue
         if original == 6:
             row = [row[0], f'{start/1000:.3f}', f'{end/1000:.3f}',
                    start*edit.FPS//1000, (end*edit.FPS+999)//1000-1]
-        first, last = spans[original-1-int(original > 7)]
+        first, last = spans[original-1]
         a, b = (round(float(t)*1000) for t in row[1:3])
         if not first-30 <= a < b <= last+30:
             raise ValueError('Check spoken word timing')
@@ -118,7 +112,7 @@ def run(args):
     ir = source.read(args.music/'voice/hall.wav', mono=True)[:S(1.4)]
     takes = json.loads((args.music/'voice/takes.json').read_text())['together']
     parts = recut(source.extract(score, source.read(args.mix), takes, ir))
-    raw, marks = edit.speech(edit.bed(score, ir), parts, ir, SHIFTS)
+    raw, marks = edit.speech(edit.bed(score, ir), parts, ir, edit.SHIFTS)
     ref = source.read(args.heart)
     out = splice(ref, raw)
     srt, words, spans = text_tracks(args.captions.read_text(encoding='utf-8-sig'),

@@ -3,6 +3,8 @@ In review. Background mode projects ten seconds of silent local video on the TV 
 
 ## Background television
 
+For the approved exterior montage use the prepared silent 24 fps inset from the private editing package at offset zero. The master supplies the [final narration](../sound/HANDOFF.md#final-narration). Set `FINAL_WAV` to its lossless stereo recording for the comparison. An earlier master requires the sound replacement in that guide.
+
 Start with the private Invitation master, the original Daylight master and a local video. This path does not require the archived close-up layers. Pick the in point in seconds with at least ten seconds remaining. The video stream is the only input from that file.
 
 ```sh
@@ -12,7 +14,7 @@ python -m heart.welcome.test_movie
 python -m heart.test_invitation
 python -m heart.welcome.replace "$INVITATION" "$DAY" "$CLIP" "$NEW" --background --seconds 0
 python -m heart.playback "$NEW" "$VIEW" --threads 3
-python -m heart.compare "$NEW" "$VIEW" "$CROSSING/crossing.wav"
+python -m heart.compare "$NEW" "$VIEW" "$FINAL_WAV"
 ```
 
 A soft start lights the green surround while the first image is held. Exactly 240 pictures run at Heart 2232 through 2471 inclusive, corresponding to Daylight 1512 through 1751. The last image holds briefly as the camera clears the roof. The inset is 384 by 216 texels on the wide panel and reaches about 205 pixels across in the 1920-wide picture. Both glazing intersections and both porch switches are tested. The camera never cuts to the TV. The project-made introduction uses its own renders of the temple and the arriving groups. The same projector accepts a different local clip.

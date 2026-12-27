@@ -23,14 +23,14 @@ The times overlap where both sets contribute to the same picture. The route and 
 
 For a change of TV program alone, use the [two-reel replacement](welcome/HANDOFF.md#background-television) on the Invitation master. The full procedure below also reproduces the changes to the petal and evening light. Use the previous Heart master as input. Repeating the color adjustment on Invitation would double it.
 
-1. Follow the [Crossing sound edit](sound/HANDOFF.md#crossing) with the existing voices, score and mix. Set `HEART` to the earlier 10-bit Heart master, `DAY` to the Daylight master, `CLIP` to the local short and `WORK` to private scratch storage. Use new output filenames.
+1. Restore the [final narration](sound/HANDOFF.md#final-narration) and set `FINAL_WAV` to that audio file. Set `HEART` to the earlier 10-bit Heart master, `DAY` to the Daylight master, `CLIP` to the local short and `WORK` to private scratch storage. Use new output filenames.
 2. Use the alpha channel in the [flight images](air/README.md) for 1297 to 1419 and 1921 to 2147 inclusive. The optical coverage follows the actual bend and shutter. The tool also reads small, single-channel 8-bit coverage images in the same boxes. The rest of the source renders can remain archived.
 3. Replace the mix without decoding the picture. Encode the six affected reels, then join them to the untouched ones.
 
 ```sh
 export PYTHONPATH="$PWD/film:$PWD"
 export ONE_PETAL_WORK="$WORK"
-ffmpeg -nostdin -n -i "$HEART" -i "$CROSSING/crossing.wav" -map 0:v:0 -map 1:a:0 \
+ffmpeg -nostdin -n -i "$HEART" -i "$FINAL_WAV" -map 0:v:0 -map 1:a:0 \
   -c:v copy -tag:v hvc1 -c:a alac -sample_fmt s32p -video_track_timescale 24000 \
   -map_metadata -1 -map_chapters -1 -movflags +faststart "$WORK/mix.mp4"
 for first in 1296 1368 1908 2004 2148 2352

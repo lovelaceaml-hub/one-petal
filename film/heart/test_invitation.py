@@ -1,6 +1,7 @@
 """Checks for the private edit that use no film or speech sources."""
 import csv
 import io
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -8,14 +9,15 @@ from unittest.mock import patch
 
 import cv2
 import numpy as np
+import soundfile as sf
 
 from heart.invitation import harbor, twilight
-from heart.sound import crossing, edit
+from heart.sound import crossing, edit, pickups
 from heart.welcome.replace import splice_reels
 
 
 class TimingTest(unittest.TestCase):
-    def test_renumber(self):
+    def test_keep_each_landmark(self):
         # Mimic the source layout with entirely fictional phrases and marks.
         starts = [900, 8000, 15000, 21000, 27390, 34327, 42678, 51706,
                   74666, 96544, 98848, 107200, 114100, 126200, 137000, 150000]
@@ -27,18 +29,56 @@ class TimingTest(unittest.TestCase):
         for i in edit.WORDS:
             start = starts[i - 1] / 1000
             rows.append(f'k{i},{start},{start + .55},0,1')
-        marks = [dict(start=34.588, end=35.4163)] * 15
+        marks = [dict(start=34.588, end=35.4163)] * 16
         srt, csv_text, spans = crossing.text_tracks('\n\n'.join(text), '\n'.join(rows), marks)
-        self.assertEqual(len(spans), 15)
-        self.assertEqual(spans[5:7], [(34588, 35938), (51706, 53206)])
+        self.assertEqual(len(spans), 16)
+        self.assertEqual(spans[5:8], [(34588, 35938), (42678, 44178), (51706, 53206)])
         self.assertEqual(srt.strip().split('\n\n')[5].splitlines()[-1], 'B')
-        self.assertEqual(srt.strip().split('\n\n')[6].splitlines()[-1], 'C8')
+        self.assertEqual(srt.strip().split('\n\n')[6].splitlines()[-1], 'C7,')
+        self.assertEqual(srt.strip().split('\n\n')[7].splitlines()[-1], 'C8')
         result = list(csv.reader(io.StringIO(csv_text)))[1:]
-        self.assertEqual(len(result), 18)
+        self.assertEqual(len(result), 19)
         self.assertEqual(result[6], ['k6', '34.588', '35.416', '830', '849'])
-        self.assertNotIn('k7', [row[0] for row in result])
+        self.assertEqual([row[0] for row in result], [f'k{i}' for i in edit.WORDS])
+        self.assertEqual(result[7:], list(csv.reader(rows))[8:])
         with self.assertRaises(ValueError):
             crossing.text_tracks('\n\n'.join(text[:-1]), '\n'.join(rows), marks)
+
+
+class RecordingTest(unittest.TestCase):
+    def test_restore(self):
+        # A tiny stereo test. Every value is an exact 24-bit PCM sample.
+        with tempfile.TemporaryDirectory() as work, patch.object(edit, 'N', 480), \
+                patch.object(pickups, 'INTERVALS', ((.001, .002), (.006, .009))):
+            root = Path(work)
+            source, out = root / 'source.wav', root / 'out.wav'
+            data = np.arange(960, dtype=np.int32).reshape(480, 2) * 256
+            sf.write(source, data, edit.SR, subtype='PCM_24')
+            spec = dict(version=1, source_pcm=pickups.digest(data), cuts=[])
+            for i, (a, b) in enumerate(((48, 96), (288, 432)), 1):
+                data[a:b] *= -1
+                sf.write(root / f'cut-{i:02d}.wav', data[a:b], edit.SR, subtype='PCM_24')
+                spec['cuts'].append(dict(bounds=[a, b], pcm=pickups.digest(data[a:b])))
+            spec['result_pcm'] = pickups.digest(data)
+            plan = root / 'edits.json'
+            plan.write_text(json.dumps(spec))
+            pickups.assemble(source, root, out)
+            self.assertTrue(np.array_equal(pickups.pcm(out, 480), data))
+            with self.assertRaises(ValueError):
+                pickups.assemble(source, root, out)
+            target = root / 'bad.wav'
+            with self.assertRaises(ValueError):
+                pickups.assemble(out, root, target)
+            spec['cuts'][0]['bounds'][0] += 1
+            plan.write_text(json.dumps(spec))
+            with self.assertRaises(ValueError):
+                pickups.assemble(source, root, target)
+            self.assertFalse(target.exists())
+
+    def test_protected_windows(self):
+        for first, last in ((41.55, 45.6), (51., 53.25), (93.67, 94.03), (135., 162.)):
+            for a, b in (*crossing.EDITS, *pickups.INTERVALS):
+                self.assertTrue(b <= first or a >= last)
 
 
 class PictureTest(unittest.TestCase):
