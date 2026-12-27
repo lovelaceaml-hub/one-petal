@@ -77,16 +77,16 @@ The church and the arriving groups have different degrees of defocus. Keep the s
 
 ## Finish and check
 
-The soundtrack must be in `sound/heart-final.wav`. It is 24-bit stereo at 48 kHz. All command intervals here use an inclusive start and an exclusive end. `heart.edit.CUTS` lists the allowed reel boundaries. Set `MASTER`, `VIEW`, `STILLS` and `ARCHIVE` to new private output locations.
+For the viewing encoder, use FFmpeg with zscale, libx264, SSIM and the usual AAC and ALAC codecs. The final comparison uses the same NumPy, SciPy and SoundFile packages as the sound edit. The soundtrack must be in `sound/heart-final.wav`. It is 24-bit stereo at 48 kHz. All command intervals here use an inclusive start and an exclusive end. `heart.edit.CUTS` lists the allowed reel boundaries. Set `MASTER`, `VIEW`, `STILLS` and `ARCHIVE` to new private output locations.
 
 ```sh
 python -m heart.edit encode 0 3888 --threads 2
 python -m heart.edit join 0 3888 --out "$MASTER"
 python -m heart.check "$MASTER" "$ONE_PETAL_WORK/check/master"
-python -m recut.deliver view "$MASTER" "$VIEW" --kbps 4500 --threads 2
+python -m heart.playback "$MASTER" "$VIEW" --threads 3
 python -m heart.check "$VIEW" "$ONE_PETAL_WORK/check/view" --view
+python -m heart.compare "$MASTER" "$VIEW" "$ONE_PETAL_WORK/sound/heart-final.wav"
 python -m heart.stills "$STILLS"
-python -m recut.archive "$MASTER" "$ARCHIVE" --title "One Petal - Heart"
 ```
 
 To review specific sections, set `CLIPS` to a new private output folder. Each of these passages can be built as soon as its constituent reels are ready.
@@ -98,7 +98,9 @@ python -m heart.check "$CLIPS/City-Lights.mp4" "$ONE_PETAL_WORK/check/lights" --
 
 The clips fade sound for 0.22 seconds at the start and 0.49 seconds at a cut. The last clip preserves the end of the mix. Use the whole mix for the film. Check the clips for dark edges at the pyramid, traveling reflections on the water, the change of exposure just after the screen and the last few frames of the high view over the fountains. A repeated luma image now fails the check.
 
-The join verifies the order and contents of every picture packet, and compares the complete lossless audio with the corresponding range of samples. The check decodes in presentation order, measures changes across every pair, flags flash and speed outliers and draws review sheets. Inspect marked passages at full size in motion. A threshold alone cannot certify camera movement. The archive check streams every part back in order and compares both the compressed directory record and the extracted SHA-256.
+The join verifies the order and contents of every picture packet, and compares the complete lossless audio with the corresponding range of samples. The check decodes in presentation order, measures changes across every pair, flags flash and speed outliers and draws review sheets. Inspect marked passages at full size in motion. A threshold alone cannot certify camera movement. The playback copy retains 1920 by 1080 at 24 fps. Ordered dithering reduces banding when going from the 10-bit master to 8-bit AVC. The separate comparison checks each decoded picture against the master, reports the lowest similarity score, compares the lossless mix to the source and measures stereo time offsets in overlapping windows. Review the weakest shots in motion. Keep the 10-bit file for future edits.
+
+Only use `python -m recut.archive "$MASTER" "$ARCHIVE" --title "One Petal - Heart"` if a transfer requires parts. The archive check streams every part back in order and compares both the compressed directory record and the extracted SHA-256.
 
 ## Lessons
 

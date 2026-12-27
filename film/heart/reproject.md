@@ -45,6 +45,7 @@ The first command tests every schedule position and a translating point light at
 python -m heart.reproject_check
 python -m heart.reproject_check --holdout wall 669 3 --holdout wall 675 3 --holdout paris 968 2 --holdout paris 978 2
 python -m heart.reproject_check --sequence wall 666 672 --sequence paris 966 974
+python -m heart.reproject_check --holdout wall 749 2 --sequence wall 741 760
 ```
 
 Each comparison withholds the center color plate and disables outer views and added motion blur. The gap is twice the normal spacing at these positions. PSNR is measured over all three color channels. Mean absolute error is measured in luma levels out of 255.
@@ -53,7 +54,10 @@ Each comparison withholds the center color plate and disables outer views and ad
 | --- | --- | ---: | ---: | ---: |
 | Wall 669 | 666 and 672 | 3.73 | 15.76 | 33.05 dB |
 | Wall 675 | 672 and 678 | 3.95 | 18.80 | 32.72 dB |
+| Wall 749 | 747 and 751 | 4.25 | 21.28 | 25.10 dB |
 | Paris 968 | 966 and 970 | 1.25 | 6.30 | 39.53 dB |
 | Paris 978 | 976 and 980 | 1.21 | 6.27 | 39.79 dB |
 
 With normal exposure, the sequence test tracked visible samples across six changes at the Wall and eight in Paris. Mean luma differences were 1.26 and 0.88 respectively. Independent world-space projection agreed within 0.00008 pixel on those samples. Results at occlusions depend on the available outer views. These measurements cover the listed samples only.
+
+The closest paving is the difficult part of the descent. Deliberately removing frame 749 leaves a larger error where new brick faces come into view. The final film keeps the native color at 749. With the normal schedule and shutter, tracked visible points across the 19 changes from 741 to 760 had a mean luma difference of 1.32 levels. Check the petal against the shadow on the left of the paving and the sunlit bricks on the right as the sand comes through.

@@ -25,3 +25,5 @@ The Daylight samples are identical over 0 to 29.25 seconds, 89.5 to 114 seconds 
 ## Checks
 
 The 24-bit stereo master has 7,776,000 samples per channel. All 16 captions and 19 reference cues passed the timing checks. The measured integrated loudness was -16.0 LUFS for the WAV and the AAC test. The corresponding true peaks were -1.3 and -1.1 dBTP. The decoded AAC had no measured sample offset in either channel. Repeat the sound check on any separately encoded movie.
+
+The verifier also exposes its alignment check to `python -m heart.compare`. Use this after the final playback encode to catch a shift introduced during multiplexing. It compares both channels separately in overlapping two-second windows against the reference master WAV.

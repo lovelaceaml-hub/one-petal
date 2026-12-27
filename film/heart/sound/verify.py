@@ -8,7 +8,10 @@ import tempfile
 
 import numpy as np
 import soundfile as sf
-import edit
+if __package__:
+    from . import edit
+else:
+    import edit
 
 
 def alignment(x, y):
