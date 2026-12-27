@@ -1,0 +1,136 @@
+# Morning arrivals
+In review.
+
+This is a new final reel for the revised Invitation master. Keep the earlier
+masters available. The edit points are 3528 inclusive to 3888 exclusive at
+24 frames per second. All earlier shots and the 48 kHz soundtrack stay on
+their original clock. The previous edition still builds with heart.last.
+
+## Look and motion
+
+Look through the windscreen in the nearest row and at the reflected roofs
+on the opposite side. The clear coats see the church, adjacent cars and
+the original survey surroundings. Keep the entry clear of added scenery.
+The unmarked contemporary bodies share wheel positions
+with the original lot but use different roof curvature, glazing, lamp
+clusters and cabin trim. Park within the marked spaces. Leave the striped
+access aisles clear. The plan has 84 occupied spaces on the property.
+Only part of the lot belongs in the shot.
+
+Stand about two and a half metres below the old viewpoint and to the right
+of the approach. This reveals the flanks of the cars and the depth of the porches.
+Keeping the original pavement mesh here exposed the diagonal edge of its
+high resolution material. The new mesh covers the camera's field with the
+survey, stone aggregate, patched binder, wear and painted stripes.
+
+Watch for a greeting on the left and a couple heading in from the right.
+Keep the two doorways open. Each of the thirteen anonymous walking rigs
+retains planted foot poses, a support curve and a separate walking rhythm.
+Altered cut, folds, moving hair, collars, swinging bags and changes of gaze
+give the silhouettes some variety. The movement is meant for a soft,
+medium wide shot. The guests have no real identities.
+The models are for this wide view. Fine facial animation is outside this shot.
+
+## Rebuild the set
+
+Use the same private scratch root and Python paths as in the [Heart build](../HANDOFF.md).
+Restore the checked bloom, Vegas and world data for that build. Reuse
+source pictures 1760 through 1764 from the approved ending. Follow the
+[foreground build](../fall/README.md) using 64 samples for the bake and 48
+for the aperture. Keep the foreground and set separate. The former contains
+the entire stone ledge, the petal, its contact shadow and the last reflected
+pink light.
+
+The shared change in `film/assets/SOURCES.csv` records the checksums of
+the anatomical base, its twelve shape targets and the walking performance.
+Get the individual `Neutral_FW.bvh` from the
+[100STYLE dataset](https://doi.org/10.5281/zenodo.8127870).
+Put it under `$ONE_PETAL_WORK/daylight/patterns`. The reference command
+gets the remaining thirteen files from pinned MakeHuman sources. It
+validates every digest also on a repeat run. There are no credentials.
+The head and hand regions are adapted from the CC0 base. Include the
+100STYLE creator shown in the DOI record, the link, the CC BY 4.0
+license and the retiming and pose changes in the delivery credits.
+
+With the Blender Python environment, including triangle, Shapely, NumPy,
+SciPy, OpenCV and OpenEXR, run these commands from the project root.
+
+```sh
+python -m heart.sunrise.reference
+python -m heart.sunrise.set --name originalGrounds --size 3200 --samples 64 --threads 3
+python -m heart.sunrise.check --cars --people --all
+```
+
+For a framing test, use a different name with the arguments
+`--size 1472 --samples 6 --people 4.0 6.5`. These numbers are local seconds.
+The clean set exposure is a source for oversampling, not a change in the
+1920 by 1080 delivery size. All intermediate images and the placement
+manifest go under the private working directory. The prior release uses
+different camera and vehicle data. Never reuse its intermediate files.
+
+In the checked layout the narrowest separation of the conservative vehicle
+bounds is 0.178 m. Seven people cross a doorway during the shot. At all 361
+test instants including the following boundary the minimum clearance between
+a visitor and a car is 0.113 m. The test also checks planted shoes during
+both pauses and individual steps and checks separation at the pillars.
+
+
+## Performance
+
+Keep the walk on a footfall clock. Read the source recording at 60 Hz.
+Locate each change of lead by comparing the longitudinal positions of the
+ankles. Extract ten steps and overlap two more for a continuous join.
+For each person use an independently selected interval. Retarget chest
+rotation, lean, neck, shoulders and elbows onto that person's stride. Feet
+still meet the physical court and curb. Relax the arms under load and
+leave time for a glance before the answering gesture. Keep the jacket
+seams over the shoulder and the hair roots on the skull while allowing
+the hems, bags and longer locks to travel.
+
+Render guests in the actual set. A half-frame shutter exposes a pair of
+poses on either side of each sample. The difference from a matched
+unoccupied exposure carries the changing reflections in the glass, foot
+contact, shade on the intervening surfaces and reflected light. The
+opaque centres of visitor silhouettes replace the high resolution plate.
+Apply a circular iris in linear light. Defocus the cars, people and building
+to different degrees before introducing the sharp flower. Let the camera
+follow the drifting blossom after the greeting and lower only the verse.
+
+Run the moving pass in the Blender environment. Use a fresh work area
+for each revision. On a restart with the same code and files, an existing
+complete exposure is reused. One process per sampling rate avoids a
+persistent session inheriting the wrong sample count.
+
+```sh
+python -m heart.sunrise.moving --threads 4
+```
+
+Use the Heart finishing environment with the same encoder, PyAV,
+OpenCV, OpenEXR and compiled finishing routine as the earlier master.
+Point `PREVIOUS` at the revised Invitation HEVC file with 24-bit ALAC.
+Point `RESULT` at a fresh private output. Sample the first gesture, two
+crossing paths, the uncovered lettering and the landing before the join.
+
+```sh
+python -m heart.sunrise.test_exposure
+python -m heart.sunrise.lens "$ONE_PETAL_WORK/look" --frames 3612 3644 3670 3726 3863
+python -m heart.sunrise.assemble "$PREVIOUS" "$RESULT" --threads 3
+```
+
+The join checks every video packet, compares decoded 24-bit samples and
+decodes the film all the way across the edit. The original cut, viewing
+copies and archived inputs stay separate.
+
+## Lessons
+
+* Stage a turn twice. A rear view may hide both the listening face and an
+  open hand. Check from the delivery camera as well as in the fitting room.
+* Test the access aisles against the paint and the wheel stops. A clear
+  painted strip must remain open when the adjacent stalls are occupied.
+* At 2048 wide the first six checked 16-sample exposures on four CPU
+  threads took 39 to 44 seconds each after building the set. Process
+  resident memory read about 5.5 GiB during the pass. Lower sample counts
+  are reserved for the strongly defocused sections. An early pilot retained
+  a prior sampling limit. Reject a frame if more than 26 percent of the
+  colour samples differ by over 0.01 from its empty reference. The first
+  six accepted frames changed under 9 percent.
