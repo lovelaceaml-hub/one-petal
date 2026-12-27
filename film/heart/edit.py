@@ -5,17 +5,40 @@ import os, sys, time
 import numpy as np
 import cv2
 from recut.picture import Reader, writer, reel, WD
-from recut.look import finish, gate, ink, lettering
+from recut.look import finish, gate, ink, lettering, smooth
 from recut import deliver
 from recut.timing import FPS
 CUTS=(0,666,768,948,984,1104,1200,1296,1368,1536,1692,1908,2004,2148,2352,2520,2736,3408,3528,3888)
 SOUND=WD/'sound'/'heart-final.wav'
+
+
+def last_light(img,i):
+    # Carry the last point of the heart through the change of focus.
+    # Both sides of the edit use the same optical centre and clock.
+    if not 3360<i<3436:
+        return img
+    strength=smooth(i,3360.,3409.)**2*(1.-smooth(i,3409.,3436.))
+    growth=smooth(i,3370.,3429.)
+    spread=16.+111.*growth**2
+    core=13.+21.*growth
+    y,x=np.ogrid[-359.5:360.,-479.5:480.]
+    xx=np.float32(x*x)
+    yy=np.float32(y*y)
+    r2=xx+yy
+    halo=.142*np.exp(-r2/spread**2)+.13*np.exp(-r2/core**2)
+    # A thin horizontal glint softens as the pollen resolves.
+    glint=.18*np.exp(-xx/(24.+111.*growth)**2-yy/(1.3+2.*growth)**2)
+    gain=(strength*(halo+glint))[...,None]*np.array([.53,.68,1.],np.float32)
+    a=img[180:900,480:1440]
+    a[:]=a+.5+(65535.-np.float32(a))*gain
+    return img
+
 def cosmic(r,i):
     x=finish(r(i),2016+(i-2736)*20/28)
     a=gate(i/24.,134.22,137.90,.68,.76)
     if a:
         ink(x,'God is love.',960,542,'light',79,a,track=.005,align='center',shadow=.82)
-    return x
+    return last_light(x,i)
 
 def frames(a,b):
     r=None
@@ -34,7 +57,7 @@ def frames(a,b):
                     yield i,bloom(j)
                     continue
                 q=r(j)
-                yield i,screen.apply(j,q) if screen is not None else q
+                yield i,last_light(screen.apply(j,q) if screen is not None else q,i)
         finally:
             if screen is not None:screen.close()
             r.close()

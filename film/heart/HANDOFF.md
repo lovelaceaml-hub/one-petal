@@ -62,6 +62,8 @@ The paving and sand share the camera tilt. An advected field catches the last br
 
 Use the [lobby](welcome/HANDOFF.md), [galaxy camera](space/README.md) and [blossom](fall/README.md) instructions. The galaxy camera file goes in `space/pullback.mkv`. Only geometry and rendered light from the original Blender galaxy builds feed this camera. It does not use telescope photographs.
 
+The point of light after the heart crosses two reels. Keep `last_light` on the same absolute clock for both. The light expands at the center of the picture from frame 3361 through 3435. It falls away as the flower opens. To revise that effect, encode 2736 through 3527 together, join those two reels and check the interval 2736 to 3528. Rebuild both the sky and morning clips. A single repeated picture at 3397 in the earlier encode was very hard to see in the dark. Check every picture even when the cuts look clean.
+
 For the morning arrival, use the existing building, original camera coordinates and the [new vehicle meshes](cars/HANDOFF.md). The camera has room for a final optical push. The people move separately through actual openings, using the parked geometry for shadows. See [walking checks](people/HANDOFF.md).
 
 ```sh
