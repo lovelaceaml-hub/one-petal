@@ -53,6 +53,9 @@ def core_offset(y,i):
     center=np.sum(power.sum(0)*(x+.5))/power.sum()
     return float(center-x0)
 def scan(movie,first=FIRST,last=LAST):
+    """Inspect inclusive film frames, even when the file contains later frames."""
+    if not FIRST<=first<last<=LAST:
+        raise ValueError('Expected at least two frames within the pullback')
     gx,gy=np.meshgrid(np.arange(640,dtype='f'),np.arange(360,dtype='f'))
     with av.open(str(movie)) as video:
         v=video.streams.video[0];v.codec_context.thread_count=1
@@ -102,6 +105,7 @@ def scan(movie,first=FIRST,last=LAST):
                 cv2.putText(im,'%.2f s'%(i/24),(6,19),cv2.FONT_HERSHEY_SIMPLEX,.43,(150,220,250),1,cv2.LINE_AA)
                 marks.append(im)
             previous=tiny
+            if i==last:break
         assert len(means)==last-first+1
     while len(marks)%4:marks.append(np.zeros_like(marks[-1]))
     sheet=np.vstack([np.hstack(marks[j:j+4]) for j in range(0,len(marks),4)])

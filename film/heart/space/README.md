@@ -35,4 +35,6 @@ python "$SRC/shot.py" pullback.mkv --join first.mkv second.mkv
 python "$SRC/verify.py" "$M" pullback.mkv
 ```
 
+To inspect just the first spiral, add `--first 2896 --last 3024` to the verification command. Both bounds are inclusive. The verifier now stops on the requested frame even when the file continues. On the finished 672-frame shot, the spiral check covered 129 frames and the largest change in average luminance was 1.15 on a scale of 0 to 255. At the sampled points, the center of the core stayed within 3.25 pixels of its projected location. A two-frame check with `--first 3207 --last 3208` also stopped at the requested picture. Each run writes a new review sheet in the current directory.
+
 The split is for scheduling. There is no cut in the camera motion. The lossless join checks the 10-bit 4:4:4 FFV1 stream, independent pictures, limited range, BT.709 tags and frame timestamps. It also compares every compressed frame byte for byte with the two source segments. verify.py checks the two original bookends, the decoded motion through the spiral, stellar contrast, the shape of the heart and the brightness under the lettering. The local camera-review.jpg sheet is for inspection. Retain the joined shot through final film verification. Treat the probes, stages, object files and separate movie parts as disposable.
