@@ -1,7 +1,7 @@
 """Geometry helpers for the mapped blocks and the finer street dressing."""
 import numpy as np
 
-STONE,WALL,ROOF,GROUND,WATER,LEAF,BARK,STEEL,GLOW,GLASS,PANEL,ROAD,MARK,MARBLE,CURTAIN,DECO,CEILING,TILE,SHRUB,CAR,GLAZING,CROWN,COPPER=range(23)
+STONE,WALL,ROOF,GROUND,WATER,LEAF,BARK,STEEL,GLOW,GLASS,ENAMEL,ROAD,MARK,MARBLE,CURTAIN,DECO,CEILING,TILE,SHRUB,CAR,GLAZING,CROWN,COPPER=range(23)
 ORIGIN=np.array([5900.,-3600.,-80.],dtype='f4')
 WARM=(1.,.585,.245)
 GOLD=(1.,.49,.12)
@@ -117,12 +117,3 @@ class City:
             self.add(np.stack([v0[:,j],v0[:,i],v1[:,i],v1[:,j]],1),kind,c,opt=opt)
     def path(self,p,r,kind,c,k=6,opt=(0.,0.,0.,0.)):
         self.pipes(p[:-1],p[1:],r,kind,c,k,opt)
-    def tapestry(self,cx,a,w,h,id,scale=1.,bend=0.,parts=1):
-        n=rotate(a); b=rotate(a+np.pi/2); x=np.linspace(-.5,.5,parts+1)
-        ctr=cx+xmul(x*w,n)+xmul(bend*x*x,b)
-        aa=ctr[:-1];bb=ctr[1:]
-        v=np.stack([aa+UNIT*h*.5,bb+UNIT*h*.5,bb-UNIT*h*.5,aa-UNIT*h*.5],1)
-        uv=np.repeat(UV[None],len(aa),0)
-        uv[:,:,0]=uv[:,:,0]/parts+.5+x[:-1,None]
-        self.add(v,PANEL,[scale]*3,uv,opt=(id,w,h,0.))
-        return ctr

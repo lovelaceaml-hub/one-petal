@@ -100,11 +100,8 @@ template<class T> vector<T> load(string n){
 struct Texture{
     int w,h;
     vector<unsigned char> a;
-    void read(string name,int W=0,int H=0){
-        if(!W){
-            auto size=load<int>(name+".size");
-            w=size[0];h=size[1];a=load<unsigned char>(name+".rgb");
-        }else{w=W;h=H;a=load<unsigned char>(name+".bin");}
+    void read(string name,int W,int H){
+        w=W;h=H;a=load<unsigned char>(name+".bin");
         if(a.size()!=size_t(w)*h*3)throw runtime_error("Bad RGB size "+name);
     }
     inline V get(int i)const{
@@ -117,9 +114,8 @@ struct Texture{
         if(ix>=w-1||iy>=h-1)return get(i);
         return mix(mix(get(i),get(i+1),x-ix),mix(get(i+w),get(i+1+w),x-ix),y-iy);
     }
-    inline V board(UV p)const{return at(p.u*w,p.v*h);}
 };
-Texture display[11],terrain,detail,wide,illum;
+Texture terrain,detail,wide,illum;
 vector<unsigned char> paving,rough,render;
 inline float gritAt(const vector<unsigned char>& material,float x,float y){
     unsigned u=(unsigned)floorf(fract(x/7.1f)*1536);
@@ -144,7 +140,7 @@ inline V terrainAt(V p){
         return terrain.at((p.x+1600.f)*.83353f,(4400.f-p.y)*.83325f);
     return wide.at((p.x+9400.f)*.30f,(7100.f-p.y)*.30f);
 }
-enum Material{STONE,WALL,ROOF,GROUND,WATER,LEAF,BARK,STEEL,GLOW,GLASS,PANEL,ROAD,MARK,MARBLE,CURTAIN,DECO,CEILING,TILE,SHRUB,CAR,GLAZING,CROWN,COPPER};
+enum Material{STONE,WALL,ROOF,GROUND,WATER,LEAF,BARK,STEEL,GLOW,GLASS,ENAMEL,ROAD,MARK,MARBLE,CURTAIN,DECO,CEILING,TILE,SHRUB,CAR,GLAZING,CROWN,COPPER};
 struct Tri{
     V p[3];UV uv[3];float kind;V color;float k,h,s,z;
 };
@@ -172,8 +168,6 @@ vector<Limb> treelib[7];
 vector<Car> lane;
 vector<float> depths;
 vector<V> film;
-struct Display{V colour;float alpha;};
-vector<Display> focus;
 vector<Camera> camera;
 RTCDevice dev;
 RTCScene city,forest[7],traffic;
@@ -212,8 +206,6 @@ void photons(){
     paving=load<unsigned char>("stone.bin");
     rough=load<unsigned char>("rough.bin");render=load<unsigned char>("render.bin");
     if(paving.size()!=1536*1536||rough.size()!=paving.size()||render.size()!=paving.size())throw runtime_error("Bad paving size");
-    display[0].read("first"); display[1].read("gold");display[10].read("show");
-    for(int i=2;i<10;i++)display[i].read("board"+to_string(i-2));
     terrain.read("terrain",2834,6166);detail.read("detail",1000,1400);
     wide.read("wide",3810,3150);illum.read("lightmap",4234,3500);
     string s="threads="+to_string(NT)+",set_affinity=0";
@@ -259,7 +251,11 @@ inline V sky(V d){
     V sand=mix({.27f,.118f,.046f},{.85f,.442f,.231f},k);
     float west=sat((.23f-d.x)*.86f);
     V hue=dark+(dusk-dark)*band+(sand-dusk)*low*(.55f+.48f*west);
-    float cloud=noise(d.x*7.f+d.y*.7f,y*86.f+5.f,100)+.4f*noise(16.f*d.x,y*220.f+1.8f,53);
+    float s=atan2f(d.x,d.y);
+    float bend=.24f*noise(s*5.9f,y*6.7f,602);
+    float cloud=.66f*noise(s*8.f,y*33.f+bend,100)+.29f*noise(s*15.f,y*82.f+bend*3.f,53)
+               +.25f*noise(s*21.f,y*138.f+bend*4.6f,475)+.16f*noise(s*42.f,y*300.f,40);
+    hue+=V(.0022f,.0015f,.0088f)*sq(cloud)*(.79f+.21f*d.x);
     hue+=V(.080f,.034f,.010f)*west*k*gauss((y-.10f)*6.25f);
     hue+=V(.30f,.139f,.048f)*west*gauss((y-.015f)*13.f)*(.32f+.61f*k);
     return hue*(.88f+.169f*cloud);
@@ -333,6 +329,43 @@ inline V facing(UV uv,V n,V d,V p,const Tri&t,float delta){
         float lamp=gauss((h-t.h+.99f)*2.f);
         col+=palette[seed%7]*(lamp*(.35f+.88f*tri(U/4.f)));
     }
+    // Slab balconies on the newer glass towers lining the south approach.
+    if(t.h>53.f&&p.y< -180.f&&p.x>-200.f&&p.x<243.f){
+        float joint=smooth(.033f,.003f,min(u,1.f-u));
+        float seam=smooth(.055f,.014f,min(z,1.f-z));
+        float glow=gauss((z-.86f)*13.f);
+        float belt=gauss((z-.19f)*9.f);
+        float grid=.15f+.85f*tile(iu,iz,seed+87);
+        V edgeTint=p.x<0?V(.094f,.33f,.403f):V(.21f,.13f,.39f);
+        V pane=col*(.85f-.34f*joint)+edgeTint*.046f;
+        pane+=V(.095f,.081f,.101f)*(seam+joint*.215f);
+        pane+=edgeTint*(glow*(.18f+.10f*grid)+belt*.15f);
+        if(p.x<0&&iz%5==1)pane+=edgeTint*(.107f*glow);
+        col=pane;
+    }
+    // A west-facing limestone wing with continuous recessed blue bays.
+    if(t.h>72.f&&p.y>38.f&&p.y<134.f&&p.x>103.f&&p.x<250.f){
+        float hall=stepfield(u,.089f,edge)*stepfield(z,.144f,edge);
+        float course=.73f+.22f*tri(uv.u/14.6f)+.24f*gauss((h-75.f)*.86f);
+        V trim=V(.43f,.29f,.174f)*course*(.83f+.16f*side);
+        V inner=V(.014f,.024f,.052f)*(.45f+.8f*bright)+room*1.28f;
+        col=mix(trim,inner,hall);
+        col+=V(1.f,.49f,.16f)*(.29f*gauss((h-76.1f)*1.54f)+.19f*gauss((h-14.f)*1.52f));
+    }
+    // Warm rooms, shaded soffits and metal frames behind the shallow
+    // projecting balconies. The near face needs the same scale as the street.
+    if(p.x>54.f&&p.x<172.f&&p.y< -143.f&&p.y> -416.f&&t.h<48.f&&t.h>12.f){
+        float hall=stepfield(u,.084f,edge)*stepfield(z,.154f,edge);
+        float bottom=smooth(.86f,.45f,z);
+        float slat=.36f+.58f*stepfield(fract(u*3.f),.046f,min(.15f,edge*3.f));
+        float panel=tile(iu,iz,seed+411);
+        V steel=V(.047f,.051f,.092f)+V(.116f,.064f,.046f)*sq(tri(U*.231f));
+        V pane=(V(.016f,.027f,.071f)+room*.81f+V(.061f,.044f,.029f)*panel)
+               *slat*(.54f+.46f*bottom);
+        V sill=V(.337f,.243f,.149f)*gauss((z-.112f)*10.f);
+        V light=V(.31f,.08f,.34f)*gauss((t.h-h-.37f)*1.38f);
+        col=mix(steel,pane,hall)+sill+light;
+    }
     if(k==0&&t.h>7.f&&h<6.f&&h>.4f&&uv.u>0.f)
         col=mix(col,palette[(seed+iu/2)%7]*(.081f+.276f*bright),glass*.76f);
     if(palace){
@@ -392,26 +425,6 @@ inline V hotel(UV uv,V p,V d,const Tri&t,float delta){
     glass*=.59f+.41f*smooth(.011f,.24f,g);
     glass*=1.f-.39f*gauss((f-.455f)*15.f);
     return mix(stone,glass,w);
-}
-inline V sign(UV uv,const Tri&t,V d,float delta){
-    int id=int(t.k);
-    V s=display[id].board(uv);
-    if(id==0)return s;
-    if(id==1){
-        float hot=smooth(.41f,.941f,s.x);
-        return mix(sq(s)*.736f,sq(s)*2.9f,hot);
-    }
-    if(id==10)return sq(s)*1.414f;
-    float t_s=time_s*.127f+id*2.41f;
-    float sweep=.12f+.92f*sq(sat(1.f-abs(fract(t_s*.42f)*2.f-.23f-uv.u)*5.f));
-    float fresnel=sat(abs(d.x)*.52f+.81f);
-    float near=smooth(.158f,.02f,delta);
-    float strip=.631f+.37f*stepfield(fract(uv.v*77.f),.048f,.045f);
-    float stripes=.76f+.24f*stepfield(fract(uv.u*93.f),.04f,.03f);
-    float edge=1.f-.38f*(sq(sq(tri(uv.u)))+sq(sq(tri(uv.v))));
-    float tint=1.f-near+near*strip*stripes;
-    V light=sq(s)*(.91f+.35f*sweep)*t.color*fresnel*tint*(.65f+.35f*edge);
-    return light;
 }
 inline V trace(V p,V d,float&dist, float cone,int pass=0);
 inline V lake(V p,V d){
@@ -539,11 +552,26 @@ inline V trace(V p,V d,float&dist,float cone,int pass){
                 col*=texture(p,n);
             }
             break;}
-        case GLOW:col=t.color;break;
+        case GLOW:{
+            col=t.color;
+            // The water on the two terraces picks up moving lines of light.
+            if(p.x>80.f && p.y< -160.f && abs(n.z)>.99f && t.color.z==.42f){
+                float p0=noise(p.x*1.41f+.91f*time_s,p.y*.73f,840);
+                float p1=noise(p.x*.84f,p.y*3.4f+.68f*time_s,649);
+                float stripe=gauss((p0-p1)*8.f);
+                float light=.086f+.44f*p0+.24f*p1+.19f*stripe;
+                float x=(p.x-(p.y< -235.f?98.f:122.f))*.037f;
+                col=col*light+V(.11f,.061f,.014f)*stripe*gauss(x*4.f);
+            }
+            break;}
         case GLASS:col=t.color*(.43f+.19f*abs(d.z));break;
-        case PANEL:{
-            col=sign(uv,t,d,delta);
-            if(t.k==0.0f){dist=-dist;return col;}
+        case ENAMEL:{
+            // Rich, translucent cobalt glass with light fading between ribs.
+            float side=abs(dot(d,n));
+            float fluting=sq(cosf(uv.u*3.14159265f));
+            float rim=1.f-side;
+            float bright=(.57f+.50f*fluting)*(.83f+.17f*side);
+            col=t.color*bright+V(.044f,.084f,.13f)*sq(rim);
             break;}
         case CROWN:{
             float a=tri(uv.u/3.75f);
@@ -714,7 +742,6 @@ void reconstruct(){
     auto rows=[&](int y0,int y1){
         for(int j=y0;j<y1;j++)for(int i=0;i<WIDTH;i++){
             int id=j*WIDTH+i;
-            if(focus[id].alpha>.0f){resolved[id]=film[id];continue;}
             const Camera&mid=camera[NS/2];
             V p=mid.p+ray(mid,i+.5f,j+.5f)*depths[id];
             float x,y;
@@ -737,10 +764,9 @@ void reconstruct(){
 void expose(){
     auto rows=[&](int y0,int y1){
         for(int j=y0;j<y1;j++)for(int i=0;i<WIDTH;i++){
-            V sum=0,first=0;
+            V sum=0;
             float r=1e8f;
             int film_index=j*WIDTH+i;
-            float b=0.f;
             for(int k=0;k<NS;k++){
                 const auto&c=camera[k];
                 // A rotated low-discrepancy pixel aperture and the same
@@ -757,11 +783,11 @@ void expose(){
                     dir=norm(dir+(ray(camera.back(),x,y)-ray(camera.front(),x,y))*step);
                 }
                 V q=trace(origin,dir,d,2.f*c.f/WIDTH);
-                if(d<0){d=-d;b+=1.f;first+=q;}else sum+=q;
+                sum+=q;
                 r=min(d,r);
             }
-            film[film_index]=sum/max(1.f,NS-b);
-            depths[film_index]=r;focus[film_index]={first/NS,b/NS};
+            film[film_index]=sum/NS;
+            depths[film_index]=r;
         }
     };
     tiles(rows,HEIGHT);
@@ -822,16 +848,15 @@ extern "C" int init(const char* dir,int threads){
     catch(exception&e){fprintf(stderr,"%s\n",e.what());return -1;}
 }
 extern "C" int picture(float time,int w,int h,int ns,Camera*c,Car* cars_,int count,
-                       Lamp* remote,int nr,V* out,float* z,float* before){
+                       Lamp* remote,int nr,V* out,float* z){
     try{
         time_s=time;WIDTH=w;HEIGHT=h;NS=ns;
         frame_area=w*h;aspect=w/(float)h;
         camera.assign(c,c+ns);for(auto&item:camera)item.p=item.p-offset;
-        film.resize(w*h);depths.resize(w*h);focus.resize(w*h);
+        film.resize(w*h);depths.resize(w*h);
         cars(cars_,count);expose();sparkle(remote,nr);water();reconstruct();
         memcpy(out,film.data(),film.size()*sizeof(V));
         memcpy(z,depths.data(),depths.size()*sizeof(float));
-        memcpy(before,focus.data(),focus.size()*sizeof(Display));
         return 1;
     }catch(exception&e){fprintf(stderr,"%s\n",e.what());return 0;}
 }

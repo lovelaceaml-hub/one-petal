@@ -1,10 +1,8 @@
 """Render dusk on the Atlantic, Liberty Island and an approach to Manhattan."""
 import os,time,ctypes as C,argparse
 from pathlib import Path
-from functools import lru_cache
 import numpy as np,cv2
-from heart.harbor.nautical import settings,BILL,PANEL,smooth
-from heart.boulevard.marquee import art,center
+from heart.harbor.nautical import settings,smooth
 
 W=Path(os.environ['ONE_PETAL_WORK'])
 DEST=W/'port'
@@ -44,7 +42,7 @@ class Lens:
             self.data.append(x)
             return x.ctypes.data
         I,P,F=C.c_int,C.c_void_p,C.c_float
-        lib.harbor.argtypes=[I,P,P,I,I,F,F,F,F,P,P,P,P]
+        lib.harbor.argtypes=[I,P,P,I,I,F,F,F,F,P,P]
         lib.harbor.restype=None
         lib.model.argtypes=[I,I,I]+[P]*9
         lib.model.restype=None
@@ -55,9 +53,8 @@ class Lens:
         a,p,r=sky('industrial_sunset_02')
         b,q,_=sky('belfast_sunset')
         sw,noise=spectral()
-        lib.harbor(threads,ptr(a),ptr(b),a.shape[1],a.shape[0],*r,p,q,ptr(art()),
-                   ptr(np.float32([*BILL,PANEL])),ptr(sw),ptr(noise))
-        for key,file in enumerate(['liberty/liberty','ny/city','ny/garden','ny/sculpture']):
+        lib.harbor(threads,ptr(a),ptr(b),a.shape[1],a.shape[0],*r,p,q,ptr(sw),ptr(noise))
+        for key,file in enumerate(['liberty/liberty','ny/city','ny/garden']):
             with np.load(W/(file+'.npz')) as data:m=dict(data)
             v,f,n=m['v'],m['f'],m['n']
             if not key:
@@ -72,10 +69,10 @@ class Lens:
                  ptr(m.get('id')),ptr(m.get('uv')),ptr(m.get('ao')))
         if lib.commit():raise RuntimeError('scene not ready')
     def linear(self,i,w,samples):
-        # Late-angle declination slows just before the edge of the torch.
+        # Open the shutter as the camera turns towards the windows.
         t=i/24
         phase=(np.arange(samples)+.5)/samples-.5
-        shutter=(.34+.06*smooth(t,61,62.5)+.07*smooth(t,66.7,69))*(1.-.79*smooth(t,69.5,70.45))
+        shutter=(.34+.06*smooth(t,61,62.5)+.07*smooth(t,66.7,69))
         cams=np.ascontiguousarray([settings(t+x*shutter/24.) for x in phase],'f4')
         h=w*9//16
         picture=np.empty((h,w,4),'f4')
@@ -84,6 +81,9 @@ class Lens:
     def picture(self,i,w=1920,samples=4):
         src=self.linear(i,w,samples)
         c=finish(src,i/24)
+        if i>=1660:
+            alpha=np.uint8(np.clip(src[:,:,3]*255.+.5,0,255))
+            return np.dstack((c,alpha))
         return c
     def close(self):
         self.lib.drop()
@@ -100,7 +100,7 @@ def finish(src,t):
         bright=cv2.resize(np.maximum(q-174.**2,0.),(w//4,h//4),interpolation=cv2.INTER_AREA)
         radiance=cv2.addWeighted(radiance,1.-.63*smooth(t,52.3,54),bright,.63*smooth(t,52.3,54),0.)
     f=w/1920.
-    dim=1.-smooth(t,69.35,70.48)
+    dim=1.-.70*smooth(t,70.5,71.58)
     blur=cv2.GaussianBlur
     if dim:
         fog=blur(radiance,(0,0),max(.63,1.33*f))*.085
@@ -111,8 +111,7 @@ def finish(src,t):
     q=cv2.sqrt(np.maximum(q,0))
     high=np.maximum(0.,q-196.)
     knee=(196.+59.*(1.-np.exp(-high/59.)))-q
-    k=np.float32((1.-src[:,:,3])*np.float32(1.-.89*smooth(t,69.8,70.47)))
-    q+=np.minimum(knee,0.)*k[...,None]
+    q+=np.minimum(knee,0.)
     rng=np.random.default_rng(round(t*24))
     y=np.uint8(np.clip(q+rng.random((h,w,1),dtype='f4'),0,255))
     return y
@@ -130,12 +129,12 @@ def make(ids,out,width,samples,threads):
             if name.exists():continue
             t=time.monotonic()
             c=lens.picture(i,width,samples)
-            if i==1692:
-                ref=center(width)
-                delta=cv2.absdiff(c,ref)
-                print('panel',round(delta.mean(),3),int(np.percentile(delta,99.9)),delta.max(),flush=True)
+            if c.shape[2]==4:
+                print('glass',i,c[:,:,3].min(),round(c[:,:,3].mean(),2),c[:,:,3].max(),flush=True)
+                c=cv2.cvtColor(c,cv2.COLOR_RGBA2BGRA)
+            else:c=c[:,:,::-1]
             temp=name.with_suffix('.tmp.png')
-            if not cv2.imwrite(str(temp),c[:,:,::-1],[cv2.IMWRITE_PNG_COMPRESSION,2]):raise RuntimeError(temp)
+            if not cv2.imwrite(str(temp),c,[cv2.IMWRITE_PNG_COMPRESSION,2]):raise RuntimeError(temp)
             temp.replace(name)
             print(i,width,samples,'mean',round(c.mean(),2),'wall',round(time.monotonic()-t,2),flush=True)
     finally:lens.close()

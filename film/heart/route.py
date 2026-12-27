@@ -1,7 +1,7 @@
 """One unbroken foreground over a sequence of matched cameras.
 
 Absolute frame inputs, 24 fps. All incoming backgrounds are ungraded 8-bit
-BGR. The finished picture is in the 16-bit working colour of the master.
+BGR with a fourth glass channel for the two-city overlap. The finished picture is in the 16-bit working colour of the master.
 """
 from pathlib import Path
 from functools import lru_cache
@@ -46,7 +46,8 @@ def ground(i):
         else:
             water=plate('port/prints',i)
         return ripples.reflection(i,water)
-    if i<1692:return plate('port/prints',i)
+    if i<1660:return plate('port/prints',i)
+    if i<1724:return glass(i,plate('port/prints',i,True),plate('boulevard',i))
     if i<2004:return plate('boulevard',i)
     return aerial_view(i)
 
@@ -86,9 +87,9 @@ def tissue(i,base,folder='flight/tissue'):
     dark=smooth(i,1410.,1550.)
     wrap=.225-.068*dark
     color=color*(1.-wrap*gap)+spill*wrap
-    if 1812<i<1850:
-        # Warm spill from the bulbs on the physical sign follows the fold.
-        energy=.84*gate(i,1812.,1850.,10.,13.)
+    if 1794<i<1864:
+        # The illuminated balloon casts a warm edge on the passing fold.
+        energy=.39*gate(i,1794.,1864.,26.,24.)
         facing=np.float32(np.linspace(1.,.36,r)[None,:,None])
         rim=np.minimum(.91,1.52*gap+.17)
         hot=np.float32([.033,.022,.26])*facing+np.float32([.12,.08,.34])*rim
@@ -112,7 +113,7 @@ def tissue(i,base,folder='flight/tissue'):
     return dst
 
 # Light at the two joins is the Daylight print. The city cameras are
-# already carrying their highlights, including the common display.
+# already carrying their highlights, including the light on the glass.
 P=dict(look.P)
 P.update(stone=(.001,.116,.193,.154,.083,.055,.057,.034),
          river=(.013,.070,.161,.16,.086,.047,.034,.032),
@@ -137,7 +138,6 @@ def grade(q,i):
     assert q.shape==(H,W,3) and q.dtype==np.uint8
     dst=np.empty((H,W,3),'u2')
     look.engine().finish(W,H,1,q.ctypes.data,dst.ctypes.data,p.ctypes.data)
-    if 1696<i<1733:return display(dst,i)
     return flare(dst,t)
 
 @lru_cache(1)
@@ -170,31 +170,43 @@ def flare(dst,t):
     fog+=hot[:,:,None]*np.float32([.015,.030,.055])
     return cv2.add(dst,cv2.resize(np.uint16(fog*(strength*65535.)),(W,H)))
 
-def display(dst,i):
-    """The bright sign lights the front element for a moment after we pass it."""
-    if not 1696<i<1733:return dst
-    strength=gate(i,1696.,1733.,15.,20.)
-    # As the camera clears the screen, the edge accelerates out
-    # to camera left. Defocused glass and reflected edges travel more slowly.
-    u=np.float32(i-1712.)
-    x,y=lens_grid()
-    x=x/480.
-    y=y/270.
-    s=.17-.046*u
-    d=y-.46+.125*x+.011*u
-    # Cool white from the sea-green rim above the amber filaments.
-    wash=np.exp(-((x-s)/.60)**2-((d+.09)/.85)**2)
-    edge=np.exp(-((x-s*.8)/.47)**2-(d/.40)**2)
-    shine=np.exp(-((x-s*.31)/.66)**2-(d/.016)**2)
-    # The last light received from the panel spills gently across the glass.
-    weight=np.float32(strength*(.264+1.005*smooth(i,1709.35,1713.65)))
-    fog=wash[:,:,None]*np.float32([.051,.046,.021])
-    fog+=edge[:,:,None]*np.float32([.066,.055,.11])
-    fog+=shine[:,:,None]*np.float32([.048,.044,.069])
-    # Soft internal scattering. Reduce highlight energy to avoid clipping the sign.
-    fog=cv2.resize(fog*weight,(1920,1080),interpolation=cv2.INTER_CUBIC)
-    return cv2.add(dst,np.uint16(fog*(65535.-dst)))
+def glass(i,near,far):
+    """Focus through an actual office window into the reflected boulevard.
 
+    Mask values come from individual ray hits and the real sill geometry.
+    As the focus pulls forward, the near edges soften in premultiplied
+    exposure space. The transmitted image never moves with the mullions.
+    """
+    h,w=far.shape[:2]
+    if near.shape!=(h,w,4):raise ValueError(('glass layer',i,near.shape))
+    if i<=1660:return near[:,:,:3].copy()
+    if i>=1722:
+        if near[:,:,3].min()!=255:raise ValueError(('window still visible',i))
+        return far
+    weight=1.-np.float32(near[:,:,3])/255.
+    ny=np.square(np.float32(near[:,:,:3]))*weight[:,:,None]
+    fall=smooth(i,1681.,1720.)
+    blur=(.29+26.*fall**2.4)*w/1920.
+    if blur>.45:
+        p=1 if blur<2.2 else 2 if blur<6. else 4
+        def soften(x):
+            if p>1:x=cv2.resize(x,(w//p,h//p),interpolation=cv2.INTER_AREA)
+            y=cv2.GaussianBlur(x,(0,0),blur/p)
+            return y if p==1 else cv2.resize(y,(w,h),interpolation=cv2.INTER_LINEAR)
+        weight=soften(weight)
+        ny=soften(ny)
+    view=np.square(np.float32(far))
+    # Cold coating at the top of the glass, a trace of the warm street
+    # below and a narrow moving highlight from a joint catching light.
+    x,y=lens_grid()
+    d=x/480.+.12*y/270.-(1.24-.021*(i-1660))
+    strength=gate(i,1663.,1719.,23.,17.)
+    flare=(np.exp(-np.square(d/.136))*.026+np.exp(-np.square(d/.023))*.008)
+    fog=flare[:,:,None]*np.float32([.96,.86,.75])
+    fog+=np.float32((y/270.)**2)[:,:,None]*np.float32([.004,.006,.012])
+    q=ny+view*(1.-weight[:,:,None])
+    q+=cv2.resize(fog*(strength*255.**2),(w,h),interpolation=cv2.INTER_LINEAR)
+    return cv2.convertScaleAbs(cv2.sqrt(np.maximum(0.,q)))
 def frame(i):
     q=ground(i)
     return grade(tissue(i,q),i)

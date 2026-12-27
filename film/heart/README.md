@@ -10,18 +10,18 @@ This is work in progress on the longer cut. The previously delivered Daylight re
 * The Liberty study uses measured proportions and light at the torch and pedestal. See [the model notes](liberty/README.md) and the attribution supplied with the private film.
 * From 89.5 through 114 seconds the existing landing and departure carry a [new moving screen](welcome/HANDOFF.md) inside the church. The [28-second pullback](space/README.md) eases the first appearance of the galaxy and shapes the last lights into a heart.
 * The early morning set uses [a new fleet](cars/HANDOFF.md), [independent arrivals](people/HANDOFF.md) and [a falling blossom](fall/README.md). The lens first resolves the parking rows and then the stone under the blossom.
-* The [soundtrack](sound/HANDOFF.md) and captions run 162 seconds. The waves must be visible before the spoken word "seas". The Strip sign should be in view for the destination line.
+* The [soundtrack](sound/HANDOFF.md) and captions run 162 seconds. The waves must be visible before the spoken word "seas". Keep the Strip landmarks in view during the destination line.
 
 Use the same Python environment as Daylight, with `film` on the import path. The working directory for the private build comes from `ONE_PETAL_WORK`. The new cut will be saved separately. Nothing here authorizes publication of the film or its sound.
 
 ## Second pass
 
-The Paris job has completed on 40 workers. All 144 full-size backgrounds passed the checks on retrieval. The [wall, desert and river](reproject.md) use the actual depth of each new view to carry the camera between exposures. [The harbor](harbor/README.md) turns from open sea towards the torch, crosses the water at night and follows a display into [the Strip](boulevard/README.md). The new Strip shot lasts 13 seconds and joins the previous aerial camera with another six seconds to reach the evening church.
+The Paris job has completed on 40 workers. All 144 full-size backgrounds passed the checks on retrieval. The [wall, desert and river](reproject.md) use the actual depth of each new view to carry the camera between exposures. [The harbor](harbor/README.md) turns from open sea towards the torch, crosses the water at night and passes through a reflection into [the Strip](boulevard/README.md). The 13-second Strip reel begins during the reflection and joins the previous aerial camera with another six seconds to reach the evening church.
 
 The daytime entrance now combines the separate members, door motion and parked fleet in `entrance.py`. The focus and lettering in `last.py` allow the audience to see the full rows of cars, then follow the foreground flower as it comes to rest. The last 34 frames have no lettering. The morning, evening, space, river and boulevard excerpts are through picture and sound checks. The harbor, land and full film check are in progress.
 
 ## Watching the joins
 
-The camera passes close to the surface of the river. Nine moments of reflected light per picture and a low pass on the smallest waves keep the highlights moving without a diagonal pattern. At the next city, a short glow from the display softens the first view of the Strip. One bank of bulbs casts a warm light onto the petal as it crosses the signs. The view over the fountains now gives back the outer streets to the wide camera wherever the old projection runs out of picture.
+The camera passes close to the surface of the river. Nine moments of reflected light per picture and a low pass on the smallest waves keep the highlights moving without a diagonal pattern. The first lights of the Strip reflect between window frames on a real Manhattan office building. The petal moves left to clear the tower and catches a warm edge as it passes the balloon. The view over the fountains now gives back the outer streets to the wide camera wherever the old projection runs out of picture.
 
-The [review clips](excerpts.py) use the checked master reels and the same sound clock as the film. The Wall passage includes the approach and the words over the water. In particular, `lights` includes the Manhattan approach, moving panel, boulevard, fountains and turn toward the church. Check this whole passage as one shot.
+The [review clips](excerpts.py) use the checked master reels and the same sound clock as the film. The Wall passage includes the approach and the words over the water. In particular, `lights` includes the Manhattan approach, glass reflection, boulevard, fountains and turn toward the church. Check this whole passage as one shot.

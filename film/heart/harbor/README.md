@@ -52,11 +52,11 @@ Use the Liberty build, both sunset skies from the existing Paris cache and the i
 ```sh
 python film/heart/harbor/gardens.py
 bash film/heart/harbor/bay.sh
-python -m heart.harbor.port 1692 1160:1692 --samples 8 --threads 2
+python -m heart.harbor.port 1160:1724 --samples 8 --threads 2
 ```
 
-The first test compares the face of the screen with the opening of the Strip in display RGB. Then the renderer writes frames 1160 through 1691 in `port/prints`. The two lenses have matching screen coverage, direction and velocity at 70.5 seconds. Use a different output directory for trial frames. Existing frames are skipped.
+The renderer writes frames 1160 through 1723 in `port/prints`. The last 64 images have a fourth channel for the reflection. The camera reaches the central pane as the reflection fills the aperture. The last two frames must have 255 in the entire glass channel. Use a different output directory for trial frames. Existing frames are skipped.
 
-The flight starts by looking down into river water. A spectral surface carries the reflections through the Atlantic approach. The horizon turns pink, the flame clears the upper edge of the frame, the island passes left and the twilight falls to blue over the lights of the harbor. The detail in the sky comes from two of the production's terrestrial sunset environments. The city and statue have their own surface shaders. The last approach follows a specially designed illuminated screen over the marina. It is a scenic device for this film. The flight compresses both geography and time.
+The flight starts by looking down into river water. A spectral surface carries the reflections through the Atlantic approach. The horizon turns pink, the flame clears the upper edge of the frame, the island passes left and the twilight falls to blue over the lights of the harbor. The detail in the sky comes from two of the production's terrestrial sunset environments. The city and statue have their own surface shaders. The camera approaches the west face of building 106. Its existing glass, metal uprights and floor edges supply a ray-tested mask. The first reflections are returned by the surrounding skyline. The view of the Strip grows inside those same openings, and the frame edges fall out of focus in the last metres. The flight compresses both geography and time.
 
 Eight rays per pixel sample the shutter. The lens sums energy from water, sky and lamps before softening highlights. The saved backgrounds are 1920 by 1080 without the moving petal, grade or audio. Keep the two harbor credit entries with the private delivery.

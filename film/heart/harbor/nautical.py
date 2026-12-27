@@ -3,11 +3,12 @@ import numpy as np
 from scipy.interpolate import CubicSpline
 from heart.measures import axes
 
-# The last 75% of the panel is the continuous path into the next camera.
-BILL=(2404.,2598.,130.)
-PANEL=70.
-FOV=65.
-END_X=BILL[0]-.75*PANEL/(2*np.tan(np.deg2rad(FOV/2)))
+# Window bay on the west elevation of the surveyed office block.
+NORMAL=np.array([-.9594715,.2818057,0.])
+RIGHT=np.array([-.2818057,-.9594715,0.])
+PANE=np.array([2432.10,2589.05,130.24])+RIGHT*.276
+def approach(t,d,slide,z,a,b,c,fov):
+    return (t,*(PANE+NORMAL*d+RIGHT*slide+[0.,0.,z]),a,b,c,fov)
 # Film second, ENU, azimuth, tilt down, bank, horizontal field of view.
 # We pass to the east of the torch so the city can emerge from the right.
 FLIGHT=[
@@ -41,12 +42,23 @@ FLIGHT=[
 (68.,1810.,2410.,116.,73.9,-5.52,2.5,67.),
 (68.5,2016.,2538.,120.,82.1,-5.30,1.43,68.5),
 (69.,2163.,2603.,123.6,89.56,-3.38,-.61,69.),
-(69.45,2254.,2624.8,126.1,94.3,-1.53,-.85,68.),
-(69.90,2321.,2617.,128.8,95.,-.24,.04,66.2),
-(70.25,2356.1,2605.4,129.87,91.15,.03,.17,65.17),
-(70.5,END_X,2598.,130.,90.,0.,0.,65.)]
+(69.45,2254.,2624.8,126.1,95.34,-1.53,-.85,68.),
+(69.90,2321.,2617.,128.8,100.14,-.77,.04,66.2),
+approach(70.30,62.0,2.42,-.66,103.95,-.36,.32,65.1),
+approach(70.70,27.7,1.04,-.25,105.27,-.22,.21,65.),
+approach(71.00,12.2,.42,-.06,105.92,-.09,.09,65.),
+approach(71.32,4.12,.094,-.014,106.29,-.022,.02,65.),
+approach(71.64,1.54,.013,0.,106.36,0.,0.,65.),
+approach(71.85,1.21,0.,0.,106.37,0.,0.,65.)]
 a=np.array(FLIGHT)
-lens=CubicSpline(a[:,0],a[:,1:],bc_type=('not-a-knot',(1,np.array([.06*PANEL/(2*np.tan(np.deg2rad(FOV/2))),-PANEL*.4,0.,0.,0.,0.,0.]))))
+# Retain the outgoing direction and speed of the original city pass.
+m=np.searchsorted(a[:,0],68.5)
+v=np.array([353.51669798367357,193.2480877012847,8.03650617845115,16.13438485486963,
+            2.3179438888004893,-3.928494585933792,2.0269803343894095])
+far=CubicSpline(a[:m+1,0],a[:m+1,1:],bc_type=('not-a-knot',(1,v)))
+near=CubicSpline(a[m:,0],a[m:,1:],bc_type=((1,v),(1,np.array([-.05,0.,0.,0.,0.,0.,0.]))))
+def lens(t,nu=0):
+    return np.where((np.asarray(t)<68.5)[...,None],far(t,nu),near(t,nu))
 # Unbroken water advects more slowly just before the horizon. At range
 # the motion merges naturally into the reflection of the first land.
 def smooth(t,a,b):
@@ -57,8 +69,7 @@ def velocity(i):
     t=i/24
     return lens(t,1)[:3]
 def settings(t):
-    o=lens(min(t,70.5))
-    if t>70.5:o=o+lens(70.5,1)*(t-70.5)
+    o=lens(t)
     x,y,z,a,b,c,l=o
     return np.r_[t,x,y,z,axes(a,b,c).ravel(),np.tan(np.deg2rad(l/2))]
 def project(t,q):
@@ -66,6 +77,6 @@ def project(t,q):
     u,v,b=axes(h,p,r)@(np.asarray(q)-[x,y,z])
     return np.array([960.,540.])+np.array([u,-v])*(960./np.tan(np.deg2rad(l/2))/-b)
 if __name__=='__main__':
-    for t in np.arange(55.5,70.6,.5):
-        xyz=[(0,0,50),(0,0,96)] if t<63 else [(2651,2637,300),BILL]
+    for t in np.arange(55.5,71.9,.5):
+        xyz=[(0,0,50),(0,0,96)] if t<63 else [(2651,2637,300),PANE]
         print(round(t,2),lens(t).round(1),*[project(t,q).round(1) for q in xyz])

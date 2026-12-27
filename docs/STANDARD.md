@@ -36,5 +36,6 @@ Good places: Poly Haven and ambientCG (materials, CC0), USGS 3DEP (height and li
 - No doves, halos, or rings of light around a head or a building. No steeples. No single bright star over a building.
 - No idols or statues of worship. The Sphinx is left out.
 - Nothing of Christmas. The Sabbath is Saturday.
-- No people, no readable license plates, no brands, no names or logos of hotels, no Sphere, no half size Eiffel Tower, no Statue of Liberty in Las Vegas.
+- Leave out readable license plates, brands, hotel names and logos. Keep the Statue of Liberty in New York.
+- The original edit excludes people, the Sphere and the half-size tower. Daylight and Heart may show anonymous visitors arriving at the church in the final scene. For the Heart boulevard shot the owner approved real landmarks, including the replica tower. Use their shapes and lighting without commercial graphics or invented location signs.
 - No long dashes in any text.

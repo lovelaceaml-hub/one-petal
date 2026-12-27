@@ -55,17 +55,15 @@ struct Mesh {
     const unsigned short *id;
     const UV *uv;
 };
-static Mesh sets[4];
+static Mesh sets[3];
 static const V *skies[2];
-static const C *art;
 static const W *waves[7];
 static const F *noise;
 static F su[2];
 static int sw,sh;
 static F se0,se1;
-static F panelX,panelY,panelZ,panelW;
 extern "C" void harbor(int threads,const V *a,const V *b,int w,int h,F low,F high,F first,F second,
-                const C *screen,const F*panel,const W*field,const F*seeds){
+                const W*field,const F*seeds){
     char spec[64];
     snprintf(spec,sizeof(spec),"threads=%d,set_affinity=0",threads);
     device=rtcNewDevice(spec);
@@ -73,8 +71,6 @@ extern "C" void harbor(int threads,const V *a,const V *b,int w,int h,F low,F hig
     rtcSetSceneFlags(world,RTC_SCENE_FLAG_COMPACT);
     rtcSetSceneBuildQuality(world,RTC_BUILD_QUALITY_MEDIUM);
     skies[0]=a;skies[1]=b;sw=w;sh=h;se0=low;se1=high;su[0]=first;su[1]=second;
-    art=screen;
-    panelX=panel[0];panelY=panel[1];panelZ=panel[2];panelW=panel[3];
     for(int k=0;k<7;k++)waves[k]=field+size_t(512)*512*k;
     noise=seeds;
 }
@@ -392,15 +388,51 @@ static inline V water(V d,V eye,F distance,F pixelWidth,const State&a){
     out=mix(out,nearLine,ramp(depression,.005f,.00073f)*.97f);
     return out;
 }
-static inline V trace(const Camera&c,const State&a,V d,F pixelWidth,F &marquee) {
+// The final reflection is attached to the glass in the surveyed mesh.
+// Real rails, slab edges and other buildings cross in front of the other
+// city. Pass only the exposed glass area through to the optical composite.
+static inline V curtain(V d,V p,F dep,F pixelWidth,const State&a,
+                         const RTCRayHit&r,V light,F &glass) {
+    const Mesh& m=sets[1]; U tri=r.hit.primID;
+    if(m.id[tri]!=106 || m.m[tri]!=8)return light;
+    V n(-.9594715f,.2818057f,0.f),rgt(-.2818057f,-.9594715f,0.f);
+    V q=p-V(2432.10f,2589.05f,130.24f);
+    if(abs(dot(n,q))>.05f || abs(dot(n,d))<.25f)return light;
+    F u=dot(q,rgt)-.276f, v=q.z;
+    int bay=int(roundf(u/2.270f)),floor=int(roundf(v/3.80f));
+    F facing=sat(-dot(n,d));
+    F rx=u-bay*2.270f,ry=v-floor*3.80f;
+    F sx=1.135f-abs(rx),sy=1.90f-abs(ry);
+    F width=max(.001f,.5f*pixelWidth*dep/facing);
+    F seam=min(sx-.097f,sy-.270f);
+    F window=ramp(seam,-width,width);
+    F frame=ramp(seam+.021f,-width,width)-window;
+    U cell=U(bay+221)*98321u+U(floor+147)*140009u;
+    F focus=ramp(a.t,68.1f,69.52f);
+    F drift=2.f*rnd(cell)-1.f;
+    V ripple=rgt*(.00094f*drift+.0015f*rx*ry);
+    V bounce=reflect(d,unit(n+ripple));
+    RTCRayHit secondary;
+    V mirrored=sky(bounce,a,false);
+    if(intersect(p+n*.18f,bounce,4500.f,secondary,false)){
+        F range=secondary.ray.tfar;
+        mirrored=facade(p+n*.18f+bounce*range,bounce,range,pixelWidth,a,secondary,true);
+    }
+    F second=ramp(a.t,69.15f,71.58f);
+    F adjacent=ramp(a.t,70.32f,71.58f);
+    F fade=second*mix(.83f+.165f*rnd(cell*11u),1.f,adjacent);
+    glass=window*fade;
+    F lamp=1.f-ramp(a.t,69.4f,70.85f);
+    V lead=mix(V(31,39,59),V(155,140,108),sat(.34f+.48f*ry+.27f*rx));
+    V inside=light*(lamp*(.24f+.13f*drift));
+    V reflected=mirrored*(.56f+.076f*drift)*V(.83f,.94f,1.04f)+sq(V(15,25,42));
+    V sheen=mix(sq(V(20,26,36)),inside+reflected,window)+sq(lead)*frame;
+    return mix(light,sheen,focus);
+}
+static inline V trace(const Camera&c,const State&a,V d,F pixelWidth,F &glass) {
     V o=c.origin;
     F tWater=d.z<-.0001f?-o.z/d.z:1.e9f;
-    F zScreen=a.city>.001f && d.x>.01f?(panelX-o.x)/d.x:1.e9f;
-    F u=.5f-(o.y+d.y*zScreen-panelY)/panelW;
-    F v=.5f-(o.z+d.z*zScreen-panelZ)/(panelW*.5625f);
-    bool sign=a.city>.001f && d.x>.01f && u>=0.f && u<1.f && v>=0.f && v<1.f;
     F far=min(18900.f,tWater);
-    if(sign)far=min(far,zScreen);
     if(a.open>.00002f){
         RTCRayHit r;
         if(intersect(o,d,far,r)){
@@ -414,16 +446,10 @@ static inline V trace(const Camera&c,const State&a,V d,F pixelWidth,F &marquee) 
                 visible+=(sea-cloud)*(1.f-incoming);
                 visible=V(max(0.f,visible.x),max(0.f,visible.y),max(0.f,visible.z));
             }
+            if(a.t>68.1f && r.hit.geomID==1)
+                visible=curtain(d,p,dep,pixelWidth,a,r,visible,glass);
             return visible;
         }
-    }
-    if(sign && zScreen<tWater){
-        V texture=sample(art,3072,1728,u*3072-.5f,v*1728-.5f,false);
-        F factor=ramp(a.t,68.6f,70.29f);
-        F amount=.38f*sat(zScreen/1900.f)+.61f*ramp(zScreen,1850.f,3770.f);
-        V output=mix(sq(texture)*(1.f+.53f*(1-factor)),sq(a.haze),amount*(1-factor));
-        marquee=factor;
-        return output;
     }
     if(tWater<80000.f)return water(d,o,tWater,pixelWidth,a);
     return sky(d,a);
@@ -443,7 +469,7 @@ extern "C" void expose(int width,int height,int ns,int threads,const Camera *cam
                     const Camera&c=cams[k];
                     F jx=ns==1?0:(k+.5f)/ns-.5f;
                     F jy=ns==1?0:((k*(ns==5?3:ns==7?3:ns==3?2:ns-1))%ns+.5f)/ns-.5f;
-                    // A fixed four-tap rotated grid with stratified shutter times.
+                    // Stratified aperture and shutter times.
                     if(ns==4){
                         constexpr F xx[]={-.125f,.375f,-.375f,.125f};
                         constexpr F yy[]={.375f,.125f,-.125f,-.375f};

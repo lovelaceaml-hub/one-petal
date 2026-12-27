@@ -2,7 +2,7 @@
 
 ## Heart, in production
 
-The edit runs 162 seconds on the [new picture clock](../film/heart/HANDOFF.md). The Paris survey completed on 40 workers and all 144 backgrounds passed the restoration checks. The foreground uses the original petal. The new camera follows the path of the light across the Seine, the sea and the sign. The morning set uses eight new vehicle designs for 84 parking places.
+The edit runs 162 seconds on the [new picture clock](../film/heart/HANDOFF.md). The Paris survey completed on 40 workers and all 144 backgrounds passed the restoration checks. The foreground uses the original petal. The new camera follows the path of the light across the Seine, the sea and the Manhattan glass. The revised Strip shot shows the replica tower, illuminated balloon and the lake. No hotel branding or freestanding signs are needed. The morning set uses eight new vehicle designs for 84 parking places.
 
 Two finished excerpts with sound passed a full presentation-order decode. The evening arrival had 372 unique picture packets and the galaxy and heart had 672. Neither had identical neighboring luma images at the measurement size. The final join and whole-film review are still pending.
 

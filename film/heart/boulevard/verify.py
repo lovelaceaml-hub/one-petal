@@ -4,7 +4,7 @@ import argparse
 import os
 import cv2
 import numpy as np
-from heart.boulevard import lens,join,marquee
+from heart.boulevard import lens,join
 cv2.setNumThreads(1)
 
 def project(p,t):
@@ -13,32 +13,32 @@ def project(p,t):
     if np.any(q[:,2]<=0):raise ValueError('behind camera')
     return .5+q[:,:2]/q[:,2:]*[.5,-8/9]/x[12]
 
-def sign(t):
-    p=np.asarray([5895.5,-3742.,-45.5])
-    a=.24
-    r=np.r_[np.cos(a),np.sin(a),0.]*19.
-    up=np.r_[0.,0.,19.*848/2400]
-    return project(np.array([p-r+up,p+r+up,p+r-up,p-r-up]),t)
-
 def geometry():
-    # The edge of the screen sits one sixth of the frame outside both
-    # sides of the aperture. Its pattern moves from right to left.
-    x,y,z,w=lens.PANEL
-    p=np.array([[x-w/2,y,z],[x,y,z],[x+w/2,y,z]])
-    s=project(p,lens.FIRST/24)
-    np.testing.assert_allclose(s[:,0],[-1/6,.5,1+1/6],atol=.00001)
-    eps=.00001
-    def uv(t):
-        u=project(p,t)[:,0]
-        f=1./(u[2]-u[0])
-        return np.array([(.5-u[0])*f,f])
-    start=lens.FIRST/24
-    np.testing.assert_allclose((uv(start+eps)-uv(start-eps))/(2*eps),[.4,-.06],atol=.00001)
-    # During the destination line the luminous letters fit within the frame.
-    quads=np.array([sign(i/24) for i in range(1821,1847)])
-    visible=(quads[:,0]+.07*(quads[:,1]-quads[:,0]))[:,0]
-    if visible.min()<=0 or quads[:,:,1].min()<=0:raise ValueError('text clipped')
-    print('leftmost letter margin',round(float(visible.min()*1920),1),'pixels')
+    # Record the time for which the upper structure and balloon envelope
+    # share the image. Verify the flight clears the monument during speech.
+    from heart.boulevard.lattice import CENTER,TIP
+    from heart.boulevard.landmarks import BALLOON,ground
+    from heart.air.wind import pose
+    z=float(ground(BALLOON[None])[0])+.27
+    points=np.vstack([CENTER+[0.,0.,TIP],CENTER+[0.,0.,24.],
+                      np.r_[BALLOON,z+54.86],np.r_[BALLOON,z+25.6]])
+    route=np.arange(1720,1856)/24.
+    ledge=np.array([project(points,t) for t in route])
+    contained=((ledge>.012)&(ledge<.988)).all(axis=(1,2))
+    seconds=contained.sum()/24
+    if seconds<4.25:raise ValueError(('landmarks clipped too soon',seconds))
+    marks=(route>=75.875)&(route<76.92)
+    petal=np.array([pose(t) for t in route])
+    gap=ledge[marks,0,0]-petal[marks,0]-petal[marks,2]*.60
+    print('tower and balloon in frame',round(seconds,2),'seconds')
+    print('closest gap between tower axis and petal edge during line',round(float(gap.min())*1920,1),'pixels')
+    if not contained[marks].all():raise ValueError('landmark cropped during destination')
+    if np.min(gap)<.044:raise ValueError('tower covered during line')
+    sample=np.arange(lens.FIRST/24.,lens.meet,1./120.)
+    if not (np.diff([lens.pose(t)[1] for t in sample])>0.).all():raise ValueError('reverse travel')
+    jets=np.array([[5817.2,-3553.2,-82.],[5817.2,-3553.2,-29.]])
+    fountains=np.array([project(jets,t) for t in np.arange(79.4,80.6,1/24.)])
+    if not ((fountains>.06)&(fountains<.94)).all():raise ValueError('fountain off screen')
     path=np.array([lens.pose(t) for t in np.arange(80.,lens.meet+.2,1/120)])
     if np.any(np.diff(path[:,2])<=0):raise ValueError('rise reversed')
     if np.any(np.diff(path[:,1])<=0):raise ValueError('northward flight reversed')
@@ -65,7 +65,6 @@ def check(folder,partial=False):
     history=[]
     error=[]
     light=[]
-    faces=[]
     for i in range(lens.FIRST,lens.END):
         p=folder/('%05d.png'%i)
         if not p.is_file():
@@ -74,16 +73,9 @@ def check(folder,partial=False):
         q=cv2.imread(str(p),cv2.IMREAD_UNCHANGED)
         if q is None or q.shape!=(1080,1920,3) or q.dtype!=np.uint8:
             raise ValueError('expected 1920 x 1080 uint8 RGB at '+str(i))
-        if i==lens.FIRST:
-            np.testing.assert_array_equal(q[:,:,::-1],marquee.center())
         if i>=round(lens.meet*24):
             np.testing.assert_array_equal(q[:,:,::-1],join.retained(i/24,1920))
         gray=cv2.cvtColor(q,cv2.COLOR_BGR2GRAY)
-        if 1821<=i<=1846:
-            corners=np.float32(sign(i/24)*[1920,1080])
-            transform=cv2.getPerspectiveTransform(corners,np.float32([[0,0],[340,0],[340,120],[0,120]]))
-            face=cv2.warpPerspective(gray,transform,(340,120))[28:77,24:316]
-            faces.append(face)
         a=cv2.resize(gray,(480,270),interpolation=cv2.INTER_AREA)
         if history and np.array_equal(history[-1],a):raise ValueError('duplicate at '+str(i))
         history.append(a)
@@ -92,11 +84,6 @@ def check(folder,partial=False):
         light.append(float(a.mean()))
         seen+=1
     print('checked',seen,'frames')
-    if len(faces)>1:
-        mean=np.mean(faces,axis=0)
-        cc=[np.corrcoef(f.ravel(),mean.ravel())[0,1] for f in faces]
-        if min(cc)<.65:raise ValueError('sign covered during line')
-        print('least sign correlation during narration',round(min(cc),3))
     if error:
         print('highest motion residuals',[(i,round(q,2))for q,i in sorted(error,reverse=True)[:8]])
         print('median residual',round(float(np.median([q for q,_ in error])),3))

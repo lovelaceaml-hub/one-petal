@@ -8,7 +8,6 @@ from vegas.strip import town as town
 from vegas.strip import plants
 from heart.boulevard.geometry import *
 from heart.boulevard import dressing
-from heart.boulevard.plates import pictures
 
 RG=np.random.default_rng(235110)
 def grid(c,x,y,kind):
@@ -62,6 +61,9 @@ def massing(c):
     x,y=cen.T; d=np.hypot(x-5900,y+3650)
     keep=(d<3650)&(y>-4450)&((d<2300)|(H>12))
     keep&=~((gid==182844)&(H>67))
+    # Replace the solid proxy for the triumphal arch with its open spans.
+    # Exclude a tall blank display pylon at the southern entrance.
+    keep&=~((gid==182922)|((gid==182914)&(H>55)&(H<58)&(y< -3880)&(x<5990)))
     rng=np.random.default_rng(4021)
     lookup=np.array([[r[0],r[1]]for r in town.LOOK])
     roofunits=[]
@@ -130,7 +132,6 @@ def massing(c):
                 roofunits.append(np.c_[q,np.full(len(m),zt-.11),np.arctan2(N[m,1],N[m,0])])
     q=np.concatenate(roofunits)
     c.block(q[:,:3],rng.uniform(1.,3.,(len(q),2)),rng.uniform(.62,1.64,len(q)),STEEL,(.29,.30,.34),q[:,3])
-    return B['signs']
 
 def woodland(c):
     q=np.load(town.DATA+'trees.npz')['t']
@@ -204,12 +205,11 @@ def build(out):
     floor(c)
     lights(c)
     print('Mapped structures',c.count,flush=True)
-    signs=massing(c)
+    massing(c)
     woodland(c)
     print('Street elevation',c.count,flush=True)
-    dressing.decorate(c,signs)
+    dressing.decorate(c)
     c.end()
-    pictures(out)
 
 if __name__=='__main__':
     import os

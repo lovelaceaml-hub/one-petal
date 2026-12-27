@@ -9,15 +9,15 @@ Heart runs for 162 seconds at 24 pictures per second, from frame 0 through 3887.
 | 27.75 to 32.375 | 666 to 776 | Follow the path down the Wall into sand |
 | 31.5 to 40.583 | 756 to 973 | Rise over the plateau, pass the corner of the middle pyramid |
 | 38.833 to 49.083 | 932 to 1177 | See Paris past the stones, fly under the tower and over the Seine |
-| 48.333 to 70.5 | 1160 to 1691 | Open sea, Liberty Island, Manhattan, moving sign |
-| 70.5 to 83.5 | 1692 to 2003 | Follow the same sign to the Strip and the fountains |
+| 48.333 to 71.833 | 1160 to 1723 | Open sea, Liberty Island, Manhattan, office windows |
+| 69.167 to 83.5 | 1660 to 2003 | Follow the reflection to the Strip, balloon, tower and fountains |
 | 83.5 to 89.5 | 2004 to 2147 | Existing aerial route to the church |
 | 89.5 to 114 | 2148 to 2735 | Daylight from 59.5 with the moving welcome screen |
 | 114 to 142 | 2736 to 3407 | Stars, first galaxy, outer web and heart |
 | 142 to 147 | 3408 to 3527 | Opening of the last flower, Daylight from 104 |
 | 147 to 162 | 3528 to 3887 | Falling flower, morning church, landing and final hold |
 
-The times overlap where both sets contribute to the same picture. The route and narration share the marks in the [sound handoff](sound/HANDOFF.md). The first water word follows the tilt up to the horizon. The 13-second boulevard shot gives way to a six-second climb toward the church. Keep the same heart throughout the line about love.
+The times overlap where both sets contribute to the same picture. The route and narration share the marks in the [sound handoff](sound/HANDOFF.md). The first water word follows the tilt up to the horizon. The 13-second boulevard reel begins in the window reflection and gives way to a six-second climb toward the church. Keep the same heart throughout the line about love.
 
 ## Private inputs
 
@@ -48,12 +48,12 @@ python -m heart.pathtrace giza "$D/giza" 756:798:2 798:846:3 846:894:3 894:930:2
 python -m heart.reproject_check --holdout wall 669 3 --holdout giza 810 3 --holdout paris 968 2
 ```
 
-The [petal](air/README.md), [statue](liberty/README.md), [city](harbor/README.md) and [boulevard](boulevard/README.md) are separate builds. After both New York models are ready, make the park, sea and reflections with the following commands. Frame 1692 is an extra check of the moving sign.
+The [petal](air/README.md), [statue](liberty/README.md), [city](harbor/README.md) and [boulevard](boulevard/README.md) are separate builds. After both New York models are ready, make the park, sea and reflections with the following commands. Both cities contribute to frames 1660 through 1723. Retain the extra glass channel from the harbor camera.
 
 ```sh
 python film/heart/harbor/gardens.py
 bash film/heart/harbor/bay.sh
-python -m heart.harbor.port 1160:1693 --samples 8 --threads 2
+python -m heart.harbor.port 1160:1724 --samples 8 --threads 2
 ```
 
 The paving and sand share the camera tilt. An advected field catches the last bricks in drifting sand. On the close passage at Giza, each row of stone is located in the survey coordinates. The far sky beyond the stone changes first. Paris is visible as the near corner moves away. A small amount of light from each course extends under its moving edge to keep the old valley from forming a halo. Later, the reflection in the Seine follows the same wave normals and camera projection as the incoming sea.
@@ -94,11 +94,11 @@ python -m heart.stills "$STILLS"
 To review specific sections, set `CLIPS` to a new private output folder. Each of these passages can be built as soon as its constituent reels are ready.
 
 ```sh
-python -m heart.excerpts "$CLIPS" wall river harbor lights strip welcome sky morning
+python -m heart.excerpts "$CLIPS" wall river harbor lights preview strip welcome sky morning
 python -m heart.check "$CLIPS/City-Lights.mp4" "$ONE_PETAL_WORK/check/lights" --start 1536 --end 2148 --view
 ```
 
-The Wall clip begins in the incoming cloud at frame 612 so the first word of the line is complete. It runs through the ocean at 1296 exclusive. Check both ends with sound and compare the first frame with the master. The clips fade sound for 0.22 seconds at the start and 0.49 seconds at a cut. The last clip preserves the end of the mix. Use the whole mix for the film. Check the clips for dark edges at the pyramid, traveling reflections on the water, the change of exposure just after the screen and the last few frames of the high view over the fountains. A repeated luma image now fails the check.
+The Wall clip begins in the incoming cloud at frame 612 so the first word of the line is complete. It runs through the ocean at 1296 exclusive. Check both ends with sound and compare the first frame with the master. The clips fade sound for 0.22 seconds at the start and 0.49 seconds at a cut. The last clip preserves the end of the mix. Use the whole mix for the film. Check the clips for dark edges at the pyramid, traveling reflections on the water, the change of exposure as the window clears and the last few frames of the high view over the fountains. A repeated luma image now fails the check.
 
 The join verifies the order and contents of every picture packet, and compares the complete lossless audio with the corresponding range of samples. The check decodes in presentation order, measures changes across every pair, flags flash and speed outliers and draws review sheets. Inspect marked passages at full size in motion. A threshold alone cannot certify camera movement. The playback copy retains 1920 by 1080 at 24 fps. Ordered dithering reduces banding when going from the 10-bit master to 8-bit AVC. The separate comparison checks each decoded picture against the master, reports the lowest similarity score, compares the lossless mix to the source and measures stereo time offsets in overlapping windows. Review the weakest shots in motion. Keep the 10-bit file for future edits.
 

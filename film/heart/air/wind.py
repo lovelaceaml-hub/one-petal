@@ -69,6 +69,11 @@ aerial=CubicSpline([83.50,89.50],[884.,b],bc_type=((1,10.),(1,24*timing.slope(14
 
 def pose(t):
     x,y,w=curve(t)
+    # Ease away from the glass shortly before it fills the aperture.
+    # Leave an open sight line for the tower, then return above the lake.
+    x-=.15*smooth(t,67.9,70.5)*(1.-smooth(t,71.4,72.85))
+    x-=.181*smooth(t,73.36,75.27)*(1.-smooth(t,76.77,78.80))
+    y-=.042*smooth(t,73.4,75.37)*(1.-smooth(t,76.6,78.25))
     h=smooth(t,27.75,29.55)*(1.-smooth(t,87.32,89.5))
     # High-frequency deviations stay subservient to the wider swing.
     x+=h*(.010*np.sin(3.1*t-2.)+.0037*np.cos(5.21*t))
@@ -92,10 +97,13 @@ def rotation(t):
     return track.PM.rot((0,0,1),k*roll)@track.PM.rot((0,1,0),k*pitch)@a
 
 def fov(t):
-    if 48.5<t<70.50:
+    if 48.5<t<71.72:
         from heart.harbor.nautical import lens
-        return lens(t)[-1]+5.*smooth(t,69.75,70.5)
-    if 70.5<=t<83.25:
+        field=lens(t)[-1]
+        if t<=69.25:return field
+        from heart.boulevard.lens import pose as camera
+        return field+(camera(t)[6]-field)*smooth(t,69.25,71.72)
+    if 71.72<=t<83.25:
         from heart.boulevard.lens import pose as camera
         return camera(t)[6]
     return np.interp(t,[27.75,30.58,32.,35.,38.,40.,47.,48.5,70.,83.25,86.,89.5],
@@ -114,7 +122,7 @@ def test():
     assert np.all(turn(u,1)>2)
     assert np.min(q[:,0])>.18 and q[:,0].max()<.78
     assert np.min(q[:,1])>.15 and q[:,1].max()<.81
-    assert np.all(q[(u>=75.)&(u<77.4),0]>.59)
+    assert np.all(q[(u>=74.)&(u<77.4),0]<.62)
     assert np.max(abs(d))<28.
     for k in [27.75,89.5]:
         assert np.max(abs(pose(k)-old(k)))<1.e-6

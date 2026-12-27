@@ -1,9 +1,9 @@
 """Render the Heart boulevard layer from the survey, without type or foreground petal."""
-import argparse,ctypes as C,os,sys,time,resource
+import argparse,ctypes as C,os,time,resource
 from pathlib import Path
 import cv2
 import numpy as np
-from heart.boulevard import lens,join,marquee
+from heart.boulevard import lens,join
 cv2.setNumThreads(1)
 WD=Path(os.environ['ONE_PETAL_WORK'])/'boulevard'
 def f32(q):return np.ascontiguousarray(q,dtype='f4')
@@ -22,7 +22,7 @@ class Engine:
               round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024),'MiB',flush=True)
         ptr=np.ctypeslib.ndpointer(dtype='f4',flags=('C_CONTIGUOUS',))
         lib.picture.restype=C.c_int
-        lib.picture.argtypes=[C.c_float,C.c_int,C.c_int,C.c_int,ptr,ptr,C.c_int,ptr,C.c_int,ptr,ptr,ptr]
+        lib.picture.argtypes=[C.c_float,C.c_int,C.c_int,C.c_int,ptr,ptr,C.c_int,ptr,C.c_int,ptr,ptr]
         self.road=np.fromfile(WD/'build/median.bin','f4').reshape(-1,3)
         self.traffic=dict(np.load(WD/'build/traffic.npz'))
         rng=np.random.default_rng(4105)
@@ -62,22 +62,19 @@ class Engine:
         p[:,2]+=1.
         return f32(c),f32(np.c_[p,rgb,glow,np.full(len(p),.98)])
     def expose(self,t,n):
-        # Shift the whole exposure window, except at the exact matching panel.
-        width=(.47+.071*float(lens.smooth((t-79.)/3.)))*float(.23+.77*lens.smooth((t-70.5)/1.32))
+        width=.47+.071*float(lens.smooth((t-79.)/3.))
         shutter=((np.arange(n)+.5)/n-.5)*width/24.
         camera=f32([lens.camera(t+offset) for offset in shutter])
         cars,moving=self.traffic_at(t)
         image=np.zeros((self.h,self.w,3),'f4')
         depth=np.zeros(image.shape[:2],'f4')
-        first=np.zeros((*depth.shape,4),'f4')
-        ok=self.lib.picture(t,self.w,self.h,len(camera),camera,cars,len(cars),moving,len(moving),image,depth,first)
+        ok=self.lib.picture(t,self.w,self.h,len(camera),camera,cars,len(cars),moving,len(moving),image,depth)
         if not ok:raise RuntimeError('trace failed')
-        return image,depth,first
+        return image,depth
     def picture(self,t,n):
-        if t==lens.FIRST/24:return marquee.center(self.w)
         if t>=83.25:return join.retained(t,self.w)
-        img,depth,panel=self.expose(t,n)
-        return join.rejoin(develop(img,depth,panel,t),depth,t)
+        img,depth=self.expose(t,n)
+        return join.rejoin(develop(img,depth,t),depth,t)
 
 def aces(x):
     return np.maximum(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0)**(1/2.2)
@@ -85,15 +82,11 @@ def downsample_bloom(q,scale,r):
     w,h=q.shape[1],q.shape[0]
     b=cv2.resize(q,(max(1,w//scale),max(1,h//scale)),interpolation=cv2.INTER_AREA)
     return cv2.resize(cv2.GaussianBlur(b,(0,0),r),(w,h),interpolation=cv2.INTER_CUBIC)
-def develop(img,depth,panel,t):
+def develop(img,depth,t):
     h,w=depth.shape
     wfrac=w/1920.
     scene=np.minimum(img,9.)
-    alpha=panel[...,3]
-    opening=alpha>.995
-    # The display in the near field is already in display RGB.
     bloom=np.maximum(scene-.13,0)
-    bloom[opening]=0.
     glow=downsample_bloom(bloom,2,1.7*wfrac)*.173
     glow+=downsample_bloom(bloom,4,max(.69,2.72*wfrac))*.164
     glow+=downsample_bloom(bloom,8,max(.87,4.32*wfrac))*.112
@@ -108,8 +101,6 @@ def develop(img,depth,panel,t):
     # background. The final pass handles stock effects across the cut.
     rng=np.random.default_rng(201+round(t*24))
     m+=(rng.standard_normal((h,w),dtype='f4')*.0049*np.sqrt(np.maximum(.01,gray)))[...,None]
-    if t<71.60:
-        m=m*(1.-alpha[...,None])+panel[...,:3]
     m=np.clip(m,0,1)
     return np.uint8(np.clip(m*255+.5,0,255))
 
@@ -128,7 +119,7 @@ def main():
     a=ap.parse_args()
     w,h=map(int,a.size.split('x'))
     assert w*9==h*16
-    n=a.samples or (2 if a.quality=='draft' else 6)
+    n=a.samples or (2 if a.quality=='draft' else 9)
     ids=list(map(int,a.frames.split(','))) if a.frames else list(range(a.start,a.end,a.step))
     a.out.mkdir(exist_ok=True,parents=True)
     todo=[f for f in ids if a.force or not (a.out/('%05d.png'%f)).is_file()]

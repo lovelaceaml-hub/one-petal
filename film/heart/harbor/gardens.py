@@ -6,7 +6,6 @@ import shapely as sh
 from mesh import Mesh, GRADE, LAND, ASPHALT, QUAY, STONE, STEEL, GLASS, ROOF, TREE, LAMP, ACCENT, tris, walls, level
 from coast import columns, canopies, linear, ribbon
 from waterfront import tubes
-from nautical import PANEL, BILL
 D=Path(os.environ['ONE_PETAL_WORK'])/'ny'
 def stepped(out,ring,z0,z1,rgb,m=QUAY):
     for p in sh.get_parts(ring):
@@ -90,38 +89,8 @@ def island(out):
         lights=np.c_[np.cos(t)*r,np.sin(t)*r]
         out.boxes(lights,3.,3.9,.13,.13,t,STEEL,[115,114,105])
         out.boxes(lights,3.87,4.08,.25,.29,t,LAMP,[254,186,121],0,192)
-def sculpture(out):
-    # A temporary media facade in front of the marina. A strip of luminous
-    # glass on each side separates its face from the working office windows.
-    x,y,z=BILL
-    w=PANEL;h=w*9/16
-    for k in (-1,1):
-        out.boxes([x+10.,y+k*.35*w],z-h*.43,z+h*.43,19.8,2.3,0,STEEL,[51,56,66])
-        for offset in (.5,.53):
-            out.boxes([x+.01,y+k*(w+.3)*offset],z-h*.5-.3,z+h*.5+.3,.48,.18,0,ACCENT,[224,144,86],0,182)
-        out.boxes([x+.04,y],z+k*(h/2+.34)-.08,z+k*(h/2+.34)+.08,.45,w+.9,0,ACCENT,[244,161,103],0,211)
-    out.boxes([x+1.45,y],z-h/2-.55,z+h/2+.55,2.86,w+1.,0,STEEL,[38,49,69])
-    # The tension members reach the service deck behind the screen.
-    for d in (-1,1):
-        b=y+d*.38*w
-        out.boxes([x+4.2,b],9.,111.,3.35,3.1,0,STEEL,[66,78,95])
-        out.boxes([x+2.5,b+d*1.6],17.,110.,.40,.35,0,ACCENT,[150,146,208],0,124)
-        beam=[]
-        for k in range(6):
-            level=29.5+13*k
-            beam.extend([((x+4,b,level),(x+24,b,level+13)),((x+24,b,level),(x+4,b,level+13))])
-        tubes(out,beam,.31,STEEL,[85,98,118])
-    # A row of point lamps traces the LED silhouette.
-    q=np.arange(-w*.5,w*.5,.89)
-    for k in (-1,1):
-        u=z+k*(h*.5+1.10)
-        out.boxes(np.c_[np.full_like(q,x),q+y],u-.073,u+.073,.22,.21,0,LAMP,[255,205,143],0,219)
-    out.boxes([x+1.,y],z-h*.50-1.32,z-h*.50-.56,1.98,w+1.96,0,STEEL,[27,33,47])
 if __name__=='__main__':
     g=Mesh()
     island(g)
     print('Island',g.stats())
     g.save(D/'garden.npz')
-    m=Mesh()
-    sculpture(m)
-    m.save(D/'sculpture.npz')
