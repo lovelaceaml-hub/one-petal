@@ -63,6 +63,8 @@ def channels(m):
     micro = read('cell_tile_nor.png')[:,:,::-1]
     for k in range(5):
         ids = np.where((mat==k)|(mat==24+k))[0]
+        if not len(ids):
+            continue
         u,y,x1,y1 = uv[ids].T
         edge,along,brown,rnd = r[ids].T
         vein = fetch(read('vein2_%02d.png'%k),u,y)/255

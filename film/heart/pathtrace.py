@@ -85,6 +85,14 @@ if __name__=='__main__':
     p.add_argument('--threads',type=int,default=2)
     p.add_argument('--shutter',type=float,default=150)
     p.add_argument('--samples',type=int,default=None)
+    p.add_argument('--extend',action='store_true',help='include exposures outside the final edit and its handles')
     a=p.parse_args()
     values=[i for spec in a.frames for i in (range(*map(int,spec.split(':'))) if ':' in spec else [int(spec)])]
+    if not a.extend:
+        from heart.ranges import LIMITS
+        start,end=LIMITS[a.scene]
+        trimmed=[i for i in values if start<=i<end]
+        if len(trimmed)<len(values):
+            print('Trimmed',len(values)-len(trimmed),'unused exposures outside',start,end-1)
+        values=trimmed
     trace(a.scene,values,a.out,a.width,a.samples,a.threads,a.shutter)

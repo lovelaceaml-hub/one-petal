@@ -39,7 +39,7 @@ def focus(t):
     far = smooth(t,147.75,150.34)
     near = smooth(t,153.40,155.68)
     detail = smooth(t,155.72,161.91)
-    return .71+18.4*(1.-far)+5.14*near+1.47*detail
+    return 1.16+17.95*(1.-far)+5.14*near+1.47*detail
 
 
 def aperture(image,sigma):
@@ -122,11 +122,11 @@ class Morning:
         # silhouettes, even when the lens resolves reflections on the cars.
         # Filtering the difference leaves the static plate undisturbed.
         if focus(t)<3.7:
-            softness = 1.33*(1.-smooth(focus(t),1.45,3.70))
+            softness = 2.04*(1.-smooth(focus(t),1.45,3.70))
             if softness>.25:
                 delta = np.zeros_like(a)
                 delta[mask] = people.astype('f4')-q[r][mask]
-                cv2.GaussianBlur(delta,(9,9),softness,dst=delta)
+                cv2.GaussianBlur(delta,(13,13),softness,dst=delta)
                 cv2.add(q[r],delta,dst=q[r],dtype=cv2.CV_16U)
                 return q
         q[r][mask] = people

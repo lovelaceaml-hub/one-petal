@@ -5,6 +5,8 @@ Newest first within each part. One row each: what happened, why, what helps.
 ## Pictures
 | What happened | Why | What helps |
 | --- | --- | --- |
+| A pyramid corner ran across the picture in a few exposures | The camera passed very close to the masonry | Track the width of the visible stone courses and ease the clock at their fastest point |
+| The river went nearly dark on the way to the sea | Looking straight down removed the visible reflection of the sky | Carry the wave detail through the tilt with a narrow, moving reflection in world coordinates |
 | The sea cue sounded while land was still visible | A single recording covered two short views | Give each noun a place in the edit and watch its whole syllable over the intended landscape, including both cloud banks |
 | The camera lurched on the way out of the spiral | A short interval contained a sharp change of speed in log distance | Match both endpoint velocities, check acceleration over the whole interval and compare projected movement to the curve |
 | The near ridge briefly lost its shape | The unlit surface passed the lens at dusk | Project the original elevation samples into the scene before the petal and measure the result through the transition |

@@ -1,8 +1,14 @@
 # Pick up here
 
+## Heart
+
+This 162-second edit is being assembled. [Its handoff](../film/heart/HANDOFF.md) covers the camera, original source layers and private build. Inspect the existing private outputs before starting a new render. The Paris job has already delivered all 144 requested backgrounds. The evening welcome and the new galaxy and heart sequence have been checked as clips with sound.
+
+Keep the previous two editions. The 1080p picture, the mix and captions are for private review. No permission for public use is implied.
+
 ## Daylight
 
-The current edit runs two minutes at 1920x1080 and 24 fps. Start with the [checks and scene times](STATUS.md) and [rebuild instructions](../film/recut/HANDOFF.md). The 78.75 second edit below supplies the original pictures. Keep both editions. Work from the Daylight clock for the new narration, the pullback and the final morning shot.
+The Daylight edit runs two minutes at 1920x1080 and 24 fps. Start with the [checks and scene times](STATUS.md) and [rebuild instructions](../film/recut/HANDOFF.md). The 78.75 second edit below supplies the original pictures. Keep both editions. Work from the Daylight clock for the new narration, the pullback and the final morning shot.
 
 The route now gives the mountains, desert, city and sea their own spoken cues. The revised three dimensional camera crosses the tower and ocean. The original Blender galaxies lead into the web at a gentler pace. The last blossom brings the audience back to the church in morning light. The two doors, parked vehicles and walking figures are part of the new ending.
 

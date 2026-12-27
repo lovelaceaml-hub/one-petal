@@ -1,5 +1,13 @@
 # The plan
 
+## Heart revision
+
+Keep Flight 1 and the existing 1080p film. Follow the Great Wall paving to sand, round a pyramid to reveal Paris, then look down at the Seine and up over the ocean. Reach Liberty Island at twilight and Manhattan at night. Follow lights onto the Strip and allow time to see the boulevard before leaving for the church.
+
+Make the first galaxy appear smoothly. Use the original Blender galaxies. Form a heart at the declaration of love. Return to a daylight church through the gently falling blossom. Fill the lot with modern vehicles. Give the arrivals independent timing and keep them gently out of focus. Finish on the landed flower. A large green display inside the church may play an original welcome.
+
+The 162-second length, the precise scene timings and the choice of signs and landing place are editorial decisions. See [the revised clock](../film/heart/HANDOFF.md).
+
 ## Daylight revision
 
 The owner requested 1920x1080, a slower journey with speech timed to the visible terrain, a smoother pullback through the galaxies to the whole sphere, and a daylight return to the church with parked cars and people entering. Retain the blossom and bring the daylight entrance into focus through it. This last shot is the exception to the earlier people restriction. Keep the figures anonymous.

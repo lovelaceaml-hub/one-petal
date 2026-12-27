@@ -1,0 +1,95 @@
+# Rebuilding the Heart edit
+
+Heart runs for 162 seconds at 24 pictures per second, from frame 0 through 3887. Use the private Daylight 1080p master and its matching recording. Keep the earlier editions intact. Times below are on the Heart clock unless the column says Daylight.
+
+| Time in seconds | Pictures, inclusive | Action |
+| --- | --- | --- |
+| 0 to 27.75 | 0 to 665 | Daylight opening and temple |
+| 27.75 to 32.375 | 666 to 776 | Follow the path down the Wall into sand |
+| 31.5 to 40.583 | 756 to 973 | Rise over the plateau, pass the corner of the middle pyramid |
+| 38.833 to 49.083 | 932 to 1177 | See Paris past the stones, fly under the tower and over the Seine |
+| 48.333 to 70.5 | 1160 to 1691 | Open sea, Liberty Island, Manhattan, moving sign |
+| 70.5 to 83.5 | 1692 to 2003 | Follow the same sign to the Strip and the fountains |
+| 83.5 to 89.5 | 2004 to 2147 | Existing aerial route to the church |
+| 89.5 to 114 | 2148 to 2735 | Daylight from 59.5 with the moving welcome screen |
+| 114 to 142 | 2736 to 3407 | Stars, first galaxy, outer web and heart |
+| 142 to 147 | 3408 to 3527 | Opening of the last flower, Daylight from 104 |
+| 147 to 162 | 3528 to 3887 | Falling flower, morning church, landing and final hold |
+
+The times overlap where both sets contribute to the same picture. The route and narration share the marks in the [sound handoff](sound/HANDOFF.md). The first water word follows the tilt up to the horizon. The 13-second boulevard shot gives way to a six-second climb toward the church. Keep the same heart throughout the line about love.
+
+## Private inputs
+
+Use the [earlier build](../recut/HANDOFF.md) for packages, original full-size layer format, light table, environment variables and data setup. Use a separate writable `ONE_PETAL_WORK` outside the checkout. Put the repository root and `film` on the Python path. Set `DAY` to the Daylight master and `M` to the 78.75-second source master. Restore the checked bloom, world and Vegas data using the tools in this project. Retain the original agency and artist notices with the finished film. Never store the recording, footage, private captions, locations of private files or delivery URLs in the repository.
+
+| Folder under source/layers | Source key | Pictures, inclusive |
+| --- | --- | --- |
+| petal | 387d9e70 | 548 to 985 |
+| world | 73259d6d | 550 to 723 |
+| vegas | 530a7cbb | 820 to 987 |
+| ending | 5f8c1911 | 1710 to 1777 |
+| seine | 8b0dc872 | 940 through 1178 on the survey cadence |
+
+Use the matching light table in `source/light-387d9e70.npy`. All 144 Paris frames are already rendered and checked. The asset names in the draft carry the survey key. They include the passage through the ironwork at full cadence. Restore those images before requesting any new rendering. Use the [survey notes](reproject.md) for the exact schedule, depth checks and missing-view handling.
+
+## Travel
+
+Build the original 1080p world engines and restore their data first. Use an empty output directory for changed cameras. A completed depth image of the correct size is reused, so make a fresh set when changing poses. These commands render only the wall and pyramid exposures needed by the edit.
+
+```sh
+export PYTHONPATH="$PWD/film:$PWD${PYTHONPATH:+:$PYTHONPATH}"
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+D="$ONE_PETAL_WORK/road/plates"
+bash film/heart/build_optics.sh
+python -m heart.ranges wall giza paris --threads 2
+python -m heart.pathtrace wall "$D/wall" 666:729:3 729:753:2 753:779:2 778 --width 1920 --samples 8 --threads 3 --shutter 12
+python -m heart.pathtrace giza "$D/giza" 756:798:2 798:846:3 846:894:3 894:930:2 930:955 955:976:2 --width 1920 --samples 8 --threads 3 --shutter 12
+python -m heart.reproject_check --holdout wall 669 3 --holdout giza 810 3 --holdout paris 968 2
+```
+
+The [petal](air/README.md), [statue](liberty/README.md), [city](harbor/README.md) and [boulevard](boulevard/README.md) are separate builds. After both New York models are ready, make the park, sea and reflections with the following commands. Frame 1692 is an extra check of the moving sign.
+
+```sh
+python film/heart/harbor/gardens.py
+bash film/heart/harbor/bay.sh
+python -m heart.harbor.port 1160:1693 --samples 8 --threads 2
+```
+
+The paving and sand share the camera tilt. An advected field catches the last bricks in drifting sand. On the close passage at Giza, each row of stone is located in the survey coordinates. The far sky beyond the stone changes first. Paris is visible as the near corner moves away. A small amount of light from each course extends under its moving edge to keep the old valley from forming a halo. Later, the reflection in the Seine follows the same wave normals and camera projection as the incoming sea.
+
+## Church and space
+
+Use the [lobby](welcome/HANDOFF.md), [galaxy camera](space/README.md) and [blossom](fall/README.md) instructions. The galaxy camera file goes in `space/pullback.mkv`. Only geometry and rendered light from the original Blender galaxy builds feed this camera. It does not use telescope photographs.
+
+For the morning arrival, use the existing building, original camera coordinates and the [new vehicle meshes](cars/HANDOFF.md). The camera has room for a final optical push. The people move separately through actual openings, using the parked geometry for shadows. See [walking checks](people/HANDOFF.md).
+
+```sh
+dst="$ONE_PETAL_WORK/daylight"
+mkdir -p "$dst"
+g++ -O3 -march=native -std=c++17 -fPIC -shared film/recut/visitors.cpp -o "$dst/visitors.so"
+python -m heart.daylight_set --size 2880 --samples 29 --threads 3 --out "$dst/b"
+python -m heart.cars.test_fleet "$dst"
+python -m heart.people.test_walking --all --parking "$dst/parked.json" --models "$dst/cars.npz"
+```
+
+The church and the arriving groups have different degrees of defocus. Keep the sign readable until the flower reaches the sill. The lettering and its shade fully clear the last 34 pictures.
+
+## Finish and check
+
+The soundtrack must be in `sound/heart-final.wav`. It is 24-bit stereo at 48 kHz. All command intervals here use an inclusive start and an exclusive end. `heart.edit.CUTS` lists the allowed reel boundaries. Set `MASTER`, `VIEW`, `STILLS` and `ARCHIVE` to new private output locations.
+
+```sh
+python -m heart.edit encode 0 3888 --threads 2
+python -m heart.edit join 0 3888 --out "$MASTER"
+python -m heart.check "$MASTER" "$ONE_PETAL_WORK/check/master"
+python -m recut.deliver view "$MASTER" "$VIEW" --kbps 4500 --threads 2
+python -m heart.check "$VIEW" "$ONE_PETAL_WORK/check/view" --view
+python -m heart.stills "$STILLS"
+python -m recut.archive "$MASTER" "$ARCHIVE" --title "One Petal - Heart"
+```
+
+The join verifies the order and contents of every picture packet, and compares the complete lossless audio with the corresponding range of samples. The check decodes in presentation order, measures changes across every pair, flags flash and speed outliers and draws review sheets. Inspect marked passages at full size in motion. A threshold alone cannot certify camera movement. The archive check streams every part back in order and compares both the compressed directory record and the extracted SHA-256.
+
+## Lessons
+
+Look at the outline of the pyramid while adjusting the camera. The closest blocks pass through the frame much faster than the distant city. Slowing the survey clock at the corner keeps the reveal continuous. Likewise, the close view of the Seine needs fine changes in reflected light to communicate that the camera is still moving. The same wave spectrum can illuminate the river and sea without introducing a second horizon.

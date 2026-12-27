@@ -82,7 +82,18 @@ def geo(x,y,h):
     local=np.array([[ca,-sa*sb,-sa*cb],[0.,cb,-sb],[sa,ca*sb,ca*cb]])
     return local[-1]*(50000+h)-[0.,0.,50000.],local
 
+# The view of the pyramid changes fastest near its southeast corner.
+# Ease off before the last lit row, then regain speed along the shaded face.
+# The end knots preserve the tangents of the original two approaches.
+_CORNER=np.array([(920.,920.),(927.,927.47),(932.,933.14),(935.,936.98),
+    (937.,938.55),(939.,939.69),(941.,940.58),(942.,940.87),
+    (943.,941.18),(944.,941.75),(945.,942.84),(949.,947.84),
+    (954.,953.8),(959.,959.)])
+_corner=CubicSpline(_CORNER[:,0],_CORNER[:,1],bc_type=((1,1.),(1,1.)))
+
 def camera(name,t):
+    if name=='giza' and 920.<t*24.<959.:
+        t=float(_corner(t*24.))/24.
     x,y,z,h,p,r,l=spline(name)(t)
     o,m=geo(x,y,z)
     return o,axes(h,p,r)@m,float(l)

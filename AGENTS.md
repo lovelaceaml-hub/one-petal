@@ -1,6 +1,8 @@
 # One Petal: for everyone who works on this film
 
-**The current edit is Daylight, 120 seconds at 1080p. Start with [docs/HANDOVER.md](docs/HANDOVER.md).** After that, [docs/README.md](docs/README.md) says what to read next.
+**Heart is in production.** For the 162-second revision use [the Heart guide](film/heart/HANDOFF.md). Keep the original and Daylight masters. Start with the existing checked frames.
+
+**The last completed edit is Daylight, 120 seconds at 1080p. Start with [docs/HANDOVER.md](docs/HANDOVER.md).** After that, [docs/README.md](docs/README.md) says what to read next.
 
 Start a render on GitHub by changing `tools/render_request.json` on your branch and pushing it.
 

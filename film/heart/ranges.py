@@ -6,7 +6,7 @@ from heart.measures import camera
 from heart.pathtrace import ROOT
 
 WORK=Path(os.environ['ONE_PETAL_WORK'])/'road'
-LIMITS={'wall':(666,779),'giza':(756,1007),'paris':(940,1179)}
+LIMITS={'wall':(666,779),'giza':(756,976),'paris':(940,1179)}
 W=1920
 H=1080
 def values(section,f):

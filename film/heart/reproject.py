@@ -26,7 +26,7 @@ CACHE = B / 'reproj'
 CADENCE = {
     'wall': (*range(666,729,3), *range(729,753,2), *range(753,779,2), 778),
     'giza': (*range(756,798,2), *range(798,846,3), *range(846,894,3),
-             *range(894,930,2), *range(930,955), *range(955,1006,2), 1006),
+             *range(894,930,2), *range(930,955), *range(955,976,2)),
     'paris': tuple(sorted((*range(940,1179,2), *range(1079,1127,2)))),
 }
 NATIVE = {'wall':12., 'giza':12., 'paris':156.}

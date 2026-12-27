@@ -8,7 +8,7 @@ from recut.picture import Reader, writer, reel, WD
 from recut.look import finish, gate, ink, lettering
 from recut import deliver
 from recut.timing import FPS
-CUTS=(0,666,768,948,1104,1200,1368,1536,1692,2004,2148,2352,2520,2736,3408,3528,3888)
+CUTS=(0,666,768,948,984,1104,1200,1296,1368,1536,1692,1908,2004,2148,2352,2520,2736,3408,3528,3888)
 SOUND=WD/'sound'/'heart-final.wav'
 def cosmic(r,i):
     x=finish(r(i),2016+(i-2736)*20/28)

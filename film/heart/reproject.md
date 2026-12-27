@@ -5,10 +5,10 @@ The survey camera runs at 24 frames per second. The renderer supplies 1920 by 10
 | Set | Available frame numbers | Scheduled color plates | Reconstructed views |
 | --- | --- | ---: | ---: |
 | Wall | 666 to 778 | 47 | 66 |
-| Giza | 756 to 1006 | 123 | 128 |
+| Giza | 756 to 975 | 107 | 113 |
 | Paris | 940 to 1178 | 144 | 95 |
 
-These ranges overlap. The editor chooses where to change scenes. In particular, the Giza path goes beyond its final camera key at 972. The later extrapolated views can have very large displacements.
+These ranges overlap. The editor uses Giza through frame 973 and reserves two more frames for depth reconstruction. Its clock slows briefly on approach to the near corner so that the lit face, shaded face and first view of Paris come into sight in sequence.
 
 ## Use
 

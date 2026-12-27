@@ -1,5 +1,11 @@
 # Where the film stands
 
+## Heart, in production
+
+The edit runs 162 seconds on the [new picture clock](../film/heart/HANDOFF.md). The Paris survey completed on 40 workers and all 144 backgrounds passed the restoration checks. The foreground uses the original petal. The new camera follows the path of the light across the Seine, the sea and the sign. The morning set uses eight new vehicle designs for 84 parking places.
+
+Two finished excerpts with sound passed a full presentation-order decode. The evening arrival had 372 unique picture packets and the galaxy and heart had 672. Neither had identical neighboring luma images at the measurement size. The final join and whole-film review are still pending.
+
 ## Daylight, 120 seconds at 24 fps
 
 The private master passed the join checks for 2,880 picture packets and 5,760,000 stereo samples at 48 kHz. A second pass decoded every frame in presentation order. No adjacent pair had identical reduced luminance pictures. This revision uses the previous 1080p master, the original camera layers and Flight 1. The [edit guide](../film/recut/HANDOFF.md) contains the layer keys, rebuild order, join and review commands. The picture clock starts at zero. The last column includes the end picture of each section.

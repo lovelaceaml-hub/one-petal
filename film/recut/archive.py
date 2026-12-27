@@ -51,12 +51,12 @@ def verify(parts, source):
     return original
 
 
-def pack(source, folder, megabytes=96):
+def pack(source, folder, megabytes=96, title='One Petal - Daylight'):
     source=source.resolve()
     folder=folder.resolve()
     folder.mkdir(exist_ok=True,parents=True)
     if any(folder.iterdir()):raise ValueError('Use a new folder')
-    title='One Petal - Daylight'
+    if not title or Path(title).name!=title or title in ('.','..'):raise ValueError('archive name')
     target=folder/(title+'.zip')
     subprocess.run(['zip','-X','-q','-0','-s',str(megabytes)+'m',str(target),source.name],
                    cwd=source.parent,check=True)
@@ -85,4 +85,5 @@ if __name__=='__main__':
     cli.add_argument('source',type=Path)
     cli.add_argument('folder',type=Path)
     cli.add_argument('--megabytes',type=int,default=96)
+    cli.add_argument('--title',default='One Petal - Daylight')
     pack(**vars(cli.parse_args()))
