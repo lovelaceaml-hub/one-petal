@@ -1,10 +1,33 @@
 # Where the film stands
 
-## Heart, in production
+## Heart, 162 seconds at 24 fps
 
-The edit runs 162 seconds on the [new picture clock](../film/heart/HANDOFF.md). The Paris survey completed on 40 workers and all 144 backgrounds passed the restoration checks. The foreground uses the original petal. The new camera follows the path of the light across the Seine, the sea and the Manhattan glass. The revised Strip shot shows the replica tower, illuminated balloon and the lake. No hotel branding or freestanding signs are needed. The morning set uses eight new vehicle designs for 84 parking places.
+The close-up edit has a 10-bit HEVC master with 24-bit lossless stereo and an H.264 playback copy with stereo AAC. Each is 1920 by 1080. The join retained the bitstreams of 17 picture reels and used the new invitation for the other two. It retained 3,516 pictures and replaced 372. A smaller streaming encode is available too. The master and both playback encodes decoded in order through 3,888 unique video packets. No adjoining pair had identical reduced luminance images. All twelve 16-bit stills were checked against the selected movie frames.
 
-Two finished excerpts with sound passed a full presentation-order decode. The evening arrival had 372 unique picture packets and the galaxy and heart had 672. Neither had identical neighboring luma images at the measurement size. The final join and whole-film review are still pending.
+The stereo master matched all 7,776,000 samples per channel of the 48 kHz WAV. The playback check measured -16.0 LUFS and -1.1 dBTP. All 322 channel windows matched the source without a measured shift. Across the entire H.264 copy, the mean structural similarity to the 10-bit master converted to 8-bit was 0.990925. The lowest score was 0.954065 at frame 1280. The smaller Drive copy averaged 0.974663 with its minimum of 0.920252 at frame 48. The measurements compare the two encodes. The camera and visual changes need their own review.
+
+| Film time | What to watch |
+| --- | --- |
+| 0:00 to 0:27.75 | The existing Flight 1 opening and temple |
+| 0:27.75 to 0:41 | The brick path turns to sand, the camera rounds the pyramid and Paris appears |
+| 0:41 to 0:54 | Flight under the tower to the Seine, with open water under the word “seas” at 51.888 seconds |
+| 0:54 to 1:10.5 | The torch at twilight, lower Manhattan at night and the first reflected lights |
+| 1:10.5 to 1:29.5 | The Strip, the fountain lake and the climb to the church |
+| 1:29.5 to 1:54 | The evening invitation, moving film on the green television and ascent |
+| 1:54 to 2:22 | Stars, the first spiral, the outer web and the heart of light |
+| 2:22 to 2:42 | The flower opens, falls in front of the morning church and settles on the stone |
+
+The camera passes the entrance sign and settles on one clear pane. The projected 16:9 television picture reaches 658 pixels across. The church clip runs 15.5 seconds. Its 372 frames decoded in order. All 56 sampled channel windows aligned to the recording. The project-made introduction in the downloaded edit is independent of the original streaming player in the online screening.
+
+The lamps change in two bays at frames 2285 and 2295. Both exposures use the neighbouring camera positions to keep the arches in place. A repeat build from the private layers produced the same full-size still and the same lossless audio. Its 372 rebuilt pictures measured 66.48 dB PSNR against the new master.
+
+The separate online screening approaches the TV for 98 seconds and resumes for 67 seconds. The native player occupies 52.5% of the width and height of the 16:9 wall, centred in the green surround. Both movie files decoded in order, with 386 and 264 sound checks respectively. The three screens and their order were checked against the saved presentation. Live playback of the outside video depends on the viewer’s connection and browser.
+
+The 40-worker Paris job returned all 144 checked images. The camera now frames the complete tower and the illuminated balloon together for 5.46 seconds. The city uses the existing survey and individually modeled landmarks. The signs from the earlier study are gone. See [the Strip shot](../film/heart/boulevard/README.md).
+
+The first spiral reaches the center region in 3.46 seconds. Its measured peak speed is 20.13 pixels per frame. The stars and galaxy light come from the [Blender scenes](../film/heart/space/README.md). The morning shot includes 84 filled parking positions, eight vehicle designs and independently timed arrivals. The people and light patterns are artistic interpretations. The camera ends on the flower with the final 34 frames clear of type.
+
+The private delivery includes the movies, a WAV, 16 captions, 19 reference word timings, nine clips with sound, twelve full-size pictures and source notices. The complete [handoff](../film/heart/HANDOFF.md) covers the overlapping camera intervals, which differ from the viewing times above. Keep the earlier editions. The owner still has the final say on the church likeness and public use.
 
 ## Daylight, 120 seconds at 24 fps
 

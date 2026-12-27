@@ -56,8 +56,8 @@ def frames(a,b):
                     from recut.return_home import bloom
                     yield i,bloom(j)
                     continue
-                q=r(j)
-                yield i,last_light(screen.apply(j,q) if screen is not None else q,i)
+                q=screen.read(j,r) if screen is not None else r(j)
+                yield i,last_light(q,i)
         finally:
             if screen is not None:screen.close()
             r.close()

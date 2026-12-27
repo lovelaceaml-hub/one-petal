@@ -1,8 +1,6 @@
 # One Petal: for everyone who works on this film
 
-**Heart is in production.** For the 162-second revision use [the Heart guide](film/heart/HANDOFF.md). Keep the original and Daylight masters. Start with the existing checked frames.
-
-**The last completed edit is Daylight, 120 seconds at 1080p. Start with [docs/HANDOVER.md](docs/HANDOVER.md).** After that, [docs/README.md](docs/README.md) says what to read next.
+**Heart is the latest private review cut.** It runs 162 seconds at 1920 by 1080 and 24 fps. Start with [the pick-up guide](docs/HANDOVER.md), then [the picture and sound checks](docs/STATUS.md) and [the build record](film/heart/HANDOFF.md). Keep the Daylight and original masters. Review the existing work before requesting new pictures. The [documentation index](docs/README.md) covers the rest.
 
 Start a render on GitHub by changing `tools/render_request.json` on your branch and pushing it.
 

@@ -15,6 +15,7 @@ from heart.welcome import (
 )
 from heart.welcome.porch import aperture
 from heart.welcome.programme import CW, CH, HEIGHT, H, W, art
+from heart.welcome import playback
 
 
 def geometry():
@@ -25,6 +26,10 @@ def geometry():
     tx = ((u + .5) / W - .5) * CW
     tz = (.5 - (v + .5) / H) * CH + HEIGHT
     clear = []
+    edges = []
+    left, top = playback.LEFT, playback.TOP
+    mx = (np.float64([left, left + playback.WIDTH]) / W - .5) * CW
+    mz = (.5 - np.float64([top, top + playback.HEIGHT]) / H) * CH + HEIGHT
     for i in range(FIRST, STOP):
         mat, eye = project(i)
         for side in [False, True]:
@@ -39,6 +44,14 @@ def geometry():
             yy, xx = np.ogrid[y.start:y.stop:13, x.start:x.stop:13]
             assert np.abs(pixel[..., 0] - xx - .5).max() < .004
             assert np.abs(pixel[..., 1] - yy - .5).max() < .004
+        if playback.ON <= i <= 1744:
+            for depth in (.115, .167):
+                k = (depth - eye[1]) / (DISPLAY - eye[1])
+                x = eye[0] + (mx - eye[0]) * k
+                z = eye[2] + (mz - eye[2]) * k
+                # The whole movie fits between the remaining metal posts.
+                assert np.abs(x).max() < .8715
+                edges.append(glass(x, z, central_pane=True).min())
         if 1558 <= i <= 1745:
             for depth in [.115, .167]:
                 factor = (depth - eye[1]) / (DISPLAY - eye[1])
@@ -48,6 +61,8 @@ def geometry():
     print('Lens and masks checked for', STOP - FIRST, 'frames.')
     print('Smallest clear margin in the sustained view, metres', round(float(min(clear)), 4))
     assert min(clear) > .007
+    print('Minimum movie edge clearance, metres', round(float(min(edges)), 4))
+    assert min(edges) > .014
 
 
 def proof(folder):
@@ -71,7 +86,7 @@ def proof(folder):
         try:
             for i in range(start, end):
                 src = player(i)
-                a = display.apply(i, src)
+                a = display.read(i, player)
                 assert a.dtype == np.uint16 and a.shape == src.shape
                 if i < FIRST or i >= STOP:
                     assert a is src
@@ -82,11 +97,16 @@ def proof(folder):
                     outside[main.area] = False
                     outside[side.area] = False
                     # No projectors or glows outside the two window rectangles.
-                    assert not np.any(np.bitwise_xor(a, src)[outside])
+                    if not display.focus or not 1535 < i < 1736:
+                        assert not np.any(np.bitwise_xor(a, src)[outside])
                     if 1558 <= i <= 1740:
                         delta = (a[main.area].astype('f') - src[main.area]) / 257.
-                        green = float(delta[..., 1].mean())
-                        assert green > 14
+                        if not display.has_movie:
+                            assert float(delta[..., 1].mean()) > 14
+                        else:
+                            assert np.abs(delta).mean() > 1
+                            frame = display.show.image(i)[playback.IMAGE]
+                            assert np.array_equal(frame, display.show.pictures[i-playback.ON])
                         dr = cv2.resize(delta, (448, 170), interpolation=cv2.INTER_AREA)
                         if previous is not None:
                             panel.append((i, np.abs(dr - previous).mean()))
@@ -104,7 +124,9 @@ def proof(folder):
         assert proc.wait() == 0
     peak = max(panel, key=lambda w: w[1])
     print('Peak successive change inside the registered display', peak)
-    assert .001 < peak[1] < 20.
+    assert .001 < peak[1]
+    if not display.has_movie:
+        assert peak[1] < 20.
     with av.open(str(path)) as verified:
         stream = verified.streams.video[0]
         assert stream.average_rate == 24 and len(verified.streams.audio) == 0

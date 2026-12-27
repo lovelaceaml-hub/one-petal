@@ -2,9 +2,13 @@
 
 ## Heart
 
-This 162-second edit is being assembled. [Its handoff](../film/heart/HANDOFF.md) covers the camera, original source layers and private build. Inspect the existing private outputs before starting a new render. The Paris job has already delivered all 144 requested backgrounds. The evening welcome and the new galaxy and heart sequence have been checked as clips with sound.
+The private close-up edit runs 2 minutes 42 seconds. The 1080p master, both playback copies, the soundtrack, the 16 captions, nine clips and twelve stills have been checked. The [verification record](STATUS.md) and [frame-by-frame build guide](../film/heart/HANDOFF.md) refer to this cut.
 
-Keep the previous two editions. The 1080p picture, the mix and captions are for private review. No permission for public use is implied.
+Start with the complete movie or the 25.5-second City Lights excerpt. The final city clips and Las Vegas still carry the word Landmarks in private storage. The matching Manhattan still says Glass. The view passes through office windows to a lighted balloon, a replica tower and the fountains. Earlier studies contain signboards. Use the latest city shots for any further edit.
+
+Use the Close-up movie for the latest camera. On the television at 1:34 the downloadable edit plays a ten-second short cut from the project. The online screening uses an official player inside the church between two separate reels. To make a single MP4 with that specific introduction, supply a local video file approved for this use. See the [short edit procedure](../film/heart/welcome/HANDOFF.md) to change two picture reels and keep the entire original mix. Never extract a source from a streaming player.
+
+Keep the original, Daylight and Heart. No new render is needed to watch any saved edit. Any later work can start from the 10-bit master and the matching stereo recording. Keep the film private. Familiarity with the church and permission for a public showing are separate review items.
 
 ## Daylight
 

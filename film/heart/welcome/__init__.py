@@ -4,6 +4,8 @@ Pass the original 24 Hz Daylight frame index and the graded 16-bit BGR
 picture to apply(). It returns a new array whenever the interior is visible.
 """
 from functools import lru_cache
+from pathlib import Path
+import os
 import numpy as np
 import cv2
 
@@ -41,9 +43,11 @@ def rectangle(x, y, half_w, half_h, radius):
             + np.minimum(0, np.maximum(dx, dy)) - radius)
 
 
-def glass(x, z):
-    """Clear apertures. Preserve the aluminium and the original rubber seals."""
-    gaps = np.minimum(1.753 - np.abs(x), np.abs(x) - .041)
+def glass(x, z, central_pane=False):
+    """Use one uninterrupted centre pane when there is a film to see."""
+    gaps = 1.753 - np.abs(x)
+    if not central_pane:
+        gaps = np.minimum(gaps, np.abs(x) - .041)
     gaps = np.minimum(gaps, np.abs(np.abs(x) - .9125) - .041)
     return np.minimum(gaps, np.minimum(z - .985, 2.252 - z))
 
@@ -80,11 +84,11 @@ class Rays:
         x, y, z = self.eye
         return x + (depth - y) * self.dx, z + (depth - y) * self.dz
 
-    def mask(self):
+    def mask(self, central_pane=False):
         # The glazing bead sits behind the front edge of each upright.
         # Use both intersections so the top rail occludes more on the lift.
-        gap = glass(*self.at(.115))
-        gap = np.minimum(gap, glass(*self.at(.167)))
+        gap = glass(*self.at(.115), central_pane)
+        gap = np.minimum(gap, glass(*self.at(.167), central_pane))
         x, z = self.at(.057)
         gap = np.minimum(gap, np.minimum(z - .914, 2.324 - z))
         alpha = curve(gap, -.67 * self.unit, .9 * self.unit)
@@ -190,17 +194,47 @@ def fixture(rays, panel, turn, room):
 
 class Screen:
     """One instance per rendering worker, independent of the order of frames."""
-    def __init__(self, path=None):
-        self.show = Programme(path)
+    def __init__(self, path=None, *, movie=None, start=None, focus=None):
+        clip = os.environ.get('ONE_PETAL_SCREEN') if movie is None else movie
+        if start is None:
+            start = os.environ.get('ONE_PETAL_SCREEN_START')
+        self.has_movie = clip is not None
+        folder = os.environ.get('ONE_PETAL_CLOSE') if focus is None else focus
+        self.focus = None if folder is None else Path(folder)
+        if self.focus is not None:
+            if not self.has_movie:
+                raise ValueError('The close-up requires a screen movie.')
+            if not self.focus.is_dir():
+                raise ValueError('Set the entrance layers directory.')
+        if self.has_movie:
+            from .playback import Movie
+            self.show = Movie(clip, 0. if start is None else start)
+        elif start is not None:
+            raise ValueError('A start time requires a screen movie.')
+        else:
+            self.show = Programme(path)
 
     def close(self):
         self.show.close()
+
+    def read(self, index, reader):
+        """Access neighbouring frames only for the two porch light switches."""
+        if self.focus is not None:
+            from .exposure import exposure
+            return self.apply(index, exposure(index, reader))
+        return self.apply(index, reader(index))
 
     def apply(self, index, q):
         if index < FIRST or index >= STOP:
             return q
         if q.shape != (1080, 1920, 3) or q.dtype != np.uint16:
             raise ValueError('The foyer needs the full 16-bit BGR picture.')
+        if self.focus is not None:
+            from .close import render
+            return render(index, self, q)
+        return self._base(index, q)
+
+    def _base(self, index, q):
         rays = Rays(index)
         orig = q[rays.area].astype('f') / 257
         room = float(curve(index, 1540, 1555))
@@ -208,7 +242,7 @@ class Screen:
         visibility = float(curve(index, FIRST, 1543) * (1 - curve(index, 1763, STOP)))
         screen = self.show.image(index)
         indoor, coverage = fixture(rays, screen, turn, room)
-        alpha = coverage * rays.mask()
+        alpha = coverage * rays.mask(self.has_movie)
         if 1744 <= index <= 1771:
             # During the lift the building retreats behind the roof in just
             # over a second. Sample rays at three instants in the exposure
@@ -217,7 +251,7 @@ class Screen:
             for dt in (-.142, .142):
                 between = Rays(index + dt, area=rays.area)
                 image, vignette = fixture(between, screen, turn, room)
-                a = vignette * between.mask()
+                a = vignette * between.mask(self.has_movie)
                 colour += image * a[..., None]
                 alpha += a
             indoor = colour / np.maximum(.00001, alpha[..., None])
@@ -225,8 +259,19 @@ class Screen:
         alpha *= visibility
         # Keep dark glass, actual exterior reflection and moving porch lights
         # above the interior. Strong reflections survive at glancing angles.
-        bright = cv2.GaussianBlur(orig, (0, 0), 2.7)
-        fine = orig - bright
+        glazing = orig
+        if self.has_movie:
+            # Continue the measured reflection over the old centre post.
+            # Keep the original surround, other posts and exterior pixels.
+            x, _ = rays.at(GLASS)
+            post = np.abs(x) < .083
+            side = max(2, int(round(.13 / rays.unit)))
+            glazing = orig.copy()
+            rows, cols = np.nonzero(post)
+            blend = (.5 + .5 * x[post] / .083)[:, None]
+            glazing[post] = mix(orig[rows, cols - side], orig[rows, cols + side], blend)
+        bright = cv2.GaussianBlur(glazing, (0, 0), 2.7)
+        fine = glazing - bright
         specular = np.maximum(fine - 10., 0)
         # The facade glass was tinted in the original render.
         trans = vector(.84, .84, .81)

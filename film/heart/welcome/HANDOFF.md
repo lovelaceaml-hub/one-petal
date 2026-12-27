@@ -1,31 +1,54 @@
-# Dusk welcome
-State: rendered and checked separately. The final film is assembled by the coordinator.
+# The church television
+In review. The downloadable Heart cut plays a project-made introduction. The online screening uses a separate official video player. To put the exact introduction in the downloadable movie, supply an authorized local video.
 
-Use the original graded Daylight master at 1920 by 1080 and 24 frames per second. The picture index for this layer is the **Daylight** position. Subtract 720 frames from the Heart position in the dusk sequence. Frames outside 1525 through 1778 pass through unchanged. No media, sound, local paths or private links belong in this directory.
+Keep the original Daylight and Heart master files, the separate short, the stereo mix, the three entrance archives and the new close-up master. Keep all media outside this checkout. The private screenings include voices. Public presentation is a separate decision.
 
-Set `PYTHONPATH` to the project's film directory. Set `DAY` to the private Daylight master. The renderer uses the same PyAV, NumPy, Pillow, OpenCV and SciPy environment as the previous edit. Each worker owns a separate decoder for the video on the wall.
+## Replace the program in the 162-second movie
 
-```python
-from heart.welcome import Screen
+There is no need to rerender the journey, skyline, parking lot, galaxies or flower. Start with the 10-bit HEVC Heart and Daylight masters. Pick a ten-second or longer local clip approved for this edit. A stream or web address cannot be passed to the decoder.
 
-lobby = Screen()
-try:
-    for i, picture in evening:
-        yield i, lobby.apply(i - 720, picture)
-finally:
-    lobby.close()
+Use the Python packages and FFmpeg build described in the [Daylight guide](../../recut/HANDOFF.md). In an empty private work directory, extract the three entrance ZIP files into one folder. It should contain `negative.png`, `depth.png` and `letters/01143.png` through `letters/01250.png`. The camera and these graded crops suffice for this edit. No Blender job is needed. Set the input and output variables below to private paths. Use a new output name.
+
+```sh
+export PYTHONPATH="$PWD/film:$PWD"
+export ONE_PETAL_WORK="$WORK"
+export ONE_PETAL_CLOSE="$WORK/entrance"
+g++ -O3 -march=native -std=c++17 -fPIC -shared film/recut/finish.cpp -o "$WORK/finish.so"
+python -m heart.welcome.test_movie
+python -m heart.welcome.check
+python -m heart.welcome.replace "$MASTER" "$DAY" "$CLIP" "$NEW" --seconds 0 --threads 3
+python -m heart.check "$NEW" "$WORK/changed"
+python -m heart.playback "$NEW" "$VIEW" --threads 3
+python -m heart.check "$VIEW" "$WORK/changed-view" --view
+python -m heart.compare "$NEW" "$VIEW" "$WAV"
 ```
 
-The input picture is a BGR array with 16 bits per channel. Render after the dusk grade. The display plays a new green welcome sequence with the original facade emblem, the project's Source Sans font and an excerpt of the animated temple already in the film. The small program is silent. The film's existing soundtrack and address stay intact. No outside introduction, logo file or photograph is required.
+The input offset is in seconds. The decoder uses all 236 samples from Daylight 1543 through 1778 at 24 fps. It fits the full display aspect into the TV and ignores the clip's sound, captions and attachments. Reject a clip too short to supply the requested interval. Choose an offset with a recognizable start, then check that the image clears the window and the lift. The resulting master and 16-bit still have the same stem. To use the wider study lens, unset `ONE_PETAL_CLOSE`. A `--close-up` directory overrides the environment.
 
-The measured glazing, trim and porch are from the near church model. The screen is 3.04 metres wide and stands 1.47 metres behind the front glass. Rays hit the bezel, wood and wall at different depths. The porch view uses the same wood with a separate botanical print. The two interiors are artistic additions. Reflections include details from the retained exterior render. The treatment assumes this viewpoint and the original ascent. Recheck both window masks if changing the camera, room lighting or petal path.
+The edit touches Heart 2148 to 2351 and 2352 to 2519. These are independent HEVC groups. The tool checks the decoder configuration, picture hashes and timestamps, copies the entire original audio, checks the PCM hash and decodes across both joins. The other 3,516 video packets pass through byte for byte. Newly compressed shots can differ between CPUs and encoders. A clean rebuild from the private archives reproduced every sample of the full-resolution still and the entire stereo recording. The repeated two-reel encode measured 66.48 dB PSNR against the private master across the changed section.
 
-Run `python -m heart.welcome.check` for the optical checks. The test covers both window masks and projection at 254 instants. It checks clearance between the actual visible artwork and the mullions throughout the sustained view. The minimum measured clearance was 28.2 mm.
+## Build the close-up from the scene
 
-For a local review, run `python -m heart.welcome.check --proof "$ONE_PETAL_WORK/welcome"`. This writes a silent 296-frame proof starting at Daylight 1500 and several close views in the private work directory. Verify the panel comes on with the foyer lights, the original film lettering stays clear, and the TV rises behind the upper frame as the camera departs. The proof is for review only. Use the renderer on the full precision master for final delivery.
+The original source for the dusk view is the graded Daylight picture. Subtract 720 from the Heart frame to get the Daylight index. The monitor is 3.04 metres wide, 1.47 metres behind the glass. The central pane is uninterrupted in the movie version. The window, room, lights and wood are artistic interpretations. When the porch lights switch on, two separate arch exposures at Daylight 1565 and 1575 are interpolated from their neighbours in world coordinates. Use `Screen.read` to include this correction. The camera narrows the field of view on the approach, follows the sill with the Cycles depth pass, and returns to the original camera before the ascent. Draw the invitation and address once, after projection.
 
-The private proof decoded at 24 fps with all 296 presentation timestamps in order. The camera test checked the exact array dimensions, aperture margins and lens projection. The proof test checked the complete picture outside both projected rectangles against the original on every frame. It also checked green light throughout the sustained view. During the test the Python process reported a resident memory high water mark of 476472 KiB and FFmpeg reported 282284 KiB. These are separate readings during an overlapping run. The proof reached source frame 1776 at 126.9 seconds on a shared four-core host. No shared renderer or source asset changed.
+To rebuild the two camera plates from scratch, use the Vegas Blender Python environment with OpenEXR and the original Vegas data. Render to a fresh directory. To rebuild the backgrounds behind the lettering, restore the Vegas plates from key `530a7cbb` for 1143 through 1250 to `source/layers/vegas`. For the ten-second project-made short, use the morning scene and bloom plates 321 through 411 from key `2be733b2`.
 
-## Lessons
+```sh
+python -m heart.welcome.entrance "$ONE_PETAL_CLOSE" --threads 3
+python -m heart.welcome.plates "$ONE_PETAL_CLOSE"
+python -m heart.welcome.short "$CLIP"
+```
 
-Track the two clear apertures instead of the outer opening alone. A panel can look correctly placed on a frontal frame yet slide over a trim strip on the ascent. Use both the near and far edges of the rebate as depth tests. Keep every word inside a single view between uprights.
+On the full film path set `ONE_PETAL_SCREEN` to the local clip, `ONE_PETAL_SCREEN_START` to the starting second and `ONE_PETAL_CLOSE` to the entrance layer directory. With neither screen nor close-up selected, the original wide graphic remains available for historical comparisons. Every worker owns its own video cache.
+
+`python -m heart.welcome.check --proof "$WORK/foyer"` uses `DAY` and the selected settings to render a 296-frame silent review starting at Daylight 1500. The optical test checks 254 lens positions and both faces of the glazing. The movie cleared the frame by at least 17.4 mm during the view through the glass. The selected still is Heart 2328. The projected picture reaches 658 pixels across.
+
+## The online screening
+
+The three-part presentation is a separate way to show the official introduction in its own player with sound. It requires an internet connection. Play the first movie, advance to the native player, then advance to the return. The speaker can finish the introduction or advance earlier. If automatic playback is blocked, start that panel manually. The film and online soundtracks play in sequence.
+
+```sh
+python -m heart.welcome.screening "$MASTER" "$DAY" "$WAV" "$ONE_PETAL_CLOSE" "$WORK/screening"
+```
+
+This builds the two private 1080p Drive reels and the wood wall. It needs the same masters, entrance layers and WAV. The first reel is 98 seconds and the last is 67 seconds. Extra camera time and a short overlap on the existing music leave the spoken lines intact. The midpoint has no fixed running time. The first and third pages use the whole 16:9 canvas. On the middle page set the wall full size, then place the complete native player at 23.75% from the left and top with 52.5% of the canvas width and height. Keep controls and sound available, with nothing over the player. The official player is linked separately and is never downloaded or mixed into these two movies. See the private watch guide for the link. Retain the two MP4s. The intermediate FFV1 pictures, PCM trims and encoder logs can be retired after checking the result.

@@ -4,7 +4,7 @@
 
 Keep Flight 1 and the existing 1080p film. Follow the Great Wall paving to sand, round a pyramid to reveal Paris, then look down at the Seine and up over the ocean. Reach Liberty Island at twilight and Manhattan at night. Follow the reflection in an office window onto the Strip. Stay over the traffic long enough to see the tower, balloon and fountains before turning for the church. Use the real landmarks without hotel names or logos.
 
-Make the first galaxy appear smoothly. Use the original Blender galaxies. Form a heart at the declaration of love. Return to a daylight church through the gently falling blossom. Fill the lot with modern vehicles. Give the arrivals independent timing and keep them gently out of focus. Finish on the landed flower. A large green display inside the church may play an original welcome.
+Make the first galaxy appear smoothly. Use the original Blender galaxies. Form a heart at the declaration of love. Return to a daylight church through the gently falling blossom. Fill the lot with modern vehicles. Give the arrivals independent timing and keep them gently out of focus. Finish on the landed flower. Let the camera look through the window to a large green television. Play the church introduction WE DO on it. Use the official player for the online screening. The downloadable edit has its own short pending an approved source file for the requested program.
 
 The 162-second length, the precise scene timings and the choice of landing place are editorial decisions. See [the revised clock](../film/heart/HANDOFF.md).
 

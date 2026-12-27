@@ -14,7 +14,7 @@ PICKS={
     5:(1400,'Liberty Island at twilight'),
     6:(1638,'Manhattan'),
     7:(1812,'Las Vegas Boulevard'),
-    8:(2316,'Welcome'),
+    8:(2328,'Welcome'),
     9:(2988,'The galaxy'),
    10:(3259,'God is love'),
    11:(3677,'Morning at the church'),

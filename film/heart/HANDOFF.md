@@ -1,5 +1,5 @@
 # Rebuilding the Heart edit
-In review.
+The latest private edit uses the close-up camera and a project-made introduction. A separate screening plays the official introduction online.
 
 Heart runs for 162 seconds at 24 pictures per second, from frame 0 through 3887. Use the private Daylight 1080p master and its matching recording. Keep the earlier editions intact. Times below are on the Heart clock unless the column says Daylight.
 
@@ -12,7 +12,7 @@ Heart runs for 162 seconds at 24 pictures per second, from frame 0 through 3887.
 | 48.333 to 71.833 | 1160 to 1723 | Open sea, Liberty Island, Manhattan, office windows |
 | 69.167 to 83.5 | 1660 to 2003 | Follow the reflection to the Strip, balloon, tower and fountains |
 | 83.5 to 89.5 | 2004 to 2147 | Existing aerial route to the church |
-| 89.5 to 114 | 2148 to 2735 | Daylight from 59.5 with the moving welcome screen |
+| 89.5 to 114 | 2148 to 2735 | Daylight from 59.5 with the television close-up |
 | 114 to 142 | 2736 to 3407 | Stars, first galaxy, outer web and heart |
 | 142 to 147 | 3408 to 3527 | Opening of the last flower, Daylight from 104 |
 | 147 to 162 | 3528 to 3887 | Falling flower, morning church, landing and final hold |
@@ -65,6 +65,8 @@ Use fresh work folders for changed city backgrounds and the flight petal. To upd
 The new survey mesh contains 2,969,257 triangles. The ten initial 1920 by 1080 renders with nine samples averaged 15.711 seconds each in a shared CPU workspace. Peak resident memory reported by that process was 1,112 MiB. The camera keeps the balloon envelope and tower in the picture for 5.46 seconds. The real silhouettes and fountain layout carry the geography. The individual light patterns, traffic, building surfaces and jets are an interpretation of the location. There are no commercial signs in the new view.
 
 ## Church and space
+
+The TV in the downloadable cut plays the project-made short. The online screening plays the requested introduction in its own player. For the current camera, extract the three entrance layer archives under one folder. Export `ONE_PETAL_CLOSE` pointing to that folder and `ONE_PETAL_SCREEN` pointing to the local introduction before encoding or saving stills. Set `ONE_PETAL_SCREEN_START=0` unless selecting another in point. To update only the TV in an existing master, follow the [two-reel procedure](welcome/HANDOFF.md).
 
 Use the [lobby](welcome/HANDOFF.md), [galaxy camera](space/README.md) and [blossom](fall/README.md) instructions. The galaxy camera file goes in `space/pullback.mkv`. Only geometry and rendered light from the original Blender galaxy builds feed this camera. It does not use telescope photographs.
 

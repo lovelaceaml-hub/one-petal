@@ -5,6 +5,7 @@ Newest first within each part. One row each: what happened, why, what helps.
 ## Pictures
 | What happened | Why | What helps |
 | --- | --- | --- |
+| The stucco arches bent on two frames as the porch lamps switched on | The motion estimate followed a moving edge of light across stationary masonry | Reproject both neighbouring camera views onto the facade and the back of the porch, then interpolate their light inside the affected arch |
 | The city looked generic under rows of invented glowing signs | Large rectangles hid the building outlines and the water | Block the shot against the actual road survey. Keep the tower and balloon in frame through the spoken destination, then bank over the lake |
 | A pyramid corner ran across the picture in a few exposures | The camera passed very close to the masonry | Track the width of the visible stone courses and ease the clock at their fastest point |
 | The river went nearly dark on the way to the sea | Looking straight down removed the visible reflection of the sky | Carry the wave detail through the tilt with a narrow, moving reflection in world coordinates |
