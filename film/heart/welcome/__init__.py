@@ -194,21 +194,27 @@ def fixture(rays, panel, turn, room):
 
 class Screen:
     """One instance per rendering worker, independent of the order of frames."""
-    def __init__(self, path=None, *, movie=None, start=None, focus=None):
+    background = False
+
+    def __init__(self, path=None, *, movie=None, start=None, focus=None, background=False):
+        self.background = background
         clip = os.environ.get('ONE_PETAL_SCREEN') if movie is None else movie
         if start is None:
             start = os.environ.get('ONE_PETAL_SCREEN_START')
         self.has_movie = clip is not None
         folder = os.environ.get('ONE_PETAL_CLOSE') if focus is None else focus
-        self.focus = None if folder is None else Path(folder)
+        self.focus = None if folder is None or background else Path(folder)
         if self.focus is not None:
             if not self.has_movie:
                 raise ValueError('The close-up requires a screen movie.')
             if not self.focus.is_dir():
                 raise ValueError('Set the entrance layers directory.')
+        if self.background and not self.has_movie:
+            raise ValueError('A local video file is required for the background TV.')
         if self.has_movie:
-            from .playback import Movie
-            self.show = Movie(clip, 0. if start is None else start)
+            from .playback import Movie, Background
+            reader = Background if self.background else Movie
+            self.show = reader(clip, 0. if start is None else start)
         elif start is not None:
             raise ValueError('A start time requires a screen movie.')
         else:
@@ -219,13 +225,13 @@ class Screen:
 
     def read(self, index, reader):
         """Access neighbouring frames only for the two porch light switches."""
-        if self.focus is not None:
+        if self.focus is not None or self.background:
             from .exposure import exposure
             return self.apply(index, exposure(index, reader))
         return self.apply(index, reader(index))
 
     def apply(self, index, q):
-        if index < FIRST or index >= STOP:
+        if index < (1504 if self.background else FIRST) or index >= STOP:
             return q
         if q.shape != (1080, 1920, 3) or q.dtype != np.uint16:
             raise ValueError('The foyer needs the full 16-bit BGR picture.')
@@ -238,8 +244,13 @@ class Screen:
         rays = Rays(index)
         orig = q[rays.area].astype('f') / 257
         room = float(curve(index, 1540, 1555))
-        turn = float(curve(index, 1543, 1557))
-        visibility = float(curve(index, FIRST, 1543) * (1 - curve(index, 1763, STOP)))
+        if self.background:
+            turn = float(curve(index, 1506, self.show.first))
+            visible = curve(index, 1504, self.show.first)
+        else:
+            turn = float(curve(index, 1543, 1557))
+            visible = curve(index, FIRST, 1543)
+        visibility = float(visible * (1 - curve(index, 1763, STOP)))
         screen = self.show.image(index)
         indoor, coverage = fixture(rays, screen, turn, room)
         alpha = coverage * rays.mask(self.has_movie)

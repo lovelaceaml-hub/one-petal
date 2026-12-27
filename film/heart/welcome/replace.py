@@ -75,6 +75,18 @@ def splice(master, replacements, output):
         (SPLIT, STOP),
     ):
         raise ValueError('Use two complete evening reels and a new output path')
+    splice_reels(master, replacements, output)
+
+
+def splice_reels(master, replacements, output):
+    """Copy untouched packets. Only allow whole, non-overlapping Heart reels."""
+    allowed = set(zip(edit.CUTS, edit.CUTS[1:]))
+    ranges = [(a, b) for a, b, _ in replacements]
+    if (output.exists() or not ranges or ranges != sorted(set(ranges))
+            or not set(ranges).issubset(allowed)):
+        raise ValueError('Use distinct complete reels in order and a new output path')
+    boundaries = {i for pair in ranges for i in pair}
+    owners = {i: a for a, b in ranges for i in range(a, b)}
     with ExitStack() as stack:
         source = stack.enter_context(av.open(str(master)))
         video, audio = source.streams
@@ -105,12 +117,12 @@ def splice(master, replacements, output):
             else:
                 if p.dts != (j - 2) * CLOCK:
                     raise ValueError('Original decode time')
-                if j in (START, SPLIT, STOP) and not (p.is_keyframe and p.pts == j * CLOCK):
+                if j in boundaries and not (p.is_keyframe and p.pts == j * CLOCK):
                     raise ValueError('Heart master has different cut points')
-                if START <= j < STOP:
-                    p = next(reels[START if j < SPLIT else SPLIT])
-                elif START * CLOCK <= p.pts < STOP * CLOCK:
+                if owners.get(j) != owners.get(p.pts // CLOCK):
                     raise ValueError('A picture crosses the edit')
+                if j in owners:
+                    p = next(reels[owners[j]])
                 p.stream = out_v
                 j += 1
             target.mux(p)
@@ -126,39 +138,40 @@ def verify(master, replacements, result):
         raise ValueError('The original pictures or supplied edits changed during the join')
     if deliver.audio_hash(master) != deliver.audio_hash(result):
         raise ValueError('The soundtrack changed')
-    # Include both cuts and their neighbours in the decode check.
+    # Decode the entire picture track including both sides of every cut.
     subprocess.run(
         [
             *deliver.FFMPEG,
             '-threads',
             '2',
-            '-ss',
-            '88.5',
             '-i',
             str(result),
             '-map',
             '0:v:0',
             '-an',
-            '-frames:v',
-            '420',
             '-f',
             'null',
             '-',
         ],
         check=True,
     )
+    changed = sum(b - a for a, b, _ in replacements)
     print(
-        COUNT - (STOP - START),
+        COUNT - changed,
         'retained pictures,',
-        STOP - START,
+        changed,
         'checked replacement pictures, unchanged lossless sound',
         flush=True,
     )
 
 
-def render(daylight, clip, seconds, threads, work, focus=None):
+def render(daylight, clip, seconds, threads, work, focus=None, background=False):
     # A supplied movie is mandatory. Never select the old welcome graphic here.
-    player = Screen(movie=clip, start=seconds, focus=focus)
+    if background:
+        # Daylight contains the original ungraded approach. Reapply the
+        # same sky as the adjoining Invitation reel before replacing it.
+        from heart.invitation import twilight
+    player = Screen(movie=clip, start=seconds, focus=focus, background=background)
     base = Reader(daylight)
     reels = []
     try:
@@ -168,7 +181,10 @@ def render(daylight, clip, seconds, threads, work, focus=None):
                 for i in range(left, right):
                     j = i - 720
                     q = player.read(j, base)
-                    if i == (2328 if player.focus else 2316) and not cv2.imwrite(
+                    if background:
+                        q = twilight(q, i, None)
+                    still_frame = 2346 if background else (2328 if player.focus else 2316)
+                    if i == still_frame and not cv2.imwrite(
                         str(work / 'screen.png'), q
                     ):
                         raise OSError('Still export failed')
@@ -181,7 +197,9 @@ def render(daylight, clip, seconds, threads, work, focus=None):
     return reels
 
 
-def replace(master, daylight, clip, output, seconds=0.0, threads=3, focus=None):
+def replace(master, daylight, clip, output, seconds=0.0, threads=3, focus=None, background=False):
+    if background and focus is not None:
+        raise ValueError('Choose one entrance camera.')
     if threads < 1 or output.exists() or output.suffix.lower() != '.mp4':
         raise ValueError('Use a new MP4 path and one or more threads')
     still = output.with_suffix('.png')
@@ -192,7 +210,7 @@ def replace(master, daylight, clip, output, seconds=0.0, threads=3, focus=None):
     output.parent.mkdir(exist_ok=True, parents=True)
     with tempfile.TemporaryDirectory(dir=output.parent) as td:
         work = Path(td)
-        parts = render(daylight, clip, seconds, threads, work, focus)
+        parts = render(daylight, clip, seconds, threads, work, focus, background)
         candidate = work / 'movie.mp4'
         splice(master, parts, candidate)
         verify(master, parts, candidate)
@@ -212,6 +230,8 @@ if __name__ == '__main__':
     for key in ('master', 'daylight', 'clip', 'output'):
         cli.add_argument(key, type=Path)
     cli.add_argument('--seconds', type=float, default=0.0)
+    cli.add_argument('--background', action='store_true',
+                     help='Play ten seconds on the TV with the original wide entrance camera.')
     cli.add_argument('--threads', type=int, default=3)
     cli.add_argument(
         '--close-up',

@@ -1,16 +1,14 @@
 # Pick up here
 
-## Heart
+## Invitation
 
-The private close-up edit runs 2 minutes 42 seconds. The 1080p master, both playback copies, the soundtrack, the 16 captions, nine clips and twelve stills have been checked. The [verification record](STATUS.md) and [frame-by-frame build guide](../film/heart/HANDOFF.md) refer to this cut.
+Use the [wide entrance](../film/heart/HANDOFF.md#invitation) for a continuous MP4. The picture clock remains 1920 by 1080 at 24 fps for 162 seconds. [Checks](STATUS.md) cover the joins, audio and caption timing.
 
-Start with the complete movie or the 25.5-second City Lights excerpt. The final city clips and Las Vegas still carry the word Landmarks in private storage. The matching Manhattan still says Glass. The view passes through office windows to a lighted balloon, a replica tower and the fountains. Earlier studies contain signboards. Use the latest city shots for any further edit.
+* Keep the earlier masters. Start a TV change with the Invitation master and original Daylight master. The [background TV option](../film/heart/welcome/HANDOFF.md#background-television) takes a local movie and a start time in seconds. Only two picture reels need to change.
+* Keep both arches and the sign in view. Check for the petal at the window and the upward turn over the roof. The Close-up camera and online screening are separate modes.
+* Use the [Crossing sound and caption files](../film/heart/sound/HANDOFF.md#crossing) together. Check the travel cue against open water and preserve the original pause around the landing.
 
-Use the Close-up movie for the latest camera. On the television at 1:34 the downloadable edit plays a ten-second short cut from the project. The online screening uses an official player inside the church between two separate reels. To make a single MP4 with that specific introduction, supply a local video file approved for this use. See the [short edit procedure](../film/heart/welcome/HANDOFF.md) to change two picture reels and keep the entire original mix. Never extract a source from a streaming player.
-
-The browser screening package includes both reels and captions. Its online TV chapter uses a separate YouTube player. The [launch instructions](../film/heart/welcome/HANDOFF.md#continuous-screening-on-a-computer) cover both archives and the fallbacks.
-
-Keep the original, Daylight and Heart. No new render is needed to watch any saved edit. Any later work can start from the 10-bit master and the matching stereo recording. Keep the film private. Familiarity with the church and permission for a public showing are separate review items.
+Keep all film media outside this checkout. Public use requires its own review.
 
 ## Daylight
 

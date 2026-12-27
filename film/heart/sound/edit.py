@@ -258,13 +258,13 @@ def captions(caption_path, words_path):
     return '\n\n'.join(blocks)+'\n', ref.getvalue(), spans
 
 
-def speech(music, pieces, ir):
+def speech(music, pieces, ir, shifts=SHIFTS):
     """Seat each dry phrase within its new orchestral dynamic."""
     dry = np.zeros(N)
     duck = np.zeros(N)
     timings = []
     keep = {12: -14.35, 13: -18.6, 14: -17.65}
-    for n, ((line, start, data, trim), delta) in enumerate(zip(pieces, SHIFTS, strict=True), 1):
+    for n, ((line, start, data, trim), delta) in enumerate(zip(pieces, shifts, strict=True), 1):
         a = start+S(delta)
         b = a+len(data)
         level = original.level(music[a:b])

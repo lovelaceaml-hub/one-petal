@@ -2,7 +2,7 @@
 
 Follow the [picture clock and production handoff](HANDOFF.md) to rebuild the edit and check the result.
 
-This is the 162-second close-up edit for private review. The previously delivered Daylight remains intact. Heart keeps the same first 27.75 seconds and the same one-petal flight and recording. Its clock runs from frame 0 to frame 3887 at 24 fps. Only code and non-sensitive production notes belong here. The private sources, sound, pictures and output live outside the checkout.
+Heart runs from frame 0 to frame 3887 at 24 fps. The [Invitation instructions](HANDOFF.md#invitation) use the wide entrance and the [Crossing audio tools](sound/HANDOFF.md#crossing). Use only code and non-sensitive documentation here. Keep all media outside the checkout.
 
 ## Work in the first pass
 

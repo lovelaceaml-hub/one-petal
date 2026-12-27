@@ -1,9 +1,27 @@
 # The church television
-In review. The downloadable Heart cut plays a project-made introduction. The online screening uses a separate official video player. To put the exact introduction in the downloadable movie, supply an authorized local video.
+In review. Background mode projects ten seconds of silent local video on the TV through the existing entrance lens.
+
+## Background television
+
+Start with the private Invitation master, the original Daylight master and a local video. This path does not require the archived close-up layers. Pick the in point in seconds with at least ten seconds remaining. The video stream is the only input from that file.
+
+```sh
+export PYTHONPATH="$PWD/film:$PWD"
+export ONE_PETAL_WORK="$WORK"
+python -m heart.welcome.test_movie
+python -m heart.test_invitation
+python -m heart.welcome.replace "$INVITATION" "$DAY" "$CLIP" "$NEW" --background --seconds 0
+python -m heart.playback "$NEW" "$VIEW" --threads 3
+python -m heart.compare "$NEW" "$VIEW" "$CROSSING/crossing.wav"
+```
+
+A soft start lights the green surround while the first image is held. Exactly 240 pictures run at Heart 2232 through 2471 inclusive, corresponding to Daylight 1512 through 1751. The last image holds briefly as the camera clears the roof. The inset is 384 by 216 texels on the wide panel and reaches about 205 pixels across in the 1920-wide picture. Both glazing intersections and both porch switches are tested. The camera never cuts to the TV. The project-made introduction uses its own renders of the temple and the arriving groups. The same projector accepts a different local clip.
+
+Keep all source movies, the stereo recording, rendered stills and picture archives outside the checkout. The examples below describe the earlier Close-up study and the separate online screening.
 
 Keep the original Daylight and Heart master files, the separate short, the stereo mix, the three entrance archives and the new close-up master. Keep all media outside this checkout. The private screenings include voices. Public presentation is a separate decision.
 
-## Replace the program in the 162-second movie
+## Earlier close-up edit
 
 There is no need to rerender the journey, skyline, parking lot, galaxies or flower. Start with the 10-bit HEVC Heart and Daylight masters. Pick a ten-second or longer local clip approved for this edit. A stream or web address cannot be passed to the decoder.
 

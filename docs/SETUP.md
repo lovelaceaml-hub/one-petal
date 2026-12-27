@@ -4,7 +4,7 @@ Made for Linux x86-64 with Python 3.13, 4 cores and 16 GB memory. No graphics ca
 
 For Heart, keep the private Daylight master. Follow the [rebuild and checks](../film/heart/HANDOFF.md) after setting up Daylight. The new build also uses the Embree tools, OpenEXR and Shapely with the versions in the scene notes.
 
-To replace the picture on the church television, restore the [entrance plates](../film/heart/welcome/HANDOFF.md) and keep the two masters. The local replacement command has no network input. To stage an online screening, build both reels from the same master and the original WAV.
+For the wide entrance keep the [two masters and local movie](../film/heart/welcome/HANDOFF.md). Use the background option for a TV change. The three close-up layers are only needed for the earlier camera. To recreate the color pass from the earlier edit, also restore the flight alpha images described in the [Invitation build](../film/heart/HANDOFF.md#invitation).
 
 For the Daylight edit, first follow the original setup and then use [the extra dependencies and rebuild order](../film/recut/HANDOFF.md). Keep the work directory and all inputs and outputs outside the checkout. The C++ passes need a C++17 compiler. Check the original 1080p master and its WAV before starting.
 

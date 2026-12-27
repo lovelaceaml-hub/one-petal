@@ -1,6 +1,14 @@
 # Where the film stands
 
-## Heart, 162 seconds at 24 fps
+## Invitation checks
+
+The [wide entrance](../film/heart/HANDOFF.md#invitation) and [local TV](../film/heart/welcome/HANDOFF.md#background-television) share the Heart clock. The background option uses the original entrance lens. The earlier close-up measurements below apply only to that camera.
+
+* Run `python -m heart.welcome.test_movie` to check all four corners of the display at both faces of the window posts over 240 samples. The synthetic source exercises a nonzero in point, a different aspect ratio and a 30 fps time base.
+* Run `python -m heart.test_invitation` to check caption and cue alignment, alpha coverage, grade boundaries and invalid reel requests.
+* Check the stream configuration, timestamps, packet hashes, sound and full decode when joining. Measure picture similarity and sample alignment against the matching master after encoding. Always review the transition, landing and departure in motion.
+
+## Earlier Heart close-up, 162 seconds at 24 fps
 
 The close-up edit has a 10-bit HEVC master with 24-bit lossless stereo and an H.264 playback copy with stereo AAC. Each is 1920 by 1080. The join retained the bitstreams of 17 picture reels and used the new invitation for the other two. It retained 3,516 pictures and replaced 372. A smaller streaming encode is available too. The master and both playback encodes decoded in order through 3,888 unique video packets. No adjoining pair had identical reduced luminance images. All twelve 16-bit stills were checked against the selected movie frames.
 

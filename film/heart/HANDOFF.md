@@ -1,5 +1,5 @@
 # Rebuilding the Heart edit
-The latest private edit uses the close-up camera and a project-made introduction. A separate screening plays the official introduction online.
+In review. The Invitation tools work with the existing Heart and Daylight masters and preserve the 24 fps timeline.
 
 Heart runs for 162 seconds at 24 pictures per second, from frame 0 through 3887. Use the private Daylight 1080p master and its matching recording. Keep the earlier editions intact. Times below are on the Heart clock unless the column says Daylight.
 
@@ -12,12 +12,40 @@ Heart runs for 162 seconds at 24 pictures per second, from frame 0 through 3887.
 | 48.333 to 71.833 | 1160 to 1723 | Open sea, Liberty Island, Manhattan, office windows |
 | 69.167 to 83.5 | 1660 to 2003 | Follow the reflection to the Strip, balloon, tower and fountains |
 | 83.5 to 89.5 | 2004 to 2147 | Existing aerial route to the church |
-| 89.5 to 114 | 2148 to 2735 | Daylight from 59.5 with the television close-up |
+| 89.5 to 114 | 2148 to 2735 | Daylight from 59.5 with the television in the background |
 | 114 to 142 | 2736 to 3407 | Stars, first galaxy, outer web and heart |
 | 142 to 147 | 3408 to 3527 | Opening of the last flower, Daylight from 104 |
 | 147 to 162 | 3528 to 3887 | Falling flower, morning church, landing and final hold |
 
 The times overlap where both sets contribute to the same picture. The route and narration share the marks in the [sound handoff](sound/HANDOFF.md). The first water word follows the tilt up to the horizon. The 13-second boulevard reel begins in the window reflection and gives way to a six-second climb toward the church. Keep the same heart throughout the line about love.
+
+## Invitation
+
+For a change of TV program alone, use the [two-reel replacement](welcome/HANDOFF.md#background-television) on the Invitation master. The full procedure below also reproduces the changes to the petal and evening light. Use the previous Heart master as input. Repeating the color adjustment on Invitation would double it.
+
+1. Follow the [Crossing sound edit](sound/HANDOFF.md#crossing) with the existing voices, score and mix. Set `HEART` to the earlier 10-bit Heart master, `DAY` to the Daylight master, `CLIP` to the local short and `WORK` to private scratch storage. Use new output filenames.
+2. Use the alpha channel in the [flight images](air/README.md) for 1297 to 1419 and 1921 to 2147 inclusive. The optical coverage follows the actual bend and shutter. The tool also reads small, single-channel 8-bit coverage images in the same boxes. The rest of the source renders can remain archived.
+3. Replace the mix without decoding the picture. Encode the six affected reels, then join them to the untouched ones.
+
+```sh
+export PYTHONPATH="$PWD/film:$PWD"
+export ONE_PETAL_WORK="$WORK"
+ffmpeg -nostdin -n -i "$HEART" -i "$CROSSING/crossing.wav" -map 0:v:0 -map 1:a:0 \
+  -c:v copy -tag:v hvc1 -c:a alac -sample_fmt s32p -video_track_timescale 24000 \
+  -map_metadata -1 -map_chapters -1 -movflags +faststart "$WORK/mix.mp4"
+for first in 1296 1368 1908 2004 2148 2352
+do
+  python -m heart.invitation "$WORK/mix.mp4" "$WORK/revised" render \
+    "$DAY" "$CLIP" "$WORK/flight/tissue" "$first" --threads 2
+done
+python -m heart.invitation "$WORK/mix.mp4" "$WORK/revised" join "$INVITATION"
+python -m heart.test_invitation
+python -m heart.welcome.test_movie
+```
+
+A rose adjustment inside the original petal alpha keeps it visible against the harbor glare. The evening color follows the horizon and eases away as the camera turns above the roof. The shape of the sky mask changes on the approach to protect the facade and lamps. The two entrance reels are rebuilt from Daylight. Their playback never leaves the continuous camera view. No part of the separate online screening enters the film.
+
+The master join tests HEVC parameter sets, closed reel boundaries, decode and presentation clocks, picture hashes and the lossless audio. The following sections describe reconstruction of the earlier Heart inputs.
 
 ## Private inputs
 
@@ -66,7 +94,7 @@ The new survey mesh contains 2,969,257 triangles. The ten initial 1920 by 1080 r
 
 ## Church and space
 
-The TV in the downloadable cut plays the project-made short. The online screening plays the requested introduction in its own player. For the current camera, extract the three entrance layer archives under one folder. Export `ONE_PETAL_CLOSE` pointing to that folder and `ONE_PETAL_SCREEN` pointing to the local introduction before encoding or saving stills. Set `ONE_PETAL_SCREEN_START=0` unless selecting another in point. To update only the TV in an existing master, follow the [two-reel procedure](welcome/HANDOFF.md).
+The TV in the downloadable cut plays the project-made short. The online screening plays the requested introduction in its own player. For the earlier close-up camera, extract the three entrance layer archives under one folder. Export `ONE_PETAL_CLOSE` pointing to that folder and `ONE_PETAL_SCREEN` pointing to the local introduction before encoding or saving stills. Set `ONE_PETAL_SCREEN_START=0` unless selecting another in point. To update only the TV in an existing master, follow the [two-reel procedure](welcome/HANDOFF.md).
 
 Use the [lobby](welcome/HANDOFF.md), [galaxy camera](space/README.md) and [blossom](fall/README.md) instructions. The galaxy camera file goes in `space/pullback.mkv`. Only geometry and rendered light from the original Blender galaxy builds feed this camera. It does not use telescope photographs.
 

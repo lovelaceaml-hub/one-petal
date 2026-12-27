@@ -18,20 +18,19 @@ LEFT, TOP = (W - WIDTH) // 2 + 3, (H - HEIGHT) // 2
 IMAGE = np.s_[TOP : TOP + HEIGHT, LEFT : LEFT + WIDTH]
 
 
-def decode(path, offset):
+def decode(path, offset, *, count=OFF-ON, width=WIDTH, height=HEIGHT):
     if not math.isfinite(offset) or offset < 0:
         raise ValueError('Start time must be a finite, nonnegative number of seconds.')
     path = Path(path).resolve(strict=True)
     if not path.is_file():
         raise ValueError('Supply the local video file.')
-    count = OFF - ON
     # Fit the display aspect, including non-square input pixels. Keep all
     # four edges. The sampler follows presentation time even for VFR input.
     filters = (
         'setpts=PTS-STARTPTS,fps=24:start_time=0,'
-        f"scale=w='min({WIDTH},{HEIGHT}*dar)':h='min({HEIGHT},{WIDTH}/dar)'"
+        f"scale=w='min({width},{height}*dar)':h='min({height},{width}/dar)'"
         ':flags=lanczos+accurate_rnd+full_chroma_int,setsar=1,'
-        f'format=bgr24,pad={WIDTH}:{HEIGHT}:(ow-iw)/2:(oh-ih)/2:black'
+        f'format=bgr24,pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:black'
     )
     cmd = [
         'ffmpeg',
@@ -70,18 +69,18 @@ def decode(path, offset):
         data = subprocess.check_output(cmd, stderr=subprocess.PIPE)
     except subprocess.CalledProcessError:
         raise ValueError('Could not decode the local picture stream.') from None
-    if len(data) != count * HEIGHT * WIDTH * 3:
+    if len(data) != count * height * width * 3:
         raise ValueError(f'Need at least {count} pictures at {RATE} fps from this offset.')
-    return np.frombuffer(data, 'u1').reshape(count, HEIGHT, WIDTH, 3)
+    return np.frombuffer(data, 'u1').reshape(count, height, width, 3)
 
 
-@lru_cache(1)
-def surround():
+@lru_cache(2)
+def surround(left=LEFT, top=TOP, width=WIDTH, height=HEIGHT):
     """Deep green edge lighting and two fine satin rails on the wide panel."""
     y, x = np.ogrid[:H, :W]
-    x = (x.astype('f') + 0.5 - LEFT - WIDTH / 2) / WIDTH
-    y = (y.astype('f') + 0.5 - H / 2) / H
-    depth = np.maximum(np.abs(x) - 0.5, np.abs(y) - HEIGHT / (2 * H))
+    x = (x.astype('f') + 0.5 - left - width/2) / width
+    y = (y.astype('f') + 0.5 - top - height/2) / H
+    depth = np.maximum(np.abs(x) - 0.5, np.abs(y) - height / (2 * H))
     edge = np.exp(-np.maximum(0, depth) * 11.0)
     lobe = np.exp(-2.3 * y**2) * (0.37 + 0.63 * edge)
     lacquer = np.float32([32, 76, 5]) * (0.54 + 0.65 * lobe[..., None])
@@ -94,19 +93,38 @@ def surround():
 
 class Movie:
     """One bounded video cache for both chronological and random frame access."""
+    first, count = ON, OFF-ON
+    left, top, width, height = LEFT, TOP, WIDTH, HEIGHT
 
     def __init__(self, path, offset=0.0):
-        self.pictures = decode(path, float(offset))
+        self.pictures = decode(path, float(offset), count=self.count,
+                               width=self.width, height=self.height)
 
     def image(self, index):
-        photo = self.pictures[max(0, min(OFF - ON - 1, index - ON))]
-        frame, falloff = surround()
-        # The diffuser borrows colour only from the moving image. Do not
-        # tint, stretch or write anything across the film itself.
+        photo = self.pictures[max(0, min(self.count - 1, index - self.first))]
+        frame, falloff = surround(self.left, self.top, self.width, self.height)
+        # The diffuser borrows colour only from the moving image.
         glow = cv2.resize(photo, (5, 3), interpolation=cv2.INTER_AREA).astype('f')
         panel = frame + falloff * cv2.resize(glow, (W, H), interpolation=cv2.INTER_CUBIC)
-        panel[IMAGE] = photo
+        panel[self.top:self.top+self.height, self.left:self.left+self.width] = photo
         return panel
 
     def close(self):
         self.pictures = None
+
+
+class Background(Movie):
+    """Ten seconds in the original wide view, between the two window posts.
+
+    Set the smaller image slightly left and lower to clear both uprights on
+    approach. All four corners stay in view until the last picture passes.
+    """
+    first, count = 1512, 10 * RATE
+    width, height = 384, 216
+    left, top = (W-width)//2 - 12, (H-height)//2 + 7
+
+    def image(self, index):
+        # Lower the display brightness so the wall lettering and the petal
+        # remain the two brightest cues. Hold a little reflected room light.
+        panel = super().image(index)
+        return panel * .72 + np.float32([4., 4., 3.])
