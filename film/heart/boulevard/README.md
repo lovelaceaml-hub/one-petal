@@ -32,6 +32,8 @@ The build stage creates local geometry and textures in `$ONE_PETAL_WORK/boulevar
 
 `lens.py` describes the camera in the original survey grid. Position, direction, roll, focal length and their velocities match the old aerial flight at 83.25 seconds. The camera rises monotonically while turning back towards the church.
 
+Inspect frames 1992 through 1997 at full size during the climb. The original camera cannot yet see a narrow band at the left and bottom of the new frame. `join.py` keeps the newly rendered lights there until both lenses can see the same streets. The distant lights should remain individual points all the way to the edge.
+
 `district.py` reads the building outlines, road network, tree data, ground colours, water edges and elevations of the existing city. `dressing.py` adds the modelled resort wings, terraces, extra palms and other roadside details. The theatre bill, marquee and illuminated patterns are original graphics made in `plates.py` and `marquee.py`. The show, signage, traffic arrangement, façade details and lighting are designed for this shot. They are an interpretation of the location.
 
 `terrace.cpp` renders primary rays, water and street reflections, traffic, glazing, façade shading, sky, distant haze and visible lamps with an exposure sampled through time. `water.hpp` gives each stream a varying nozzle angle and launch speed, follows the spray under gravity, then adds mist and reflections with depth testing. `render.py` handles the final lens diffusion and print curve.

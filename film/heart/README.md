@@ -18,4 +18,10 @@ Use the same Python environment as Daylight, with `film` on the import path. The
 
 The Paris job has completed on 40 workers. All 144 full-size backgrounds passed the checks on retrieval. The [wall, desert and river](reproject.md) use the actual depth of each new view to carry the camera between exposures. [The harbor](harbor/README.md) turns from open sea towards the torch, crosses the water at night and follows a display into [the Strip](boulevard/README.md). The new Strip shot lasts 13 seconds and joins the previous aerial camera with another six seconds to reach the evening church.
 
-The daytime entrance now combines the separate members, door motion and parked fleet in `entrance.py`. The focus and lettering in `last.py` allow the audience to see the full rows of cars, then follow the foreground flower as it comes to rest. The last 34 frames have no lettering. The foreground render, travel composite, motion review and sound check of the whole film are still in progress.
+The daytime entrance now combines the separate members, door motion and parked fleet in `entrance.py`. The focus and lettering in `last.py` allow the audience to see the full rows of cars, then follow the foreground flower as it comes to rest. The last 34 frames have no lettering. The morning, evening, space, river and boulevard excerpts are through picture and sound checks. The harbor, land and full film check are in progress.
+
+## Watching the joins
+
+The camera passes close to the surface of the river. Nine moments of reflected light per picture and a low pass on the smallest waves keep the highlights moving without a diagonal pattern. At the next city, a short glow from the display softens the first view of the Strip. One bank of bulbs casts a warm light onto the petal as it crosses the signs. The view over the fountains now gives back the outer streets to the wide camera wherever the old projection runs out of picture.
+
+The [review clips](excerpts.py) use the same packets and sound clock as the master. In particular, `lights` includes the Manhattan approach, moving panel, boulevard, fountains and turn toward the church. Check this whole passage as one shot.

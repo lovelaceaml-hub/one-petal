@@ -86,6 +86,14 @@ def tissue(i,base,folder='flight/tissue'):
     dark=smooth(i,1410.,1550.)
     wrap=.225-.068*dark
     color=color*(1.-wrap*gap)+spill*wrap
+    if 1812<i<1850:
+        # Warm spill from the bulbs on the physical sign follows the fold.
+        energy=.84*gate(i,1812.,1850.,10.,13.)
+        facing=np.float32(np.linspace(1.,.36,r)[None,:,None])
+        rim=np.minimum(.91,1.52*gap+.17)
+        hot=np.float32([.033,.022,.26])*facing+np.float32([.12,.08,.34])*rim
+        color+=energy*hot*(1.-color)
+        color*=1.-energy*np.float32([.035,.074,.0])
     if i<1332:
         # In bright sun the very thin tissue passes more red than green.
         # Bias the brighter half of the sky and retain the raised veins.
@@ -129,6 +137,7 @@ def grade(q,i):
     assert q.shape==(H,W,3) and q.dtype==np.uint8
     dst=np.empty((H,W,3),'u2')
     look.engine().finish(W,H,1,q.ctypes.data,dst.ctypes.data,p.ctypes.data)
+    if 1696<i<1733:return display(dst,i)
     return flare(dst,t)
 
 @lru_cache(1)
@@ -160,6 +169,31 @@ def flare(dst,t):
     hot=np.exp(-np.square((x-x0)/104.)-np.square((y-y0)/.93))
     fog+=hot[:,:,None]*np.float32([.015,.030,.055])
     return cv2.add(dst,cv2.resize(np.uint16(fog*(strength*65535.)),(W,H)))
+
+def display(dst,i):
+    """The bright sign lights the front element for a moment after we pass it."""
+    if not 1696<i<1733:return dst
+    strength=gate(i,1696.,1733.,15.,20.)
+    # As the camera clears the screen, the edge accelerates out
+    # to camera left. Defocused glass and reflected edges travel more slowly.
+    u=np.float32(i-1712.)
+    x,y=lens_grid()
+    x=x/480.
+    y=y/270.
+    s=.17-.046*u
+    d=y-.46+.125*x+.011*u
+    # Cool white from the sea-green rim above the amber filaments.
+    wash=np.exp(-((x-s)/.60)**2-((d+.09)/.85)**2)
+    edge=np.exp(-((x-s*.8)/.47)**2-(d/.40)**2)
+    shine=np.exp(-((x-s*.31)/.66)**2-(d/.016)**2)
+    # The last light received from the panel spills gently across the glass.
+    weight=np.float32(strength*(.264+1.005*smooth(i,1709.35,1713.65)))
+    fog=wash[:,:,None]*np.float32([.051,.046,.021])
+    fog+=edge[:,:,None]*np.float32([.066,.055,.11])
+    fog+=shine[:,:,None]*np.float32([.048,.044,.069])
+    # Soft internal scattering. Reduce highlight energy to avoid clipping the sign.
+    fog=cv2.resize(fog*weight,(1920,1080),interpolation=cv2.INTER_CUBIC)
+    return cv2.add(dst,np.uint16(fog*(65535.-dst)))
 
 def frame(i):
     q=ground(i)

@@ -1,6 +1,6 @@
 """Check the Heart picture, its edit clock and its connections to Daylight.
 
-Use --path to check a finished movie or clip. For a clip, specify the
+Pass the movie and review folder as positional arguments. For a clip, set the
 first and exclusive last picture in film time. All files stay private.
 """
 from pathlib import Path
@@ -42,6 +42,9 @@ def cadence(folder):
     frames=np.array([int(r['frame']) for r in rows])
     if not np.all(np.isfinite(motion+light)) or not np.all(np.diff(frames)==1):
         raise ValueError('Invalid decoded sample')
+    duplicates=frames[1:][motion[1:]==0.]
+    if len(duplicates):
+        raise ValueError(('Repeated luma samples',duplicates[:20].tolist()))
     if len(rows)<11:return
     # Compare each step with its local neighborhood. This flags a sudden
     # stop, a velocity spike or a single flash for inspection, even a

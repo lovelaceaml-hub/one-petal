@@ -3,7 +3,7 @@
 The two cameras meet on open water. A faint trail of the light on the
 river and a cooler reflection of the sky pick out the ripples as the sun
 goes out of sight. Both reflections break up on the same wave normals
-used for the sea, including the half-frame shutter.
+used for the sea. Nine shutter samples resolve the fastest passing waves.
 """
 from functools import lru_cache
 import cv2
@@ -31,10 +31,10 @@ def projection(t):
     d=h/np.maximum(-z,.005)
     return x*d+float(ox),y*d+float(oy),d
 
-def scatter(t):
+def scatter(t,motion=None):
     x,y,depth=projection(t)
     u,v=grid()
-    # Clock and boats' wake move in world coordinates, not with the lens.
+    # The wave clock advances in world coordinates.
     w=surface()
     s=t-50.
     east=np.zeros_like(x)
@@ -45,15 +45,20 @@ def scatter(t):
         q=cv2.remap(w[j],(x+a*s)*freq,(y+b*s)*freq,cv2.INTER_LINEAR,
                     borderMode=cv2.BORDER_WRAP)
         weight=k*np.clip(1.40-depth*(freq/10100.),0.,1.)
+        # Average waves smaller than the shutter's travel separately.
+        # The field gets wider in the distance and faster across the near edge.
+        if motion is not None:
+            shear=np.hypot(motion[0]+a*.367/24.,motion[1]+b*.367/24.)
+            weight*=1./(1.+(shear*(freq/48.))**2)
         east+=weight*q[:,:,0]
         north+=weight*q[:,:,1]
-    tilt=(north-east)*.91
+    tilt=(north-east)*.95
     blue=np.clip(.54+.36*tilt+.12*east,0.,1.32)
     # A narrowing path of scattered gold changes direction with the bank.
-    axis=u+.245-.109*v+.074*east
+    axis=u+.245-.109*v+.083*east+.027*north
     sun=np.exp(-(axis/.233)**2)
     body=np.exp(-(axis/.55)**2)
-    fine=np.maximum(tilt-.69,0.)**2
+    fine=np.maximum(tilt-.635,0.)**2
     warm=fine*sun+body*.055*blue**2
     arrival=1.-smooth(t,50.55,51.32)
     support=np.clip((107.-depth)/62.,0.,1.)*arrival
@@ -64,11 +69,17 @@ def reflection(i,picture):
     amount=smooth(t,48.22,48.85)*(1.-smooth(t,50.4,51.25))
     if amount<.001:return picture
     # Accumulate the crest movement as the camera passes close to the surface.
-    f=scatter(t-.14/24.)*.28+scatter(t)*.44+scatter(t+.14/24.)*.28
+    a=projection(t-.1835/24.)
+    b=projection(t+.1835/24.)
+    motion=b[0]-a[0],b[1]-a[1]
+    f=0.
+    for dt,k in ((-.166,.084),(-.133,.112),(-.088,.118),(-.046,.126),(0.,.120),
+                 (.046,.126),(.088,.118),(.133,.112),(.166,.084)):
+        f=f+scatter(t+dt/24.,motion)*np.float32(k)
     gold,sky=f[:,:,0],f[:,:,1]
-    gold=1.-np.exp(-gold*2.26)
-    broad=cv2.GaussianBlur(gold,(0,0),5.4)
-    sparkle=(gold+.44*broad)[:,:,None]*np.float32([7100.,12300.,19600.])
+    gold=1.-np.exp(-gold*2.49)
+    broad=cv2.GaussianBlur(gold,(0,0),6.)
+    sparkle=(gold+.51*broad)[:,:,None]*np.float32([7100.,12300.,19600.])
     light=sky[:,:,None]*np.float32([3190.,1920.,520.])
     field=cv2.resize((sparkle+light)*amount,(1920,1080))
     src=picture.astype('f4')

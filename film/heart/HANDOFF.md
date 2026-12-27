@@ -1,4 +1,5 @@
 # Rebuilding the Heart edit
+In review.
 
 Heart runs for 162 seconds at 24 pictures per second, from frame 0 through 3887. Use the private Daylight 1080p master and its matching recording. Keep the earlier editions intact. Times below are on the Heart clock unless the column says Daylight.
 
@@ -87,6 +88,15 @@ python -m heart.check "$VIEW" "$ONE_PETAL_WORK/check/view" --view
 python -m heart.stills "$STILLS"
 python -m recut.archive "$MASTER" "$ARCHIVE" --title "One Petal - Heart"
 ```
+
+To review specific sections, set `CLIPS` to a new private output folder. Each of these passages can be built as soon as its constituent reels are ready.
+
+```sh
+python -m heart.excerpts "$CLIPS" wall river harbor lights strip welcome sky morning
+python -m heart.check "$CLIPS/City-Lights.mp4" "$ONE_PETAL_WORK/check/lights" --start 1536 --end 2148 --view
+```
+
+The clips fade sound for 0.22 seconds at the start and 0.49 seconds at a cut. The last clip preserves the end of the mix. Use the whole mix for the film. Check the clips for dark edges at the pyramid, traveling reflections on the water, the change of exposure just after the screen and the last few frames of the high view over the fountains. A repeated luma image now fails the check.
 
 The join verifies the order and contents of every picture packet, and compares the complete lossless audio with the corresponding range of samples. The check decodes in presentation order, measures changes across every pair, flags flash and speed outliers and draws review sheets. Inspect marked passages at full size in motion. A threshold alone cannot certify camera movement. The archive check streams every part back in order and compares both the compressed directory record and the extracted SHA-256.
 

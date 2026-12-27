@@ -26,6 +26,14 @@ def retained(t,w):
 def aperture(w,h):
     return np.float32((np.arange(w)+.5-w*.5)/(w*.5)),np.float32((h*.5-np.arange(h)-.5)/(w*.5))[:,None]
 
+def lower_edge(sky,city):
+    # Protect the continuous colour gradient above the ridge. Only the
+    # lights in the valley need the alternate view at the edge of frame.
+    h=sky.shape[0]
+    y=(np.arange(h,dtype='f4')+.5)/h
+    f=lens.smooth((y-.208)/.119)[:,None,None]
+    return np.uint8(sky*(1-f)+city*f+.5)
+
 def rejoin(x,depth,t):
     if t<=81.67:return x
     h,w=depth.shape
@@ -59,4 +67,15 @@ def rejoin(x,depth,t):
     blend*=np.maximum(near,time*visibility)
     blend=np.maximum(blend,full).astype('f4')
     blend=cv2.GaussianBlur(blend,(0,0),max(1.85,4.65*w/1920.))
-    return cv2.blendLinear(x,remap,1-blend,blend)
+    normal=cv2.blendLinear(x,remap,1-blend,blend)
+    if full>0:
+        # A narrow band on the left and bottom still belongs to the new
+        # camera until the last fraction of the climb. Keep its genuine
+        # lights instead of pulling pixels off the edge of the old plate.
+        # Limit coverage after the optical diffusion so no clamped sample
+        # is admitted. The soft edge vanishes as the two lenses coincide.
+        margin=np.minimum((.5-np.abs(cx-.5))*w,(.5-np.abs(cy-.5))*h)-.5
+        feather=np.float32(max(2.,w/1920.*(2.+24.*(1.-full))))
+        blend*=lens.smooth(margin/feather)
+        return lower_edge(normal,cv2.blendLinear(x,remap,1-blend,blend))
+    return normal
