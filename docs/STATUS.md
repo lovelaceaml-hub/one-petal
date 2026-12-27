@@ -23,6 +23,8 @@ The lamps change in two bays at frames 2285 and 2295. Both exposures use the nei
 
 The separate online screening approaches the TV for 98 seconds and resumes for 67 seconds. The native player occupies 52.5% of the width and height of the 16:9 wall, centred in the green surround. Both movie files decoded in order, with 386 and 264 sound checks respectively. The three screens and their order were checked against the saved presentation. Live playback of the outside video depends on the viewer’s connection and browser.
 
+The private [continuous player](../film/heart/welcome/HANDOFF.md#continuous-screening-on-a-computer) has an optional ten-second or full introduction and a return to the invitation. Tests used the two finished local reels, a controlled player event and the project short in place of the network stream. The cloud browser could not connect to the live player. Confirm external playback on the screening connection.
+
 The 40-worker Paris job returned all 144 checked images. The camera now frames the complete tower and the illuminated balloon together for 5.46 seconds. The city uses the existing survey and individually modeled landmarks. The signs from the earlier study are gone. See [the Strip shot](../film/heart/boulevard/README.md).
 
 The first spiral reaches the center region in 3.46 seconds. Its measured peak speed is 20.13 pixels per frame. The stars and galaxy light come from the [Blender scenes](../film/heart/space/README.md). The morning shot includes 84 filled parking positions, eight vehicle designs and independently timed arrivals. The people and light patterns are artistic interpretations. The camera ends on the flower with the final 34 frames clear of type.

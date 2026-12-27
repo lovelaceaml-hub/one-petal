@@ -52,3 +52,21 @@ python -m heart.welcome.screening "$MASTER" "$DAY" "$WAV" "$ONE_PETAL_CLOSE" "$W
 ```
 
 This builds the two private 1080p Drive reels and the wood wall. It needs the same masters, entrance layers and WAV. The first reel is 98 seconds and the last is 67 seconds. Extra camera time and a short overlap on the existing music leave the spoken lines intact. The midpoint has no fixed running time. The first and third pages use the whole 16:9 canvas. On the middle page set the wall full size, then place the complete native player at 23.75% from the left and top with 52.5% of the canvas width and height. Keep controls and sound available, with nothing over the player. The official player is linked separately and is never downloaded or mixed into these two movies. See the private watch guide for the link. Retain the two MP4s. The intermediate FFV1 pictures, PCM trims and encoder logs can be retired after checking the result.
+
+## Continuous screening on a computer
+
+The private presentation requires the viewer to advance twice. The separate browser player follows the same camera and switches on the ended event at each cut. It defaults to the first ten seconds of the official upload, with a full playback option. Streaming requires the provider and an internet connection. There are no external video or sound files in this package. A viewer can return to the invitation at any point. The controls for the official player stay visible and accessible.
+
+To make the private package, use the same screening folder as above. Supply the English captions on the 162-second clock and the final blossom PNG. The tool prepares two WebVTT files containing nine and seven cues. The return uses the original recording from second 95. The subtitles change clocks at the gap between speech lines. Keep every part of the screening outside the checkout.
+
+```sh
+python -m heart.welcome.player.test_player
+python -m heart.welcome.player.package "$WORK/screening" "$SRT" "$FLOWER" "$WORK/film.zip"
+python -m heart.welcome.player.play --folder "$WORK/screening"
+```
+
+Use a new ZIP name. The package contains the necessary files only. Add `--controls-only` when the two reels are already in the private destination. Unpack that smaller archive alongside the reels. Run the packaged Python launcher to supply an HTTP origin for the official player. It uses the Python 3.9 or newer standard library, listens only on loopback and exposes the nine named assets. Ctrl+C ends the server.
+
+[Official program](https://watvmedia.org/en/media/we-do) · [YouTube player events and end times](https://developers.google.com/youtube/iframe_api_reference)
+
+To test without outside streams, substitute an event fixture for the iframe in the test browser only. Verify the input and return with the project's own ten-second introduction. Check early exit, retry, playback blocked, full program, caption switching, the 16:9 player position and the narrow layout separately. A local test cannot establish availability of the live stream.

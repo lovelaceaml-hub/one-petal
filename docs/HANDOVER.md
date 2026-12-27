@@ -8,6 +8,8 @@ Start with the complete movie or the 25.5-second City Lights excerpt. The final 
 
 Use the Close-up movie for the latest camera. On the television at 1:34 the downloadable edit plays a ten-second short cut from the project. The online screening uses an official player inside the church between two separate reels. To make a single MP4 with that specific introduction, supply a local video file approved for this use. See the [short edit procedure](../film/heart/welcome/HANDOFF.md) to change two picture reels and keep the entire original mix. Never extract a source from a streaming player.
 
+The browser screening package includes both reels and captions. Its online TV chapter uses a separate YouTube player. The [launch instructions](../film/heart/welcome/HANDOFF.md#continuous-screening-on-a-computer) cover both archives and the fallbacks.
+
 Keep the original, Daylight and Heart. No new render is needed to watch any saved edit. Any later work can start from the 10-bit master and the matching stereo recording. Keep the film private. Familiarity with the church and permission for a public showing are separate review items.
 
 ## Daylight
