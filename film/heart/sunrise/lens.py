@@ -81,7 +81,13 @@ class Lens:
     def __init__(self,root=HOME,base='originalGrounds',moving='members'):
         self.actions = root/moving
         self.plate = np.load(root/(base+'.npy'))
-        self.depth = depth_pass(root/(base+'.exr'))
+        # The private restore bundle can carry just Z in place of all
+        # render passes. Prefer the live set when rebuilding an exposure.
+        source = root/(base+'.exr')
+        self.depth = (depth_pass(source) if source.is_file()
+                      else np.load(root/(base+'.depth.npy'),allow_pickle=False))
+        if self.depth.dtype != np.float32 or not np.isfinite(self.depth).all():
+            raise ValueError('Invalid set depth')
         self.h,self.w = self.depth.shape
         assert self.plate.shape==(self.h,self.w,3)
         # Neutral gradient in the rendered physical sky. Preserve surveyed

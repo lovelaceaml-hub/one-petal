@@ -1,6 +1,6 @@
 # One Petal | How to revise a shot
 
-The latest Invitation keeps the 162-second clock and final stereo mix. Its three changes are the sunset on approach to Liberty Island, the plain wall in the side window and the first appearance of the spiral. Use the current private review folder for the illustrated shot notes, source timecodes, prepared inputs and full film. The reference library stays outside this repository.
+The revised Invitation keeps the 162-second clock and final stereo mix. Its three changes are the sunset on approach to Liberty Island, the plain wall in the side window and the first appearance of the spiral. Use the current private review folder for the illustrated shot notes, source timecodes, prepared inputs and full film. The reference library stays outside this repository.
 
 ## Start with what the eye follows
 
@@ -30,9 +30,15 @@ The peak falls from 20.13 to 14.25 pixels per frame. Travel from the edge to wit
 
 ### Return to daylight
 
-Use the fading point as a visual match for the flower center. Let the entrance and parked cars come into focus briefly while the blossom falls. Offset arrivals and keep the people soft. After contact, look for a planted shadow and hold the flower in focus. Verify the last frame before adding a fade in a separate presentation.
+Use the fading point as a visual match for the flower center. Morning light comes up between 147.26 and 149.81 seconds. In the [Morning reel](../film/heart/sunrise/HANDOFF.md), keep the entrance clear of invented scenery. Match the horizon to the existing church view. Fill the marked parking stalls and keep the striped access aisles open.
+
+Watch the pair on the right. At frame 3612 the nearer walker is about to glance back. At 3639 the head has turned and the hand opens. At 3678 the hand is down and the pair continue. Test those beats without defocus first. Watch for weight passing over a still shoe, a head turn that leads the shoulders and a shadow that stays attached at the curb. Check that people stepping into shade disappear behind the correct pillar or door.
+
+The background is soft even during the clearest view from 150.48 to 153.54 seconds. Pull farther out of focus as the blossom touches down near 155.44 seconds. Preserve the lettering and end on the flower. Check the last picture without a presentation fade.
 
 ## Rebuild only these changes
+
+If the revised Invitation already exists, [apply only the Morning ending](../film/heart/sunrise/HANDOFF.md#rebuild-the-set) to that file. The steps below reproduce the preceding revision from its source.
 
 Use absolute paths on private storage. Set `F` to the checkout, `PREVIOUS` to the previous Invitation master with final audio, `DAY` to the original Daylight master and `TV` to the prepared silent ten-second plate. Unpack the 193 petal coverage frames directly in `MASKS`. Do not use a movie with the new sunset already applied. Set `WORK` to a fresh directory. Keep the previously approved files until final verification.
 

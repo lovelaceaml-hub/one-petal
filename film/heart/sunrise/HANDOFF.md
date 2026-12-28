@@ -134,3 +134,76 @@ copies and archived inputs stay separate.
   a prior sampling limit. Reject a frame if more than 26 percent of the
   colour samples differ by over 0.01 from its empty reference. The first
   six accepted frames changed under 9 percent.
+
+## Study the walkers in Blender
+
+Use a Blender Python with NumPy, SciPy and the original Heart environment.
+Set the local variable `CREATOR` from the creator field of the linked
+100STYLE record. The credit travels inside the private Blender file.
+Choose a new output path in `RIG`.
+
+```sh
+python -m heart.sunrise.armatures "$RIG" --credit "$CREATOR"
+python -m heart.sunrise.armatures "$RIG" --read --every
+```
+
+The scene contains thirteen separate armatures in a fitting room. Use
+camera view at frame 112 to see the glance back. The edited timeline
+starts at 1 and the film uses absolute frames starting at 3528 for this
+reel. Add 3527 to convert a fitting room frame into a film frame.
+
+Check the hands, knees and cuffs at normal speed before adding lens blur.
+The rig uses keyed bones and corrective shapes for fabric, hair and bags.
+The second command reopens the file with scripts disabled, evaluates the
+transformed vertices and compares them against the production solve.
+The largest difference over all 360 poses and 13 wardrobes was 1.142 mm.
+The final camera uses the original subframe solve in the church set.
+Changes in the fitting room do not rewrite that solve.
+
+## Restore and inspect the moving pass
+
+The private set archive is a sequence of independent ZIP files. Restore
+them to the same empty working directory. Verify the SHA256.txt within
+each ZIP separately. The first contains the set, camera depth and vehicle
+checks. The second holds three matched exposures and the source of the
+opening overlap. The remaining six carry the animated lighting, shadows
+and silhouettes in ranges from 3535 to 3887 inclusive. The saved depth
+is used if the multi-pass EXR is absent. It has the same 32-bit samples.
+Do not mix an older EXR with these files.
+
+Bring back the foreground first as described above. For a camera or type
+revision, keep both the set and the motion in place and start at the lens.
+A walk or lighting revision needs fresh matching exposures. Use the
+separate source archive for the motion and anatomy inputs.
+
+```sh
+python -m unittest heart.sunrise.test_exposure heart.sunrise.test_motion heart.sunrise.test_screening
+python -m heart.sunrise.inspect_motion --report "$ONE_PETAL_WORK/walk.json"
+```
+
+The second command inspects the delivered 2048-wide exposures. It reports
+the footprint of each silhouette and checks that no heads or feet disappear
+at the render border within the moving camera. Compare adjacent masks and
+the change in reflected light before judging the softened result. Review
+the peak differences at speed. A repeated exposure or a mismatch in the
+empty scene can look like a skipped step.
+
+## Make the viewing copies
+
+Set `PLAY`, `COMPACT` and `ENDING` to the corresponding AVC files from
+the preceding revised Invitation, and set `OUT` to a fresh private folder.
+Use the new master made by the assemble step as `RESULT`.
+
+```sh
+python -m heart.sunrise.screening "$RESULT" "$ENDING" "$OUT/ending.mp4" --chapter
+python -m heart.sunrise.screening "$RESULT" "$COMPACT" "$OUT/compact.mp4" --small
+python -m heart.sunrise.screening "$RESULT" "$PLAY" "$OUT/screen.mp4"
+```
+
+The last independent group in the AVC files begins at 3497, 31 pictures
+before the master edit. Keep those 31 presentation times when replacing
+the group. Both files copy the AAC sound and optional English caption
+packets. The chapter starts at 3402 and has its own approved sound.
+Check the MP4 timescales, the last partial audio packet and the caption
+flag. A remux can otherwise turn on the captions or lose a fraction of
+the final audio packet.
