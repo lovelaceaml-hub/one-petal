@@ -1,8 +1,26 @@
 # Where the film stands
 
+## East to West
+
+**28 December 2026. Complete for private review.** Open Current in the private studio register or the owner-only project folder. The film runs 162 seconds at 1920 by 1080 and 24 fps. The [pick-up guide](HANDOVER.md#east-to-west) and [West recipe](../film/heart/west/README.md) are the starting points. Preserve the original Morning master for comparison and restoration.
+
+| Scope | Checked result |
+| --- | --- |
+| Master | HEVC Main 10, BT.709, 3,888 decoded pictures. The five replacements cover frames 1464 to 2003 and 3528 to 3887 inclusive. The other 2,988 compressed picture packets match the parent. The 19 edit groups remain contiguous. |
+| Sound | The 24-bit ALAC track matched every sample of the 48 kHz stereo WAV. The edit between 65.68 and 73.90 seconds restored exactly from the private voice archive. The rest of the WAV matches Morning. New reading at 67.805 s and 70.893 s. |
+| Full playback | Mean SSIM 0.991643, minimum 0.950502 at frame 1274. Both channels had zero measured lag in 322 windows. Integrated loudness -16.1 LUFS, peak -1.2 dBTP. |
+| Compact playback | Mean SSIM 0.978166, minimum 0.926594 at frame 48. Both channels had zero measured lag in 322 windows. Integrated loudness -16.1 LUFS, peak -1.2 dBTP. |
+| Captions and excerpts | All 19 optional English cues recovered exactly from both films. Checked each cue in each channel against the WAV. Seven numbered clips cover the full picture without a gap. Use the continuous movie for the continuous mix. |
+| City and window | Checked the 260 Manhattan and 344 boulevard exposures including the six retained frames, the 64 overlap masks and both joins. Tower and balloon stay together for 5.42 seconds. The near window softens before it crosses the lake. |
+| Display | The [moving display test](../film/heart/west/README.md#compare-the-moving-tv-with-the-supplied-montage) checked all 240 pictures on the television. Median luminance correlation in the master was 0.998213, minimum 0.954558. The supplied church exteriors play silently in the scene. |
+| Final shot | All 360 frames use one 8.55 px nominal radius. The people and parked cars remain in the depth pass throughout. The flower, contact, verse and invitation retain their original timing. |
+| Records | The private verification file, [setup notes](studio/SETUP.md), [guide builders](studio/builders/README.md), illustrated examples, measurements, [type](studio/TYPE.md) and [change record](studio/CHANGES.md) keep the new cut separate from earlier editions. |
+
+The city sets are 3D reconstructions. Some lighting and facade detail is inferred. All 84 occupied positions are on the set. A portion is in view. The 13 figures are designed for the soft wide view. The inherited site and movement measurements remain in the [parent checks](#morning-checks). Keep this edit private pending any separate distribution decision. The source review and credit requirements remain in force.
+
 ## Morning checks
 
-The 28 December 2026 edit is ready for private review. The film, master and compact screening run 162 seconds at 1920 by 1080, 24 fps. The [handoff](HANDOVER.md#morning) and [changes](studio/CHANGES.md) point to the reusable records. These checks document the delivery. They leave creative approval with the owner.
+The 28 December 2026 Morning edit is the archived parent of East to West. The film, master and compact screening run 162 seconds at 1920 by 1080, 24 fps. The [handoff](HANDOVER.md#morning) and [changes](studio/CHANGES.md) point to the reusable records. These checks document the delivery. They leave creative approval with the owner.
 
 | What was checked | Result |
 | --- | --- |

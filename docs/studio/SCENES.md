@@ -4,7 +4,7 @@ Start at the [studio index](README.md). This guide maps the East to West picture
 
 ## Current cut
 
-The parent edit is Morning, with its revised Invitation and new closing scene. West replaces the city interval at frames 1464 through 2003 and holds the closing iris at frames 3528 through 3887. The two city renders are in production. The film is 162 seconds at 24 fps and 1920 by 1080. The machine-readable scene log in [scenes.json](scenes.json) records half-open boundaries, source clocks, visual direction and handoff links.
+The parent edit is Morning, with its revised Invitation and new closing scene. West replaces the city interval at frames 1464 through 2003 and holds the closing iris at frames 3528 through 3887. The new city reels and the fixed-focus closing reel are in the verified film. The film is 162 seconds at 24 fps and 1920 by 1080. The machine-readable scene log in [scenes.json](scenes.json) records half-open boundaries, source clocks, visual direction and handoff links.
 
 | Heart frames | Shot | Production source and next read |
 | --- | --- | --- |
@@ -26,7 +26,7 @@ The parent edit is Morning, with its revised Invitation and new closing scene. W
 | 2520 to 2735 | Invitation sky to space | Daylight frames 1800 to 2015 carry into the separate galaxy shot. See the [space guide](../../film/heart/space/README.md). |
 | 2736 to 3407 | Galaxy spiral and heart of light | A 672-frame procedural shot with a slowed first spiral and a carried point of light. The documented title cue is 134.22 to 137.90 seconds. See [space](../../film/heart/space/README.md) and [spiral notes](../SHOT-NOTES.md#give-the-spiral-time). |
 | 3408 to 3527 | Flower opening | Daylight frames 2496 to 2615 with the return-home bloom. See the [falling blossom guide](../../film/heart/fall/README.md). |
-| 3528 to 3887 | Morning church, arrivals and landing | New independent 360-frame closing reel. See [Morning arrivals](../../film/heart/sunrise/HANDOFF.md), [cars](../../film/heart/cars/HANDOFF.md) and [walking](../../film/heart/people/HANDOFF.md). |
+| 3528 to 3887 | Morning church, arrivals and landing | West holds a constant 8.55 px nominal iris on the Morning set for all 360 closing frames. See [Morning arrivals](../../film/heart/sunrise/HANDOFF.md), [cars](../../film/heart/cars/HANDOFF.md) and [walking](../../film/heart/people/HANDOFF.md). |
 
 ## Clock and source notes
 

@@ -8,8 +8,8 @@
     "duration_frames": 3888,
     "duration_seconds": 162,
     "interval_convention": "Half-open [start, end). The matching inclusive end is end - 1.",
-    "audit_basis": "Repository edit code, handoffs, supplied production settings and sampled frames of the prior revised film before 142 seconds. The 90 to 104 second interval was not sampled.",
-    "sampling_note": "The film samples confirm landmark order and broad shot timing. Visual handoff frames below come from the Heart handoff schedule and intentionally overlap. Encoder reels remain the separate scenes array. The West change and closing iris are recorded from their production code and supplied settings. Production source frames from both cities were inspected separately. Check the joined master before release.",
+    "audit_basis": "East to West master and screenings, production renderer, camera and checked exposures. Morning preserves its own master and the earlier Invitation source.",
+    "sampling_note": "All 3,888 pictures checked by packet and decoding. Scene boundaries are half-open encoder groups. Overlapping source intervals refer to the separate layers. Detailed visual comparisons use selected frames in motion and the illustrated guides.",
     "coverage_check": {
       "expected_start": 0,
       "expected_end_exclusive": 3888,
@@ -160,7 +160,7 @@
       "end_seconds": 89.5,
       "visual": "Existing aerial route from the Strip toward the church.",
       "source": "Inherited aerial camera route.",
-      "overlap_note": "This aerial route starts at frame 2004. The previous frame still shows the Strip."
+      "overlap_note": "The aerial camera begins at 1998. Its original encoded reel starts at 2004. Check continuity across both boundaries."
     },
     {
       "id": "evening_invitation",
@@ -206,7 +206,7 @@
   "production_updates": [
     {
       "id": "west_las_vegas",
-      "status": "in production",
+      "status": "verified in the private master",
       "heart_interval": [1660, 2004],
       "render_command": "python -m heart.west.strip --size 1920x1080 --threads 4 --out $ONE_PETAL_WORK/boulevard --samples 32 --start 1660 --end 1860",
       "fountain_command": "python -m heart.west.strip --size 1920x1080 --threads 4 --out $ONE_PETAL_WORK/boulevard --samples 40 --start 1860 --end 2004",
@@ -218,7 +218,7 @@
     },
     {
       "id": "west_manhattan_harbor",
-      "status": "in production",
+      "status": "verified in the private master",
       "heart_interval": [1464, 1724],
       "render_command": "python -m heart.west.harbor 1464:1724 --samples 32 --width 1920 --threads 4",
       "build_command": "bash film/heart/west/hudson.sh",
@@ -234,7 +234,7 @@
     },
     {
       "id": "fixed_closing_iris",
-      "status": "independent reel verified",
+      "status": "verified in the private master",
       "heart_interval": [3528, 3888],
       "iris_radius_output_pixels": 8.55,
       "source": "film/heart/west/ending.py",
@@ -355,35 +355,35 @@
       "art_direction": "The sampled view closes on the Statue, then opens to Manhattan and the waterfront buildings. The sunset envelope has already cleared.",
       "lighting": "Retain the existing harbor twilight and night-city exposure after the sunset effect ends at 59.12 seconds.",
       "camera": "Continue from the Statue pass toward Manhattan and the office glass.",
-      "transition": "The close Statue view leads into Manhattan. The Strip starts appearing in the window at frame 1660, inside the next encoder group.",
+      "transition": "Use the new waterfront at 1464 while maintaining the Statue and skyline. Keep the previous picture group up to that instant.",
       "narration_cues": [],
-      "handoffs": ["../../film/heart/harbor/README.md", "../../film/heart/HANDOFF.md#city-pass"]
+      "handoffs": ["../../film/heart/west/README.md", "../../film/heart/harbor/README.md", "../../film/heart/HANDOFF.md#city-pass"]
     },
     {
       "id": "strip_reflection",
       "title": "Manhattan glass into Strip reflection",
       "start": 1536,
       "end": 1692,
-      "source": "Heart harbor and boulevard camera layers",
+      "source": "West Hudson camera, textured room and window masks with the new boulevard behind them",
       "art_direction": "Continue the Manhattan view into the office-window reflection, then let the Strip enter the glass. Keep individual lights and the balloon legible.",
       "lighting": "Night reflections transition toward the warmer Strip palette.",
       "camera": "Continuous move through the reflected image toward the boulevard.",
-      "transition": "The glass overlap hands into the boulevard layer.",
-      "narration_cues": [],
-      "handoffs": ["../../film/heart/harbor/README.md", "../../film/heart/boulevard/README.md"]
+      "transition": "Enter the Strip through the glass from 1660. The near rails stay in focus through 1692. Use the same petal across both perspectives.",
+      "narration_cues": [{"kind": "direction east", "seconds_range": [67.805, 68.975], "note": "Keep Lower Manhattan dominant."}],
+      "handoffs": ["../../film/heart/west/README.md", "../../film/heart/harbor/README.md", "../../film/heart/boulevard/README.md"]
     },
     {
       "id": "boulevard_fountains",
       "title": "Strip view, balloon and fountains",
       "start": 1692,
       "end": 1908,
-      "source": "Heart boulevard scene and measured city survey layers",
+      "source": "West boulevard, landmark trusses, plaza, jets and the far image in the window",
       "art_direction": "Keep the balloon, tower, fountain lake and outer streets in view. Commercial graphics and invented signs stay out.",
       "lighting": "Evening city lights and fountain reflections with a soft, coherent sky.",
       "camera": "Follow the boulevard route toward the church climb.",
-      "transition": "The Strip view continues in the next encoder group through frame 2003. The aerial camera starts at frame 2004.",
-      "narration_cues": [],
-      "handoffs": ["../../film/heart/boulevard/README.md", "../../film/heart/HANDOFF.md#city-pass"]
+      "transition": "Reduce near coverage and increase focus radius through the glass. The image continues over the lake across the 1908 encoder boundary.",
+      "narration_cues": [{"kind": "direction west", "seconds_range": [70.893, 71.886], "note": "The far city appears through the glass."}, {"kind": "city name", "seconds_range": [75.875, 76.92], "note": "Check the tower against the petal."}],
+      "handoffs": ["../../film/heart/west/README.md", "../../film/heart/boulevard/README.md", "../../film/heart/HANDOFF.md#city-pass"]
     },
     {
       "id": "strip_view_to_aerial_cut",
@@ -394,9 +394,9 @@
       "art_direction": "The Strip and fountains remain in view throughout frames 1908 to 2003. Do not label these frames as the aerial church approach.",
       "lighting": "The revised evening grade follows the camera through the actual aerial handoff.",
       "camera": "The Strip view remains through frame 2003. The aerial route turns toward the church from frame 2004.",
-      "transition": "The aerial route runs from frame 2004 to 2147. This encoder boundary is a visual handoff, not an overlap range.",
+      "transition": "Reproject the skyline before the closer roofs. Restore the twilight grade over frames 1937 to 1974. Match camera position and velocity to the previous flight at 1998. The aerial group begins at 2004.",
       "narration_cues": [],
-      "handoffs": ["../../film/heart/HANDOFF.md#city-pass", "../../film/heart/welcome/HANDOFF.md#background-television"]
+      "handoffs": ["../../film/heart/west/README.md", "../../film/heart/HANDOFF.md#city-pass", "../../film/heart/welcome/HANDOFF.md#background-television"]
     },
     {
       "id": "invitation_approach",
@@ -485,9 +485,9 @@
       "art_direction": "Show the parking rows and arrivals with open doorways and clear access aisles. Follow the blossom to its landing. Use the fixed 8.55 pixel nominal iris throughout this reel. Keep the final 34 frames clear of type and preserve the flower, verse and invitation above the iris filter.",
       "lighting": "Morning sun from high camera right replaces the registered lamp exposure. Use separate focus for the church, visitors, cars and sharp blossom.",
       "camera": "Begin below and to the right of the former view, then follow the flower and settle on the stone.",
-      "transition": "This is the new independent closing reel, replacing the same interval in the Revised Invitation master.",
+      "transition": "Fixed nominal iris for all 360 pictures. Reuse the registered Morning people, cars, blossom, camera and type.",
       "narration_cues": [{"kind": "verse overlay", "seconds_range": [151.4, 155.34], "note": "Timing is documented in the scene code. Caption and word timing files remain outside this repository."}],
-      "handoffs": ["../../film/heart/sunrise/HANDOFF.md", "../../film/heart/fall/README.md", "../../film/heart/cars/HANDOFF.md", "../../film/heart/people/HANDOFF.md"]
+      "handoffs": ["../../film/heart/west/README.md", "../../film/heart/sunrise/HANDOFF.md", "../../film/heart/fall/README.md", "../../film/heart/cars/HANDOFF.md", "../../film/heart/people/HANDOFF.md"]
     }
   ],
   "reuse_and_change": {
@@ -496,7 +496,7 @@
       "24 fps Heart clock, 1920 by 1080 delivery and the 0 through 3887 frame extent",
       "Existing CUTS boundaries unless the coordinating edit is intentionally revised",
       "Approved flight and landing motion, existing protected neighboring pictures and the final 34 clear frames",
-      "Keep the earlier masters available and build the Morning ending on the Revised Invitation master",
+      "Preserve the earlier masters. Build West from Morning. Morning uses the revised Invitation as its base.",
       "Keep picture changes separate from the private narration and mix workflow"
     ],
     "asset_management": [

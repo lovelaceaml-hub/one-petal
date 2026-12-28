@@ -1,8 +1,8 @@
 # One Petal
 
-**Morning** is the latest private edit of One Petal. In two minutes and 42 seconds a blossom petal travels from South Korea to Las Vegas. The paving of the Great Wall becomes sand. The corner of a pyramid reveals Paris. The Seine opens onto the Atlantic, and the Strip appears in the windows of Manhattan. The camera draws back through galaxies made in Blender and returns to a flower outside the church in daylight.
+**East to West** is the current private edition of One Petal. A blossom petal travels from South Korea to Las Vegas. The Great Wall paving becomes sand. The edge of a pyramid reveals Paris. The Seine opens onto the ocean. The sun sets by Liberty Island and Manhattan gives way to the Strip in the glass of an office. The petal passes the church, then the camera pulls back to a heart of light. In daylight, a flower lands in front of the same church.
 
-The master and viewing copy are both 1920 by 1080 at 24 fps. Start with the [picture and sound checks](docs/STATUS.md), the [pick-up guide](docs/HANDOVER.md) or the [Heart edit and rebuild instructions](film/heart/HANDOFF.md). For the arrivals, use [the new final reel](film/heart/sunrise/HANDOFF.md). The [studio index](docs/studio/README.md) covers the style, lettering, sound, production records and previous editions. See [the television edit](film/heart/welcome/HANDOFF.md) for local background playback, close-up and online modes.
+The 1920 by 1080 film runs 2 minutes 42 seconds at 24 fps. Start with [the film checks](docs/STATUS.md#east-to-west), [pick-up guide](docs/HANDOVER.md) or [rebuild procedure](film/heart/west/README.md). The [studio](docs/studio/README.md) records shots, sources, type and sound. The media, annotated studies and living register stay in the private project folder. Follow the [delivery steps](docs/studio/WORKFLOW.md#private-delivery).
 
 **Daylight** follows a cherry blossom petal from the temple in South Korea to a church in Las Vegas. The camera pulls back past the galaxies, returns through the blossom and finds people arriving at the same church in daylight.
 

@@ -1,6 +1,6 @@
 # One Petal studio
 
-**Start here.** East to West is in production. Start with [the two city and closing changes](../../film/heart/west/README.md). Morning remains the completed 162-second parent. See [current status](../STATUS.md) for what has actually shipped and [what changed](CHANGES.md) for the last decisions. The private **00 Studio** folder holds the visual examples and searchable register. Open the register's Current sheet first.
+**East to West is the current private film.** Open Current in the private studio register. For an edit, start with [the West recipe](../../film/heart/west/README.md) and [what changed](CHANGES.md). See [the delivery checks](../STATUS.md#east-to-west), [the owner-only destination](WORKFLOW.md#private-delivery) and [the earlier versions](archive/README.md).
 
 Read one row below, then only the corresponding source. The older 4K and paused plans belong to previous editions.
 

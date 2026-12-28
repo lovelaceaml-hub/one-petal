@@ -1,5 +1,11 @@
 # The plan
 
+## East to West
+
+The current picture uses the 162-second Heart clock. Watch the existing film before making a change. In the private register, follow the shot code to its example and the corresponding field lesson. The [studio setup](studio/SETUP.md), [frame map](studio/SCENES.md), [sound cues](studio/SOUND.md) and [type settings](studio/TYPE.md) are the working directions. The plans below preserve earlier decisions.
+
+Use the 3D harbor and lake to identify each city. Leave a full pause between the two parts of the spoken crossing. Carry the same pink petal through the window, across the fountains and toward the church. Use real landmark shapes without commercial labels. The television plays the supplied exterior montage silently in the scene. Return through the blossom to the full daytime lot. Keep the foreground sharp and hold one depth setting behind it. See [the approved destination](studio/WORKFLOW.md#private-delivery) before handing off the private files.
+
 ## Heart revision
 
 Use the [shot notes](SHOT-NOTES.md) alongside the illustrated plan in the private review folder. For each revision, identify what should hold the eye, the word or beat it belongs to, and the motion to preserve on each side. Save the reference timestamp and a frame from the resulting film in the private guide.

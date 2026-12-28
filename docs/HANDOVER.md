@@ -1,8 +1,18 @@
 # Pick up here
 
+## East to West
+
+**Open East to West in the private studio register.** Current opens the film, Files holds the deliverables and History keeps past editions. Watch the full film, then use the chapters for close review. The public checkout contains the reproducible methods. Media and private links stay in the approved owner-only project folder.
+
+1. Watch Lower Manhattan at 1:07.805, then the reflection at 1:10.893. Hold the tower clear at the city name and follow the bank over the lake to 1:23.25.
+2. At 1:33 the TV plays ten seconds of the supplied church exteriors. At 2:27 the final reel keeps the background soft. Check the flower and shadow near 2:35.44.
+3. Start edits from the [West recipe](../film/heart/west/README.md) and the [technical record](STATUS.md#east-to-west). Use the [private delivery procedure](studio/WORKFLOW.md#private-delivery) and keep the earlier master for rollback. No new voice request or render is needed to play or restore the film.
+
+The [studio](studio/README.md) keeps the current settings in one place. Use the 10-page illustrated guide for the comparisons and the 18-page recipe book for the 14 shot examples and source methods. Use [a separate style profile](studio/templates/style.json) for other looks.
+
 ## Morning
 
-Open the private Morning film, or play the closing chapter from 2:21.75. The new viewpoint begins at 2:27. Watch the walkers before looking at the unsoftened study. Check the glance and answering gesture, the transfer of focus to the flower and the last hold with the soundtrack. Artistic approval and publication are separate decisions.
+For the previous lens and city study, open the private Morning film, or play the closing chapter from 2:21.75. The new viewpoint begins at 2:27. Watch the walkers before looking at the unsoftened study. Check the glance and answering gesture, the transfer of focus to the flower and the last hold with the soundtrack. Artistic approval and publication are separate decisions.
 
 Use the Current tab of the private studio register and [the change record](studio/CHANGES.md). For a single edit, read just the affected [shot](studio/SCENES.md), [style](studio/STYLE.md) or [type](studio/TYPE.md) entry. The private visual guide pairs OP examples with the original lesson IDs. For a different visual style, copy the [style template](studio/templates/style.json), give it a new ID and retain the original.
 

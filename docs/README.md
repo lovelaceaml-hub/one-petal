@@ -2,6 +2,8 @@
 
 [Studio home](studio/README.md) covers the current working cut, style, typography, resources, setup and archive. Read the short [latest changes](studio/CHANGES.md) before using an older procedure.
 
+[East to West build](../film/heart/west/README.md) · [Current verification](STATUS.md#east-to-west) · [Private delivery](studio/WORKFLOW.md#private-delivery) · [Past editions](studio/archive/README.md)
+
 | Read | When |
 | --- | --- |
 | [HANDOVER.md](HANDOVER.md) | **first, if you are new here**: where the work stands, how to start in ten minutes, what comes next |

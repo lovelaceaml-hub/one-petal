@@ -2,11 +2,13 @@
 
 [Studio](README.md) · [Prior editions and decisions](archive/README.md) · [Delivery evidence](../STATUS.md)
 
-## 2026-12-28 | East to West in production
+## 2026-12-28 | East to West
 
-The [West build](../../film/heart/west/README.md) keeps the Morning edit clock. A new reading bridges the two cities. The full last scene keeps the same soft iris, including the return of daylight. New York gains the west-side waterfront, a moving ferry, an updated tower and office interiors. The [Strip set](../../film/heart/west/README.md#las-vegas-boulevard) adds the surveyed walks, four crossings and new resort detail to the original terrain. A slower diagonal camera keeps the lake, wheel, sphere and tower together. The fan changes direction across the jet row. The final turn uses extra samples. See the [scene log](SCENES.md) for exact frame ranges. Morning remains available during the rebuild. The [join](../../film/heart/west/README.md#join-just-the-selected-pictures) preserves 2,988 master picture packets. Selected groups must begin on closed keys. The [sound archive](SOUND.md) restored every sample of the new printed mix on a separate check.
+The [West build](../../film/heart/west/README.md) keeps the Morning edit clock. A new reading bridges the two cities. The full last scene keeps the same soft iris, including the return of daylight. New York gains the west-side waterfront, a moving ferry, an updated tower and office interiors. The [Strip set](../../film/heart/west/README.md#las-vegas-boulevard) adds the surveyed walks, four crossings and new resort detail to the original terrain. A slower diagonal camera keeps the lake, wheel, sphere and tower together. The fan changes direction across the jet row. The final turn uses extra samples. See the [scene log](SCENES.md) for exact frame ranges. Morning is archived for comparison and rollback. The [join](../../film/heart/west/README.md#join-just-the-selected-pictures) preserves 2,988 master picture packets. Selected groups must begin on closed keys. The [sound archive](SOUND.md) restored every sample of the new printed mix on a separate check.
 
 **Review changes.** The [window rails](../../film/heart/west/README.md#focus-through-the-window) soften as the camera approaches the reflected Strip. The voice timing and foreground stay fixed. Use the [new input check](../../film/heart/west/README.md#private-city-recovery) for the two city archives and the [new guide procedure](builders/README.md#east-to-west) for the 14 visual examples. The studio graph keeps both lens settings available for comparison.
+
+**Finished checks.** The [delivery record](../STATUS.md#east-to-west) covers both viewing copies, the restored voice insert, all picture groups, timed captions and seven consecutive chapters. Compare the old and new city, glass and iris settings in the private guide. The data-only reference package allows both guides to be regenerated.
 
 ### West editing and setup records
 

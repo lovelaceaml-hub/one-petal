@@ -1,5 +1,7 @@
 # One Petal | How to revise a shot
 
+For the current city, focus, voice and delivery settings use [East to West](../film/heart/west/README.md). The following record describes the retained underlying Invitation edit.
+
 The revised Invitation keeps the 162-second clock and final stereo mix. Its three changes are the sunset on approach to Liberty Island, the plain wall in the side window and the first appearance of the spiral. Use the current private review folder for the illustrated shot notes, source timecodes, prepared inputs and full film. The reference library stays outside this repository.
 
 ## Start with what the eye follows

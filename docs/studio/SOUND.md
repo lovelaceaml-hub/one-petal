@@ -4,13 +4,13 @@ Studio home is [README.md](README.md). This page is a short working map. The det
 
 ## Delivered baseline
 
-Morning is the latest private review cut. It is 162 seconds, 1920 by 1080, 24 fps, with the Morning arrival picture change in the final 15 seconds. Its approved sound master remains the delivered baseline. Keep its clock, WAV and recovery method intact. The latest verified finish reports 19 captions. Do not copy private review metadata or identifiers into this repository.
+East to West runs 162 seconds at 1920 by 1080 and 24 fps. Its master, two playback copies and 19 caption cues passed the [film checks](../STATUS.md#east-to-west). Preserve the underlying Morning WAV and its edit package. Use the private audio archive for voices, score and recovery data.
 
 The sound clock is 48,000 samples per second. Each 24 fps frame spans exactly 2,000 samples. Count sample ranges as start inclusive and end exclusive. The expected WAV is stereo, 24 bit PCM, 7,776,000 samples per channel. Use one continuous clock for score, dialogue, captions, spoken landmarks, picture and final mux.
 
 ## East to West sound cue handoff
 
-**Mix, script, captions and editable backup verified privately.** Morning remains the latest complete film while the city build runs. The picture work is tracked in [the East to West handoff](../../film/heart/west/README.md). Keep Morning and earlier editions as archives.
+The new reading, printed mix, captions and script are in the completed private edition. The [West handoff](../../film/heart/west/README.md) gives the picture join and two kinds of audio checks. Keep the preceding cuts as archives.
 
 The current West recovery uses the Morning mix, a clean unducked base restored from the approved pickup archive, and the approved cue source. The implementation is `film/heart/west/speech.py`. Use a fresh private output directory and keep all source inputs and outputs outside the checkout.
 
@@ -48,15 +48,15 @@ The tested backup holds both takes, the clean base, edited dry phrasing, replace
 
 ## Authoritative implementation references
 
-- `film/heart/sound/HANDOFF.md` gives the current finish, Crossing rebuild, mux and comparison commands.
+- `film/heart/west/README.md` gives the current join, mux and comparisons. Use `film/heart/sound/HANDOFF.md` for its earlier Crossing base.
 - `film/heart/sound/pickups.py::assemble` checks the six approved final edits against the source, signed PCM digests and exclusive sample bounds.
 - `film/heart/sound/crossing.py::run`, `splice`, and `text_tracks` rebuild the base, limit the replacement interval, and keep captions and word marks aligned.
 - `film/heart/sound/edit.py::speech`, `captions`, `preserve`, `check`, `master`, and `save` apply the clock, preserve source ranges, check speech-caption timing, and meter the WAV.
 - `film/heart/sound/verify.py::verify` and `encoded` check the final narration files and AAC decode alignment.
-- `film/heart/compare.py::sound` checks encoded playback against the WAV by channel and time window. `film/heart/playback.py::make` creates the separate playback copy.
+- `film/heart/compare.py::sound` checks encoded playback against the WAV by channel and time window. `film/heart/west/viewing.py` prepares the screenings and chapters.
 - `film/heart/test_invitation.py::TimingTest` and `RecordingTest` cover fictional timing examples, exact PCM restoration, edit bounds and protected sound windows. They do not replace listening review.
-- `docs/STATUS.md` records the latest published playback check. `docs/HANDOVER.md` points new work at the revised Invitation and current sound handoff.
+- `docs/STATUS.md` records the latest published playback check. `docs/HANDOVER.md` points new work at West and the archived sources.
 
 ## Limits and open items
 
-The repository documents source-based reconstruction and deterministic restoration, but contains no private recordings or final delivery media. The West cue is mixed, checked and saved privately, but has not been integrated into the complete film. A new voice take, script change, music replacement, or sound redesign needs approval and authorized private source material. Keep release and rights approval separate from technical checks. For picture-only Morning changes, retain its approved sound master and verify its sync after mux.
+Use the existing private recordings and tested backup. The repository holds the mix method and checks. Verify applicable rights before any new use or public release. A separate approval is required for new spending. Save the mix and edit materials in the [approved private destination](WORKFLOW.md#private-delivery).

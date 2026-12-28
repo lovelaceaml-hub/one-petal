@@ -1,6 +1,6 @@
 # East to West
 
-A new private edition on the Morning clock, 3,888 frames at 24 fps. Keep Morning and the earlier builds. Save private media outside the checkout. Follow the [studio restore](../../../docs/studio/SETUP.md) before editing. This record tracks work in progress.
+A new private edition on the Morning clock, 3,888 frames at 24 fps. Keep Morning and the earlier builds. Save private media outside the checkout. Follow the [studio restore](../../../docs/studio/SETUP.md) before editing. See the [completed film checks](../../../docs/STATUS.md#east-to-west) and [delivery record](../../../docs/studio/WORKFLOW.md#private-delivery).
 
 ## Focus
 
@@ -125,6 +125,8 @@ python -m heart.west.viewing "$WEST_MASTER" "$WEST_WAV" "$EXCERPT" clip 1548 213
 Check positive durations, 24 fps, BT.709 primaries, transfer and matrix. A raw RGB input can lose the transfer and primaries on the way to AVC. Require all three tags on the output. For master splices, validate VPS, SPS and PPS, both time orders, the absence of open groups and every picture hash. Verify the prior lossless audio before replacing it, then compare the decoded final movie against the signed 24-bit print. Check frames 1463 and 1464, 1535 and 1536, 1691 and 1692, 1907 and 1908, 2003 and 2004, 3527 and 3528 in motion.
 
 The full AVC version shares its parameter sets with Morning. A smaller base CRF changes the PPS. Keep CRF 14 and use a 1.26 rate-control zone for the two refreshed groups. The external AVC boundaries are 1419, 2041 and 3497, with 2875 earlier pictures retained. The smaller screening uses two passes over the master with a size allowance for stereo AAC, captions and movie tables. Keep English selectable, default off. Compare every recovered caption and every frame against the new master. Listen across the reflection and check both channels for offset. Leave the earlier screening intact.
+
+For the twilight correction on the compact film, retain the two-pass encode outside [1895, 2039). These are closed AVC groups at 24 fps. Use the compact encoder settings on the corrected master for the 144 pictures, CRF 26 with a constant zone of 1.18422. Check the codec headers before committing the splice. A fresh fast pass on the short excerpt can change its initial quantizer. Verify all 3,744 retained packets, remux the WAV and SRT, then check the 100 MiB limit and all decoded pictures. A new two-pass encode from the corrected master remains an option when the picture groups change.
 
 Chapter boundaries in frames are 0, 630, 1278, 1764, 2137, 2520, 3402 and 3888. The third and fourth chapters now divide in the pause after the crossing. The previous cut at 1705 fell inside the new phrase. Reuse the other unaffected chapters after checking their hashes. A chapter may fade its sound only at its outside handles.
 

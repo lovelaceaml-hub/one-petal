@@ -19,6 +19,8 @@ Heart runs for 162 seconds at 24 pictures per second, from frame 0 through 3887.
 
 The times overlap where both sets contribute to the same picture. The route and narration share the marks in the [sound handoff](sound/HANDOFF.md). The first water word follows the tilt up to the horizon. The 13-second boulevard reel begins in the window reflection and gives way to a six-second climb toward the church. Keep the same heart throughout the line about love.
 
+For the current edition use [East to West](west/README.md). It takes the completed Morning master as input and rejoins the existing flight. The following instructions describe earlier source builds.
+
 ## Invitation
 
 For a change of TV program alone, use the [two-reel replacement](welcome/HANDOFF.md#background-television) on the Invitation master. The full procedure below also reproduces the changes to the petal and evening light. Use the previous Heart master as input. Repeating the color adjustment on Invitation would double it.
