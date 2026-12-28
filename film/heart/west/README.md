@@ -18,6 +18,22 @@ The Morning renderer retains its time-dependent iris for archival matches. The W
 
 Use the indexed sky pair from the existing world pack, the three road and paving maps from the Strip pack, and the four original petal textures from the bloom pack. Check each against its pack manifest before use. Restore the original aerial exposures 865 through 884. Keep the survey, visible traffic and foreground separate so camera and focus changes do not require rebuilding unrelated shots. Use the [harbor](../harbor/README.md), [boulevard](../boulevard/README.md) and [flight](../air/README.md) setup. The flight sampler needs a power of two. Use 64 for this pass.
 
+### Private city recovery
+
+The two private input ZIPs have separate roles. The city archive carries the prepared meshes, attribution, map snapshot and Blender petal export. Its 555 cropped foregrounds cover 1450 through 2004 with extra frames at either end of the 540-frame cut. The aerial package carries the 20 original exposures used to rejoin the older path. The full numbered building cache and the two source models for Liberty remain in the original harbor package. The two newer ZIPs contain no recorded sound, film master, provider keys or compiled tools.
+
+Match each whole ZIP to the private delivery checksum list. Check the exact member list and internal digests before restoring to a fresh private working directory. Read the saved input record to distinguish the render revision from the later code used to package it. Check the staged textures and sky maps against the nine expected hashes. A full check with the work directory also requires the 19 regenerated boulevard buffers. For a changed edit, put the results in a separate directory.
+
+```sh
+python -m heart.west.inputs check "$CITY_INPUTS"
+python -m heart.west.inputs check "$AERIAL_INPUTS"
+# Once staged inputs and geometry have also been restored
+python -m heart.west.inputs check "$CITY_INPUTS" --stage "$STAGE" --work "$ONE_PETAL_WORK"
+python -m heart.west.inputs check "$AERIAL_INPUTS" --stage "$STAGE" --work "$ONE_PETAL_WORK"
+```
+
+To reissue an archive, use `python -m heart.west.inputs build city "$ONE_PETAL_WORK" "$STAGE" "$NEW_CITY_ARCHIVE" "$REVISION"` with a fresh destination and the full checked SHA. For the aerial plates use `aerial` in place of `city`. Keep the archive in the verified private production folder and preserve the accompanying source credits.
+
 ## Voice replacement
 
 Two reads were prepared once with the original voice. The second was chosen by listening in sequence. Reuse the private source. Re-running the audio work below does not contact a provider. Use the original unducked base from the edit archive, the previous complete mix and the selected spoken file. The one phrase is stretched at 0.91 speed, edited at a low-energy gap and placed against the windows and the reflection at 67.75 and 70.82 s. Keep the initial consonant and the decay. Ride the strong first vowel and slightly raise the quieter half. Make the edit on the voice before adding the same measured hall and bed. The new edit interval is [65.68, 73.90) seconds. The end leaves the next existing voice untouched.
@@ -76,6 +92,12 @@ Use an empty output directory for a changed build. Production skips already rend
 ### Visual reference register
 
 Use the [aerial boulevard composition](https://www.maxwellfineart.com/photo/the-heart-of-the-strip-las-vegas-fine-art-print/) for relative framing of the lake, fountain envelopes, warm facade, wheel and blue sphere. The [property listing](https://www.visitlasvegas.com/listing/paris-las-vegas/34575/) and [building directory](https://www.skyscrapercenter.com/building/paris-las-vegas/10645) clarify the massing and ironwork. The [plaza reference](https://www.laszlofoto.com/ballys) separates the long glass arcade from the low market roofs. The [venue filing](https://www.sec.gov/Archives/edgar/data/1795250/000162828026007760/sphr-20251231.htm) supplies the sphere dimensions. These are visual references only. Do not bundle downloaded reference photographs, signage, display content or names in a render package.
+
+### Focus through the window
+
+Use [the West composite](city.py) for all new city pictures. The earlier composite stays available in [route.py](../route.py). The doorway into the Strip is a real set of near occluders. In the first pass the expanding sill and posts competed with the far lights at frames 1704 through 1716. Keep the room sharp through 1692. Increase the extra radius from 0 to 68 output pixels by 1715. Reduce near coverage by up to 55 percent from 1697 to 1718. Apply that reduction to the premultiplied light and coverage together, then insert the unchanged foreground. The two earlier reels end before any of these changes.
+
+Compare the tower, spinning wheel, fountain edge and pink petal from 1692 through 1723. The near bars should widen and go soft while the far geometry stays registered. The final two window masks must be completely clear. Compare two full-speed encodes with the same audio. Check glare and a close-up of the crossing in addition to the motion residual. A smaller residual alone can hide a blurry far image.
 
 ## Join just the selected pictures
 

@@ -19,6 +19,7 @@
     "aerial_bridge": [1998,2004],
     "tissue_samples": 64,
     "glass_overlap": [1660,1724],
+    "glass_focus": {"near_px":[1692,1715,68.0], "transmit":[1697,1718,0.55]},
     "chapters": [0,630,1278,1764,2137,2520,3402,3888],
     "linked_type": "type.json",
     "linked_scenes": "scenes.json"

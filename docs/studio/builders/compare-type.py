@@ -6,6 +6,9 @@ import numpy as np
 from heart.last import type_over
 from heart.sunrise.lens import Lens, lettering
 
+if os.environ.get('ONE_PETAL_LENS') == 'west':
+    from heart.west.ending import FixedLens as Lens
+
 p = Path(os.environ['W']) / 'studio' / 'samples'
 x = Lens()
 f = 3670

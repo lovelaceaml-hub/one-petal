@@ -4,6 +4,29 @@
 
 Use the existing guides and register for a lookup. Run these builders to **reissue** them after a change. The concrete example below targets Morning. The checks intentionally stop if the input edition, frame count, number of sheets or record counts have changed. Review the difference and update the affected tests once the new design has been checked.
 
+## East to West
+
+[New production clock and recovery](../../../film/heart/west/README.md) · [Shot settings](../style.json)
+
+Leave the Morning inputs, recorded poses and guide intact. Begin in a separate working directory for the West book. Set `W` to the guide staging directory, `K` to the private West delivery and `ONE_PETAL_WORK` to the restored set. Set `M` to the completed West master for frame recovery. The guide script reads the profile from the private shot record. The archived profile keeps the earlier graph. The West graph compares the measured fixed lens with that earlier curve.
+
+1. Verify the private study images, credit and link map. Restore only the six unfiltered coat and lot examples, motion credit and working links from Morning. Refresh the production notes and landing destinations. Keep the previous unfiltered study linked only as an optical reference. Never mix alternate drafts into production samples.
+2. Create the private design JSON once using the source revision that includes the checked site, optics and audio. The records for OP06, OP07, OP12 and OP14 change. Frame numbers are absolute at 24 fps. Update the illustrated pages, register rows and matching shot-plan sections in the same revision.
+3. Read the master through frame 3527 by exact presentation timestamp, or use its matching parent for untouched pictures and the West composite for affected ones. Use a fresh sample directory. For the ending, set `ONE_PETAL_LENS=west` before generating the detailed 16-bit composites and type examples. To reproduce Morning, unset it and restore the previous input package.
+4. Verify the 18-page document, all its internal destinations, its 14 OP entries and every external destination. Inspect the verse and reference crops, chart and before-blur labels. Retain the new and archived editions separately.
+
+```sh
+b="$F/docs/studio/builders"
+export ONE_PETAL_LENS=west
+python "$b/west.py" "$MORNING/Finishing/One Petal - Design records.json" "$K/Finishing/One Petal - Design records.json" "$REVISION"
+python "$b/fetch_frames.py" $(python "$b/example_frames.py")
+python "$b/hero_frames.py"
+python "$b/compare-type.py"
+python "$b/book.py"
+```
+
+The remaining examples below refer to the Morning archive. Its checks compare different edits and cannot certify West.
+
 ## Private inputs
 
 Use a fresh private working root with no symlinks into the checkout. Make the two Python environments in [Setup](../SETUP.md) available. The guides use PyMuPDF 1.26.6, ReportLab 4.4.9 and the picture environment. Install the system Noto Sans regular and bold, Liberation Serif regular and italic, and DejaVu Sans Mono fonts in the Linux TrueType font tree. The guide typography is separate from the film's [Inter specification](../TYPE.md). Set `STUDIO_NODE` to the bundled primary Node executable with the artifact tool library. Do not run code from downloaded media.

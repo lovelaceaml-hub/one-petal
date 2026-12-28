@@ -1,5 +1,8 @@
 """Small construction tests. These read neither private footage nor voice files."""
 from pathlib import Path
+import tempfile
+from zipfile import ZipFile
+import numpy as np
 import unittest
 from unittest.mock import patch
 
@@ -17,6 +20,48 @@ class West(unittest.TestCase):
         self.assertEqual(release.COUNT,edit.CUTS[-1])
         for i in changed:
             self.assertTrue(any(a<=i<b for a,b in viewing.RANGES))
+
+    def test_glass_focus(self):
+        from heart.west import city
+        from heart import route
+        near = np.zeros((54, 96, 4), np.uint8)
+        near[..., 3] = 255
+        near[:, 46:50, 3] = 0
+        far = np.full((54,96,3), 183, np.uint8)
+        np.testing.assert_array_equal(city.window(1692,near,far), route.glass(1692,near,far))
+        new = city.window(1709,near,far)
+        old = route.glass(1709,near,far)
+        self.assertGreater(int(new[:,48].min()),int(old[:,48].max()))
+        self.assertLess(float(new.std()),float(old.std()))
+        with self.assertRaises(ValueError):
+            city.window(1722,near,far)
+        near[...,3] = 255
+        np.testing.assert_array_equal(city.window(1722,near,far),far)
+        for i in (1463, 2004):
+            with self.assertRaises(ValueError):
+                city.frame(i)
+
+    def test_aerial_package(self):
+        from heart.west import inputs
+        with tempfile.TemporaryDirectory() as tmp:
+            wd=Path(tmp)
+            for root, names in [(wd, inputs.LAYER), (wd/'stage',inputs.STAGED),
+                                (wd/'boulevard/west',inputs.RENDER)]:
+                for name in names:
+                    path=root/name
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(name.encode())
+            arc=wd/'data.zip'
+            inputs.build('aerial',wd,wd/'stage',arc,'4'*40)
+            with self.assertRaises(FileExistsError):
+                inputs.build('aerial',wd,wd/'stage',arc,'4'*40)
+            (wd/inputs.LAYER[0]).write_bytes(b'changed')
+            with self.assertRaises(ValueError):
+                inputs.verify(arc,work=wd)
+            with ZipFile(arc,'a') as z:
+                z.writestr('unlisted.txt',b'extra')
+            with self.assertRaises(ValueError):
+                inputs.verify(arc)
 
     def test_close_groups(self):
         with patch('heart.welcome.replace.av.open', side_effect=RuntimeError('reached reader')):

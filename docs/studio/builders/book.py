@@ -33,6 +33,8 @@ links = {
 credit = json.loads((W / 'motion-credit.json').read_text())
 book = json.load(open(K / 'Finishing/One Petal - Design records.json'))
 records = book['designs']
+west = book['profile'] == 'one-petal.realistic-3d.west.1'
+edition = 'East to West' if west else 'Morning'
 repo = 'https://github.com/lovelaceaml-hub/one-petal/blob/' + book['source_revision'] + '/'
 for role, filename in [
     ('Body', 'noto/NotoSans-Regular.ttf'),
@@ -68,7 +70,7 @@ def new_document(path, title):
     doc = canvas.Canvas(str(path), pagesize=(w, h), pageCompression=1, invariant=1)
     doc.setTitle(title)
     doc.setAuthor('One Petal Studio')
-    doc.setSubject('A working reference for the Morning edit, 28 December 2026')
+    doc.setSubject(f'A working reference for the {edition} edit, 28 December 2026')
     return doc
 
 
@@ -237,7 +239,7 @@ def cover():
         pt=13.3,
         lead=18.2,
     )
-    lbl(42, 275, 'Morning     /     24 fps     /     1920 × 1080', 'quiet', 8.8)
+    lbl(42, 275, f'{edition}     /     24 fps     /     1920 × 1080', 'quiet', 8.8)
     para(
         42,
         298,
@@ -315,7 +317,7 @@ def typepage():
     )
     for x, version, caption in [
         (40, 'previous', 'Earlier baselines    /    876 and 944 px'),
-        (488, 'now', 'Morning baselines    /    926 and 989 px'),
+        (488, 'now', f'{edition} baselines    /    926 and 989 px'),
     ]:
         picture(x, 148, 432, 141.05, sample / ('verse-' + version + '.png'), 2.75)
         put(x, 308, caption, 'Bold', 10, 'accent')
@@ -420,16 +422,26 @@ def style():
         put(xp, y0 + 16, str(j) + 's', 'Mono', 8.3, 'quiet', align='center')
     from heart.sunrise.lens import focus
 
-    path = doc.beginPath()
-    for j, t in enumerate(np.linspace(147, 162, 361)):
-        xy = x0 + (x1 - x0) * j / 360, h - y0 + span * focus(t) / 20.0
-        (path.moveTo if j == 0 else path.lineTo)(*xy)
-    doc.setLineWidth(1.9)
-    doc.setStrokeColor(color('accent'))
-    doc.drawPath(path, fill=0, stroke=1)
-    for t, label, Y in [(150.48, 'Arrivals', 532), (155.44, 'Touchdown', 492)]:
+    def curve(fn, tint):
+        path = doc.beginPath()
+        for j, t in enumerate(np.linspace(147, 162, 361)):
+            xy = x0 + (x1 - x0) * j / 360, h - y0 + span * fn(t) / 20.0
+            (path.moveTo if j == 0 else path.lineTo)(*xy)
+        doc.setLineWidth(1.9)
+        doc.setStrokeColor(color(tint))
+        doc.drawPath(path, fill=0, stroke=1)
+
+    current = focus
+    if west:
+        from heart.west.ending import FixedLens
+
+        curve(focus, 'line')
+        current = FixedLens.iris
+    curve(current, 'accent')
+    for t, label, Y in [(150.48, 'Arrivals', 516 if west else 532),
+                        (155.44, 'Touchdown', 516 if west else 492)]:
         xp = x0 + (x1 - x0) * (t - 147) / 15.0
-        yp = y0 - span * focus(t) / 20.0
+        yp = y0 - span * current(t) / 20.0
         doc.setFillColor(color('accent'))
         doc.circle(xp, h - yp, 3, fill=1, stroke=0)
         put(xp + 5, Y, label, 'Bold', 8.5, 'accent')
@@ -437,7 +449,8 @@ def style():
     para(
         548,
         458,
-        'The curve is the base blur control in output pixels. Lower means clearer. The camera holds 3.21 px through the greeting. Near and far surfaces use different apertures.',
+        'The rose line holds at 8.55 output pixels for the whole scene. The pale curve shows the earlier focus change. The lens still separates the near cars from the church.'
+        if west else 'The curve is the base blur control in output pixels. Lower means clearer. The camera holds 3.21 px through the greeting. Near and far surfaces use different apertures.',
         369,
         5,
         pt=11.1,
@@ -452,7 +465,7 @@ def style():
         pt=11.1,
         lead=15.7,
     )
-    link(548, 598, 'Open the optical recipe', repo + 'film/heart/sunrise/lens.py', pt=10.2)
+    link(548, 598, 'Open the optical recipe', repo + ('film/heart/west/ending.py' if west else 'film/heart/sunrise/lens.py'), pt=10.2)
     foot(17)
 
 
@@ -462,7 +475,8 @@ def end():
     para(
         40,
         112,
-        'The first 147 seconds belong to the revised Invitation. The new Morning picture begins at frame 3528. Work on a copy and leave the previous master intact.',
+        'East to West replaces frames 1464 to 2003 and 3528 to 3887. The new voice sits between 65.68 and 73.90 seconds. Work on a copy and keep the Morning master.'
+        if west else 'The first 147 seconds belong to the revised Invitation. The new Morning picture begins at frame 3528. Work on a copy and leave the previous master intact.',
         872,
         2,
         pt=11.6,
@@ -541,7 +555,7 @@ def end():
     para(
         40,
         598,
-        'Created using Blender.   •   One Petal, Morning edit   •   Private production reference   •   Code '
+        f'Created using Blender.   •   One Petal, {edition} edit   •   Private production reference   •   Code '
         + book['source_revision'][:9],
         870,
         1,

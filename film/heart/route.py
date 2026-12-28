@@ -170,7 +170,7 @@ def flare(dst,t):
     fog+=hot[:,:,None]*np.float32([.015,.030,.055])
     return cv2.add(dst,cv2.resize(np.uint16(fog*(strength*65535.)),(W,H)))
 
-def glass(i,near,far):
+def glass(i,near,far,*,extra_radius=0.,transmission=0.):
     """Focus through an actual office window into the reflected boulevard.
 
     Mask values come from individual ray hits and the real sill geometry.
@@ -186,7 +186,10 @@ def glass(i,near,far):
     weight=1.-np.float32(near[:,:,3])/255.
     ny=np.square(np.float32(near[:,:,:3]))*weight[:,:,None]
     fall=smooth(i,1681.,1720.)
-    blur=(.29+26.*fall**2.4)*w/1920.
+    blur=(.29+26.*fall**2.4+extra_radius)*w/1920.
+    if transmission:
+        weight*=1.-transmission
+        ny*=1.-transmission
     if blur>.45:
         p=1 if blur<2.2 else 2 if blur<6. else 4
         def soften(x):

@@ -27,7 +27,7 @@ def path_for(folder, start):
 
 
 def render(folder, start, threads):
-    from heart.route import travel
+    from heart.west.city import travel
     end = dict(PICTURES)[start]
     path = path_for(folder, start)
     if path.exists():

@@ -132,6 +132,11 @@ def clock(style, scenes):
     far = updates['west_las_vegas']['heart_interval']
     require([far[0],near[1]] == fixed['glass_overlap'] and
             [near[0],far[1]] == fixed['affected_frames'][0], 'Glass interval')
+    pane = tree(west/'city.py')
+    for key, name in [('near_px','NEAR_FOCUS'), ('transmit','THROUGH')]:
+        a, b, amount = literal(pane, name)
+        require([a,b,amount] == fixed['glass_focus'][key] and far[0] <= a < b < near[1],
+                'City window focus changed')
     require(updates['fixed_closing_iris']['iris_radius_output_pixels'] ==
             style['shot']['optics']['constant_px'], 'Recorded aperture changed')
     groups = scenes['scenes']
