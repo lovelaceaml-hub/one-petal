@@ -214,7 +214,7 @@
       "check_command": "python -m heart.west.strip --verify",
       "stack": ["film/heart/west/architecture.py", "film/heart/west/parterre.py", "film/heart/west/neon.hpp", "film/heart/west/strip.py", "film/heart/boulevard/terrace.cpp", "film/heart/boulevard/water.hpp"],
       "set": {"triangles": 3383059, "lights": 117452, "trees": 12318},
-      "handoff": "The harbor glass begins the transition at frame 1660. The lake leads into the inherited aerial camera at 1998. The original aerial reel starts at 2004."
+      "handoff": "The harbor glass begins the transition at frame 1660. Match the earlier approach sky from 1937 to 1974 with the petal matte. The lake leads into the inherited aerial camera at 1998. The original aerial reel starts at 2004."
     },
     {
       "id": "west_manhattan_harbor",

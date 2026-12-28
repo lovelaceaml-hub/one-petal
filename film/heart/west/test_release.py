@@ -56,6 +56,21 @@ class West(unittest.TestCase):
             with self.assertRaises(ValueError):
                 city.frame(i)
 
+    def test_twilight_inherits_the_arrival_exposure(self):
+        from heart.west import city
+        picture = np.full((3, 5, 3), 24000, np.uint16)
+        dusk = np.full_like(picture, 11000)
+        with patch.object(city.invitation, 'twilight', return_value=dusk) as grade:
+            self.assertIs(city.match_twilight(1937, picture), picture)
+            grade.assert_not_called()
+            levels = [int(city.match_twilight(i, picture)[0, 0, 0]) for i in range(1937, 1976)]
+            self.assertTrue(all(b <= a for a, b in zip(levels, levels[1:])))
+            self.assertEqual(levels[-2:], [11000, 11000])
+            self.assertLess(max(abs(np.diff(levels))), 530)
+            self.assertIs(city.match_twilight(2003, picture), dusk)
+            self.assertEqual(grade.call_args.args[1], 2003)
+            self.assertEqual(grade.call_args.args[2], city.route.WD/'flight/tissue')
+
     def test_aerial_package(self):
         from heart.west import inputs
         with tempfile.TemporaryDirectory() as tmp:

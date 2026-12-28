@@ -99,6 +99,12 @@ Use [the West composite](city.py) for all new city pictures. The earlier composi
 
 Compare the tower, spinning wheel, fountain edge and pink petal from 1692 through 1723. The near bars should widen and go soft while the far geometry stays registered. The final two window masks must be completely clear. Compare two full-speed encodes with the same audio. Check glare and a close-up of the crossing in addition to the motion residual. A smaller residual alone can hide a blurry far image.
 
+### Follow the sky over the lake
+
+The receiving reel has the [twilight pass](../invitation.py) on top of the route grade. The camera itself meets the older flight at 1998. Match the look as well as the motion. In `match_twilight`, leave 1937 unchanged and ease the new sky layer in with a cubic smoothstep through 1974. Apply the full original twilight function from there through 2003. Use that function's original frame index and the `flight/tissue` alpha to protect the petal. Do this in the 16-bit composite after the main grade. Rebuild only reel 1908, then assemble and verify again. The 3D plates and the original foreground can be reused.
+
+Check the five decoded frames centered on 2004 at 480 by 270, using BT.709 conversion, area reduction and grayscale. Compare the middle pair and look for a step in the sky. The mean gray values for 2003 and 2004 after matching were 77.16 and 77.30. Inspect the moving bank too. A position match on the raw plates can miss an exposure discontinuity in the final movie.
+
 ## Join just the selected pictures
 
 The source is the 162-second Morning HEVC master with ALAC. The 900 selected frames are [1464, 2004) and [3528, 3888). The first break is inside the earlier camera reel and starts on a closed picture group. The 19 original editorial groups stay intact. Build the new pieces from the final production plates and the checked foreground. Do not send the WAV or the footage to a renderer.

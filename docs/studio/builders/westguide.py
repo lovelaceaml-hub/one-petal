@@ -194,7 +194,7 @@ def strip_scene():
     frame(322, 408, 269, 1937, 'Bank over the water')
     note(611, 424, 304, 'Framing and speed',
          'Hold the tower and balloon together for 5.42 s. Leave the tower clear when the city name begins at 75.875 s. The petal should lead the turn over the jets.',5)
-    b.para(611, 528, 'At 83.25 s match both position and velocity to the aerial route. Look for sliding lights from frame 1992 through 2004.',304,4)
+    b.para(611, 528, 'Ease in the sky grade from 1937 to 1974. Match speed and position at 83.25 s. Watch the sky across frames 2003 and 2004.',304,4)
     foot(5, 'Open the Strip chapter' if 'w04' in b.links else 'Open the chapters', 'w04' if 'w04' in b.links else 'westClips')
 
 

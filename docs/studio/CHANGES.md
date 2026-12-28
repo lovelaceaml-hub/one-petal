@@ -10,6 +10,8 @@ The [West build](../../film/heart/west/README.md) keeps the Morning edit clock. 
 
 ### West editing and setup records
 
+**Twilight continuity.** A camera check passed while a brightness step remained between 2003 and 2004. Compare the decoded sky on both sides of the edit, including the grade of the receiving reel. Fading in the [earlier sky treatment](../../film/heart/west/README.md#follow-the-sky-over-the-lake) from frames 1937 to 1974 keeps the petal protected. Regenerate the illustrated guide from the corrected master because encoder lookahead can change a nearby picture before the first adjusted frame.
+
 The [illustrated editing guide and plate log](builders/README.md#east-to-west-illustrated-guide-and-plate-logs) now use separate private inputs. The guide takes its comparisons from two masters at the same presentation time. The working film is the source for the new pictures. The measurements distinguish two camera views of the same edit time, and separate the final six retained exposures from rendered samples.
 
 The [private handoff](WORKFLOW.md#private-delivery) records the existing owner-only destination, the verification steps and how to avoid duplicate uploads after a disconnect. The [recovery ZIP procedure](builders/README.md#reissue-both-west-guides-from-the-recovery-zip) independently rebuilds both guides.
