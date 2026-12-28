@@ -133,6 +133,7 @@ Work from a **different empty work area**. Use the walking and model sources pac
 scene_python -m heart.sunrise.reference
 scene_python -m heart.sunrise.set --name originalGrounds --size 3200 --samples 64 --threads 3
 scene_python -m heart.sunrise.check --cars --people --all
+scene_python -m heart.sunrise.manifest "$WORK/review/cast-fleet.json"
 picture_python -m heart.sunrise.soles --report "$WORK/review/soles.json"
 scene_python -m heart.sunrise.moving --threads 4
 ```

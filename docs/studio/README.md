@@ -12,6 +12,7 @@ Read one row below, then only the corresponding source. The older 4K and paused 
 | Adjust the voice, music or captions | [Sound](SOUND.md) |
 | Restore, render or check a shot | [Setup](SETUP.md) and [build order](../../film/heart/sunrise/HANDOFF.md) |
 | Record work as it happens | [Workflow](WORKFLOW.md) and [change template](templates/change.md) |
+| Refresh the register or illustrated guides | [Builders and recovery](builders/README.md) |
 | Recover a prior decision | [Archive](archive/README.md) |
 
 Run `python docs/studio/audit.py` from the project root before handing off. Screen media and voice material stay private. A checked export is ready for review. Release approval is a separate decision.

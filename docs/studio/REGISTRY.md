@@ -29,3 +29,19 @@
 ## Rebuild the register
 
 The audit emits a stable source key, category, use note, original row location, license and digest state. The source ledger owns the attribution text. The public audit intentionally leaves names and private media out of its report. Resolve the original by following the exact ledger line. Pair this with the current shot map, private disposition of delivered files and the private design supplement. Keep public links pinned to the matching revision. Retain the previous register in version history and test the new links on readback.
+
+### The private register
+
+| Open | To answer | How to refresh |
+| --- | --- | --- |
+| Current | What changed, which cut plays and how many records are present | Confirm the review links. Totals come from the other tabs |
+| Files | Where to find a source, study, master or delivery | Keep the owner-held location, purpose and department together |
+| Designs | Which method applies and where to see it | Match OP codes with the illustrated examples and T codes in the lesson library |
+| Shots and Visible | Which group owns a frame and what overlaps it | Index the edit and visible ranges separately. Count the first frame and stop before the end value |
+| Type and Sound | What appears or is heard at a given time | Check [lettering](TYPE.md), the [mix](SOUND.md), the first and last cue against the finished picture |
+| Cast | Which rig to change and how it moves | Join the coded visitor ID to the Blender file and the private JSON. Cue is local time |
+| Bodies and Cars | How a particular vehicle was built, painted and parked | Use the [cast and vehicle export](../../film/heart/sunrise/HANDOFF.md#export-the-cast-and-parked-vehicles). The fleet totals count instances |
+| Sources and Inputs | Which catalog row owns the attribution and digest | Follow the row link on the pinned revision. Keep the separate build ledger out of the asset count |
+| History | Which earlier cut or decision to revisit | Keep the reason to return to it. Retire a superseded setting here before changing the current entry |
+
+The [build instructions](builders/README.md) cover the actual register, links, private input map, guides and verification. Keep this a reference index. Make a change in the owning file and refresh the index to avoid two conflicting versions.

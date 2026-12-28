@@ -68,6 +68,26 @@ The clean set exposure is a source for oversampling, not a change in the
 manifest go under the private working directory. The prior release uses
 different camera and vehicle data. Never reuse its intermediate files.
 
+### Export the cast and parked vehicles
+
+After the set exists, use the same Blender interpreter and work root. Keep
+the output outside the checkout. The exporter requires an unused filename.
+
+```sh
+python -m heart.sunrise.manifest "$ONE_PETAL_WORK/cast-fleet.json"
+```
+
+The [exporter](manifest.py) instantiates the actual fitted cast. It checks
+the total mesh face count and every parking placement against the saved
+layout before exporting. Visitor 01 has index 0. Cues, steps and holds
+use seconds relative to the start of the morning scene. A negative cue
+means that the person has already started. The per-person record retains
+the size corrections, pose settings, wardrobe and groom seed. Paint is
+recorded both as linear RGB and as display sRGB. Body dimensions precede
+placement scale. Tire values are radii. Yaw is in radians. The saved JSON
+can populate the studio register without another Blender session.
+For this edition two independent exports compared byte for byte.
+
 In the checked layout the narrowest separation of the conservative vehicle
 bounds is 0.178 m. Seven people cross a doorway during the shot. At all 361
 test instants including the following boundary the minimum clearance between
