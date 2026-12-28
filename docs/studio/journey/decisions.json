@@ -1,0 +1,139 @@
+{
+  "edition": "Journey",
+  "status": "component production in progress",
+  "integrated_film": "Not assembled",
+  "edit": {
+    "clock_fps": 24,
+    "range_convention": "Half-open, zero-based",
+    "spans": [[298,346],[666,762],[816,912],[984,1080],[1152,1200],[1200,1296],[1296,1368],[1368,1536],[1536,1692],[1692,1908],[1908,2004],[3203,3347],[3528,3888]],
+    "expected_total_frames": 3888,
+    "expected_retained_frames": 2196,
+    "expected_replacement_frames": 1692,
+    "trial_splice": {"replaced": 48, "retained": 3840, "pcm_match": true, "full_decode": true}
+  },
+  "production": {
+    "format": {
+      "width": 1920,
+      "height": 1080,
+      "frame_rate": 24,
+      "clock": "Heart film frames"
+    },
+    "environment": {
+      "liberty_and_harbor_runtime": "Staged Embree 4.4.0 runtime. The host has a separate 4.3.3 package.",
+      "authoring_python": "Python 3.13.5 with bpy 5.3.1.",
+      "separate_tools": "Python 3.12 and Blender command line 4.3.2 remain separate tools for compatible workflows."
+    },
+    "components": [
+      {
+        "id": "liberty",
+        "status": "full-resolution production in progress",
+        "first_print_frames": [1462],
+        "checks": [
+          "The source was reopened and re-evaluated. Both mesh exports matched, and the geometry and projection checks passed.",
+          "The first full-width production print was inspected at frame 1462."
+        ],
+        "handoff": "film/heart/journey/liberty/HANDOFF.md"
+      },
+      {
+        "id": "harbor",
+        "status": "full-resolution production in progress",
+        "first_print_frames": [1462, 1558, 1643, 1689],
+        "checks": [
+          "Initial full-width production prints were inspected at the listed frames.",
+          "Glass coverage checks matched the earlier matte at sampled transition frames 1660, 1674, 1696, 1707, 1722 and 1723."
+        ],
+        "handoff": "film/heart/journey/harbor/HANDOFF.md"
+      },
+      {
+        "id": "strip",
+        "status": "full-resolution production in progress",
+        "production_ranges": [
+          {"frames": [1660, 1860], "interval": "half-open", "shutter_samples": 48},
+          {"frames": [1860, 2004], "interval": "half-open", "shutter_samples": 64}
+        ],
+        "print_frames": [1660, 1692, 1704, 1740, 1776, 1818, 1845, 1859, 1860, 1890, 1912, 1925, 1952, 1987, 2003],
+        "checks": [
+          "Blender mesh and light exports matched after reopen.",
+          "The reference camera transform agreed at 344 shutter centers.",
+          "Frames 1998 through 2003 match the retained aerial pictures."
+        ],
+        "handoff": "film/heart/journey/strip/HANDOFF.md"
+      },
+      {
+        "id": "arrivals",
+        "status": "full-resolution production in progress",
+        "cast_count": 13,
+        "vehicle_placements": 84,
+        "motion_masks_required": 353,
+        "adjacent_motion_pairs_required": 352,
+        "first_flower_contact_frame": 3731,
+        "checks": [
+          "The keyed study reopened and compared across all 360 local frames.",
+          "Support, vehicle and doorway clearance checks passed.",
+          "Initial production composites were inspected around both greetings and flower contact."
+        ],
+        "handoff": "film/heart/journey/arrivals/HANDOFF.md"
+      }
+    ],
+    "look_development": [
+      {"module": "film/heart/journey/heartlight.py", "status": "in look development"},
+      {"module": "film/heart/journey/pollen.py", "status": "in look development"},
+      {"module": "film/heart/journey/fold.py", "status": "in look development"}
+    ]
+  },
+  "direction": [
+    {
+      "id": "cinematic_realism",
+      "rationale": "Keep landmark shape, surface response, lighting and lens behavior credible at the delivery camera.",
+      "independent_controls": ["film/heart/journey/harbor/render.py", "film/heart/journey/liberty/liberty.hpp"]
+    },
+    {
+      "id": "geographic_continuity",
+      "rationale": "Maintain a readable route from Liberty and the harbor views through Manhattan and the Strip.",
+      "independent_controls": ["film/heart/journey/harbor/survey.py", "film/heart/journey/strip/camera.py", "film/heart/journey/strip/base.py"]
+    },
+    {
+      "id": "natural_arrival",
+      "rationale": "Avoid synchronized starts and gestures. Let pace, pauses and responses vary by person while preserving planted support and clear paths.",
+      "independent_controls": ["film/heart/journey/arrivals/performance.py", "film/heart/journey/arrivals/expose.py"]
+    },
+    {
+      "id": "subtle_pollen_and_light",
+      "rationale": "Keep pollen and light effects attached to the flower and integrated with the existing scene exposure.",
+      "independent_controls": ["film/heart/journey/heartlight.py", "film/heart/journey/pollen.py", "film/heart/journey/fold.py"]
+    }
+  ],
+  "reference_questions": [
+    "Does the change from Liberty through the east and west harbor views preserve a clear sense of place and direction?",
+    "Does the shoreline and skyline motion keep Manhattan geography legible through the Strip turn?",
+    "Does the revised Strip turn have a visible motivation, continuous lead-in and recovery?",
+    "Do arrival speeds, pauses, greetings and walking paths feel independent at normal speed?",
+    "Are the pollen and light effects subtle enough to read as part of the existing illumination and flower motion?",
+    "Does the movement from frame 3728 to first contact at frame 3731 show weight and settling without a pose pop?"
+  ],
+  "preserved_west_and_edit": {
+    "comparison_baseline": "film/heart/west/README.md",
+    "source_clock": "Heart frame numbers at 24 fps. Keep the original encoder boundaries unless the coordinator explicitly changes the edit.",
+    "original_cut_boundaries": [0, 666, 768, 948, 984, 1104, 1200, 1296, 1368, 1536, 1692, 1908, 2004, 2148, 2352, 2520, 2736, 3408, 3528, 3888],
+    "source_match_checks": [[1463, 1464], [1535, 1536], [1691, 1692], [1907, 1908], [2003, 2004], [3527, 3528]],
+    "relationship": "Keep West as a separate preserved comparison build. Match unchanged picture ranges to it and report any intentional seam change explicitly."
+  },
+  "verification_plan": [
+    "Continue full-resolution production with each component handoff and record completed ranges separately from first prints.",
+    "Review Harbor and Liberty prints in motion with the matched petal and compare coastline, skyline, horizon and landmark screen positions to West.",
+    "Review the Strip entry, revised turn and exit together. Check position and velocity at both sides of each source match pair.",
+    "Review arrivals at normal speed before and after lens treatment. Check foot support, clearances, independent pacing and the lack of synchronized gestures.",
+    "Review heartlight, pollen and fold separately in motion before integrating them with the scene.",
+    "Before calling the Journey film complete, verify the original cut boundaries and listed match pairs, compare every preserved picture range with West, then check packet order, audio identity, captions, runtime and full decode."
+  ],
+  "source_records": [
+    "film/heart/journey/README.md",
+    "film/heart/journey/EFFECTS.md",
+    "film/heart/journey/harbor/HANDOFF.md",
+    "film/heart/journey/liberty/HANDOFF.md",
+    "film/heart/journey/strip/HANDOFF.md",
+    "film/heart/journey/arrivals/HANDOFF.md",
+    "film/heart/edit.py",
+    "film/heart/west/README.md"
+  ]
+}

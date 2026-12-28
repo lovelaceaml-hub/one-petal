@@ -836,5 +836,152 @@
       162
     ],
     "source": "film/heart/sunrise/lens.py::Lens.picture"
+  },
+  "edition_specific_additions": {
+    "journey_heartlight": {
+      "status": "candidate only; not current, not rendered, not joined, not delivered",
+      "source": "film/heart/journey/heartlight.py::{title,lightfield,paint,raw,frame}",
+      "copy_reference": "journey_heartlight_line",
+      "reuse": {
+        "face_token": "light",
+        "family": "Inter Display",
+        "style": "Light",
+        "weight": 300,
+        "font_file": "film/assets/fonts/InterDisplay-Light.otf",
+        "font_version": "4.000; git-a52131595",
+        "license": "SIL Open Font License 1.1",
+        "license_file": "film/assets/fonts/OFL-Inter.txt",
+        "mask_source": "film/recut/look.py::lettering"
+      },
+      "clock": {
+        "name": "Heart timeline",
+        "fps": 24,
+        "frame_interval_half_open": [
+          3221,
+          3313
+        ],
+        "time_seconds_interval_half_open": [
+          134.2083333333,
+          138.0416666667
+        ],
+        "frame_count": 92,
+        "text_gate_frames": {
+          "start": 3221,
+          "end": 3312,
+          "fade_in_frames": 17,
+          "fade_out_frames": 19
+        },
+        "veil_gate_frames": {
+          "start": 3221,
+          "end": 3312,
+          "fade_in_frames": 14,
+          "fade_out_frames": 18
+        },
+        "camera_grade_time_mapping": "2016 + (Heart frame - 2736) * 20 / 28",
+        "text_clock": "absolute Heart frame, passed directly to paint"
+      },
+      "placement": {
+        "unit": "output screen pixels",
+        "coordinate_origin": "top left",
+        "horizontal_center_x_px": 960,
+        "baseline_y_px": 542,
+        "size_px": 79,
+        "tracking": 0.005,
+        "alignment": "center",
+        "x_placement": "round(960 - glyph_block_padding_px - glyph_block_width_px / 2)",
+        "y_placement": "542 - glyph_block_padding_px - 79",
+        "glyph_block_padding_px": 54,
+        "supersample": 4,
+        "resample": "Lanczos"
+      },
+      "appearance": {
+        "image_channels": "BGR",
+        "image_depth_bits": 16,
+        "normalized_math_range": [
+          0,
+          1
+        ],
+        "base_ink_bgr16_normalized": [
+          244,
+          250,
+          255
+        ],
+        "contrast_region_px": {
+          "top_inclusive": 190,
+          "bottom_exclusive": 826,
+          "left_inclusive": 420,
+          "right_exclusive": 1500
+        },
+        "lightfield": {
+          "shape": "elliptical soft field",
+          "center_px": [
+            960,
+            518
+          ],
+          "radii_px": [
+            251,
+            90
+          ],
+          "formula": "exp(-0.90*r) * clamp((4.30-r)/1.24, 0, 1)",
+          "r": "((x + 0.5 - 960)/251)^2 + ((y + 0.5 - 518)/90)^2"
+        },
+        "veil": {
+          "local_ambient_blur_sigma_px": 3.75,
+          "local_contrast_attenuation": 0.27,
+          "field_dim_factor": 0.4,
+          "shade_bgr_normalized": [
+            0.041,
+            0.009,
+            0.021
+          ]
+        },
+        "shadow": {
+          "source": "shared recut.look lettering shadow mask",
+          "frame_gate_multiplier": 0.56
+        },
+        "light": {
+          "glyph_mask_bloom_sigma_px": 6.3,
+          "gain": "(0.24 + 0.66 * glint) * bloom * opacity",
+          "bgr_gain_factors": [
+            0.44,
+            0.65,
+            0.92
+          ],
+          "glint_center": "(frame - 3224) / 21 normalized glyph width",
+          "glint_width_normalized": 0.26,
+          "glint_gate_frames": {
+            "start": 3221,
+            "end": 3254,
+            "fade_in_frames": 10,
+            "fade_out_frames": 12
+          },
+          "opacity": "smoothstep(clamp((frame - 3222 - u * 4.25) / 15)) * (1 - smoothstep(frame, 3293, 3312))",
+          "u": "normalized glyph x coordinate, zero at left and one at right"
+        }
+      },
+      "west_handoff": {
+        "base_picture": "fresh full exposure from the existing heart volume, graded by look.finish",
+        "blend_reference": "corresponding West picture at the same Heart frame",
+        "blend_gate_frames": {
+          "start": 3220,
+          "end": 3313,
+          "fade_in_frames": 4,
+          "fade_out_frames": 5
+        },
+        "retains_west_on_both_sides": true,
+        "existing_west_and_base_tokens_modified": false
+      },
+      "protected_captions": {
+        "burned_into_this_type_pass": false,
+        "separate_optional_stream": true,
+        "codec": "mov_text",
+        "language": "eng",
+        "handler": "English",
+        "default_enabled": false,
+        "approved_cue_count": 19,
+        "text_and_srt_copied_here": false,
+        "source": "film/heart/west/viewing.py::{mux,screening}"
+      }
+    }
   }
 }
