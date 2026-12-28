@@ -6,7 +6,7 @@ import numpy as np
 from heart import route, invitation
 from heart.west.harbor import project
 from heart.journey import fold
-from heart.journey.strip import spray
+from heart.journey.strip import distance,panes,spray
 
 # The glass first reflects the buildings on the other shore. Pull focus
 # before the horizontal rail fills the upper third of the image.
@@ -17,10 +17,13 @@ THROUGH = (1694, 1718, .58)
 def background(i):
     if not fold.START<=i<fold.END:
         raise ValueError('Outside the city light pass')
-    if i<1660 or i>=1724:
+    if i<1660 or i>=1961:
         return route.ground(i)
-    near=route.plate('port/prints',i,True)
     far=route.plate('boulevard',i)
+    far=distance.apply(panes.apply(far,i),i)
+    if i>=1724:
+        return far
+    near=route.plate('port/prints',i,True)
     radius=FOCUS[2]*route.smooth(i,*FOCUS[:2])
     transmission=THROUGH[2]*route.smooth(i,*THROUGH[:2])
     return route.glass(i,near,far,extra_radius=radius,transmission=transmission)
@@ -117,10 +120,8 @@ def make(i,previous,exposure=None):
     if i>=1997:
         # Use the actual retained foreground and finishing at the aerial.
         folder='flight/tissue'
-    elif not (fold.CACHE/f'{i:05d}.png').is_file():
-        if exposure is None:
-            raise ValueError(('Missing relit exposure',i))
-        exposure.save(base,i)
+    else:
+        fold.ensure(base,i,exposure)
     lit=route.tissue(i,base,folder)
     img=route.grade(lit,i)
     if i<1420:

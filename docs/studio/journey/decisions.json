@@ -51,6 +51,16 @@
           {"frames": [1660, 1860], "interval": "half-open", "shutter_samples": 48},
           {"frames": [1860, 2004], "interval": "half-open", "shutter_samples": 64}
         ],
+        "surface_grade": {
+          "room_rays": 10,
+          "bays": 1376,
+          "distance_rays": 4,
+          "distance_grid": [640, 360],
+          "range_in_metres": [300, 630],
+          "entry": [1660, 1695],
+          "exit": [1928, 1961],
+          "basis": "Nearest static surface at each shutter time, then glass, weather, spray and petal"
+        },
         "print_frames": [1660, 1692, 1704, 1740, 1776, 1818, 1845, 1859, 1860, 1890, 1912, 1925, 1952, 1987, 2003],
         "checks": [
           "Blender mesh and light exports matched after reopen.",
@@ -76,9 +86,9 @@
       }
     ],
     "look_development": [
-      {"module": "film/heart/journey/heartlight.py", "status": "in look development"},
-      {"module": "film/heart/journey/pollen.py", "status": "in look development"},
-      {"module": "film/heart/journey/fold.py", "status": "in look development"}
+      {"module": "film/heart/journey/heartlight.py", "status": "144-frame reel decoded"},
+      {"module": "film/heart/journey/pollen.py", "status": "earlier reels checked and city pass in progress"},
+      {"module": "film/heart/journey/fold.py", "status": "lighting trials checked with the updated street and distance passes"}
     ]
   },
   "direction": [

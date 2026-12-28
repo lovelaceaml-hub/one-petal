@@ -5,6 +5,7 @@ the stored exposure. The reference stays available for both joins and A/B.
 """
 import argparse
 import ctypes as C
+import hashlib
 import os
 from pathlib import Path
 import subprocess
@@ -22,6 +23,28 @@ WORK = Path(os.environ['ONE_PETAL_WORK'])
 LIB = WORK / 'flight/fold.so'
 CACHE = WORK / 'flight/fold'
 START, END = 1296, 2004
+
+
+def ensure(base,i,exposure):
+    """Only reuse a fold when its incident light and file both match."""
+    image=CACHE/f'{i:05d}.png'
+    state=image.with_suffix('.light')
+    h=hashlib.sha256()
+    h.update(f'{i}/64'.encode())
+    h.update(measure(base,i))
+    if image.exists() or state.exists():
+        if image.exists() and state.exists():
+            h.update(image.read_bytes())
+            if state.read_text().strip()==h.hexdigest():
+                return
+        raise ValueError(('Start a fresh fold cache for changed lighting',i))
+    if exposure is None:
+        raise ValueError(('Missing relit exposure',i))
+    exposure.save(base,i)
+    h.update(image.read_bytes())
+    tmp=state.with_suffix('.light.tmp')
+    tmp.write_text(h.hexdigest()+'\n')
+    tmp.replace(state)
 
 
 def build(stage):
