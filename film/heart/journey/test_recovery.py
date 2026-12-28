@@ -145,6 +145,12 @@ class Screening(unittest.TestCase):
         self.assertEqual(playback.inputs_for(3528,3888)[2],(release.ARRIVAL,))
 
     def test_studies(self):
+        from heart.journey import artwork, evidence
+        self.assertEqual(tuple(release.REELS),evidence.REELS)
+        self.assertEqual(playback.CHAPTERS,evidence.CHAPTERS)
+        self.assertEqual(playback.STUDIES,evidence.STUDIES)
+        self.assertEqual(tuple(title for group in artwork.PICKS.values() for title in group),
+                         evidence.STILLS)
         self.assertEqual(playback.inputs_for(630,923),(346,948,((666,762),(816,912))))
         self.assertEqual(playback.inputs_for(1278,1764)[2][-1],(1692,1908))
         paths={playback.location(Path('studies'),key) for key in playback.OPTIONS}

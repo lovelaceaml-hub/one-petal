@@ -24,7 +24,9 @@ Use a private empty directory named by WORK. Choose CODE as the source revision 
 set -eu
 umask 077
 STAGE="$WORK/stage"
-mkdir -p "$STAGE"
+REVIEW="$WORK/records/Review"
+OUT="$REVIEW"
+mkdir -p "$STAGE" "$REVIEW" "$WORK/log" "$WORK/records/Stage"
 git archive "$CODE" | tar -xf - -C "$STAGE"
 cd "$STAGE"
 export ONE_PETAL_WORK="$WORK" ONE_PETAL_ROOT="$STAGE"
@@ -81,7 +83,7 @@ To inspect an earlier cut, give [playback](playback.py) the original West master
 
 ```sh
 "$PYTHON" -m heart.journey.playback "$WEST" "$MIX" clip "$STUDIES" spark --reels "$WORK/output" --threads 1
-ONE_PETAL_WORK="$WORK/walk" "$PYTHON" -m heart.journey.arrivals.details "$PERFORMANCE" 3564 3709
+ONE_PETAL_WORK="$WORK/walk" "$PYTHON" -m heart.journey.arrivals.details "$PERFORMANCE" 3573 3709
 ```
 
 The [performance comparison](arrivals/details.py) shows the same Cycles lighting change twice, before defocus and at the approved lens setting. It crops to the lot for inspection and omits the hero, lettering and sound. The comparison alone cannot establish visibility in the finished film. Look again with the subject in place.
@@ -102,12 +104,12 @@ Use DEST for the assembled HEVC and ALAC master. Keep its approved mix. A viewin
 
 ```sh
 screen_journey() { "$PYTHON" -m heart.journey.playback "$DEST" "$MIX" "$@"; }
-screen_journey movie "$SRT" "$VIEW" --threads 3
-screen_journey movie "$SRT" "$COMPACT" --threads 3 --compact
+screen_journey movie "$SRT" "$VIEW" --threads 3 >"$WORK/log/screen-full"
+screen_journey movie "$SRT" "$COMPACT" --threads 3 --compact >"$WORK/log/screen-small"
 screen_journey clip "$CHAPTERS" 01 02 03 04 05 06 07 --threads 2
-screen_journey clip "$CHAPTERS" 01 02 03 04 05 06 07 --verify
+screen_journey clip "$CHAPTERS" 01 02 03 04 05 06 07 --verify >"$WORK/log/check-chapters"
 screen_journey clip "$STUDIES" island glass return light spark west ocean --threads 2
-screen_journey clip "$STUDIES" island glass return light spark west ocean --verify
+screen_journey clip "$STUDIES" island glass return light spark west ocean --verify >"$WORK/log/check-studies"
 ```
 
 Excerpts cut the PCM at exact sample numbers. A 160 ms fade enters and a 230 ms fade clears the last edge of each separate excerpt unless it ends with the film. The film uses its own last fade. Both channels are checked independently inside each clip. Outside the fade regions the measured offset must be zero. Compare the full picture against the intended frame on all three planes at 1080p. Watch all joins with sound. Inspect low points of the similarity trace before accepting the edit. Full screening checks include the mix, colour tags, track clocks, subtitle disposition, picture identity after adding sound and captions, and the offset over overlapping two-second windows.
@@ -126,7 +128,7 @@ make_artwork route
 make_artwork cities
 make_artwork heart
 ONE_PETAL_WORK="$WORK/walk" make_artwork return --threads 3
-make_artwork check --reels "$WORK/output" --receipt "$WORK/stills.json"
+make_artwork check --reels "$WORK/output" --receipt "$REVIEW/Stills.json"
 ```
 
 | Set | Selection | Comparison |
@@ -146,7 +148,7 @@ The petal can disappear against pink windows even when both images are well expo
 ```sh
 for start in 1296 1368 1536 1692 1908
 do
-  "$PYTHON" -m heart.journey.silhouette "$WORK/output" "$start" "$WORK/Silhouette $start.json"
+  "$PYTHON" -m heart.journey.silhouette "$WORK/output" "$start" "$REVIEW/Silhouette $start.json"
 done
 ```
 
@@ -160,7 +162,8 @@ Review the moment the bright core enters the frame, before the wide view gives w
 
 ```sh
 "$PYTHON" film/heart/space/test_motion.py
-"$PYTHON" -m heart.journey.spiral "$MASTER" "$OUT/Spiral.json"
+"$PYTHON" -m heart.journey.spiral "$WEST" "$REVIEW/Spiral West.json"
+"$PYTHON" -m heart.journey.spiral "$DEST" "$REVIEW/Spiral Journey.json"
 ```
 
 1. Read the [flight curve](../space/flight_curve.py) at fractional frames. The retained path takes 4.672 seconds from the edge to within 48 pixels of centre. Peak visible speed is 14.25 pixels per frame. Peak acceleration is 0.40 pixels per frame squared.
@@ -181,3 +184,20 @@ times_for arrivals "$WORK/walk/daylight/company" "$WALK" --output "$OUT/Arrivals
 The Harbor inventory checks 48 samples, dimensions, image means and channel counts. It records the 64 transmission mattes, including the fully opaque opening and clear last two frames. For a retake with the same rounded mean the final listed matching exposure wins. The Strip launcher prints elapsed time but omits samples, so the sample column for that camera follows the recorded command ranges. Six aerial handles came from the existing edited film inputs. The Cycles inventory differences cumulative wall and CPU clocks at each saved pose. The first frame of each sample group includes initialization. It starts after the seven inherited empty frames. Compare with the motion report and restore the six archives before releasing the cache.
 
 For a small check use `--test 1660 1692 1722` in place of the output argument for the city passes. A test leaves no CSV. Do not add durations of concurrent jobs to estimate total waiting time or a bill. Keep the complete CSVs in Review, separate from the six creative timing tables.
+
+## 9. Keep a review record with the cut
+
+Use [the private archive builder](evidence.py) once the screenings, chapter checks and still comparisons are complete. Keep the edited groups through this step. Work in a new private folder. Record the revision containing the actual helpers, separate from each scene's source revision. Use the same WORK, REVIEW, OUT and PYTHONPATH settings throughout.
+
+1. Preserve the three checked JSON index files from step 1 unchanged in `records/Stage` under WORK. Keep the production diary in `records/Journey.txt` and the source and dependency instructions in `records/source-recovery.md`. Use neutral role codes for people.
+2. Save the 13 movie groups and their `.checks.json` files together in `output`. Use the filenames from the [printing steps](EFFECTS.md#4-print-join-and-verify), including `ending.mp4`. Capture standard output of the actual assembly in `log/assemble`. Keep standard error separate. Preserve the four screening and clip logs created in step 4.
+3. Put the three exposure inventories from step 8, the still check, five silhouette checks, both spiral checks and both [whole-film scans](EFFECTS.md#6-compare-one-movement-across-editions) in REVIEW. Each continuity report must match the complete input by SHA-256. Append every additional worker log to the relevant inventory command before its `--output` argument. In this pass a second Strip process picked up the 64-sample run from 1860. Confirm its result on an existing frame before switching thread counts.
+4. DELIVERY is the directory containing the master and both viewing copies. Use the filenames in [the inventory](evidence.py). Put the mix in Sound, the 17 prints in Stills, the seven numbered movies in Chapters and the seven named excerpts in Studio/Studies/Motion. Include the separate silent acting comparison there as `Two greetings.mp4`. Reopen the joined master to check every excerpt, even when made before assembly.
+5. Produce the private ZIP and reopen it. Compare the digest of each online copy with its local file before releasing the scratch data.
+
+```sh
+"$PYTHON" -m unittest heart.journey.test_evidence heart.journey.test_recovery
+"$PYTHON" -m heart.journey.evidence "$WORK" "$DELIVERY" "$DELIVERY/Studio/Journey production log.zip" "$REV"
+```
+
+Start at README.md inside the archive. Use manifest.json for file hashes, sample clock and picture accounting. The archive contains the records and checks. Keep the actual films and scene packs separately. The six creative timing tables travel with the [studio inputs](../../../docs/studio/builders/README.md#journey). To investigate a shot, first read the relevant time row, then inspect a few frames of the corresponding study and listen to its chapter before restoring the scene.

@@ -80,7 +80,8 @@ journey_print reel 298 --threads 1
 journey_print assemble "$MIX" "$DEST" --test
 journey_print reel 666 816 984 1152 1200 3203 --threads 1
 journey_print reel 1296 1368 1536 1692 1908 --threads 2
-journey_print assemble "$MIX" "$DEST" >"$WORK/assembly.json" 2>"$WORK/assembly.log"
+mkdir -p "$WORK/log"
+journey_print assemble "$MIX" "$DEST" >"$WORK/log/assemble" 2>"$WORK/log/assembly.log"
 ```
 
 The [assembler](release.py) checks half-open coverage, parameter sets, packet order and each raw receipt. It rejects moved cut points, mismatched groups or an incorrect finishing lens. It decodes the entire result and compares the decoded lossless mix with the approved WAV. Inspect the actual picture across joins and play with sound. Retain the validation receipts with the private recovery package. The existing WAV and optional subtitle file have no editorial changes.

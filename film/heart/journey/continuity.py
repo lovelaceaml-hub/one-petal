@@ -6,6 +6,7 @@ Requires NumPy and PyAV 19. Example from the film directory:
 python -B -m heart.journey.continuity study.mp4 check.json --first 630 --seam 764
 """
 import argparse
+from hashlib import file_digest
 import json
 import os
 from pathlib import Path
@@ -129,7 +130,14 @@ def holds(rows):
 
 
 def report(path, first=0, seams=(), top=15):
+    before = path.stat()
     base, rows = scan(path, first)
+    with path.open('rb') as src:
+        source = file_digest(src, 'sha256').hexdigest()
+    after = path.stat()
+    if (before.st_dev, before.st_ino, before.st_mtime_ns, before.st_size) != (
+            after.st_dev, after.st_ino, after.st_mtime_ns, after.st_size):
+        raise ValueError('The input changed during review')
     stop = first+len(rows)
     picks = rank(rows, top)
     windows = []
@@ -142,7 +150,7 @@ def report(path, first=0, seams=(), top=15):
         for key, value in row.items():
             if isinstance(value, float):
                 row[key] = round(value, 5)
-    return dict(first=first, stop=stop, fps=FPS, time_base=base, pictures=len(rows),
+    return dict(first=first, stop=stop, fps=FPS, time_base=base, pictures=len(rows), source=source,
                 notes=[
                     'Frames are absolute. Stop is exclusive. PTS uses source ticks.',
                     'Each change is from the previous picture. No pair exists at the start.',
