@@ -61,6 +61,8 @@ def readback(pdf,output,pages):
     result=dict(pages=pages,links=dict(links),fonts=list(fonts.values()),images=len(frames))
     if pages==36:
         assert len(frames)>=75 and links['external']>=300 and links['internal']>=200
+    if pages==1:
+        assert len(frames)==5 and links==Counter(external=24)
     (output/'proof.json').write_text(json.dumps(result,indent=2)+'\n')
     print(pages,dict(links),len(frames))
 
@@ -69,5 +71,5 @@ if __name__=='__main__':
     ap=ArgumentParser(description=__doc__)
     ap.add_argument('pdf',type=Path)
     ap.add_argument('output',type=Path)
-    ap.add_argument('--pages',type=int,choices=(5,36),default=36)
+    ap.add_argument('--pages',type=int,choices=(1,5,36),default=36)
     readback(**vars(ap.parse_args()))

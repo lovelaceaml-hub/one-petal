@@ -43,6 +43,28 @@ python "$b/journeyqa.py" "$ART/Studies.pdf" "$ART/Review"
 
 The original atlas is an early camera study. A later book may show different lighting, grade and movement at those same locations. Use the joined print and the approved WAV for final review.
 
+### Start page and repeatable handoff
+
+Build [the one-page index](journeystart.py) last. It reads the same checked captures as the long book. The time column uses frames in its last two positions. The four small frames show departure, torch, lake and heart. Use the script already checked against the West recording. Keep the earlier copy available if the words change.
+
+1. Verify each chapter against the actual movie and check its private file hash. Fill ch01 through ch07 in GUIDE_LINKS with direct private file addresses. Use the complete screening for film. Preserve the anchors and time windows of the teaching notes. Write the long guide first. Verify the new guide in Drive before linking it from the index.
+2. INDEX_LINKS contains only the strings used by the start page. Copy the matching keys from the guide, then add the final guide, gallery, folder, script and master archive links. Use film, script, credits, ch01 through ch07, guide, atlas, studies, gallery, plan, field, register, west, sources, people, sound, archive, masterparts and folder. Use private Drive and Docs addresses. Check each link and preserve owner-only access.
+3. Use a separate private ATLAS directory with maplinks.json, planB containing paths.json and the four PNGs, and captures containing the numbered JPEGs. These early exposures remain useful for comparing compositing changes. The ATLAS directory can contain other material. The builder selects only the named files. The full book uses a different set of exposures from the joined film.
+4. Keep the log and the JSON from the [assembly step](../../../film/heart/journey/EFFECTS.md#4-print-join-and-verify) separate. ASSEMBLY points to the JSON. Put the original five-page PDF in CAMERA. Pick new paths outside this checkout for the index, its readback and the archive.
+
+```sh
+python "$b/journeystart.py" "$ART/Captures" "$INDEX_LINKS" "$INDEX"
+python "$b/journeyqa.py" "$INDEX" "$ART/IndexReview" --pages 1
+python "$b/journeypack.py" pack "$ART/Captures" "$ART/Designs.json" "$GUIDE_LINKS" \
+  "$ATLAS" "$TIMING" "$INDEX" "$CAMERA" "$ART/Studies.pdf" "$PACKAGE" \
+  --assembly "$ASSEMBLY" --index "$INDEX_LINKS"
+python "$b/journeypack.py" open "$PACKAGE" "$FRESH"
+```
+
+The [recovery check](journeypack.py) requires a consistent set of images, design records and clock tables. It verifies the input list and per-file hashes, rebuilds all three publications in a temporary private folder and compares every page, link and bookmark. Only a successful test leaves a new ZIP. The open command repeats the build in a new directory and compares whole PDF bytes under the same runtime and fonts. If a different runtime changes PDF bytes, use the output in that directory for a page comparison against the issued PDF. Keep the original publications with the previous archive.
+
+Use matching layout inputs, the index's `--proof` switch and the pack command's `--layout` only for a disposable test. Layouts deliberately accept the same film on both sides and fallback destinations on the start page. The open command rejects these test packages.
+
 ## East to West
 
 [New production clock and recovery](../../../film/heart/west/README.md) · [Shot settings](../style.json)

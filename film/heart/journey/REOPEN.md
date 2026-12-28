@@ -153,3 +153,18 @@ done
 At each frame, find the real moving outline in the foreground alpha. Look five pixels inside and six outside along its local normal. Reject touches where the fold turns back on itself. Compare gently softened colours on the decoded picture. The report records median CIE76 distance, brightness separation, the lower quartile of distance and area covered. This is an approximate display-space estimate. The contact sheet and normal-speed viewing decide the edit.
 
 Review weak locations with half a second of lead and tail. Check a narrowing petal against its turn. On the lake, check pink against pink and the instant the fountain passes the lower edge. If attention strays, try reducing only the competing light, then restore the surrounding scene. Rebuild the foreground exposure for that interval and repeat the review with sound before choosing.
+
+## 7. Record the accepted exposures
+
+Save each renderer's output to a private log. Preserve the process order within a log and list later replacement passes last. Retain the sample settings and commands separately. After the checks and before clearing the plates, run [the time and image inventory](times.py). The first Harbor pass covered the island. The second used revised glass lighting over the Hudson. Keep the accepted plate hash and log lines from the same pass.
+
+```sh
+times_for() { "$PYTHON" -m heart.journey.times "$@"; }
+times_for harbor "$WORK/port/prints" "$PORT" "$RIVER" --output "$OUT/Harbor.csv"
+times_for lake "$WORK/boulevard" "$LAKE" --output "$OUT/Lake.csv"
+times_for arrivals "$WORK/walk/daylight/company" "$WALK" --output "$OUT/Arrivals.csv"
+```
+
+The Harbor inventory checks 48 samples, dimensions, image means and channel counts. It records the 64 transmission mattes, including the fully opaque opening and clear last two frames. For a retake with the same rounded mean the final listed matching exposure wins. The Strip launcher prints elapsed time but omits samples, so the sample column for that camera follows the recorded command ranges. Six aerial handles came from the existing edited film inputs. The Cycles inventory differences cumulative wall and CPU clocks at each saved pose. The first frame of each sample group includes initialization. It starts after the seven inherited empty frames. Compare with the motion report and restore the six archives before releasing the cache.
+
+For a small check use `--test 1660 1692 1722` in place of the output argument for the city passes. A test leaves no CSV. Do not add durations of concurrent jobs to estimate total waiting time or a bill. Keep the complete CSVs in Review, separate from the six creative timing tables.
