@@ -8,6 +8,12 @@ The [West build](../../film/heart/west/README.md) keeps the Morning edit clock. 
 
 **Review changes.** The [window rails](../../film/heart/west/README.md#focus-through-the-window) soften as the camera approaches the reflected Strip. The voice timing and foreground stay fixed. Use the [new input check](../../film/heart/west/README.md#private-city-recovery) for the two city archives and the [new guide procedure](builders/README.md#east-to-west) for the 14 visual examples. The studio graph keeps both lens settings available for comparison.
 
+### West editing and setup records
+
+The [illustrated editing guide and plate log](builders/README.md#east-to-west-illustrated-guide-and-plate-logs) now use separate private inputs. The guide takes its comparisons from two masters at the same presentation time. The working film is the source for the new pictures. The measurements distinguish two camera views of the same edit time, and separate the final six retained exposures from rendered samples.
+
+The [private handoff](WORKFLOW.md#private-delivery) records the existing owner-only destination, the verification steps and how to avoid duplicate uploads after a disconnect. The [recovery ZIP procedure](builders/README.md#reissue-both-west-guides-from-the-recovery-zip) independently rebuilds both guides.
+
 ## 2026-12-28 | Morning
 
 **New in the studio.** Open Render notes and Frame times on Current for the [measured cost in seconds](builders/README.md#measure-a-change-before-commissioning-it) and a guide to choosing which layers to reuse. Rebuilding the guide and its CSV reproduced both files exactly. No picture or sound changed in this documentation pass.
@@ -27,7 +33,3 @@ The [West build](../../film/heart/west/README.md) keeps the Morning edit clock. 
 The prepared blossom inputs now have a [short restore](SETUP.md#short-restore-with-the-baked-flower). Eight retraced foregrounds, including contact and the final frame, matched their original hashes. The type record now includes the inherited scale marks, temple and evening gates as well as the new ending.
 
 The [delivery checks](../STATUS.md#morning-checks) cover both viewing copies, the closing chapter, lossless sound and layer restoration. Open Current in the private register for the working film and guides. The [archive](archive/README.md) retains older approaches. Keep the 51 unresolved older source entries visible before reuse. Artistic review remains with the owner.
-
-### West editing and setup records
-
-The [illustrated editing guide and plate log](builders/README.md#east-to-west-illustrated-guide-and-plate-logs) now use separate private inputs. The guide takes its comparisons from two masters at the same presentation time. The working film is the source for the new pictures. The measurements distinguish two camera views of the same edit time, and separate the final six retained exposures from rendered samples.

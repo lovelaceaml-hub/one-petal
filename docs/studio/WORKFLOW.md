@@ -30,6 +30,12 @@ Give each recorder an allowed file list, a read-only source list, one evidence r
 6. **Handoff.** Save the media privately and reopen the result. Record checksum, size, parent, access and revision. Put the new design in the private supplement, link its lesson and add its matching visual example. Rebuild the private register from the latest catalog. Update the plan, current log and handover together. Push only public-safe records and code. Keep the earlier master and previous register revisions available.
 7. **Close.** Test recovery with a separate directory. Compare at least one frame from each changed pass and its blend boundaries. Archive retired guidance behind one link. Clean only disposable working files once the durable copies and restore path are verified. Record an open governance issue for any unresolved operational risk.
 
+## Private delivery
+
+The project owner has approved the existing owner-only film folder for One Petal deliveries and editing backups. This includes films, clips, sound, raw takes, isolated voice, clean music bed, picture sources and working records. Reuse that destination without repeating a project permission question. Store the actual link in the private shot plan. Before each transfer verify the account, project root, destination and audience. Keep the sharing settings unchanged. Publishing or adding recipients is a separate decision.
+
+Verify the uploaded file by byte count and SHA-256, then check its parent and owner-only access. If a connection fails, check the intended folder for the same file and digest before retrying. Use the existing file ID to preserve a shared reference when correcting a delivery. Check the previous digest first. Keep old editions accessible from History. For a transfer size limit, include a play-ready screening plus a recovery copy of the original master. Restore the latter and compare its digest before cleanup. Record service or approval failures truthfully. A project decision cannot change service enforcement.
+
 ## Keep the front page short
 
 Keep the current edition, known limits and next action on one screen. Move replaced entries to [history](archive/README.md) with the reason, date, previous revision and successor. Version copies by revision in Git and private file history. Do not paste a prior page into a new one. A design used in several films has one reusable recipe and a short deviation in each film. A new style starts with the blank template. Promote it only after its own review.

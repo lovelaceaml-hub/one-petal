@@ -164,3 +164,24 @@ python "$b/west_times.py" "$HUDSON_LOG" "$STRIP_LOG" "$K/Finishing" > "$W/plate-
 Capture the two render commands in separate private logs. Append both passes of the boulevard in order to the same Strip log. Read the preset from the production command. The boulevard timing log alone does not prove the sample setting. Record 260 Manhattan and 344 boulevard observations. The final six are retained plates. The two angles overlap for 64 frames. Their clocks include resource contention and overlap in real time. Do not add them up to estimate elapsed production time, CPU time, an invoice or remaining account usage. Memory records represent a high-water mark for the process. Empty fields mean the measure does not apply or was not reported.
 
 Run the guide builder in a fresh stage when the master changes. Keep the private film, cast and television images in the owner's private folder. Archive the prior guides and inputs there. The two guides have different uses. The illustrated guide explains editing decisions and comparisons, while the 18-page visual recipes include the shot codes, settings and restoration links.
+
+### Reissue both West guides from the recovery ZIP
+
+Use the checked West master and its Morning parent. Restore the data-only guide archive to a separate private working directory. Verify the whole ZIP, then its member list and its checksums before using the inputs. The review folder inside holds the matching design record. The six cast and lot crops illustrate the unfiltered layers. The closing images and city samples in this package are the exact 8-bit conversion used by the recipe book. Use the original 16-bit pictures and 10-bit master for finishing.
+
+```sh
+export K="$W/review" M="$WEST_MASTER" ONE_PETAL_LENS=west
+b="$F/docs/studio/builders"
+(cd "$W" && sha256sum --quiet --check SHA256.txt)
+python "$b/fetch_frames.py" $(python "$b/example_frames.py")
+python "$b/book.py"
+python "$b/westguide.py" --morning "$MORNING_MASTER" --west "$WEST_MASTER"
+```
+
+To **make a new bundle** start with both issued guides, the private study and link directory, the measured frame times, the active design record and the full 16-bit city and ending examples. The lake sample needs the digest of the production exposure under `studio/west/1937.digest`. The bundle builder restores into a temporary directory. It reads only the remaining examples from the master, then checks the text, pixels, destinations and outlines of both rebuilt guides before keeping a ZIP. Pass the complete source revision containing the guide builders.
+
+```sh
+python "$b/west_bundle.py" "$GUIDE_STAGE" "$DELIVERY" "$MORNING_MASTER" "$WEST_MASTER" "$BUILDER_REVISION"
+```
+
+For the living studio register, preserve the existing document ID, formulas and references. Update Current after the film and supporting files are verified. Keep the former links in History. Use Files for the approved packages and the workbook’s version history for recovery. Refresh the timings in Sound, transitions in Shots, optical overlap in Visible and the matching OP rows in Designs. Check the chapter ranges, cue formulas, links and private audience again after writing.
