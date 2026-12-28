@@ -52,7 +52,7 @@ def floor(c):
     e=cv2.imread(town.DATA+'ground_wide.jpg',1)
     cv2.resize(e,(3810,3150),interpolation=cv2.INTER_AREA)[:,:,::-1].tofile(c.dir/'wide.bin')
 
-def massing(c):
+def massing(c, detail=None):
     B=dict(np.load(town.DATA+'blocks.npz'))
     v=B['v']/20.; ro=B['ro']; pr=B['pr']; to=B['to']; tt=B['t']
     H,BA,gid=B['h'],B['base'],B['bid']
@@ -64,6 +64,8 @@ def massing(c):
     # Replace the solid proxy for the triumphal arch with its open spans.
     # Exclude a tall blank display pylon at the southern entrance.
     keep&=~((gid==182922)|((gid==182914)&(H>55)&(H<58)&(y< -3880)&(x<5990)))
+    if detail:
+        keep &= detail.include(gid, H, x, y)
     rng=np.random.default_rng(4021)
     lookup=np.array([[r[0],r[1]]for r in town.LOOK])
     roofunits=[]
@@ -82,6 +84,7 @@ def massing(c):
         else:
             typ=int(lk[3]);tone=lk[2]
         k=int(gid[i]);sd=(k*71239%65536)
+        if detail:sd=k
         bridge=k<0 and h<22
         tile=0 if h<25 else min(3,1+typ)
         if h<24:tile=0; tone=(.47,.36,.28)
@@ -91,6 +94,8 @@ def massing(c):
         if h-BA[i]<6 and BA[i]>0:tile=-1
         if h>60 and k==182844:tile=1
         if h>30 and 5960<tx<6250 and -3522<ty<-3360: tile=4
+        if detail:
+            detail.elevation(c,k,A,g,zb,zt)
         # Continuous dimensions in metres across every turn of the façade.
         for p in rings:
             a,b=p,np.roll(p,-1,axis=0)
@@ -196,7 +201,7 @@ def lights(c):
     z=np.where(np.isfinite(road[:,2]),road[:,2],town.ground(*road[:,:2].T))-town.drop(*road[:,:2].T)
     np.savez(c.dir/'traffic.npz',cars=cars,p=np.c_[road[:,:2],z],d=d)
 
-def build(out):
+def build(out, detail=None):
     out=Path(out)
     out.mkdir(parents=True,exist_ok=True)
     cv2.setNumThreads(1)
@@ -205,10 +210,11 @@ def build(out):
     floor(c)
     lights(c)
     print('Mapped structures',c.count,flush=True)
-    massing(c)
+    massing(c, detail)
     woodland(c)
     print('Street elevation',c.count,flush=True)
     dressing.decorate(c)
+    if detail:detail.finish(c)
     c.end()
 
 if __name__=='__main__':

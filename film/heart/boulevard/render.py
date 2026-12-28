@@ -9,22 +9,22 @@ WD=Path(os.environ['ONE_PETAL_WORK'])/'boulevard'
 def f32(q):return np.ascontiguousarray(q,dtype='f4')
 
 class Engine:
-    def __init__(self,w,threads=1):
+    def __init__(self,w,threads=1,library="terrace.so",directory="build"):
         self.w=w; self.h=w*9//16
         t0=time.monotonic()
-        lib=C.CDLL(str(WD/'terrace.so'))
+        lib=C.CDLL(str(WD/library))
         self.lib=lib
         lib.init.restype=C.c_int
         lib.init.argtypes=[C.c_char_p,C.c_int]
-        m=lib.init(str(WD/'build').encode(),threads)
+        m=lib.init(str(WD/directory).encode(),threads)
         if m<1:raise RuntimeError('invalid geometry')
         print('scene',m,'triangles',round(time.monotonic()-t0,2),'seconds',
               round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024),'MiB',flush=True)
         ptr=np.ctypeslib.ndpointer(dtype='f4',flags=('C_CONTIGUOUS',))
         lib.picture.restype=C.c_int
         lib.picture.argtypes=[C.c_float,C.c_int,C.c_int,C.c_int,ptr,ptr,C.c_int,ptr,C.c_int,ptr,ptr]
-        self.road=np.fromfile(WD/'build/median.bin','f4').reshape(-1,3)
-        self.traffic=dict(np.load(WD/'build/traffic.npz'))
+        self.road=np.fromfile(WD/directory/'median.bin','f4').reshape(-1,3)
+        self.traffic=dict(np.load(WD/directory/'traffic.npz'))
         rng=np.random.default_rng(4105)
         cars=[]
         for side in (-1,1):
@@ -104,7 +104,7 @@ def develop(img,depth,t):
     m=np.clip(m,0,1)
     return np.uint8(np.clip(m*255+.5,0,255))
 
-def main():
+def main(renderer=Engine):
     ap=argparse.ArgumentParser()
     ap.add_argument('--start',type=int,default=lens.FIRST)
     ap.add_argument('--end',type=int,default=lens.END)
@@ -124,7 +124,7 @@ def main():
     a.out.mkdir(exist_ok=True,parents=True)
     todo=[f for f in ids if a.force or not (a.out/('%05d.png'%f)).is_file()]
     if not todo:return
-    engine=Engine(w,a.threads)
+    engine=renderer(w,a.threads)
     times=[]
     for i in todo:
         t0=time.monotonic()

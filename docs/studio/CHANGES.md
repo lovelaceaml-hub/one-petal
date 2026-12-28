@@ -4,7 +4,7 @@
 
 ## 2026-12-28 | East to West in production
 
-The [West build](../../film/heart/west/README.md) keeps the Morning edit clock. A new reading bridges the two cities. The full last scene keeps the same soft iris, including the return of daylight. New York gains the west-side waterfront, a moving ferry, an updated tower and office interiors. The Strip is being rebuilt on the same terrain. See the [scene log](SCENES.md) for exact frame ranges. Morning remains available during the rebuild.
+The [West build](../../film/heart/west/README.md) keeps the Morning edit clock. A new reading bridges the two cities. The full last scene keeps the same soft iris, including the return of daylight. New York gains the west-side waterfront, a moving ferry, an updated tower and office interiors. The [Strip set](../../film/heart/west/README.md#las-vegas-boulevard) adds the surveyed walks, four crossings and new resort detail to the original terrain. A slower diagonal camera keeps the lake, wheel, sphere and tower together. The fan changes direction across the jet row. The final turn uses extra samples. See the [scene log](SCENES.md) for exact frame ranges. Morning remains available during the rebuild.
 
 ## 2026-12-28 | Morning
 

@@ -4,7 +4,7 @@ Start at the [studio index](README.md). This guide maps the Morning picture on t
 
 ## Current cut
 
-The current edit is the Revised Invitation followed by the new Morning ending. The West Manhattan harbor source is in production from frame 1464, and the fixed closing iris runs from frame 3528 through 3887. The film is 162 seconds at 24 fps and 1920 by 1080. The machine-readable scene log in [scenes.json](scenes.json) records half-open boundaries, source clocks, visual direction and handoff links.
+The current edit is the Revised Invitation followed by the new Morning ending. West replaces the city interval at frames 1464 through 2003 and holds the closing iris at frames 3528 through 3887. The two city renders are in production. The film is 162 seconds at 24 fps and 1920 by 1080. The machine-readable scene log in [scenes.json](scenes.json) records half-open boundaries, source clocks, visual direction and handoff links.
 
 | Heart frames | Shot | Production source and next read |
 | --- | --- | --- |
@@ -18,7 +18,7 @@ The current edit is the Revised Invitation followed by the new Morning ending. T
 | 1296 to 1367 | Liberty Island under sunset | The sunset envelope crosses this encoder boundary and ends at frame 1418.88, or 59.12 seconds. See the [Invitation handoff](../../film/heart/HANDOFF.md#invitation). |
 | 1368 to 1535 | Close Statue pass into Manhattan | The sampled view moves from the Statue toward Manhattan after the sunset envelope clears. The revised West harbor source starts at frame 1464. See the [harbor guide](../../film/heart/harbor/README.md) and [West recipe](../../film/heart/west/README.md#manhattan-harbor-build). |
 | 1536 to 1691 | Manhattan glass into Strip reflection | West harbor plates carry through frame 1723. The Strip first enters the office window at frame 1660. See the [West recipe](../../film/heart/west/README.md#manhattan-harbor-build). |
-| 1692 to 1907 | Strip view, balloon and fountains | Balloon, tower, fountain lake and evening streets. See the [boulevard guide](../../film/heart/boulevard/README.md). |
+| 1692 to 1907 | Strip view, balloon and fountains | North along the lake with the tower, balloon, wheel and Sphere. The boulevard turns to the larger fountain jets, then climbs. See the [West boulevard guide](../../film/heart/west/README.md#las-vegas-boulevard). |
 | 1908 to 2003 | Strip view through the aerial cut | The Strip and fountains remain in view through frame 2003. The aerial route begins at frame 2004. See the [Heart handoff](../../film/heart/HANDOFF.md#city-pass). |
 | 2004 to 2147 | Invitation approach | Revised evening gradient and wide entrance. See [Invitation](../../film/heart/HANDOFF.md#invitation) and [shot notes](../SHOT-NOTES.md). |
 | 2148 to 2351 | Plain side window and TV | Daylight frames 1428 to 1631, with the silent screen treatment. See [background television](../../film/heart/welcome/HANDOFF.md#background-television). |

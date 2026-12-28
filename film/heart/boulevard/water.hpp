@@ -56,8 +56,13 @@ vector<Nozzle> bank(){
 struct Foam{float stream,haze,refl;};
 
 void water(){
+#ifdef STRIP_WEST
+    if(time_s<69.f||time_s>83.35f)return;
+    const float fade=smooth(83.34f,82.24f,time_s);
+#else
     if(time_s<72.50f||time_s>83.35f)return;
     const float fade=smooth(72.50f,74.05f,time_s)*smooth(83.34f,82.24f,time_s);
+#endif
     auto jets=bank();
     vector<Foam> wet(WIDTH*HEIGHT);
     float resolution=WIDTH/1920.f;
@@ -68,6 +73,9 @@ void water(){
         const float tint=.84f+.23f*tile(id,45,44);
         float capacity=e.height*(.972f+.058f*tile(id,1,31));
         float spacing=(tall?.00455f:.0056f)/max(.55f,resolution);
+#ifdef STRIP_WEST
+        spacing*=tall?.335f:.491f;
+#endif
         float life=2.13f*sqrtf(2*capacity/9.81f)+.23f;
         int end=int(floorf(time_s/spacing))+2;
         // Small underwater lights stay fixed to each nozzle. Wider filaments
@@ -97,8 +105,16 @@ void water(){
             if(e.mode==0){
                 float pulse=.5f+.5f*sinf(t*1.5f-e.phase);
                 lift=.34f+.40f*pulse;
+#ifdef STRIP_WEST
+                // The long row fans out on both sides of the pipe.
+                // Tilt is along the normal here, not along the rack.
+                tilt=.052f*sinf(.79f*t-e.phase);
+                spin=e.beat*(.92f-.27f*pulse);
+                lift=.55f+.36f*pulse;
+#else
                 tilt=e.beat*(.811f-.37f*pulse);
                 spin=.046f+.16f*sinf(.79f*t-e.phase);
+#endif
             }else if(tall){
                 float window=born-e.beat;
                 float span=e.mode==1?2.41f:1.74f;
@@ -135,6 +151,9 @@ void water(){
             V P=e.p+(e.axis*tilt+tangent*spin)*(age*launch*.92f);
             P.z+=z;
             float scatter=.018f+.033f*age+breakup*(.21f+.113f*sq(age));
+#ifdef STRIP_WEST
+            scatter*=tall?(1.f+.338f*breakup):.942f;
+#endif
             if(spray)scatter*=4.13f;
             P+=V(rnd(seed+2)+rnd(seed+3)-1,rnd(seed+4)+rnd(seed+5)-1,
                  rnd(seed+6)+rnd(seed+7)-1)*scatter;
@@ -154,6 +173,13 @@ void water(){
             float base=scale*scale*e.bore*spacing*v*energy;
             float radius=.047f+.038f*age+.12f*breakup;
             if(tall)radius+=.038f+.023f*age;
+#ifdef STRIP_WEST
+            if(tall){
+                radius+=.053f+.054f*breakup;
+                base*=.713f;
+            }
+            else base*=.858f;
+#endif
             auto splat=[&](float cx,float cy,float width,float amp,int mode){
                 float sigma=min(mode==0?3.35f:9.5f,max(.55f,width));
                 float r2=1.f/(sigma*sigma);
@@ -199,14 +225,24 @@ void water(){
                 V p=cm.p+ray(cm,x+.5f,y+.5f)*depths[i];
                 if(abs(p.z-poolZ)<.43f){
                     float glints=.09f+.71f*noise(p.x*4.66f+time_s*1.5f,p.y*.90f);
+#ifdef STRIP_WEST
+                    c+=V(.528f,.375f,.148f)*(glints*(1.f-expn(w.refl)));
+#else
                     c+=V(1.35f,.661f,.128f)*(glints*(1.f-expn(w.refl)));
+#endif
                 }
             }
             float foam=1.f-expn(w.stream);
             float air=1.f-expn(.44f*w.haze);
+#ifdef STRIP_WEST
+            c=mix(c,V(.292f,.284f,.225f),air*.52f);
+            c=mix(c,V(1.81f,1.7f,1.23f),foam);
+            c+=V(1.06f,.955f,.579f)*(air*.316f+.76f*foam*air);
+#else
             c=mix(c,V(.52f,.426f,.327f),air*.51f);
             c=mix(c,V(1.98f,1.45f,.74f),foam);
             c+=V(1.31f,.816f,.29f)*(air*.66f+foam*air);
+#endif
         }
     },HEIGHT);
 }

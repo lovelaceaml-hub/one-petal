@@ -44,3 +44,35 @@ python -m heart.west.harbor 1464:1724 --samples 32 --width 1920 --threads 4
 The Harbor renderer writes the West view with alpha from frame 1660 for the existing `route.py` glass composite. The current `Hudson` camera follows the shore toward the office window. The compiled `HARBOR_WEST` scene adds animated ferry movement, west-shore sky haze, layered office illumination and reflected water. The plaza model adds low pool forms, trees, a ribbed transit pavilion and restrained rooftop detail. Public visual references are the [9/11 Memorial backgrounder](https://911memorial.org/sites/default/files/inline-files/2023%20Backgrounder.pdf#page=3) and the [Oculus transportation hub](https://www.panynj.gov/wtc/en/local/learn-about-wtc/oculus-transportation-hub.html). They inform broad architecture and site context. No memorial lettering is modeled.
 
 The separate closing change holds the nominal iris radius at 8.55 output pixels across frames 3528 through 3887. The West ending code applies it after camera movement and keeps the flower and type overlays outside the filter. The existing [ending command](#focus) builds this reel.
+
+## Las Vegas Boulevard
+
+The sightline runs north over the eastern shore of the lake. Keep the west-side arcade on the left, the iron tower and the blue balloon on the right, the observation wheel behind and to the left of the ironwork, and the spherical display beyond the resort. The slow view holds the balloon and tower together for 5.42 seconds of the pass. Do not add property names, advertising or billboard text. The blue exosphere is a procedural animation mapped onto a curved shell. The hotel facade, mansards, dormers, covered drive, arch, plaza canopies, pool and railings are geometry. The west return of the large X-shaped building is reconstructed from its opposing wing. Window light and street activity are art direction, not a record of a particular night.
+
+Start with the original [boulevard data and geometry tools](../boulevard/README.md). Preserve the working directory of the base edition. The West mesh has its own subdirectory and the shared library is named `promenade.so`. Run in a fresh process to reset the placement seeds.
+
+```sh
+python -m heart.west.architecture
+bash film/heart/west/promenade.sh
+python -m heart.west.strip --camera-only
+python -m heart.west.strip --frames 1740,1794,1882,1936,1952 --size 1280x720 --threads 2 --samples 12 --out "$ONE_PETAL_WORK/review/strip"
+```
+
+The assembled set has 3,383,059 static triangles, 117,452 light samples and 12,318 tree instances. Keep the original terrain and building identifiers. `parterre.py` follows the surveyed decks around Flamingo, approaches and driveways. Never assume a bridge is parallel to the image plane. `neon.hpp` distinguishes facade material, light source and view-dependent glints. The tower needs negative space between trusses. Retain the unlit edges, cooler upper glints and the warm platforms. The amber facade uses suite openings, shadows behind the bays and decorative ribs. Avoid a uniform wash on the glass.
+
+The west water curve launches perpendicular to the nozzle row, following the row tangent only for the small oscillation. Keep contiguous birth times and separate the drop position from the shutter time. The low and high streams use different breakup, trajectory and reflection widths. Check the smaller pool at the tower base for radial streaks. Check glass, tower, lake and fountain motion at normal speed and on single frames. The final six source frames must match the retained aerial flight before applying the petal.
+
+```sh
+for spec in '1660 1860 32' '1860 2004 40'
+do
+    set -- $spec
+    python -m heart.west.strip --size 1920x1080 --threads 4 --out "$ONE_PETAL_WORK/boulevard" --samples "$3" --start "$1" --end "$2"
+done
+python -m heart.west.strip --verify
+```
+
+Use an empty output directory for a changed build. Production skips already rendered files for recovery. Never keep draft frames there. Restore the original flight for the last part of the turn. The frame-1660 alpha plane is clear and the glass completely transmits the far image from 1722. The petal uses one foreground pass across both scenes. Keep the near color and alpha premultiplied in exposure space for the rack through the glass.
+
+### Visual reference register
+
+Use the [aerial boulevard composition](https://www.maxwellfineart.com/photo/the-heart-of-the-strip-las-vegas-fine-art-print/) for relative framing of the lake, fountain envelopes, warm facade, wheel and blue sphere. The [property listing](https://www.visitlasvegas.com/listing/paris-las-vegas/34575/) and [building directory](https://www.skyscrapercenter.com/building/paris-las-vegas/10645) clarify the massing and ironwork. The [plaza reference](https://www.laszlofoto.com/ballys) separates the long glass arcade from the low market roofs. The [venue filing](https://www.sec.gov/Archives/edgar/data/1795250/000162828026007760/sphr-20251231.htm) supplies the sphere dimensions. These are visual references only. Do not bundle downloaded reference photographs, signage, display content or names in a render package.

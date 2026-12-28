@@ -242,6 +242,10 @@ inline bool blocked(V p,V d,float limit){
     return r.tfar<0;
 }
 inline float tintAmt(float t,float start,float finish){return smooth(start,finish,t);}
+#ifdef STRIP_WEST
+inline V trace(V,V,float&,float,int);
+#include "../west/neon.hpp"
+#endif
 inline V sky(V d){
     float k=smooth(74.1f,82.75f,time_s);
     float y=max(.0f,d.z+.009f);
@@ -258,7 +262,11 @@ inline V sky(V d){
     hue+=V(.0022f,.0015f,.0088f)*sq(cloud)*(.79f+.21f*d.x);
     hue+=V(.080f,.034f,.010f)*west*k*gauss((y-.10f)*6.25f);
     hue+=V(.30f,.139f,.048f)*west*gauss((y-.015f)*13.f)*(.32f+.61f*k);
+#ifdef STRIP_WEST
+    return nightSky(d,hue*(.88f+.169f*cloud));
+#else
     return hue*(.88f+.169f*cloud);
+#endif
 }
 inline V veil(V c,float t,V d){
     if(t<12.f)return c;
@@ -267,7 +275,11 @@ inline V veil(V c,float t,V d){
     V haze=mix({.029f,.048f,.089f},{.062f,.072f,.091f},k);
     haze+=V(.115f,.045f,.017f)*(expn(14.f*abs(d.z))*.25f*k);
     if(t>4400.f)haze=mix(haze,V(.039f,.045f,.065f),smooth(4400,16500,t));
+#ifdef STRIP_WEST
+    return cityAir(c,mix(c,haze,1.f-trans),t,d);
+#else
     return mix(c,haze,1.f-trans);
+#endif
 }
 inline V hashlight(int u,int v,int seed,float x,float y,float edge){
     float w=tile(u,v,seed);
@@ -442,7 +454,11 @@ inline V lake(V p,V d){
     float base=(.39f+.34f*noise(.17f*x,.15f*y)+.12f*noise(x*.6f,y*.37f))*(.73f+u*.51f);
     V col=V(.0017f,.058f,.064f)*base+minv(reflection,2.2f)*(f*.91f+.132f);
     col+=V(.012f,.088f,.114f)*gauss((p.x+44.f)*.13f)*(.44f+.45f*noise(x,y));
+#ifdef STRIP_WEST
+    return promenadeWater(col,reflection,f,p,d,base);
+#else
     return col;
+#endif
 }
 inline V groundshade(V p,V n,float dist){
     if(dist>18000.f)return V(.019f,.025f,.042f)*(.63f+.41f*abs(n.z));
@@ -523,6 +539,9 @@ inline V trace(V p,V d,float&dist,float cone,int pass){
         V reflected=estimate(p)*.07f;
         col=soft*(.416f+step+rim*.20f+reflected+street*(2.12f-h));
         if(item.leaf>.5f)col+=V(.12f,.091f,.031f)*sq(h)*sq(light)*street;
+#ifdef STRIP_WEST
+        col=mix(col*V(.268f,.227f,.169f),col,morning());
+#endif
         return veil(col,dist,d);
     }
     const Tri&t=hit.kind==2?vehicles[hit.id]:geo[hit.id];
@@ -537,7 +556,11 @@ inline V trace(V p,V d,float&dist,float cone,int pass){
         case WATER:col=pass?V(.018f,.082f,.101f):lake(p,d);break;
         case MARK:col=t.color*(.14f+.077f*estimate(p));break;
         case STONE:col=t.color*(bounce+V(.072f,.052f,.036f));break;
-        case WALL:col=facing(uv,n,d,p,t,delta);break;
+        case WALL:
+#ifdef STRIP_WEST
+            if(time_s<=78.18f)return veil(frontage(uv,n,d,p,t,delta),dist,d);
+#endif
+            col=facing(uv,n,d,p,t,delta);break;
         case CURTAIN:col=hotel(uv,p,d,t,delta)*texture(p,n);break;
         case ROOF:{
             float grain=tile((int)floorf(p.x*2.f),(int)floorf(p.y*2.f),641);
@@ -625,6 +648,9 @@ inline V trace(V p,V d,float&dist,float cone,int pass){
         case GLAZING:col=t.color*(.35f+.65f*abs(n.z)+.21f*estimate(p));break;
         default:col=t.color*bounce;
     }
+#ifdef STRIP_WEST
+    col=afterdark(col,p,n,d,uv,t,dist,delta,pass);
+#endif
     return veil(col,dist,d);
 }
 void layer(V p,V d,V h,V z,float kind,V color){
@@ -821,6 +847,16 @@ void point(V p,V q,V col,float power,float width,float radius=1.f){
     sig=min(5.5f,sig);
     float len=hypotf(xe-xf,ye-yf);
     int n=clamp(int(ceilf(len/(sig*1.55f))),1,34);
+#ifdef STRIP_WEST
+    float adjust=dist<1350.f?.69f:.52f;
+    if(abs(p.x-110.f)<42.f&&abs(p.y+8.f)<42.f&&p.z>11.f){
+        adjust=.188f;
+        col=V(.95f,.662f,.513f);
+    }
+    if(p.x>355.f&&p.x<600.f&&p.y>440.f&&p.y<691.f&&p.z>42.f)col=V(.79f,.86f,1.f);
+    if(abs(p.x-33.f)<29.f)adjust=.318f;
+    power*=mix(adjust,1.f,morning());
+#endif
     float scale=vis*power*flux*6.09f/(sig*sig*n);
     if(scale<.00075f)return;
     int sp=int(ceilf(sig*2.7f));

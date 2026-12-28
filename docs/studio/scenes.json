@@ -9,7 +9,7 @@
     "duration_seconds": 162,
     "interval_convention": "Half-open [start, end). The matching inclusive end is end - 1.",
     "audit_basis": "Repository edit code, handoffs, supplied production settings and sampled frames of the prior revised film before 142 seconds. The 90 to 104 second interval was not sampled.",
-    "sampling_note": "The film samples confirm landmark order and broad shot timing. Visual handoff frames below come from the Heart handoff schedule and intentionally overlap. Encoder reels remain the separate scenes array. The West change and closing iris are recorded from their production code and supplied settings. No new film render was inspected.",
+    "sampling_note": "The film samples confirm landmark order and broad shot timing. Visual handoff frames below come from the Heart handoff schedule and intentionally overlap. Encoder reels remain the separate scenes array. The West change and closing iris are recorded from their production code and supplied settings. Production source frames from both cities were inspected separately. Check the joined master before release.",
     "coverage_check": {
       "expected_start": 0,
       "expected_end_exclusive": 3888,
@@ -149,7 +149,7 @@
       "start_seconds": 69.166667,
       "end_seconds": 83.5,
       "visual": "Follow the reflection to the Strip, balloon, tower and fountains.",
-      "source": "Boulevard view, initially blended over the West harbor office glass.",
+      "source": "West boulevard camera, shaded surfaces, plaza and jet model. The image first appears in the harbor glass.",
       "overlap_note": "The Strip is already visible through the window during frames 1660 to 1723. It remains in view through frame 2003, including the 1908 to 2003 encoder group."
     },
     {
@@ -205,6 +205,18 @@
   ],
   "production_updates": [
     {
+      "id": "west_las_vegas",
+      "status": "in production",
+      "heart_interval": [1660, 2004],
+      "render_command": "python -m heart.west.strip --size 1920x1080 --threads 4 --out $ONE_PETAL_WORK/boulevard --samples 32 --start 1660 --end 1860",
+      "fountain_command": "python -m heart.west.strip --size 1920x1080 --threads 4 --out $ONE_PETAL_WORK/boulevard --samples 40 --start 1860 --end 2004",
+      "build_commands": ["python -m heart.west.architecture", "bash film/heart/west/promenade.sh"],
+      "check_command": "python -m heart.west.strip --verify",
+      "stack": ["film/heart/west/architecture.py", "film/heart/west/parterre.py", "film/heart/west/neon.hpp", "film/heart/west/strip.py", "film/heart/boulevard/terrace.cpp", "film/heart/boulevard/water.hpp"],
+      "set": {"triangles": 3383059, "lights": 117452, "trees": 12318},
+      "handoff": "The harbor glass begins the transition at frame 1660. The lake leads into the inherited aerial camera at 1998. The original aerial reel starts at 2004."
+    },
+    {
       "id": "west_manhattan_harbor",
       "status": "in production",
       "heart_interval": [1464, 1724],
@@ -214,11 +226,11 @@
       "visual_transition": {
         "alpha_blend_start": 1660,
         "blend_end_exclusive": 1724,
-        "far_view": "Existing Strip and boulevard source"
+        "far_view": "West Strip and boulevard source"
       },
       "foreground": "Reuse the inherited animated petal pass at 64 samples per pixel.",
       "preserved_source_intervals": [[0, 1464], [2004, 3528]],
-      "note": "The Harbor pass covers the updated Manhattan source and its transition into the Strip. The later Strip frames remain on their existing source."
+      "note": "The Harbor pass covers the updated Manhattan source and its transition into the Strip. The Strip continues on its own from frame 1724."
     },
     {
       "id": "fixed_closing_iris",
