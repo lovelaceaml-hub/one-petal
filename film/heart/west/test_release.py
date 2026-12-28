@@ -21,6 +21,21 @@ class West(unittest.TestCase):
         for i in changed:
             self.assertTrue(any(a<=i<b for a,b in viewing.RANGES))
 
+    def test_display_stays_inside_the_film(self):
+        from heart.west.television import FIRST, STOP, coordinates
+        self.assertEqual((FIRST, STOP), (2232,2472))
+        sizes=[]
+        for i in range(FIRST, STOP):
+            q=coordinates(i)
+            self.assertEqual(q.shape,(54,96,2))
+            self.assertTrue(np.isfinite(q).all())
+            self.assertGreater(np.diff(q[:,:,0],axis=1).min(),0)
+            self.assertGreater(np.diff(q[:,:,1],axis=0).min(),0)
+            sizes.append(np.ptp(q[...,0])*96/95)
+        self.assertTrue(205<max(sizes)<206)
+        self.assertTrue(83<min(sizes)<86)
+        self.assertFalse(any(a<STOP and FIRST<b for a,b in release.REPLACED))
+
     def test_glass_focus(self):
         from heart.west import city
         from heart import route

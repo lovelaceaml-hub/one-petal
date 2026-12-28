@@ -42,7 +42,7 @@ def pull(master, numbers, old):
     """Require the exact presentation instant. A nearest-key-frame sample can mask a jump."""
     with av.open(str(master)) as container:
         st, = container.streams.video
-        if (st.width, st.height, st.frames, st.average_rate) != (1920, 1080, 3888, 24):
+        if (st.codec_context.width, st.codec_context.height, st.frames, st.average_rate) != (1920, 1080, 3888, 24):
             raise ValueError('Unexpected master clock')
         st.codec_context.thread_count = 2
         for i in sorted(numbers):

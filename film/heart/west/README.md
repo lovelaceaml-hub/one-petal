@@ -123,3 +123,15 @@ The full AVC version shares its parameter sets with Morning. A smaller base CRF 
 Chapter boundaries in frames are 0, 630, 1278, 1764, 2137, 2520, 3402 and 3888. The third and fourth chapters now divide in the pause after the crossing. The previous cut at 1705 fell inside the new phrase. Reuse the other unaffected chapters after checking their hashes. A chapter may fade its sound only at its outside handles.
 
 Run `python -m unittest heart.west.test_release heart.test_invitation` for fast checks without assets. For the private audio recovery, see [the sound record](../../../docs/studio/SOUND.md) and the private edit archive. The compressed delivery, master and recovery material belong in separate locations within the private edition.
+
+## Compare the moving TV with the supplied montage
+
+Restore the silent prepared exterior montage from the existing private editing materials. The following check accepts the full film or the separate chapter with its original start frame. Use an empty private destination for the optional proof.
+
+```sh
+python -m heart.west.television "$PREPARED_INSET" "$WEST_MASTER" --proof "$PRIVATE_TV_PROOF"
+python -m heart.west.television "$PREPARED_INSET" "$WEST_MOVIE"
+python -m heart.west.television "$PREPARED_INSET" "$CHURCH_CHAPTER" --start 2137
+```
+
+Match film pictures 2232 to 2471 to inset pictures 0 to 239. Subtract 720 from the film frame to evaluate the entrance camera. Map 96 by 54 interior pixel centers through the 3D display projection. Blur both at the same comparison scale, remove the outer edge and compare normalized luminance. Inspect the weakest frame and compare the median with an intentional five-second offset. The difference helps catch a frozen or misplaced movie. The chapter test found a median correlation of 0.998135. The five-second offset reduced it to 0.086408. These are measurements of the inset, separate from the frame and sound checks on the full movie. The proof sheet shows selected matched pairs and their window surround.

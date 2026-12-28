@@ -14,6 +14,10 @@ The [illustrated editing guide and plate log](builders/README.md#east-to-west-il
 
 The [private handoff](WORKFLOW.md#private-delivery) records the existing owner-only destination, the verification steps and how to avoid duplicate uploads after a disconnect. The [recovery ZIP procedure](builders/README.md#reissue-both-west-guides-from-the-recovery-zip) independently rebuilds both guides.
 
+### Checking the inherited television
+
+The [moving display comparison](../../film/heart/west/README.md#compare-the-moving-tv-with-the-supplied-montage) projects all 240 source pictures through the entrance camera. The church chapter matched the prepared exterior montage. Keep the picture source silent and verify the full sound separately.
+
 ## 2026-12-28 | Morning
 
 **New in the studio.** Open Render notes and Frame times on Current for the [measured cost in seconds](builders/README.md#measure-a-change-before-commissioning-it) and a guide to choosing which layers to reuse. Rebuilding the guide and its CSV reproduced both files exactly. No picture or sound changed in this documentation pass.
