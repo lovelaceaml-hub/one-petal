@@ -221,3 +221,15 @@ The report includes single-frame remnants at the boundaries. Only multi-frame ho
 ## Assemble a recovery set
 
 Use the [studio setup](../../../docs/studio/SETUP.md) for the two interpreter environments. The private foreground checklist is a reference. Never overwrite it when checking a new bake. Restore and verify each numbered ZIP in turn. Set 02 contains source frames 1760 through 1769, including the five required at the join. Each included SHA256.txt applies only to the contents of that ZIP. This differs from the split master archive, whose volumes must be combined. A complete test should compare the original and recovered plate and depth arrays, three empty exposures and selected composite arrays both with and without the final type.
+
+For the Morning recovery set keep eleven ZIPs together. The first eight are the set, opening and guest motion. Three additional archives avoid a fresh Blender export and material bake. Part 09 preserves the model and its projected pose. Part 10 holds the vertex material and registered lamp light. Part 11 is the prepared stone. No executable is in the archives. Use the sources of this edition to build the local lens.
+
+From the production tree with `ONE_PETAL_WORK` set, use the finishing Python. Choose an empty folder outside the checkout for `PACKS`, and another empty folder for `RESTORED`. To make only certain missing parts append `--part 9 10 11`, for example. The verifier compares to the production files when passed their root.
+
+```sh
+python -m heart.sunrise.packs create "$PACKS" --root "$ONE_PETAL_WORK"
+python -m heart.sunrise.packs check "$PACKS" --root "$ONE_PETAL_WORK"
+python -m heart.sunrise.packs restore "$PACKS" --root "$RESTORED"
+```
+
+Check the outer archive hashes against the private Read me before trusting the inner member lists. Follow [short restore](../../../docs/studio/SETUP.md#short-restore-with-the-baked-flower) for the full retrace. When testing the baked inputs separately, extract only 09 to 11, compile the lens with the new work root and run the tracer with `--frames 3528 3552 3644 3730 3731 3732 3883 3887` at 48 samples and 1920 wide. These eight PNGs matched the stored production SHA-256 values byte for byte on the same host. The test includes the transition, free flight, landing and final hold.

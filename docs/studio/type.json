@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "scope": {
-    "film": "Heart current 162 second cut",
+    "film": "Morning ending and inherited Heart timeline",
     "frame_size_px": [
       1920,
       1080
@@ -351,7 +351,7 @@
       "source": "film/heart/route.py::frame"
     },
     "recut_source_clock_title_recipes": {
-      "status": "Earlier 78.75 second source renderer recipe. Not a live title call from the current Heart travel route.",
+      "status": "Daylight 120-second renderer. Its temple and departure are inherited by Heart. Its original travel label is superseded.",
       "source_range_frames_half_open": [
         309,
         1527
@@ -656,6 +656,173 @@
           0.9
         ],
         "source": "film/assemble/assemble.py::text"
+      }
+    },
+    "screen_examples": {
+      "convention": "Film frame is zero-based. Seconds are on the named clock. Approximate visibility near gates depends on opacity and source interpolation.",
+      "opening": {
+        "clock": "Original and Heart seconds aligned until the end of the opening pass",
+        "copy_key": "main",
+        "seconds": [
+          0.2,
+          3.6
+        ],
+        "fade_seconds": [
+          0.35,
+          0.45
+        ],
+        "position_px": [
+          960,
+          896.4
+        ],
+        "face": "light",
+        "size_px": 76,
+        "anchor": "ms",
+        "tracking": 0,
+        "example_frame": 26
+      },
+      "temple": {
+        "clock": "Daylight equals Heart",
+        "title_px": [
+          144,
+          894,
+          48
+        ],
+        "bar_text_px": [
+          144,
+          1004,
+          37
+        ],
+        "bar_start_px": [
+          144,
+          944
+        ],
+        "track_em": 0.062,
+        "example_frame": 397,
+        "see": "recut_source_clock_title_recipes"
+      },
+      "departure": {
+        "clock": "Daylight equals Heart",
+        "title_px": [
+          960,
+          893,
+          81
+        ],
+        "example_frame": 531,
+        "see": "recut_source_clock_title_recipes"
+      },
+      "church_invitation": {
+        "clock": "Original seconds follow recut.timing.source(Heart_frame - 720) / 24",
+        "source_gate_s": [
+          47.6,
+          52.1
+        ],
+        "film_frame_centers_in_gate": [
+          2318,
+          2446
+        ],
+        "anchor": "ms",
+        "face": "light",
+        "size_px": 84,
+        "position_px": [
+          960,
+          588.6
+        ],
+        "tracking": 0,
+        "example_frame": 2385,
+        "fade_source_s": [
+          0.45,
+          0.45
+        ]
+      },
+      "church_detail": {
+        "clock": "Original seconds follow recut.timing.source(Heart_frame - 720) / 24",
+        "source_gate_s": [
+          48.6,
+          52.1
+        ],
+        "film_frame_centers_in_gate": [
+          2349,
+          2446
+        ],
+        "anchor": "ms",
+        "face": "regular",
+        "size_px": 44,
+        "position_px": [
+          960,
+          1020.6
+        ],
+        "tracking": 0.01,
+        "example_frame": 2385,
+        "fade_source_s": [
+          0.45,
+          0.45
+        ]
+      },
+      "measurement_labels": {
+        "face": "medium",
+        "size_px": 40,
+        "anchor": "ls",
+        "position_fractions": [
+          0.075,
+          0.948
+        ],
+        "tracking": 0.06,
+        "horizontal_rule_origin_fraction": [
+          0.075,
+          0.895
+        ],
+        "nominal_width_of_stroke_px": 4,
+        "width_rule": "1920 * measured distance / current field width",
+        "inherited_clock": "Use the original source frame. Interpolate on ascent. Alpha uses smoothed log widths at 90, 135, 720 and 900 px.",
+        "approximate_width_windows_inclusive": {
+          "nanometer": [
+            60,
+            96
+          ],
+          "micrometers": [
+            169,
+            206
+          ],
+          "centimeter": [
+            261,
+            294
+          ],
+          "kilometers": [
+            2604,
+            2648
+          ],
+          "light_years": [
+            3016,
+            3067
+          ]
+        },
+        "galaxy_clock": "heart.space.lens.Camera on the Heart frame, size from flight_curve.logwidth. Alpha uses the width in pixels.",
+        "galaxy_alpha_thresholds_px": [
+          95,
+          193,
+          728,
+          936
+        ],
+        "galaxy_raster": {
+          "supersample": 3,
+          "downsample": "Lanczos",
+          "shadow_sigma_px": [
+            26,
+            4
+          ],
+          "shadow_factors": [
+            2.2,
+            0.82
+          ],
+          "shadow_scale": 0.65
+        },
+        "sources": [
+          "film/assemble/assemble.py::bars",
+          "film/recut/ascent.py::climb",
+          "film/recut/space/lens.py::label",
+          "film/heart/space/lens.py::Camera.render"
+        ]
       }
     }
   },

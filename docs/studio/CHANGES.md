@@ -16,4 +16,6 @@
 
 [Shot-level example](../SHOT-NOTES.md) · [Production renderer](../../film/heart/sunrise) · [Editable pose instructions](../../film/heart/sunrise/HANDOFF.md#study-the-walkers-in-blender)
 
+The prepared blossom inputs now have a [short restore](SETUP.md#short-restore-with-the-baked-flower). Eight retraced foregrounds, including contact and the final frame, matched their original hashes. The type record now includes the inherited scale marks, temple and evening gates as well as the new ending.
+
 Next check the complete reel, sound and archives against the unchanged source before marking the edit verified. The technical checks and the owner's artistic decision are recorded separately.

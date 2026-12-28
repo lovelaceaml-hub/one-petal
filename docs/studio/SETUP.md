@@ -60,7 +60,7 @@ Make a new empty work directory for each revision. Keep the approved master, the
 
 The Morning rebuild depends on the matching revised Invitation master, the checked set and vehicle data, the foreground from the existing build, the original camera and shape data, and the matching moving-pass archives. The [Morning handoff](../../film/heart/sunrise/HANDOFF.md) lists the expected content and build order. It also names the individual performance source and pinned model inputs. Obtain these only from the authorized source pack or their documented public source. Never substitute an archive from another cut.
 
-Start with one empty private directory. Restore all eight numbered set archives under that same directory. Check the archive’s listed SHA-256 before extracting and verify its included `SHA256.txt` against the restored files. Keep the six motion archives together with the set archive and the three matched opening exposures. The motion set covers frames 3535 through 3887. Do not merge files from an older motion pass, even if the filenames match. If the required checksums or inputs are missing, stop and recover the matching pack before building.
+Start with one empty private directory. A full restoration combines eight set archives and three baked flower archives, all under the same directory. Check the archive’s listed SHA-256 before extracting and verify its included `SHA256.txt` against the restored files. Keep the six motion archives together with the set archive and the three matched empty exposures. The motion set covers frames 3535 through 3887. Do not merge files from an older motion pass, even if the filenames match. If the required checksums or inputs are missing, stop and recover the matching pack before building.
 
 Use `$ONE_PETAL_WORK` as the one scratch root expected by the Heart modules. Inside it, keep distinct directories for source archives, prepared set and foreground, motion, temporary finishing output, review reports and final output. Keep original files immutable. The [Morning handoff](../../film/heart/sunrise/HANDOFF.md) and [fall build notes](../../film/heart/fall/README.md) define the authoritative subdirectory and file conventions.
 
@@ -92,7 +92,7 @@ Set `PREVIOUS` to the exact revised Invitation master. It has a ten-bit HEVC pic
 
 ### Route A. Reuse the existing set and moving guests
 
-The private Morning set includes the set and guest exposures. Its first two archives also supply the overlap sources and a reference list for the flower. Keep that reference list separate from regenerated hashes. With `PACKS` set to the folder of numbered ZIP files, after checking the archive hashes in the private Read me, run
+Use the [short restore](#short-restore-with-the-baked-flower) if you have all eleven ZIPs. Use the following alternative for only the eight set archives. Its first two archives also supply the overlap sources and a reference list for the flower. Keep that reference list separate from regenerated hashes. With `PACKS` set to the folder of numbered ZIP files, after checking the archive hashes in the private Read me, run
 
 ```sh
 (
@@ -105,7 +105,25 @@ The private Morning set includes the set and guest exposures. Its first two arch
 )
 ```
 
-If verified foreground plates are already present, jump to validation. If absent, rebuild just the flower and ledge as below. A clean restore does not need the set or guest render commands.
+The command above restores parts 01 to 08 only. When parts 09 to 11 are available use the combined restore below instead of that loop. If verified foreground plates are already present, jump to validation. If absent, rebuild just the flower and ledge as below. A clean restore does not need the set or guest render commands.
+
+### Short restore with the baked flower
+
+Point `PACKS` at the eleven verified ZIPs. Use this **in place of** the common preparation and the extraction loop above, with `WORK` empty. The first command verifies and restores the set and all three baked flower inputs. The compiled code remains local to the machine. Use the checked 4.4.0 Embree and TBB libraries described above.
+
+```sh
+cd "$ROOT"
+export ONE_PETAL_WORK="$WORK"
+picture_python -m heart.sunrise.packs restore "$PACKS" --root "$WORK"
+mkdir -p "$WORK/input" "$WORK/output" "$WORK/review"
+g++ -O3 -march=native -std=c++17 -fPIC -shared film/recut/finish.cpp -o "$WORK/finish.so"
+bash film/heart/fall/build.sh
+picture_python -m heart.fall.render --threads 3 --size 1920 --samples 48
+picture_python -m heart.fall.check --seam --plates --digest "$WORK/review/rebuilt.sha256"
+cmp "$WORK/fall/checked.sha256" "$WORK/review/rebuilt.sha256"
+```
+
+When the versions match, the foreground can be retraced without scene export or baking. A different CPU or dependency can affect floating point rounding. Investigate a mismatch before substituting a picture. The full creation and checking commands are in the [pack guide](../../film/heart/sunrise/HANDOFF.md#assemble-a-recovery-set).
 
 ### Route B. Rebuild the set and movement
 
@@ -145,7 +163,7 @@ Run the focused checks with the same interpreter and data used by the build. The
 
 ```sh
 picture_python -m heart.sunrise.test_exposure
-picture_python -m unittest heart.sunrise.test_exposure heart.sunrise.test_motion heart.sunrise.test_screening
+picture_python -m unittest heart.sunrise.test_exposure heart.sunrise.test_motion heart.sunrise.test_screening heart.sunrise.test_packs
 picture_python -m heart.sunrise.inspect_motion --report "$WORK/review/walk.json"
 picture_python -m heart.sunrise.lens "$WORK/review/look" --frames 3612 3644 3670 3726 3863
 ```
