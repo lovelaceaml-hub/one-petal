@@ -23,6 +23,26 @@ pdftoppm -scale-to 1350 -png "$ART/Camera atlas.pdf" "$ART/Atlas"
 
 The atlas uses 1416, 1462, 1492, 1558, 1643, 1692, 1818 and 1912. In LINKS provide a JSON object with https values for the published island satellite view (`island`), harbor map (`cove`), aerial (`harbor`), lake map (`strip`), Manhattan shoreline (`coast`), twilight study (`lights`), source files (`nyc`, `assets`, `cameras`, `reopen`), and the private `plan` and `register`. The diagrams draw the actual scene geometry. The aerials and public maps remain references linked for comparison. Keep the survey and model credits with the files.
 
+### Film guide and matched frames
+
+Use [the frame collector](journeyframes.py) with the [36-page book](journeyguide.py) and [PDF readback](journeyqa.py). Separate a temporary layout from the issued book. A layout can use the same earlier master twice. It needs the proof flag on all three builders. The issued book uses two different editions. Keep the assembly JSON from the [release step](../../../film/heart/journey/release.py). It must identify the master, the previous cut and all 3,888 pictures. Keep console diagnostics in a separate file.
+
+1. Make a fresh private directory. Select the West JSON as BASE, the previous movie as WEST, the new full master as DEST and the checked code commit as REV. Use Python 3.12 with PyAV, OpenCV, Pillow, ReportLab and PyMuPDF. The atlas builder defines the three font families and paths. Use the approved image and sound, with original clocks.
+2. Capture only from the 10-bit, 24 fps masters. Read in presentation order. Seek to a prior keyframe and compare the actual timestamp before reading each new segment. Use Rec.709 for JPEG review copies. Reject failures and hash all extracted frames. Keep the folder and its images.json receipt together.
+3. Keep the chapter links, source folders and guide anchors in GUIDE_LINKS, a private JSON file from the studio inputs. Use the published reference set above, plus bronze, atlas, studio, field, film, chapters, studies, sources, archive, sound, evidence, west, earlier, materials and credits. The optional ch01 through ch07 links open the seven individual excerpts. Each entry in lessons uses its existing technique code, title, url, tutorial and timing. Verify each with the library. Supplementary tutorial addresses belong to that library. Keep private addresses out of version control.
+4. Review the 22 study pages, including the source link, two tutorial links with time windows and the matching designs. The last two clock digits count pictures in a second. The numbers at the right of each illustration give absolute frame numbers. Inspect comparisons at identical times on pages 27 to 29 and check the reading order of the type and gestures on 30 to 31.
+5. Verify all 36 rendered pages, bookmark order, font embedding, internal destinations, external link schemes and capture hashes. Check the three contact sheets and inspect any suspect page at full size. For the atlas use the same readback with `--pages 5`. Verify actual file access, content and upload identity separately. The PDF check does not visit links.
+
+```sh
+b=docs/studio/builders
+python "$b/journey.py" "$BASE" "$ART/Designs.json" "$REV"
+python "$b/journeyframes.py" "$DEST" "$WEST" "$ART/Designs.json" "$ART/Captures" --receipts "$ASSEMBLY"
+python "$b/journeyguide.py" "$ART/Designs.json" "$ART/Captures" "$GUIDE_LINKS" "$ART/Studies.pdf"
+python "$b/journeyqa.py" "$ART/Studies.pdf" "$ART/Review"
+```
+
+The original atlas is an early camera study. A later book may show different lighting, grade and movement at those same locations. Use the joined print and the approved WAV for final review.
+
 ## East to West
 
 [New production clock and recovery](../../../film/heart/west/README.md) · [Shot settings](../style.json)

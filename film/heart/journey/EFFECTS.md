@@ -91,3 +91,24 @@ The [assembler](release.py) checks half-open coverage, parameter sets, packet or
 - The original width and angular pose survived every half-frame of the revised city move. The source layer and the 64-sample version at 1462 had matching silhouettes. A test of sampled releases found the expected direction, occlusion and short lives.
 - The first relight competed with the sky. A reduced side highlight and the revised shell response kept the veins visible. The first pass over the glass left the rails too long. Review the new focus curve against the spoken directional cue.
 - Separate the production studies from delivery. A full-strength reflected sky flattened the tower interior. The final material settings and photo comparisons are in [the Harbor handoff](harbor/HANDOFF.md). The source registers distinguish the test version from the final view.
+
+## 6. Compare one movement across editions
+
+1. Use the matching West master and Journey master in private storage. Install PyAV 19 and NumPy on the edit interpreter. The [continuity checker](continuity.py) opens a local file with a single progressive 1920 by 1080 video track. It rejects corrupted frames, an unexpected frame count or a gap in the 24 fps timestamps. Set REVIEW to a fresh directory. Run from the film directory or set the import path to it.
+2. Inspect the report in film order. The entries in review are moments to examine, spaced by at least seven frames. Check the original and the change before deciding on a correction. The report uses area averages at 320 by 180 and 8-bit luma estimates. It subtracts the overall exposure shift when measuring spatial change. A small hand, fine spray or a subpixel camera tremor may be invisible in that measure. Reopen the full raster. Use the frame after the transition as the join number.
+3. Duplicate pairs require the decoded native samples to match. Quiet spans include the frame preceding the first low change. Check the head and tail of each span with sound. A quiet hold on the blossom serves a different purpose from a mid-flight stall. The available four frames on either side of a join are in seams. Additional points below cover open water, the window, the television and the flower touching down.
+4. For an excerpt give the absolute first frame with `--first`. Use 630 for the wall study. Never compare the audio fades of excerpts against the uncut dialogue. Compare the lossless master directly. Keep the JSON in the private record. No audio or screen images are embedded.
+
+```sh
+for version in West Journey
+do
+    case "$version" in
+        West) movie="$WEST" ;;
+        Journey) movie="$DEST" ;;
+    esac
+    "$PYTHON" -m heart.journey.continuity "$movie" "$REVIEW/$version.json" \
+        --seam 1231 --seam 1660 --seam 1724 --seam 2232 --seam 2472 --seam 3731 --top 24
+done
+```
+
+Use the [film book](../../../docs/studio/builders/README.md#film-guide-and-matched-frames) to recreate matched stills with exact presentation clocks after joining.
