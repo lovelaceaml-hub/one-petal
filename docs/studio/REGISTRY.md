@@ -45,3 +45,17 @@ The audit emits a stable source key, category, use note, original row location, 
 | History | Which earlier cut or decision to revisit | Keep the reason to return to it. Retire a superseded setting here before changing the current entry |
 
 The [build instructions](builders/README.md) cover the actual register, links, private input map, guides and verification. Keep this a reference index. Make a change in the owning file and refresh the index to avoid two conflicting versions.
+
+### What was checked for Morning
+
+Read **Digest** as the state of the ledger and **Check** as the evidence available at this handoff. The [offline matcher](builders/evidence.py) joins the two by stable ID. It reads the source tree, restored assets, the private harbor archive including its nested maps and the private walking source archive. It never fetches anything. Original sources, generated outputs and packed downloads can differ even when the file column looks similar.
+
+| Source rows | Evidence | Meaning for the next editor |
+| ---: | --- | --- |
+| 253 | Digest matched | A local file or an uncompressed member had the recorded SHA-256. All 164 harbor and island entries and 14 morning cast inputs matched |
+| 200 | Digest on record | The record has a digest. The bytes were not independently matched in these locations |
+| 14 | Local copy hashed | 19 identifiable project files were hashed. Retain the file-level record separately from the origin's absent digest |
+| 21 | Linked members | See the individual files or package references attached to the row. A package may contain more than the record describes |
+| 51 | Needs source review | Check the previous source pack or obtain the authorized original before new use |
+
+These five states account for the 539 source rows. The separate download register has 16 local content matches and 59 other recorded digests. When refreshing this result, record the scope and date. Never claim a new audit of the source publisher based solely on matching local bytes.

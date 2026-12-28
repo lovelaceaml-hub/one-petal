@@ -68,7 +68,7 @@ const front=[
  ["Parked cars",null,"Eight body profiles occupy the marked layout. The view shows part of the lot.","Study"],
  ["Source entries",null,"Distinct descriptors in the production catalog. A row may describe a whole family of files.","Source ledger"],
  ["With SHA-256",null,"A digest was supplied in the catalog. Integrity and rights are separate checks.","Source policy"],
- ["Without a digest",null,"Look up the original pack or source before reuse. These rows have no recorded file digest.","Source policy"],
+ ["Without a digest",null,"The Check column distinguishes local hashes, linked members and sources still to review.","Source checks"],
  ["Build inputs",null,"Independent build and download ledger. Do not add this figure to the source count.","Input ledger"],
  ["Earlier material","History","Earlier cuts, source clocks and out-of-date settings live separately. Keep the previous master.","Studio folder"]
 ];
@@ -87,7 +87,7 @@ const cast=spec("Cast","Walking rigs",["Blender ID","Aisle","Height, m","Step, m
 const profiles=spec("Bodies","Vehicle designs",["Body","Length, m","Width, m","Height, m","Wheelbase, m","Track, m","Tire radius, m","Roof rails","Parked"],[170,110,108,108,131,109,135,111,113],input.fleet,33,b+"film/heart/sunrise/vehicles.py","Body profiles");
 const cars=spec("Cars","Parked cars",["Vehicle ID","Row code","Body","Paint, sRGB","Size factor","Local X, m","Local Y, m","Yaw, rad"],[159,118,124,140,128,128,128,119],input.cars,31,input.extra.input,"Layout record");
 for(const [name,title,table,file] of [["Sources","Source catalog",input.sources,"film/assets/SOURCES.csv"],["Inputs","Build inputs",input.packages,"tools/sources.csv"]]){
-  const sh=spec(name,title,["Stable ID","Group","Resource","License summary","Use in this version","Digest","Source row","SHA-256 in ledger"],[171,146,314,176,170,128,124,484],table.map(v=>v.slice(0,8)),54,b+file,"Full ledger");
+  const sh=spec(name,title,["Stable ID","Group","Resource","License summary","Use in this version","Digest","Source row","Check","SHA-256 in ledger"],[173,149,314,176,172,132,124,172,493],table.map(v=>[...v.slice(0,7),v[9],v[7]]),54,b+file,"Full ledger");
   marks(sh,8,6,5,table);
 }
 const history=spec("History","Prior editions",["Kind","Source","What to preserve","View"],[168,239,575,117],input.history.map(v=>[...v.slice(0,3),"Open"]),51,b+"docs/studio/archive/README.md","Older decisions");
@@ -98,7 +98,8 @@ if(!inspectNative){
     let pos=a+4, dest=["","Watch","Ending","Designs","Set recovery","Source code"][a];
     link(home,"B"+pos,u[dest]);link(home,"D"+pos,u[front[a-1][3]]);
   }
-  [u["Film files"],input.extra.input,input.extra.walk,b+"film/assets/SOURCES.csv",b+"docs/studio/REGISTRY.md",b+"docs/studio/REGISTRY.md",b+"tools/sources.csv",u["Studio folder"]].forEach((url,i)=>link(home,"D"+(11+i),url));
+  const evidence=input.files.find(v=>v[1]==="Source checks")?.[3]||b+"docs/studio/REGISTRY.md";
+  [u["Film files"],input.extra.input,input.extra.walk,b+"film/assets/SOURCES.csv",b+"docs/studio/REGISTRY.md",evidence,b+"tools/sources.csv",u["Studio folder"]].forEach((url,i)=>link(home,"D"+(11+i),url));
   link(home,"B18",b+"docs/studio/archive/README.md");
   const explain=[
     ["Files","B3","Source files",u["Source code"]],
@@ -136,7 +137,7 @@ if(!inspectNative){
   }
   for(let name of ["Sources","Inputs"]){
     let sh=wb.worksheets.getItem(name),m=name==="Sources"?543:79;
-    sh.getRange("H5:H"+m).format.font={name:"Arial",size:9,color:"#454A50"};
+    sh.getRange("I5:I"+m).format.font={name:"Arial",size:9,color:"#454A50"};
   }
   wb.recalculate();
 }

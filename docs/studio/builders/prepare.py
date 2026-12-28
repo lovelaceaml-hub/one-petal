@@ -23,6 +23,7 @@ audit = read(D / 'updated.json')
 base = 'https://github.com/lovelaceaml-hub/one-petal/blob/' + refs['root'] + '/'
 registry = read(K / 'Finishing/One Petal - Design records.json')
 characters = read(K / 'Finishing/One Petal - Cast and fleet.json')
+evidence = read(K / 'Finishing/One Petal - Source checks.json')
 chapters = read(F / 'docs/studio/scenes.json')
 typ = read(F / 'docs/studio/type.json')
 screen = typ['timeline_tracks']
@@ -88,15 +89,18 @@ for typ_, path, report, dest in [
     ('pkg', 'tools/sources.csv', 'packages', pkgs),
 ]:
     rows = table(F / path)
-    for a, e in zip(audit[report], rows, strict=True):
+    for a, e, proof in zip(audit[report], rows, evidence[report], strict=True):
         digest = a['sha256'] or ''
         assert digest == e['sha256'], (a['id'], a['line'])
+        assert proof['id'] == a['id'] and proof['ledger_sha256'] == a['sha256']
         label = shown(e['file'], a['line']) if typ_ == 'asset' else e['file']
         if typ_ == 'asset' and e['file'].startswith('micro/matter.json (atoms of poplar'):
             label = 'Cellulose synthase and glucose strand'
         usage = a['use']
         if usage == 'Cataloged':
             usage = 'Check in source'
+        if e['file'].startswith('polyhaven/potted_plant_02'):
+            usage = 'Hidden in Morning'
         dest.append(
             [
                 a['id'],
@@ -108,6 +112,7 @@ for typ_, path, report, dest in [
                 'Line ' + str(a['line']),
                 digest or None,
                 base + path + '#L' + str(a['line']),
+                proof['state'],
             ]
         )
     dest.sort(key=lambda r: (r[1].lower(), r[2].lower(), r[0]))
@@ -250,6 +255,7 @@ def addition(kind, title, txt, key):
 
 
 for spec in [
+    ('Verification', 'Source checks', 'Match by stable ID. See matching copies, file groups and remaining gaps.', 'evidence'),
     (
         'Reference',
         'Studio inputs',

@@ -47,6 +47,8 @@ Run the following in a clean work area. The catalog command intentionally refuse
 ```sh
 cd "$F"
 picture_python docs/studio/audit.py --export "$W/studio/updated.json"
+picture_python "$b/evidence.py" "$W/studio/updated.json" "$STAGE" "$HARBOR_PACK" \
+  "$K/Finishing/Walking motion and model sources.zip" "$K/Finishing/One Petal - Source checks.json"
 picture_python "$b/book.py"
 picture_python "$b/manual.py"
 picture_python "$b/prepare.py"
@@ -54,6 +56,8 @@ cp "$b/register.mjs" "$W/studio/"
 cd "$W/studio"
 "$STUDIO_NODE" register.mjs
 ```
+
+The evidence command needs a separate stage with restored film/assets and the original harbor source ZIP. Set `STAGE` and `HARBOR_PACK` to those locations. For a pure documentation rebuild, keep the saved source-check report and skip this command. Recompute in a fresh output only when the ledger or available assets have changed. See [evidence states](../REGISTRY.md#what-was-checked-for-morning).
 
 Resolve the bundled artifact tool from the work directory. Use the provider's runtime dependency directory if it is not already on the module path. Keep the generated workbook, images and logs private. The PDF checks include page counts, internal destinations, outbound link types and text fit. Review output pages at size, especially 12, 15, 16 and 17. Test the current Walk, Review and Source links. Never deliver a builder's test output. A study run can use an earlier frame in the last panel.
 
