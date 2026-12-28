@@ -2,6 +2,10 @@
 
 This specification maps typography across the 1920 by 1080, 24 fps, 162 second Heart timeline. The token values live in [type.json](type.json). It distinguishes source-clock recipes, live overlays, inherited picture type, and the current ending.
 
+## Current edition
+
+West inherits the lettering, baselines, tracking, alpha gates and anti-aliasing from Morning. Its [constant iris](../../film/heart/west/ending.py) affects the distant entrance lettering before the foreground composition. Keep the final two overlays outside the depth filter. Only the ninth optional subtitle is retimed. The script sheet keeps DejaVu Sans Mono at 9 pt for the time, Noto Sans Bold at 8.25 pt for the voice, Liberation Serif at 13.65 pt for speech and Noto Sans at 8.7 pt for the view. Embed the fonts. Use [the screening check](../../film/heart/west/viewing.py) to compare recovered SRT with the approved file and verify the default flag.
+
 ## Reading order and layers
 
 - The morning verse is the first overprint in the current ending. In the active sunrise route its baselines are 926 and 989 px. It enters over 0.60 seconds starting at 151.40 and fades out over the last 0.48 seconds before 155.34.

@@ -234,7 +234,7 @@
     },
     {
       "id": "fixed_closing_iris",
-      "status": "in production",
+      "status": "independent reel verified",
       "heart_interval": [3528, 3888],
       "iris_radius_output_pixels": 8.55,
       "source": "film/heart/west/ending.py",

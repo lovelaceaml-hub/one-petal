@@ -1,5 +1,17 @@
 # Studio setup and build
 
+The [East to West recipe](../../film/heart/west/README.md) starts with the intact Morning master. Only restore the closing layers if the lens, lettering or performance changes. For a new city view restore the sky packages, world and city source data, tissue and existing flight. Keep the original 24 Hz clock.
+
+## West restoration notes
+
+1. Check the [setting differences](style.json) before building. Use separate source and destination folders. Keep the retained master and new audio outside the checkout. Allow for the two transparent transition inputs, independent HEVC sections, a temporary full splice and a new destination. Check available space before encoding and before assembling the split archive.
+2. Restore only the missing packages, following the [studio recovery steps](#short-restore-with-the-baked-flower) for Morning and [West build](../../film/heart/west/README.md) for the cities. Use a private staging tree when the runtime expects a directory beneath the renderer. Verify the source manifest and each restored file. Copy changed code to staging before compiling either shared library. Set `ONE_PETAL_WORK` and put the staging tree first on `PYTHONPATH`.
+3. Keep the city geometry checker output beside the local build manifest. The West run used Shapely 2.1.2 with GEOS 3.13.1. Its checked city file has SHA-256 `18a29f2c3c1e4d120404c89323628aba87c8042355c3d87cbe0ff55aee8e69af`, 1,498,939 vertices, 1,660,696 triangles and 8,119 IDs. The older file hash belongs to the preceding build. Check orientation, extents, coverage and corridor using [check.py](../../film/heart/harbor/check.py). Retain the private source manifests to preserve the exact build.
+4. Render the selected ranges and keep development images outside production folders. Check the near and far images, including the glass alpha plane, before applying the foreground and finish once. Inspect the first and last images at the new fixed aperture. Compare the decoded sound and captions with the [sound recovery](SOUND.md). Use the [join and playback steps](../../film/heart/west/README.md#join-just-the-selected-pictures) after the selected pieces pass.
+5. Test one complete decoding of each finished file. Verify the private copies by digest and folder. Reassemble the split archive and match its movie digest. Leave the delivered files, restoration records and the earlier edition in their own homes. Retire the temporary build only after verification.
+
+## Morning base edition
+
 This guide adds the Morning ending to the revised Invitation. The output keeps the existing master through frame 3527 and replaces frames 3528 through 3887, inclusive. That is 360 frames at 24 fps. Start from the exact approved revised Invitation master and preserve it until the new master passes the checks below.
 
 ## On this page

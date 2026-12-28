@@ -1,6 +1,6 @@
 # One Petal studio
 
-**Start here.** Morning revises the last 15 seconds of the 162 second film. See [current status](../STATUS.md) for what has actually shipped and [what changed](CHANGES.md) for the last decisions. The private **00 Studio** folder holds the visual examples and searchable register. Open the register's Current sheet first.
+**Start here.** East to West is in production. Start with [the two city and closing changes](../../film/heart/west/README.md). Morning remains the completed 162-second parent. See [current status](../STATUS.md) for what has actually shipped and [what changed](CHANGES.md) for the last decisions. The private **00 Studio** folder holds the visual examples and searchable register. Open the register's Current sheet first.
 
 Read one row below, then only the corresponding source. The older 4K and paused plans belong to previous editions.
 

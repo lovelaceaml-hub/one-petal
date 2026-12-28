@@ -1,10 +1,10 @@
 # Scene guide
 
-Start at the [studio index](README.md). This guide maps the Morning picture on the Heart clock at a glance and points to the production handoffs for detail.
+Start at the [studio index](README.md). This guide maps the East to West picture on the Heart clock at a glance and points to the production handoffs for detail.
 
 ## Current cut
 
-The current edit is the Revised Invitation followed by the new Morning ending. West replaces the city interval at frames 1464 through 2003 and holds the closing iris at frames 3528 through 3887. The two city renders are in production. The film is 162 seconds at 24 fps and 1920 by 1080. The machine-readable scene log in [scenes.json](scenes.json) records half-open boundaries, source clocks, visual direction and handoff links.
+The parent edit is Morning, with its revised Invitation and new closing scene. West replaces the city interval at frames 1464 through 2003 and holds the closing iris at frames 3528 through 3887. The two city renders are in production. The film is 162 seconds at 24 fps and 1920 by 1080. The machine-readable scene log in [scenes.json](scenes.json) records half-open boundaries, source clocks, visual direction and handoff links.
 
 | Heart frames | Shot | Production source and next read |
 | --- | --- | --- |
@@ -34,7 +34,7 @@ All ranges in the table are inclusive for quick viewing. In code and the JSON lo
 
 The broad Harbor visual range is Heart frames 1160 to 1723. Its sunset envelope runs from frame 1225.2 to 1418.88, or 51.05 through 59.12 seconds. That covers the setting sun and water reflection during the island approach. The later Statue pass and Manhattan skyline continue after the envelope clears. The current West pass replaces the Manhattan Harbor source from frame 1464 through 1723. It starts blending into the Strip at frame 1660. Frames 1908 to 2003 still show the Strip and fountains. The aerial church route starts at 2004. The closing iris change applies across frames 3528 to 3887.
 
-The West harbor build adds a moving ferry, layered water and local Manhattan detail around the plaza opening. Its 1920 by 1080 production pass is frames 1464 through 1723 at 32 samples. The inherited petal layer uses 64 samples. Source pictures before frame 1464 and from 2004 through 3527 remain untouched. The Harbor result supplies alpha from frame 1660 so the existing Strip can blend through the office glass. See the [West production recipe](../../film/heart/west/README.md#manhattan-harbor-build). Public visual references for the plaza include the [9/11 Memorial backgrounder](https://911memorial.org/sites/default/files/inline-files/2023%20Backgrounder.pdf#page=3) and the [Oculus transportation hub](https://www.panynj.gov/wtc/en/local/learn-about-wtc/oculus-transportation-hub.html). The scene uses these for architectural and plaza context without adding memorial lettering.
+The West harbor build adds a moving ferry, layered water and local Manhattan detail around the plaza opening. Its 1920 by 1080 production pass is frames 1464 through 1723 at 32 samples. The inherited petal layer uses 64 samples. Source pictures before frame 1464 and from 2004 through 3527 remain untouched. The Harbor result supplies alpha from frame 1660 so the new Strip can blend through the office glass. The first alpha plane is clear. The near layer is gone by 1722. See the [West production recipe](../../film/heart/west/README.md#manhattan-harbor-build). Public visual references for the plaza include the [9/11 Memorial backgrounder](https://911memorial.org/sites/default/files/inline-files/2023%20Backgrounder.pdf#page=3) and the [Oculus transportation hub](https://www.panynj.gov/wtc/en/local/learn-about-wtc/oculus-transportation-hub.html). The scene uses these for architectural and plaza context without adding memorial lettering.
 
 Heart and Daylight share 24 fps but not a single frame numbering scheme. During the Invitation, subtract 720 from the Heart frame to get the Daylight source frame. During the flower lead-in, subtract 912. The galaxy file starts at local frame zero at Heart frame 2736. The Morning fitting-room frame 1 corresponds to Heart frame 3528. Its production exposures are already on the Heart clock. The [JSON clock map](scenes.json) lists the exact half-open intervals.
 

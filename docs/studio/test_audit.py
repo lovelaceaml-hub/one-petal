@@ -51,6 +51,16 @@ class Integrity(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Type mismatch'):
             audit.type_check(tokens)
 
+    def test_west_iris_and_overlap(self):
+        style, scenes = audit.doc('style.json'), audit.doc('scenes.json')
+        style['shot']['optics']['constant_px'] = 3.21
+        with self.assertRaisesRegex(ValueError,'aperture'):
+            audit.production(style)
+        style = audit.doc('style.json')
+        style['fixed']['glass_overlap'][1] -= 1
+        with self.assertRaisesRegex(ValueError,'Glass interval'):
+            audit.clock(style, scenes)
+
     def test_real_index(self):
         d = audit.check()
         self.assertEqual(d['frames'], 3888)

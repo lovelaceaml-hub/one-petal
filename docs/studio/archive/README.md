@@ -6,6 +6,7 @@ Use a previous version for its evidence and reusable method. Its old “next ste
 
 | Edition or subject | Keep for | Current decision |
 | --- | --- | --- |
+| [Morning optics and complete profile](style-morning.json) | Prior composition, gesture reveal, exposure and camera | Follow [West](../../../film/heart/west/README.md) for the current cities, constant aperture and mix |
 | [Original pause, 4K studies and flight](../../STATUS.md#previous-4k-review) | Source art, test methodology, camera development | Delivery is 1920 by 1080 at 24 fps. No pending 4K work |
 | [First 1080p cut](../../STATUS.md#earlier-verified-1080p-cut) | Original layer clocks, microscopy, blossom and temple | Reuse the approved opening |
 | [Daylight](../../STATUS.md#daylight-120-seconds-at-24-fps) | 120-second sources and the original star scenes | Convert the frame clock before reusing material |

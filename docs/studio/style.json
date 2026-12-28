@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "id": "one-petal.realistic-3d.morning.1",
-  "basis": "48b42d5ef2efa32ef1b1c5e32f9f83e7afbcfe52",
-  "edition": "Morning",
+  "id": "one-petal.realistic-3d.west.1",
+  "basis": "f831771648c62336ee0fe58b2f27120abc3ef25f",
+  "edition": "East to West",
   "purpose": "Describe the production sources. The renderers are authoritative.",
   "fixed": {
     "picture_px": [1920, 1080],
@@ -13,7 +13,13 @@
     "channels": 2,
     "master": ["HEVC Main 10", "ALAC"],
     "screen": ["H.264", "AAC", "optional English captions off"],
-    "affected_frames": [3528, 3888],
+    "affected_frames": [[1464, 2004], [3528, 3888]],
+    "parent": "archive/style-morning.json",
+    "city_samples": [[1464,1724,32],[1660,1860,32],[1860,1998,40]],
+    "aerial_bridge": [1998,2004],
+    "tissue_samples": 64,
+    "glass_overlap": [1660,1724],
+    "chapters": [0,630,1278,1764,2137,2520,3402,3888],
     "linked_type": "type.json",
     "linked_scenes": "scenes.json"
   },
@@ -28,7 +34,7 @@
     "cars": {"parked": 84,"layout_seed_near": 712,"profiles": ["lift","coupe","tour","urban","utility","cross","van","trail"],"base_roughness": [0.201,0.271],"coat": [1,0.067,1.56],"coat_keys": ["weight","roughness","IOR"],"rubber_roughness": 0.64},
     "plate": {"size_px": [3200,1800], "samples": 64,"bounces": [6,3,4,13],"bounce_keys": ["maximum","diffuse","glossy","transparent"], "clamp_indirect": 5},
     "movement": {"width_px": 2048, "seed": 125,"bounces": [4,2,3],"bounce_keys": ["maximum","diffuse","glossy"],"denoise": false,"adaptive": false,"ranges_start_stop_spp": [[3535,3552,6],[3552,3573,8],[3573,3735,16],[3735,3784,8],[3784,3888,6]]},
-    "optics": {"intervals_s": {"reveal": [147.70,150.48], "land": [153.54,156.16], "still": [155.82,161.92]}, "minimum_px": 3.21, "initial_excess_px": 16.36, "landing_delta_px": 5.08, "still_delta_px": 1.71, "distance_m": [17,35], "near_far_scale": [1.226,0.756], "channel_gain_rgb": [0.736,0.665,0.58], "gamma": 2.22},
+    "optics": {"constant_px": 8.55, "applied_after_camera": true, "reference_frame": 3776, "distance_m": [17,35], "near_far_scale": [1.226,0.756], "channel_gain_rgb": [0.736,0.665,0.58], "gamma": 2.22},
     "blossom": {"reference_frame": 1761, "bake_samples": 64, "aperture_samples": 48, "contact_s": 155.44, "stamens": 34, "grade_storage": "16-bit display-premultiplied BGR on decode"},
     "order": ["set and changing reflections", "depth and lens", "tone and finish", "blossom and contact", "verse or invitation", "optional player captions"]
   }

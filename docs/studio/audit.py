@@ -121,7 +121,19 @@ def clock(style, scenes):
             'Film length changed')
     require(fixed['audio_hz'] % fps == 0 and fixed['audio_hz']*timeline['duration_seconds']
             == 7776000, 'Audio clock changed')
-    require(fixed['affected_frames'] == list(cuts[-2:]), 'Ending boundary changed')
+    west = FILM/'heart/west'
+    city = literal(tree(west/'release.py'), 'CUTS')
+    require(fixed['affected_frames'] == [[city[0],city[-1]], list(cuts[-2:])],
+            'West boundaries changed')
+    require(city[0] == 1464 and city[1:] == cuts[9:13], 'City reels changed')
+    require(fixed['chapters'] == [0,630,1278,1764,2137,2520,3402,3888], 'Chapter clock')
+    updates = {t['id']:t for t in scenes['production_updates']}
+    near = updates['west_manhattan_harbor']['heart_interval']
+    far = updates['west_las_vegas']['heart_interval']
+    require([far[0],near[1]] == fixed['glass_overlap'] and
+            [near[0],far[1]] == fixed['affected_frames'][0], 'Glass interval')
+    require(updates['fixed_closing_iris']['iris_radius_output_pixels'] ==
+            style['shot']['optics']['constant_px'], 'Recorded aperture changed')
     groups = scenes['scenes']
     require([(s['start'], s['end']) for s in groups] == list(zip(cuts, cuts[1:])),
             'Edit boundaries differ from encoder groups')
@@ -198,16 +210,26 @@ def production(style):
     require(literal(moving, 'c.seed') == shot['movement']['seed'] and
             literal(moving, 'S.sc.render.motion_blur_shutter') == shot['walk']['shutter_frames'],
             'Moving exposure changed')
+    active = tree(FILM/'heart/west/ending.py')
+    require(literal(active,'RADIUS') == shot['optics']['constant_px'], 'West aperture changed')
+    fixed = next(n for n in active.body if isinstance(n,ast.ClassDef) and n.name=='FixedLens')
+    iris = function(fixed,'iris')
+    require(len(iris.body)==1 and ast.unparse(iris.body[0])=='return RADIUS',
+            'West iris varies during the final reel')
+    # Validate the previous moving iris independently for reversibility.
+    old = doc(style['fixed']['parent'])['shot']
+    require(old['movement'] == shot['movement'] and old['view'] == shot['view'],
+            'Inherited performance or camera changed')
     lens = function(tree(SUN/'lens.py'), 'focus')
     for n in lens.body:
         if isinstance(n, ast.Assign):
             require([ast.literal_eval(a) for a in n.value.args[1:]]
-                    == shot['optics']['intervals_s'][ast.unparse(n.targets[0])],
+                    == old['optics']['intervals_s'][ast.unparse(n.targets[0])],
                     'Focus interval changed')
     # The public records check runs without loading Blender or importing any renderer.
     numbers = [n.value for n in ast.walk(lens.body[-1]) if isinstance(n, ast.Constant)]
     for field in ['minimum_px','initial_excess_px','landing_delta_px','still_delta_px']:
-        require(shot['optics'][field] in numbers, 'Focus value changed for '+field)
+        require(old['optics'][field] in numbers, 'Focus value changed for '+field)
     ranges = shot['movement']['ranges_start_stop_spp']
     require([i for a,b,_ in ranges for i in range(a,b)] == list(range(3535,3888)),
             'Missing or overlapping motion range')

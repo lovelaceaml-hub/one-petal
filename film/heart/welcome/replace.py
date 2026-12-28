@@ -78,9 +78,13 @@ def splice(master, replacements, output):
     splice_reels(master, replacements, output)
 
 
-def splice_reels(master, replacements, output):
-    """Copy untouched packets. Only allow whole, non-overlapping Heart reels."""
-    allowed = set(zip(edit.CUTS, edit.CUTS[1:]))
+def splice_reels(master, replacements, output, *, extra_cuts=()):
+    """Copy untouched packets. Subdivide only on verified, closed picture groups."""
+    extra_cuts = tuple(extra_cuts)
+    if any(type(i) is not int or not 0 < i < COUNT for i in extra_cuts):
+        raise ValueError('Subdivisions must be interior frame numbers')
+    cuts = sorted(set(edit.CUTS).union(extra_cuts))
+    allowed = set(zip(cuts, cuts[1:]))
     ranges = [(a, b) for a, b, _ in replacements]
     if (output.exists() or not ranges or ranges != sorted(set(ranges))
             or not set(ranges).issubset(allowed)):

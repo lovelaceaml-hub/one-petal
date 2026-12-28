@@ -2,6 +2,10 @@
 
 [Studio](README.md) · [Workflow](WORKFLOW.md) · [Archive](archive/README.md)
 
+## West assets
+
+The [current profile](style.json) inherits the archived [Morning profile](archive/style-morning.json). West adds geometry, procedural materials, a camera, a depth setting and an approved private cue. The reference photographs are for observation only. Follow the [West reference register](../../film/heart/west/README.md#visual-reference-register) for attribution and the [harbor manifests](../../film/heart/harbor/README.md) for source verification. Do not count a study image as part of the render. The private final chapter and the unfiltered motion study have separate uses.
+
 ## Find the right layer
 
 | Kind | Authoritative home | Use |

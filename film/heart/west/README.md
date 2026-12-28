@@ -76,3 +76,28 @@ Use an empty output directory for a changed build. Production skips already rend
 ### Visual reference register
 
 Use the [aerial boulevard composition](https://www.maxwellfineart.com/photo/the-heart-of-the-strip-las-vegas-fine-art-print/) for relative framing of the lake, fountain envelopes, warm facade, wheel and blue sphere. The [property listing](https://www.visitlasvegas.com/listing/paris-las-vegas/34575/) and [building directory](https://www.skyscrapercenter.com/building/paris-las-vegas/10645) clarify the massing and ironwork. The [plaza reference](https://www.laszlofoto.com/ballys) separates the long glass arcade from the low market roofs. The [venue filing](https://www.sec.gov/Archives/edgar/data/1795250/000162828026007760/sphr-20251231.htm) supplies the sphere dimensions. These are visual references only. Do not bundle downloaded reference photographs, signage, display content or names in a render package.
+
+## Join just the selected pictures
+
+The source is the 162-second Morning HEVC master with ALAC. The 900 selected frames are [1464, 2004) and [3528, 3888). The first break is inside the earlier camera reel and starts on a closed picture group. The 19 original editorial groups stay intact. Build the new pieces from the final production plates and the checked foreground. Do not send the WAV or the footage to a renderer.
+
+```sh
+reels="$ONE_PETAL_WORK/output"
+for start in 1464 1536 1692 1908
+do
+    python -m heart.west.release "$reels" reel "$start" --threads 2
+done
+# The focus step above supplies the fifth reel, ending.mp4.
+python -m heart.west.release "$reels" assemble "$MORNING_MASTER" "$WEST_WAV" "$WEST_MASTER"
+python -m heart.west.viewing "$WEST_MASTER" "$WEST_WAV" "$WEST_MOVIE" film "$WEST_SRT" --previous "$MORNING_MOVIE"
+python -m heart.west.viewing "$WEST_MASTER" "$WEST_WAV" "$WEST_COMPACT" film "$WEST_SRT"
+python -m heart.west.viewing "$WEST_MASTER" "$WEST_WAV" "$EXCERPT" clip 1548 2137
+```
+
+Check positive durations, 24 fps, BT.709 primaries, transfer and matrix. A raw RGB input can lose the transfer and primaries on the way to AVC. Require all three tags on the output. For master splices, validate VPS, SPS and PPS, both time orders, the absence of open groups and every picture hash. Verify the prior lossless audio before replacing it, then compare the decoded final movie against the signed 24-bit print. Check frames 1463 and 1464, 1535 and 1536, 1691 and 1692, 1907 and 1908, 2003 and 2004, 3527 and 3528 in motion.
+
+The full AVC version shares its parameter sets with Morning. A smaller base CRF changes the PPS. Keep CRF 14 and use a 1.26 rate-control zone for the two refreshed groups. The external AVC boundaries are 1419, 2041 and 3497, with 2875 earlier pictures retained. The smaller screening uses two passes over the master with a size allowance for stereo AAC, captions and movie tables. Keep English selectable, default off. Compare every recovered caption and every frame against the new master. Listen across the reflection and check both channels for offset. Leave the earlier screening intact.
+
+Chapter boundaries in frames are 0, 630, 1278, 1764, 2137, 2520, 3402 and 3888. The third and fourth chapters now divide in the pause after the crossing. The previous cut at 1705 fell inside the new phrase. Reuse the other unaffected chapters after checking their hashes. A chapter may fade its sound only at its outside handles.
+
+Run `python -m unittest heart.west.test_release heart.test_invitation` for fast checks without assets. For the private audio recovery, see [the sound record](../../../docs/studio/SOUND.md) and the private edit archive. The compressed delivery, master and recovery material belong in separate locations within the private edition.
