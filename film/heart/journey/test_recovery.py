@@ -1,11 +1,14 @@
 """Exercise recovery boundaries with a tiny made-up scene and archive."""
 from hashlib import sha256
+from contextlib import redirect_stderr, redirect_stdout
 import io
+import json
 import os
 from pathlib import Path
 import tarfile
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 import zstandard
 
 os.environ.setdefault('ONE_PETAL_WORK','.')
@@ -71,6 +74,64 @@ class Staging(unittest.TestCase):
 
 
 class Screening(unittest.TestCase):
+    def test_silhouette(self):
+        from heart.journey.silhouette import measure, pick
+        import numpy as np
+        matte=np.zeros((72,120),dtype=np.uint8)
+        pic=np.full((*matte.shape,3),85,dtype=np.uint8)
+        with self.assertRaises(ValueError):
+            measure(pic,matte)
+        matte[16:45,26:94]=255
+        quiet=measure(pic,matte)
+        self.assertEqual(quiet['delta_e'],0.)
+        pic[matte>0]=[165,157,218]
+        vivid=measure(pic,matte)
+        self.assertGreater(vivid['delta_e'],20.)
+        self.assertEqual(quiet['area_px'],vivid['area_px'])
+        rows=[dict(frame=t,delta_e=q) for t,q in enumerate([.3,.8,None,.2]+[1.]*11+[.6])]
+        self.assertEqual(pick(rows,'delta_e'),[(3,.2),(15,.6)])
+
+    def test_receipt(self):
+        """A progress line must not spoil the guide's JSON input."""
+        output,log=io.StringIO(),io.StringIO()
+        fmt=[{'codec_name':'pcm_s24le','duration_ts':7776000}]
+        def cut(_,parts,dest,**k):
+            dest.write_bytes(b'checked')
+        with TemporaryDirectory() as tmp, redirect_stdout(output), redirect_stderr(log), \
+                patch.object(release,'boundaries',return_value=[]), \
+                patch.object(release,'sources',return_value=[]), \
+                patch.object(release.deliver,'info',return_value=fmt), \
+                patch.object(release.deliver,'audio_hash',return_value=b'PCM'), \
+                patch.object(release.replace,'splice_reels',side_effect=cut), \
+                patch.object(release.replace,'verify',side_effect=lambda *_:print('progress')):
+            root=Path(tmp)
+            inp=root/'input'
+            inp.write_bytes(b'original')
+            release.assemble(root,inp,inp,root/'out',test=True)
+            self.assertFalse((root/'out').exists())
+        note=json.loads(output.getvalue())
+        self.assertIn('progress',log.getvalue())
+        self.assertEqual((note['mode'],note['replaced']),('splice test',48))
+
+    def test_artwork(self):
+        from heart.journey import artwork
+        import numpy as np
+        clocks=[i for rows in artwork.PICKS.values() for i in rows.values() if i is not None]
+        self.assertEqual(len(set(clocks)),14)
+        self.assertTrue(all(sum(a<=i<b for a,b in release.REELS)==1 for i in clocks))
+        pic=np.full((1080,1920,3),32768,dtype=np.uint16)
+        with TemporaryDirectory() as tmp,redirect_stdout(io.StringIO()):
+            root=Path(tmp)
+            artwork.save(root,'Sample',pic)
+            before=artwork.sha(root/'Sample.png')
+            artwork.save(root,'Sample',pic)
+            pic[1000,100,1]+=1
+            with self.assertRaises(ValueError):
+                artwork.save(root,'Sample',pic)
+            self.assertEqual(artwork.sha(root/'Sample.png'),before)
+            with self.assertRaises(ValueError):
+                artwork.save(root,'Short',pic[:,1:])
+
     def test_clock(self):
         self.assertEqual([i for a,b,_ in playback.CHAPTERS.values() for i in range(a,b)],list(range(3888)))
         for key,(a,b,_) in playback.OPTIONS.items():

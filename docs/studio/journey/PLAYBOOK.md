@@ -19,6 +19,8 @@ The [light and finishing record](../../../film/heart/journey/EFFECTS.md) covers 
 
 ## Direction
 
+Use the [production profile](PROFILE.md) and [editable settings](profile.json) for a new visual study. The [print checks](../../../film/heart/journey/REOPEN.md#5-make-a-print-for-a-still-image) match stills to the encoder input. Screen the moving silhouette before committing a lighting variant.
+
 | Priority | Rationale | Tune separately |
 | --- | --- | --- |
 | Cinematic realism | Landmarks should read through believable material, light and lens behavior. | Survey and render treatment in `film/heart/journey/harbor`; surface response in `film/heart/journey/liberty/liberty.hpp`. |

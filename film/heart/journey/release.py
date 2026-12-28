@@ -1,11 +1,12 @@
 """Render only revised 24 fps groups and join them to the approved West sound."""
 from argparse import ArgumentParser
-from contextlib import closing
+from contextlib import closing, redirect_stdout
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import hashlib
 import json
 import os
+import sys
 import time
 import av
 import numpy as np
@@ -145,8 +146,11 @@ def assemble(folder,master,mix,output,*,test=False):
     output.parent.mkdir(parents=True,exist_ok=True)
     with TemporaryDirectory(dir=output.parent) as scratch:
         final=Path(scratch)/'join.mp4'
-        replace.splice_reels(master,parts,final,extra_cuts=extra)
-        replace.verify(master,parts,final)
+        # Keep stdout parseable by the frame collector. The shared verifier
+        # also prints a human-readable progress message on success.
+        with redirect_stdout(sys.stderr):
+            replace.splice_reels(master,parts,final,extra_cuts=extra)
+            replace.verify(master,parts,final)
         pcm=deliver.audio_hash(final)
         if pcm!=deliver.audio_hash(mix):
             raise ValueError('Audio differs from the signed-off print')

@@ -113,3 +113,43 @@ screen_journey clip "$STUDIES" island glass return light spark west ocean --veri
 Excerpts cut the PCM at exact sample numbers. A 160 ms fade enters and a 230 ms fade clears the last edge of each separate excerpt unless it ends with the film. The film uses its own last fade. Both channels are checked independently inside each clip. Outside the fade regions the measured offset must be zero. Compare the full picture against the intended frame on all three planes at 1080p. Watch all joins with sound. Inspect low points of the similarity trace before accepting the edit. Full screening checks include the mix, colour tags, track clocks, subtitle disposition, picture identity after adding sound and captions, and the offset over overlapping two-second windows.
 
 Finish through the owner-only delivery workflow. Preserve the checks, archive reconstruction commands, source version, research decisions and completed film links in the private register. Leave the last finished edition in its history.
+
+## 5. Make a print for a still image
+
+Use [the artwork exporter](artwork.py) while the source layers are still mounted. Point WEST_FOLDER to the folder containing the earlier master, original Stills directory and Finishing checksum list. Use a new STILLS folder. Set the active picture interpreter, stage and work paths as in step 1. The heart needs the numerical field in the current working directory. The return uses the separate arrival workspace. Its original moving foreground is regenerated one picture at a time.
+
+```sh
+cd "$WORK/heart"
+make_artwork() { "$PYTHON" -m heart.journey.artwork "$WEST_FOLDER" "$STILLS" "$@"; }
+make_artwork base
+make_artwork route
+make_artwork cities
+make_artwork heart
+ONE_PETAL_WORK="$WORK/walk" make_artwork return --threads 3
+make_artwork check --reels "$WORK/output" --receipt "$WORK/stills.json"
+```
+
+| Set | Selection | Comparison |
+| --- | --- | --- |
+| Base | Temple, church entrance, galaxy | Validate the West file bytes against its checksum list. Compare the reopened RGB samples. |
+| Route | 705, 857, 1034, 1252 | Check the last trace of a grain against the masonry, haze and bright sea. |
+| Cities | 1462, 1558, 1643, 1692, 1818, 1912 | Compare the clocks with the [camera atlas](../../../docs/studio/builders/README.md#journey). Keep the office reflection at 1692. |
+| Heart | 3258 | Look at the spacing and colour inside the small central clearing. |
+| Return | 3633, 3731, 3887 | Check separation, first contact and the last held frame. |
+
+The 17 PNGs store three 16-bit channels at 1920 by 1080. Fourteen revised images use the actual compositing path, including the 16-bit print before conversion to HEVC. Some inputs have lower native precision. The exporter reopens each file, hashes the decoded samples in blue, green, red order and matches the exact input at that frame in the reel log. It refuses a changed print under an existing name. The gallery uses the renderer's imagery. For matched comparisons in the [field book](../../../docs/studio/builders/README.md#film-guide-and-matched-frames), decode the assembled movies instead. Pass the JSON from the assembly command to the frame collector. Keep the separate progress log out of that JSON.
+
+## 6. Follow the silhouette at playback speed
+
+The petal can disappear against pink windows even when both images are well exposed. While the moving foreground still exists, [rank the weakest moments](silhouette.py) in each of the five city groups. Reuse the setup in step 1. Keep the report with the private review records.
+
+```sh
+for start in 1296 1368 1536 1692 1908
+do
+  "$PYTHON" -m heart.journey.silhouette "$WORK/output" "$start" "$WORK/Silhouette $start.json"
+done
+```
+
+At each frame, find the real moving outline in the foreground alpha. Look five pixels inside and six outside along its local normal. Reject touches where the fold turns back on itself. Compare gently softened colours on the decoded picture. The report records median CIE76 distance, brightness separation, the lower quartile of distance and area covered. This is an approximate display-space estimate. The contact sheet and normal-speed viewing decide the edit.
+
+Review weak locations with half a second of lead and tail. Check a narrowing petal against its turn. On the lake, check pink against pink and the instant the fountain passes the lower edge. If attention strays, try reducing only the competing light, then restore the surrounding scene. Rebuild the foreground exposure for that interval and repeat the review with sound before choosing.

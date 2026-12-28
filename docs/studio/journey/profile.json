@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "id": "one-petal.realistic-3d.journey.production-1",
+  "status": "Production recipe pending full reel verification. Components are in production. The integrated film is not assembled.",
+  "baseline": {
+    "profile": "../style.json",
+    "role": "Preserved comparison and source baseline. Journey records additions without rewriting baseline or historic editions.",
+    "target": {"width_px": 1920, "height_px": 1080, "fps": 24, "frames": 3888},
+    "edit_clock": "film/heart/edit.py::CUTS"
+  },
+  "series_continuity": {
+    "carry": [
+      "One recognizable pink petal leads across scale and setting changes.",
+      "Measured travel, distinct landmark beats, natural pauses and a quiet landing.",
+      "An individual gait, pace and intention for each arrival.",
+      "Keep a spoken landmark or phrase readable on cue. Keep captions separate.",
+      "Light and atmosphere belong to each place."
+    ],
+    "editable_in_future_series": ["sets", "materials", "palette", "camera", "duration and shot rhythm", "type and wording", "lens", "effects", "performance", "sound"]
+  },
+  "production_recipe": {
+    "surface": {
+      "direction": "Modeled, surveyed surfaces with local material and light response. Use scene geometry for world lettering. Avoid invented advertising.",
+      "controls": {
+        "liberty": "film/heart/journey/liberty/liberty.hpp::verdigris,gilt,masonry,aperture",
+        "harbor": "film/heart/journey/harbor/render.py::source,Journey,configure",
+        "strip": "film/heart/journey/strip/model.py and film/heart/journey/strip/panes.py",
+        "arrivals": "film/heart/journey/arrivals/performance.py and film/heart/journey/arrivals/expose.py"
+      },
+      "production_inputs": {"harbor_spp": 48, "strip_spp_before_frame_1860": 48, "strip_spp_from_frame_1860": 64, "arrival_rigs": 13, "vehicle_positions": 84}
+    },
+    "look": {
+      "direction": "Separate geometry, surface response, grade, reflected light, glass and low-frequency weather.",
+      "controls": {
+        "atmosphere_and_torch": "film/heart/journey/optics.py::weather,torch,make",
+        "grade_and_composite": "film/heart/route.py::grade,tissue,glass",
+        "petal_light": "film/heart/journey/fold.py::measure,Flight.trace",
+        "strip_distance": "film/heart/journey/strip/distance.py::weight"
+      },
+      "strip_distance": {"grid_px": [640, 360], "range_m": [300, 630]},
+      "glass": {"focus_extra_px": 79, "focus_frames": [1686, 1712], "reduction_of_near_weight": 0.58, "transmission_frames": [1694, 1718]}
+    },
+    "type": {
+      "direction": "One quiet central phrase, with room to resolve. Retain the existing West and base records.",
+      "candidate_source": "film/heart/journey/heartlight.py",
+      "candidate_registry": "docs/studio/type.json::edition_specific_additions.journey_heartlight",
+      "face_token": "light",
+      "size_px": 79,
+      "tracking": 0.005,
+      "center_px": [960, 542],
+      "frames_half_open": [3221, 3313],
+      "claim": "Source recipe only. Not marked current or delivered."
+    },
+    "lens": {
+      "direction": "Keep camera movement subject-led and preserve scale and tangent through handoffs. Separate camera, depth and screen-space softness.",
+      "controls": ["film/heart/journey/strip/camera.py::KEYS,curve,pose", "film/heart/journey/fold.py::path", "film/heart/journey/arrivals/finish.py::pictures", "film/heart/west/ending.py::FixedLens.iris"],
+      "handoff_frames": [1660, 1722, 1997, 2004],
+      "arrival_iris_px": 8.55
+    },
+    "effects": {
+      "pollen": {"seed": 60821, "scheduled_emissions": 109, "max_simultaneous": 9, "subexposures": "7 weighted samples from -0.20 through +0.20 frames", "control": "film/heart/journey/pollen.py::WIND,SHUTTER,expose"},
+      "strip_spray": {"starts_frames": [1724, 1755], "ends_frames": [1931, 1961], "disable": "film/heart/journey/strip/spray.py::apply(..., amount=0)"},
+      "heartlight": "film/heart/journey/heartlight.py::paint",
+      "principle": "Attach effects to scene light, depth and moving surfaces. Change one at a time."
+    },
+    "motion": {
+      "direction": "Maintain continuous petal motion, camera tangent and geographic orientation. Give each arrival an independent pace and gesture.",
+      "controls": ["film/heart/journey/strip/camera.py::KEYS", "film/heart/journey/arrivals/performance.py", "film/heart/journey/arrivals/expose.py", "film/heart/journey/pollen.py::WIND,Grain.cloud"],
+      "sampling": {"strip_spray_spp": "48 before frame 1860, 64 from frame 1860", "fold_scene_light_spp": 64}
+    },
+    "references": {
+      "direction": "docs/studio/journey/PLAYBOOK.md",
+      "scenes": ["film/heart/journey/harbor/HANDOFF.md", "film/heart/journey/liberty/HANDOFF.md", "film/heart/journey/strip/HANDOFF.md", "film/heart/journey/arrivals/HANDOFF.md"],
+      "comparison": "film/heart/west/README.md",
+      "policy": "Use checked public references and authorized geometry. Keep private inputs and raw reference media out of this profile."
+    }
+  },
+  "experimentation": {
+    "disable_or_compare": [
+      "Spray amount=0 returns the input plate unchanged.",
+      "Pollen amount=0 removes emission. Skip pollen.expose for a bit-exact no-effect comparison.",
+      "Weather and torch have no amount switch. Bypass their calls in an isolated comparison branch.",
+      "For a heart comparison, return the matched West picture at the original clock.",
+      "To compare city focus, set FOCUS to (1686,1712,0) and THROUGH to (1694,1718,0)."
+    ],
+    "new_visual_style": [
+      "Start from docs/studio/templates/style.json and assign a new id.",
+      "Select the continuity anchors to keep, then set surface, look, type, lens, effects, motion and references in the new project.",
+      "Compare an establishing frame, readable middle, quiet close and a motion range. Leave West and Journey settings unchanged."
+    ]
+  },
+  "pending_full_reel_verification": [
+    "Complete and inspect all selected full-resolution reels.",
+    "Check original cuts, match pairs and retained West ranges.",
+    "Verify joined picture, sound identity, optional captions, runtime and full decode before any current or delivered designation."
+  ]
+}
