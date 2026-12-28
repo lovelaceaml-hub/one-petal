@@ -78,6 +78,8 @@ def film(rgb):
 
 
 class Lens:
+    iris = staticmethod(focus)
+
     def __init__(self,root=HOME,base='originalGrounds',moving='members'):
         self.actions = root/moving
         self.plate = np.load(root/(base+'.npy'))
@@ -157,7 +159,7 @@ class Lens:
             diff,matte = self.walkers(i)
             rgb += gate(diff)
             cast = gate(matte,False)
-        defocused = stop(np.maximum(rgb,0.),z,focus(t),cast)
+        defocused = stop(np.maximum(rgb,0.),z,self.iris(t),cast)
         pic = finish(film(defocused),i)
         veil = self.veil*(.042+.057*(1.-smooth(t,147.85,153.14)))
         return np.uint16(pic+(np.float32([52560.,60964.,65530.])-pic)*veil[...,None]+.5)
