@@ -23,6 +23,19 @@ pdftoppm -scale-to 1350 -png "$ART/Camera atlas.pdf" "$ART/Atlas"
 
 The atlas uses 1416, 1462, 1492, 1558, 1643, 1692, 1818 and 1912. In LINKS provide a JSON object with https values for the published island satellite view (`island`), harbor map (`cove`), aerial (`harbor`), lake map (`strip`), Manhattan shoreline (`coast`), twilight study (`lights`), source files (`nyc`, `assets`, `cameras`, `reopen`), and the private `plan` and `register`. The diagrams draw the actual scene geometry. The aerials and public maps remain references linked for comparison. Keep the survey and model credits with the files.
 
+### References and credits
+
+Make the [private source record](journeycredits.py) once the three editable scene archives have passed their restore check. Use a private folder for the output and supply the same LINKS as the camera atlas. Keep this file with the films. Credit the work as created using Blender and explain which images use Cycles and which use the film renderer.
+
+```sh
+PYTHONPATH="film:." python docs/studio/builders/journeycredits.py \
+  "$WEST_FOLDER" "$SCENES" "$LINKS" "$ART/Journey sources.txt"
+```
+
+1. WEST_FOLDER contains the earlier 10-bit master, original mix and Finishing folder. SCENES contains the three Journey ZIPs and the separate checksum list. The builder verifies both sets, preserves the earlier source record under Archive and includes the current notices from the private ZIPs.
+2. The first seven addresses come from the research links. Other views come from the three city handoffs, once per URL. Inspect satellite and reference views separately from modelling inputs. Keep the two Commons titles with parentheses intact. If new research changes the picture, update the handoff and the design record before reissuing.
+3. A successful build checks the recorded addresses and files. Availability of remote services, later revisions and rights for further distribution require a separate review. Upload the record to the private studio, compare its digest and put its file link in the credit slot of the new guides.
+
 ### Film guide and matched frames
 
 Use [the frame collector](journeyframes.py) with the [36-page book](journeyguide.py) and [PDF readback](journeyqa.py). Separate a temporary layout from the issued book. A layout can use the same earlier master twice. It needs the proof flag on all three builders. The issued book uses two different editions. Keep the assembly JSON from the [release step](../../../film/heart/journey/release.py). It must identify the master, the previous cut and all 3,888 pictures. Keep console diagnostics in a separate file.
