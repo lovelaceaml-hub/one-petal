@@ -4,6 +4,8 @@
 
 ## 2026-12-28 | Morning
 
+**New in the studio.** Open Render notes and Frame times on Current for the [measured cost in seconds](builders/README.md#measure-a-change-before-commissioning-it) and a guide to choosing which layers to reuse. Rebuilding the guide and its CSV reproduced both files exactly. No picture or sound changed in this documentation pass.
+
 **Verified for private review.** Morning replaces frames 3528 through 3887. Keep the revised Invitation as the preceding master. The picture, sound and captions before the edit keep their timing. The user requested a softer, more realistic wide view, with the people as the priority and no speculative landscaping.
 
 | Area | Change | Evidence and limit |

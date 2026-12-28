@@ -67,6 +67,34 @@ Resolve the bundled artifact tool from the work directory. Use the provider's ru
 4. Read back each sheet. Compare linked destinations, the final row, header and key formulas. On Morning the first seven counters on Current should be 3888, 13, 84, 539, 453, 86 and 75. The Shot durations sum to 162 seconds. The 84 vehicle instances reconcile to the eight body designs. The 86 indicate missing digest fields in the old ledger. They do not represent 86 failed downloads.
 5. Export the native result privately as `studio/readback.xlsx`. Run `"$STUDIO_NODE" register.mjs --native` there to recheck counts and render every sheet. Check the top section, narrow headers, swatches and links again. Retain only the native version and source inputs after validation.
 
+## Measure a change before commissioning it
+
+Open **Render notes** on Current to choose a route. **Frame times** is the original measurement file. Changing the lens or type can reuse all 353 moving exposures. A new gesture needs the affected people, shutter overlap, shadows and reflections. A different camera needs a new set and matching empty passes.
+
+| Samples per pixel | Inclusive frames | Exposures | Median seconds | Sum in seconds |
+| ---: | --- | ---: | ---: | ---: |
+| 6 | 3535 to 3551 and 3784 to 3887 | 121 | 17.41 | 2201.14 |
+| 8 | 3552 to 3572 and 3735 to 3783 | 70 | 22.47 | 1669.26 |
+| 16 | 3573 to 3734 | 162 | 39.83 | 6741.20 |
+
+Each timer brackets one call to `Exposure.frame` on a four-thread CPU job. The sum of the rounded durations is 10,611.60 seconds. This excludes set creation, rejected tests, other passes, assembly, checks and transfers. Use medians to estimate a similar change after measuring three representative frames on the new machine. Do not convert this figure into a bill or elapsed time for the production.
+
+### Capture and reissue
+
+* For a new pass retain each completed `Frame` line with its following `Seconds` line in `W/tmp/members6.log`, `members8.log` and `members16.log`, split by the sample count in the line. Omit failed attempts. Save `W/qa/all_motion.json` with the motion check below. [times.py](times.py) refuses missing, repeated and misclassified frames and compares pixel counts and changed RGB fractions to the independent inspection. Give the command the revision of the actual set, not the reporting tools.
+* To reissue the existing guide, **skip the timing extraction**. Copy the approved CSV to a fresh `TIME_RECORDS` folder. The private studio inputs supply the stills at 3552, 3644 and 3883. For 3604, restore the [prepared layers](../SETUP.md#short-restore-with-the-baked-flower) and run `hero_frames.py`. That 16-bit PNG has SHA-256 `b4a507adf6c16225b1b3cd8b863c4a228b7682725e91fbd1f5a9fc408da2a16f`. Use `ONE_PETAL_WORK` for the restored layers and `W` for the guide inputs if the folders differ.
+* In the private review map add the verified URL fields for `verified:measurements` (CSV), `verified:studioDoc` (studio directory at the picture handoff) and `verified:assetbook` (native sheet). Rebuild the PDF with [timeguide.py](timeguide.py). It checks the exact edition, timecodes, 353 entries, both page destinations and all 13 external links. Preserve the same fonts as the 18-page book. Compare both pages and all links before adding `verified:renderreport` to the map.
+
+```sh
+export TIME_RECORDS="$W/measurements"
+# Only to regenerate the CSV from matching original logs
+picture_python "$b/times.py" 259bb410affb6fe216bc00963fe3251fd4e012b3
+# With the verified CSV and all four study frames in place
+picture_python "$b/timeguide.py"
+```
+
+Refresh `prepare.py` and `register.mjs` after adding the two measurement locations. They add just two links to Current, at B3 and D3. Retain the existing file rows and other cells. The original 751 destinations become 753. A rebuild without these optional records still works. Read the cells back and compare to the link map. If metadata omits filters, verify each filter range against the native spreadsheet export. The Sheets request uses `setBasicFilter.filter.range`.
+
 ## Recheck a delivery
 
 Use [common.py](common.py) only when staging a fresh Morning folder on the same filesystem. It checks previous hashes and hard-links approved files. Treat those links as read-only. Keep both approved releases. Reopen a rig, recheck all shoes and save the actual validator outputs before running the picture audit. A recovered audit is evidence for the recorded version only.

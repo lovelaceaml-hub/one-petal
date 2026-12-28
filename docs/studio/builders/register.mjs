@@ -102,6 +102,7 @@ if(!inspectNative){
   [u["Film files"],input.extra.input,input.extra.walk,b+"film/assets/SOURCES.csv",b+"docs/studio/REGISTRY.md",evidence,b+"tools/sources.csv",u["Studio folder"]].forEach((url,i)=>link(home,"D"+(11+i),url));
   link(home,"B18",b+"docs/studio/archive/README.md");
   const explain=[
+    ...[["Render notes","B3"],["Frame times","D3"]].filter(([label])=>u[label]).map(([label,addr])=>["Current",addr,label,u[label]]),
     ["Files","B3","Source files",u["Source code"]],
     ["Designs","B3","Technique library",u["Field guide"]],
     ["Shots","B3","Open the plan",u["Shot plan"]],

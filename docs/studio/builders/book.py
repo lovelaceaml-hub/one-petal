@@ -61,10 +61,17 @@ def color(k):
 
 
 w, h = 960, 666
-doc = canvas.Canvas(str(target), pagesize=(w, h), pageCompression=1, invariant=1)
-doc.setTitle('One Petal | Visual recipes')
-doc.setAuthor('One Petal Studio')
-doc.setSubject('A working reference for the Morning edit, 28 December 2026')
+
+
+def new_document(path, title):
+    global doc
+    doc = canvas.Canvas(str(path), pagesize=(w, h), pageCompression=1, invariant=1)
+    doc.setTitle(title)
+    doc.setAuthor('One Petal Studio')
+    doc.setSubject('A working reference for the Morning edit, 28 December 2026')
+    return doc
+
+
 counters = []
 allurls = set()
 
@@ -544,38 +551,40 @@ def end():
     foot(18)
 
 
-cover()
-for i, r in enumerate(records, 2):
-    page(i, r)
-typepage()
-style()
-end()
-doc.save()
-preview = here / ('draft' if test else 'print')
-preview.mkdir(exist_ok=True)
-d = fitz.open(target)
-assert d.page_count == 18 and len(d.get_toc()) == 18
-alllinks = []
-tiled = Image.new('RGB', (3 * 321, 6 * 226), '#CEC2C0')
-for i, p in enumerate(d, 1):
-    l = p.get_links()
-    alllinks += l
-    assert len(l) >= 5 and ('%02d  /  18' % i) in p.get_text(), (i, len(l), p.get_text()[:120])
-    for linkinfo in l:
-        if linkinfo['kind'] == fitz.LINK_URI:
-            assert linkinfo['uri'].startswith('https://')
-        if linkinfo['kind'] == fitz.LINK_GOTO:
-            assert 0 <= linkinfo['page'] < len(d)
-    pix = p.get_pixmap(matrix=fitz.Matrix(1, 1), alpha=False)
-    pix.save(preview / ('%02d.png' % i))
-    im = Image.frombytes('RGB', (pix.width, pix.height), pix.samples)
-    im.thumbnail((318, 222), Image.Resampling.LANCZOS)
-    tiled.paste(im, (321 * ((i - 1) % 3), 226 * ((i - 1) // 3)))
-tiled.save(preview / 'grid.jpg', quality=94)
-print(
-    'Pages, all links and destinations verified, bytes',
-    len(d),
-    len(alllinks),
-    len(allurls),
-    target.stat().st_size,
-)
+if __name__ == '__main__':
+    new_document(target, 'One Petal | Visual recipes')
+    cover()
+    for i, r in enumerate(records, 2):
+        page(i, r)
+    typepage()
+    style()
+    end()
+    doc.save()
+    preview = here / ('draft' if test else 'print')
+    preview.mkdir(exist_ok=True)
+    d = fitz.open(target)
+    assert d.page_count == 18 and len(d.get_toc()) == 18
+    alllinks = []
+    tiled = Image.new('RGB', (3 * 321, 6 * 226), '#CEC2C0')
+    for i, p in enumerate(d, 1):
+        l = p.get_links()
+        alllinks += l
+        assert len(l) >= 5 and ('%02d  /  18' % i) in p.get_text(), (i, len(l), p.get_text()[:120])
+        for linkinfo in l:
+            if linkinfo['kind'] == fitz.LINK_URI:
+                assert linkinfo['uri'].startswith('https://')
+            if linkinfo['kind'] == fitz.LINK_GOTO:
+                assert 0 <= linkinfo['page'] < len(d)
+        pix = p.get_pixmap(matrix=fitz.Matrix(1, 1), alpha=False)
+        pix.save(preview / ('%02d.png' % i))
+        im = Image.frombytes('RGB', (pix.width, pix.height), pix.samples)
+        im.thumbnail((318, 222), Image.Resampling.LANCZOS)
+        tiled.paste(im, (321 * ((i - 1) % 3), 226 * ((i - 1) // 3)))
+    tiled.save(preview / 'grid.jpg', quality=94)
+    print(
+        'Pages, all links and destinations verified, bytes',
+        len(d),
+        len(alllinks),
+        len(allurls),
+        target.stat().st_size,
+    )

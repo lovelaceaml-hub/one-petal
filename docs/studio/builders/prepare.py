@@ -246,6 +246,9 @@ links = {
     'Film files': private('sun'),
     'Record changes': base + 'docs/studio/WORKFLOW.md',
 }
+for label, key in [('Render notes', 'renderreport'), ('Frame times', 'measurements')]:
+    if 'verified:' + key in urls:
+        links[label] = private(key)
 files = list(refs['files'])
 
 
@@ -255,7 +258,12 @@ def addition(kind, title, txt, key):
 
 
 for spec in [
-    ('Verification', 'Source checks', 'Match by stable ID. See matching copies, file groups and remaining gaps.', 'evidence'),
+    (
+        'Verification',
+        'Source checks',
+        'Match by stable ID. See matching copies, file groups and remaining gaps.',
+        'evidence',
+    ),
     (
         'Reference',
         'Studio inputs',
