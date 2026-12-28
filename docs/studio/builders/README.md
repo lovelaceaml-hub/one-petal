@@ -4,6 +4,25 @@
 
 Use the existing guides and register for a lookup. Run these builders to **reissue** them after a change. The concrete example below targets Morning. The checks intentionally stop if the input edition, frame count, number of sheets or record counts have changed. Review the difference and update the affected tests once the new design has been checked.
 
+## Journey
+
+[Scene recipes](journey.py) · [Map geometry](journeymaps.py) · [Camera atlas](journeyatlas.py) · [Editing and verification](../../../film/heart/journey/REOPEN.md)
+
+Journey retains the earlier design IDs. OP06, OP07, OP10, OP11 and OP14 have revised shot instructions. OP15 through OP22 cover windborne grains, the flame, waterfront light, shared petal exposure, the bank, mist, lettering and the individual performances. The nine retained setups include clarifications about the earlier clocks and source controls. Treat the 22 records as one style in the library. Use different settings for another film.
+
+1. Run the [timing exporter](../../../film/heart/journey/records.py) after freezing the lens. Keep its six tables in TIMING. Place the current private film data in WORK, original East to West design record in BASE and the source commit in REV. Choose a new private directory for ART. Use Python with NumPy, OpenCV, Pillow, ReportLab and the DejaVu, Liberation and Noto families. Rerun the local survey drawing before releasing the private mesh stage.
+2. Generate the design records and four plans. The first two coordinates in the camera table are local east and north. Compute a separate path for each city even during the overlap. Load the harbor meshes and transform the hero object by the same 33.05° rotation and 49.96 m rise as the actual renderer. The Strip triangle stream uses its own offset and material numbers. Draw heights in bins and the measured horizontal field of view in plan. The radius of each sector is for legibility. Plans are shot diagrams, unsuitable for navigation.
+3. Use a separate private link file with the keys listed below. For an early study create eight full 16 by 9 JPEG pictures from the source composites, each named by its five-digit frame. Use the proof flag while the full film is unjoined. Only the final illustrated recipes should claim evidence from the joined film. Check every link and page after rendering.
+
+```sh
+python docs/studio/builders/journey.py "$BASE" "$ART/Designs.json" "$REV" --proof
+python docs/studio/builders/journeymaps.py "$WORK" "$TIMING" "$ART/Plans"
+python docs/studio/builders/journeyatlas.py "$ART/Plans" "$CAPTURES" "$LINKS" "$ART/Camera atlas.pdf" --proof
+pdftoppm -scale-to 1350 -png "$ART/Camera atlas.pdf" "$ART/Atlas"
+```
+
+The atlas uses 1416, 1462, 1492, 1558, 1643, 1692, 1818 and 1912. In LINKS provide a JSON object with https values for the published island satellite view (`island`), harbor map (`cove`), aerial (`harbor`), lake map (`strip`), Manhattan shoreline (`coast`), twilight study (`lights`), source files (`nyc`, `assets`, `cameras`, `reopen`), and the private `plan` and `register`. The diagrams draw the actual scene geometry. The aerials and public maps remain references linked for comparison. Keep the survey and model credits with the files.
+
 ## East to West
 
 [New production clock and recovery](../../../film/heart/west/README.md) · [Shot settings](../style.json)
