@@ -1,8 +1,16 @@
 # Pick up here
 
+## Morning
+
+Open the private Morning film, or play the closing chapter from 2:21.75. The new viewpoint begins at 2:27. Watch the walkers before looking at the unsoftened study. Check the glance and answering gesture, the transfer of focus to the flower and the last hold with the soundtrack. Artistic approval and publication are separate decisions.
+
+Use the Current tab of the private studio register and [the change record](studio/CHANGES.md). For a single edit, read just the affected [shot](studio/SCENES.md), [style](studio/STYLE.md) or [type](studio/TYPE.md) entry. The private visual guide pairs OP examples with the original lesson IDs. For a different visual style, copy the [style template](studio/templates/style.json), give it a new ID and retain the original.
+
+Use [the saved layers](studio/SETUP.md#short-restore-with-the-baked-flower) for focus, color or lettering. Rebuild the moving exposure for a new performance. The Blender fitting room lets you inspect the poses. Change the production solve for new frames. For earlier footage, use the [Invitation](#invitation) procedure below, then apply [Morning](../film/heart/sunrise/HANDOFF.md) again. See the [archive](studio/archive/README.md) for previous decisions.
+
 ## Invitation
 
-Start with the revised Invitation master. It contains the setting sun, a plain side window and a slower first spiral. The [shot notes](SHOT-NOTES.md) give the exact rebuild order from the preceding master. The full film, sound clips and illustrated reference guide are in the private review folder.
+For the preceding cut, start with the revised Invitation master. It contains the setting sun, a plain side window and a slower first spiral. The [shot notes](SHOT-NOTES.md) give the exact rebuild order from the preceding master. The full film, sound clips and illustrated reference guide are in the private review folder.
 
 Use the [wide entrance](../film/heart/HANDOFF.md#invitation) for a continuous MP4. The picture clock remains 1920 by 1080 at 24 fps for 162 seconds. [Checks](STATUS.md) cover the joins, audio and caption timing.
 

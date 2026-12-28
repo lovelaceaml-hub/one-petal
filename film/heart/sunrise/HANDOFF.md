@@ -1,5 +1,5 @@
 # Morning arrivals
-In review.
+The [verified private review](../../../docs/STATUS.md#morning-checks) preserves the earlier journey and sound.
 
 This is a new final reel for the revised Invitation master. Keep the earlier
 masters available. The edit points are 3528 inclusive to 3888 exclusive at

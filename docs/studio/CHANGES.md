@@ -4,7 +4,7 @@
 
 ## 2026-12-28 | Morning
 
-**Picture in production.** Keep the revised Invitation intact. Only frames 3528 through 3887 are being replaced. The picture, sound and captions before the edit keep their timing. The user requested a softer, more realistic wide view, with the people as the priority and no speculative landscaping.
+**Verified for private review.** Morning replaces frames 3528 through 3887. Keep the revised Invitation as the preceding master. The picture, sound and captions before the edit keep their timing. The user requested a softer, more realistic wide view, with the people as the priority and no speculative landscaping.
 
 | Area | Change | Evidence and limit |
 | --- | --- | --- |
@@ -18,4 +18,4 @@
 
 The prepared blossom inputs now have a [short restore](SETUP.md#short-restore-with-the-baked-flower). Eight retraced foregrounds, including contact and the final frame, matched their original hashes. The type record now includes the inherited scale marks, temple and evening gates as well as the new ending.
 
-Next check the complete reel, sound and archives against the unchanged source before marking the edit verified. The technical checks and the owner's artistic decision are recorded separately.
+The [delivery checks](../STATUS.md#morning-checks) cover both viewing copies, the closing chapter, lossless sound and layer restoration. Open Current in the private register for the working film and guides. The [archive](archive/README.md) retains older approaches. Keep the 51 unresolved older source entries visible before reuse. Artistic review remains with the owner.

@@ -1,8 +1,8 @@
 # One Petal
 
-**Heart** is the latest private edit of One Petal. In two minutes and 42 seconds a blossom petal travels from South Korea to Las Vegas. The paving of the Great Wall becomes sand. The corner of a pyramid reveals Paris. The Seine opens onto the Atlantic, and the Strip appears in the windows of Manhattan. The camera draws back through galaxies made in Blender and returns to a flower outside the church in daylight.
+**Morning** is the latest private edit of One Petal. In two minutes and 42 seconds a blossom petal travels from South Korea to Las Vegas. The paving of the Great Wall becomes sand. The corner of a pyramid reveals Paris. The Seine opens onto the Atlantic, and the Strip appears in the windows of Manhattan. The camera draws back through galaxies made in Blender and returns to a flower outside the church in daylight.
 
-The master and viewing copy are both 1920 by 1080 at 24 fps. Start with the [picture and sound checks](docs/STATUS.md), the [pick-up guide](docs/HANDOVER.md) or the [Heart edit and rebuild instructions](film/heart/HANDOFF.md). The two earlier films remain available separately. See [the television edit](film/heart/welcome/HANDOFF.md) for local background playback, close-up and online modes.
+The master and viewing copy are both 1920 by 1080 at 24 fps. Start with the [picture and sound checks](docs/STATUS.md), the [pick-up guide](docs/HANDOVER.md) or the [Heart edit and rebuild instructions](film/heart/HANDOFF.md). For the arrivals, use [the new final reel](film/heart/sunrise/HANDOFF.md). The [studio index](docs/studio/README.md) covers the style, lettering, sound, production records and previous editions. See [the television edit](film/heart/welcome/HANDOFF.md) for local background playback, close-up and online modes.
 
 **Daylight** follows a cherry blossom petal from the temple in South Korea to a church in Las Vegas. The camera pulls back past the galaxies, returns through the blossom and finds people arriving at the same church in daylight.
 

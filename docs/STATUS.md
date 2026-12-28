@@ -1,8 +1,23 @@
 # Where the film stands
 
+## Morning checks
+
+The 28 December 2026 edit is ready for private review. The film, master and compact screening run 162 seconds at 1920 by 1080, 24 fps. The [handoff](HANDOVER.md#morning) and [changes](studio/CHANGES.md) point to the reusable records. These checks document the delivery. They leave creative approval with the owner.
+
+| What was checked | Result |
+| --- | --- |
+| Picture | 3,888 master pictures. The first 3,528 compressed pictures match the revised Invitation master byte for byte. Only the final 360 changed. The church display, plain window, sky, earlier arrival and galaxy sequence retain their original timing |
+| Sound and captions | The decoded lossless mix matches the approved 48 kHz stereo WAV. The viewing copies retain their earlier sound and all 19 caption cues. Both channels aligned at zero sample lag over every spoken window in each copy |
+| Viewing copies | The independent AVC group starts at 3497. The earlier 3,497 compressed pictures in each copy match its own predecessor. The first 31 pictures of the group retain the earlier composition. Mean frame SSIM against the converted master was 0.99144 for the full screening and 0.97697 for the compact screening. The comparison measures encoding fidelity |
+| Movement | Checked 353 exposures and 352 adjacent pairs, 348 multi-frame step holds and four paused feet. The 13 fitted rigs reopened at all 360 instants with at most 1.142 mm of difference from the solve. Seven people crossed a threshold |
+| Ground and distance | In 361 sampled poses the nearest conservative vehicle clearance was 0.113 m. The curb proxy allowed a 9 mm overlap. The measured minimum was about 2 mm into that proxy. Recheck contact before changing camera distance or shoes |
+| Rebuild | All 11 set archives checked. Seven selected samples restored both clean and lettered composites. Eight retraced foregrounds matched the recorded hashes. The master uses its own split archive |
+
+See the [delivery checks](studio/builders/README.md#recheck-a-delivery) and the private verification report for file digests and frame comparisons. The [source audit](studio/REGISTRY.md#what-was-checked-for-morning) distinguishes recorded hashes from the files checked in this pass. No render is scheduled.
+
 ## Invitation checks
 
-The [latest picture revision](SHOT-NOTES.md) retains 3,023 of 3,888 compressed pictures byte for byte and the original lossless stereo track. The wide entrance was rebuilt from Daylight. The side window was checked across 228 frames, including 186 unobstructed views. The 240 moving TV frames are unchanged in timing. The spiral now takes 4.67 seconds from entry to within 48 pixels of center. See the earlier measurements below for comparison.
+The [preceding picture revision](SHOT-NOTES.md) retains 3,023 of 3,888 compressed pictures byte for byte and the original lossless stereo track. The wide entrance was rebuilt from Daylight. The side window was checked across 228 frames, including 186 unobstructed views. The 240 moving TV frames are unchanged in timing. The spiral now takes 4.67 seconds from entry to within 48 pixels of center. See the earlier measurements below for comparison.
 
 Check the city cue at 42.678 seconds against the Eiffel Tower and the sea cue at 51.888 against open water. Verify each of the 240 frames on the display from frame 2232 through 2471. The TV should contribute only pictures. Use the [final sound procedure](../film/heart/sound/HANDOFF.md#final-narration) when rebuilding from the earlier base.
 

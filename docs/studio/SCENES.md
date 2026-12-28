@@ -1,6 +1,6 @@
 # Scene guide
 
-Start at the [studio index](README.md). This guide maps the current Heart picture at a glance and points to the production handoffs for detail.
+Start at the [studio index](README.md). This guide maps the Morning picture on the Heart clock at a glance and points to the production handoffs for detail.
 
 ## Current cut
 

@@ -82,3 +82,18 @@ picture_python "$b/checkshow.py"
 ```
 
 The shoe report uses the term plant for stationary shoe contact. The recovery test extracts the set and motion to a separate directory and compares both titled and clean composites. It needs the prepared flower in the main work root. The delivery audit expects the master, full and compact screenings, clips, WAV and SRT and writes a new Verification.json. Run it before the final file checksum list. It compares the protected packets, audio samples, timed captions, channel alignment, frame times and all decoded viewing frames against the 10-bit source. It cannot determine artistic approval or publication rights.
+
+## Save a reproducible edition
+
+After confirming the private destinations in the plan, put the checked file addresses into the two private maps. The [packager](package.py) lists the exact keys for this edition. Its input is a private working directory with the current stills, source audit, two completed guides and approved earlier master. Use a fresh output and a fresh restore directory. This step reads local files only.
+
+```sh
+cd "$F"
+picture_python "$b/package.py"
+```
+
+The packager selects study frames, shot settings, source matches, credit text and only the URLs needed to issue the guides. It checks the data inventory, expands a separate copy, extracts 30 retained frames from the prior master, and compares both rebuilt guides page by page. The checks cover bookmark order, text, displayed pixels, internal jumps and external targets. The 16-bit reference for frame 3883 also supplies the final clean still. Reuse it only if the frame and text state match. Verify the new archive against the handoff checksum before copying it elsewhere.
+
+Add the verified archive location as `verified:studioinputs` to the working link map, then run the preparation and spreadsheet steps again. The package cannot contain its own future URL. Morning has 53 file rows at the restore test and 54 after this last entry. Keep the native sheet and its revision history. A new film should supply its own example ranges, frame checks, delivery names and expected totals.
+
+On this four-core cloud instance x265 logged that it could not set thread affinity for its NUMA mask. The encoder continued. Check its exit status, picture count, the join and the decoded frames before accepting such a run. A progress counter alone cannot establish a successful encode.
