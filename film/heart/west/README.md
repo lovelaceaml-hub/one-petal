@@ -27,3 +27,20 @@ python -m heart.west.speech "$MORNING_WAV" "$PICKUPS/Base/base.wav" "$READ" "$NE
 ```
 
 The placement file contains the exclusive sample bounds, timing marks and lossless checksums. Check the cue between both neighboring lines at normal speed. Retain the previous phrase only in its archive. For the new release, update subtitle 9, two spoken landmarks, the spoken sheet and the title of the travel excerpt. Recheck after encode.
+
+## Manhattan harbor build
+
+This production pass replaces the New York harbor source from Heart frame 1464 through 1723. It carries Manhattan into the office glass, where the new Strip image begins blending at frame 1660. After frame 1723, use only the Strip camera through frame 2003. Source pictures before frame 1464 and from frame 2004 through 3527 remain untouched. Reuse the inherited animated petal pass at 64 samples per pixel.
+
+With the existing harbor city, garden, Statue, world sky and map data restored as described in the [harbor guide](../harbor/README.md), make the ferry and plaza meshes, compile the West renderer and render the production interval.
+
+```sh
+python -m heart.west.river
+python -m heart.west.campus
+bash film/heart/west/hudson.sh
+python -m heart.west.harbor 1464:1724 --samples 32 --width 1920 --threads 4
+```
+
+The Harbor renderer writes the West view with alpha from frame 1660 for the existing `route.py` glass composite. The current `Hudson` camera follows the shore toward the office window. The compiled `HARBOR_WEST` scene adds animated ferry movement, west-shore sky haze, layered office illumination and reflected water. The plaza model adds low pool forms, trees, a ribbed transit pavilion and restrained rooftop detail. Public visual references are the [9/11 Memorial backgrounder](https://911memorial.org/sites/default/files/inline-files/2023%20Backgrounder.pdf#page=3) and the [Oculus transportation hub](https://www.panynj.gov/wtc/en/local/learn-about-wtc/oculus-transportation-hub.html). They inform broad architecture and site context. No memorial lettering is modeled.
+
+The separate closing change holds the nominal iris radius at 8.55 output pixels across frames 3528 through 3887. The West ending code applies it after camera movement and keeps the flower and type overlays outside the filter. The existing [ending command](#focus) builds this reel.

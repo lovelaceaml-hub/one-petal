@@ -4,7 +4,7 @@ Start at the [studio index](README.md). This guide maps the Morning picture on t
 
 ## Current cut
 
-The current edit is the Revised Invitation followed by the new Morning ending. It is 162 seconds at 24 fps and 1920 by 1080. The frame range is 0 through 3887. The machine-readable scene log in [scenes.json](scenes.json) records half-open boundaries, source clocks, visual direction and handoff links.
+The current edit is the Revised Invitation followed by the new Morning ending. The West Manhattan harbor source is in production from frame 1464, and the fixed closing iris runs from frame 3528 through 3887. The film is 162 seconds at 24 fps and 1920 by 1080. The machine-readable scene log in [scenes.json](scenes.json) records half-open boundaries, source clocks, visual direction and handoff links.
 
 | Heart frames | Shot | Production source and next read |
 | --- | --- | --- |
@@ -16,8 +16,8 @@ The current edit is the Revised Invitation followed by the new Morning ending. I
 | 1104 to 1199 | Seine to open water | River reflections open toward the horizon. The open-water cue is at 51.888 seconds. See the [harbor guide](../../film/heart/harbor/README.md). |
 | 1200 to 1295 | Harbor approach and sunset start | The sunset envelope starts at frame 1225.2, not at this encoder group's first frame. See [sunset shot notes](../SHOT-NOTES.md#a-sun-that-belongs-to-the-water). |
 | 1296 to 1367 | Liberty Island under sunset | The sunset envelope crosses this encoder boundary and ends at frame 1418.88, or 59.12 seconds. See the [Invitation handoff](../../film/heart/HANDOFF.md#invitation). |
-| 1368 to 1535 | Close Statue pass into Manhattan | The sampled view moves from the Statue toward the Manhattan skyline after the sunset envelope clears. See the [harbor guide](../../film/heart/harbor/README.md). |
-| 1536 to 1691 | Manhattan glass into Strip reflection | The Strip first enters the office window at frame 1660. See the [boulevard guide](../../film/heart/boulevard/README.md). |
+| 1368 to 1535 | Close Statue pass into Manhattan | The sampled view moves from the Statue toward Manhattan after the sunset envelope clears. The revised West harbor source starts at frame 1464. See the [harbor guide](../../film/heart/harbor/README.md) and [West recipe](../../film/heart/west/README.md#manhattan-harbor-build). |
+| 1536 to 1691 | Manhattan glass into Strip reflection | West harbor plates carry through frame 1723. The Strip first enters the office window at frame 1660. See the [West recipe](../../film/heart/west/README.md#manhattan-harbor-build). |
 | 1692 to 1907 | Strip view, balloon and fountains | Balloon, tower, fountain lake and evening streets. See the [boulevard guide](../../film/heart/boulevard/README.md). |
 | 1908 to 2003 | Strip view through the aerial cut | The Strip and fountains remain in view through frame 2003. The aerial route begins at frame 2004. See the [Heart handoff](../../film/heart/HANDOFF.md#city-pass). |
 | 2004 to 2147 | Invitation approach | Revised evening gradient and wide entrance. See [Invitation](../../film/heart/HANDOFF.md#invitation) and [shot notes](../SHOT-NOTES.md). |
@@ -32,7 +32,9 @@ The current edit is the Revised Invitation followed by the new Morning ending. I
 
 All ranges in the table are inclusive for quick viewing. In code and the JSON log, each encoder range is half-open. The production cut list is `CUTS` in [edit.py](../../film/heart/edit.py). The cuts meet edge to edge from 0 through 3888 exclusive. The separate `visual_ranges` array in [scenes.json](scenes.json) follows the overlapping shot schedule in the Heart handoff. Its transitions can cross encoder boundaries.
 
-The broad Harbor visual range is Heart frames 1160 to 1723. Its sunset envelope runs from frame 1225.2 to 1418.88, or 51.05 through 59.12 seconds. That covers the setting sun and water reflection during the island approach. The later Statue pass and Manhattan skyline continue after the envelope clears. The office-glass transition overlaps with the Strip from frames 1660 to 1723. Frames 1908 to 2003 still show the Strip and fountains. The aerial church route starts at 2004.
+The broad Harbor visual range is Heart frames 1160 to 1723. Its sunset envelope runs from frame 1225.2 to 1418.88, or 51.05 through 59.12 seconds. That covers the setting sun and water reflection during the island approach. The later Statue pass and Manhattan skyline continue after the envelope clears. The current West pass replaces the Manhattan Harbor source from frame 1464 through 1723. It starts blending into the Strip at frame 1660. Frames 1908 to 2003 still show the Strip and fountains. The aerial church route starts at 2004. The closing iris change applies across frames 3528 to 3887.
+
+The West harbor build adds a moving ferry, layered water and local Manhattan detail around the plaza opening. Its 1920 by 1080 production pass is frames 1464 through 1723 at 32 samples. The inherited petal layer uses 64 samples. Source pictures before frame 1464 and from 2004 through 3527 remain untouched. The Harbor result supplies alpha from frame 1660 so the existing Strip can blend through the office glass. See the [West production recipe](../../film/heart/west/README.md#manhattan-harbor-build). Public visual references for the plaza include the [9/11 Memorial backgrounder](https://911memorial.org/sites/default/files/inline-files/2023%20Backgrounder.pdf#page=3) and the [Oculus transportation hub](https://www.panynj.gov/wtc/en/local/learn-about-wtc/oculus-transportation-hub.html). The scene uses these for architectural and plaza context without adding memorial lettering.
 
 Heart and Daylight share 24 fps but not a single frame numbering scheme. During the Invitation, subtract 720 from the Heart frame to get the Daylight source frame. During the flower lead-in, subtract 912. The galaxy file starts at local frame zero at Heart frame 2736. The Morning fitting-room frame 1 corresponds to Heart frame 3528. Its production exposures are already on the Heart clock. The [JSON clock map](scenes.json) lists the exact half-open intervals.
 

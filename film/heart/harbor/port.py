@@ -32,8 +32,15 @@ def sky(name):
     return np.ascontiguousarray(q['hi'],dtype=np.float32),float(q['suna'])/360,np.radians([q['e0'],q['e1']])
 
 class Lens:
+    library = 'bay.so'
+    camera = staticmethod(settings)
+    meshes = ('liberty/liberty','ny/city','ny/garden')
+    def prepare(self,key,data,positions):
+        return positions
+    def shutter(self,t):
+        return .34+.06*smooth(t,61,62.5)+.07*smooth(t,66.7,69)
     def __init__(self,threads=1):
-        self.lib=lib=C.CDLL(str(DEST/'bay.so'))
+        self.lib=lib=C.CDLL(str(DEST/self.library))
         self.threads=threads
         self.data=[]
         def ptr(x):
@@ -54,7 +61,7 @@ class Lens:
         b,q,_=sky('belfast_sunset')
         sw,noise=spectral()
         lib.harbor(threads,ptr(a),ptr(b),a.shape[1],a.shape[0],*r,p,q,ptr(sw),ptr(noise))
-        for key,file in enumerate(['liberty/liberty','ny/city','ny/garden']):
+        for key,file in enumerate(self.meshes):
             with np.load(W/(file+'.npz')) as data:m=dict(data)
             v,f,n=m['v'],m['f'],m['n']
             if not key:
@@ -64,7 +71,8 @@ class Lens:
                 n=n@rot
             assert v.dtype==n.dtype==np.float32 and f.dtype==np.int32
             # One extra float safely covers the last SSE vertex load.
-            lib.model(key,len(v),len(f),ptr(np.vstack((v,np.zeros((1,3),'f4')))),ptr(f),ptr(n),ptr(m['m']),
+            positions=self.prepare(key,m,np.vstack((v,np.zeros((1,3),'f4'))))
+            lib.model(key,len(v),len(f),ptr(positions),ptr(f),ptr(n),ptr(m['m']),
                  ptr(m['glow' if key else 'lamp']),ptr(m['rgb' if key else 'tint']),
                  ptr(m.get('id')),ptr(m.get('uv')),ptr(m.get('ao')))
         if lib.commit():raise RuntimeError('scene not ready')
@@ -72,8 +80,8 @@ class Lens:
         # Open the shutter as the camera turns towards the windows.
         t=i/24
         phase=(np.arange(samples)+.5)/samples-.5
-        shutter=(.34+.06*smooth(t,61,62.5)+.07*smooth(t,66.7,69))
-        cams=np.ascontiguousarray([settings(t+x*shutter/24.) for x in phase],'f4')
+        shutter=self.shutter(t)
+        cams=np.ascontiguousarray([self.camera(t+x*shutter/24.) for x in phase],'f4')
         h=w*9//16
         picture=np.empty((h,w,4),'f4')
         self.lib.expose(w,h,samples,self.threads,cams.ctypes.data,picture.ctypes.data)
@@ -120,8 +128,8 @@ def frame_list(specs):
     return list(dict.fromkeys(i for c in specs for i in
                (range(*map(int,c.split(':'))) if ':' in c else [int(c)])))
 
-def make(ids,out,width,samples,threads):
-    lens=Lens(threads)
+def make(ids,out,width,samples,threads,renderer=Lens):
+    lens=renderer(threads)
     try:
         out.mkdir(parents=True,exist_ok=True)
         for i in ids:

@@ -2,6 +2,10 @@
 
 [Studio](README.md) · [Prior editions and decisions](archive/README.md) · [Delivery evidence](../STATUS.md)
 
+## 2026-12-28 | East to West in production
+
+The [West build](../../film/heart/west/README.md) keeps the Morning edit clock. A new reading bridges the two cities. The full last scene keeps the same soft iris, including the return of daylight. New York gains the west-side waterfront, a moving ferry, an updated tower and office interiors. The Strip is being rebuilt on the same terrain. See the [scene log](SCENES.md) for exact frame ranges. Morning remains available during the rebuild.
+
 ## 2026-12-28 | Morning
 
 **New in the studio.** Open Render notes and Frame times on Current for the [measured cost in seconds](builders/README.md#measure-a-change-before-commissioning-it) and a guide to choosing which layers to reuse. Rebuilding the guide and its CSV reproduced both files exactly. No picture or sound changed in this documentation pass.

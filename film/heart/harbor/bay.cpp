@@ -55,7 +55,7 @@ struct Mesh {
     const unsigned short *id;
     const UV *uv;
 };
-static Mesh sets[3];
+static Mesh sets[5];
 static const V *skies[2];
 static const W *waves[7];
 static const F *noise;
@@ -84,6 +84,18 @@ extern "C" void model(int key,int nv,int nf,const V *v,const I *f,const V *n,con
     rtcAttachGeometryByID(world,geo,key);
     rtcReleaseGeometry(geo);
 }
+#ifdef HARBOR_WEST
+// The shuttle translates along the channel. The wake below uses the same vector.
+static V shuttle;
+extern "C" void moveBoat(const V* speed,F time){
+    shuttle=*speed;
+    RTCGeometry geo=rtcGetGeometry(world,3);
+    rtcSetGeometryBuildQuality(geo,RTC_BUILD_QUALITY_REFIT);
+    rtcUpdateGeometryBuffer(geo,RTC_BUFFER_TYPE_VERTEX,0);
+    rtcCommitGeometry(geo);
+    rtcCommitScene(world);
+}
+#endif
 extern "C" int commit(){
     rtcCommitScene(world);
     return int(rtcGetDeviceError(device));
@@ -140,6 +152,9 @@ static State state(F t){
     a.haze=mix(mix(V(232,174,139),V(191,118,118),a.dusk),V(47,57,105),a.night);
     return a;
 }
+#ifdef HARBOR_WEST
+static inline V manhattanSky(V,F,V,const State&);
+#endif
 static inline V sky(V ray,const State&a,bool disc=true){
     F h=asinf(max(-1.f,min(1.f,ray.z)));
     F az=atan2f(ray.x,ray.y)-a.sky_angle;
@@ -185,6 +200,9 @@ static inline V sky(V ray,const State&a,bool disc=true){
             c+=V(117,115,125)*(a.night*ramp(e,.036f,.28f)*g(x*r)*g(y*r)*(.31f+.69f*rnd(s+9)));
         }
     }
+#ifdef HARBOR_WEST
+    c=manhattanSky(ray,e,c,a);
+#endif
     if(h<-.001f)c=mix(c,a.haze,.72f*ramp(-h,0,.13f));
     return sq(c);
 }
@@ -201,6 +219,9 @@ static inline bool intersect(V o,V d,F maxd,RTCRayHit&r,bool coherent=true) {
     rtcIntersect1(world,&r,&context);
     return r.hit.geomID!=RTC_INVALID_GEOMETRY_ID;
 }
+#ifdef HARBOR_WEST
+#include "../west/uptown.hpp"
+#endif
 static inline V facade(V p,V d,F dist,F pixelWidth,const State&a,const RTCRayHit&r,bool reflected){
     int key=r.hit.geomID;
     int tri=r.hit.primID;
@@ -288,6 +309,24 @@ static inline V facade(V p,V d,F dist,F pixelWidth,const State&a,const RTCRayHit
             shade+=sq(V(78,111,155))*(a.lights*marker);
             if(material==12)shade+=sq(V(510,95,51))*(a.lights*(.6f+.38f*cosf(a.t*4.3f)));
         }
+#ifdef HARBOR_WEST
+        F west=ramp(a.t,62.10f,64.23f);
+        if(west>0 && (key==1 || key==3 || key==4)) {
+            U id=s.id[tri];
+            V revised;
+            if(material>=5 && material<=8){
+                UV s0=s.uv[face.a],s1=s.uv[face.b],s2=s.uv[face.c];
+                F col=s0.u*w+s1.u*u+s2.u*v,flr=s0.v*w+s1.v*u+s2.v*v;
+                revised=suite(p,d,n,paint,col,flr,span,pixelWidth,id,material,light,reflected);
+            } else revised=detail(p,d,n,id,material,paint,light,span,shade);
+            if(key==3) {
+                if(material<11)
+                    revised+=sq(paint*V(.40f,.39f,.37f))*(.78f+.26f*n.z);
+                else if(material==13) revised=shade*1.65f;
+            }
+            shade=mix(shade,lantern(p,d,n,id,material,revised,span,a.t),west);
+        }
+#endif
         skyfall=key==1?.16f:0;
     }
     F reach=1-ramp(dist,3100,15400);
@@ -299,6 +338,15 @@ static inline V facade(V p,V d,F dist,F pixelWidth,const State&a,const RTCRayHit
     }
     air=mix(air,a.rim,.17f*(1.-a.night));
     if(key==1)air=mix(air,V(20,27,68),.54f*a.night);
+#ifdef HARBOR_WEST
+    if(key==1) {
+        F west=ramp(a.t,62.10f,64.23f);
+        air=mix(air,V(33,45,65),west);
+        // Reduce the luminous haze in the near half of the skyline.
+        fog=mix(fog,1.f-expf(-.000029f*dist-sq(.000090f*dist)),west);
+        shade=clip(shade,2600000.f);
+    }
+#endif
     V skyLight=sq(air);
     if(!reflected && (a.open<1.f || (key==1 && a.city<1.f))) {
         F amount=key==1?a.city:a.open;
@@ -346,6 +394,31 @@ static inline V water(V d,V eye,F distance,F pixelWidth,const State&a){
     F pixel=pixelWidth*distance;
     F footprint=pixel*sqrtf(1.f/depression);
     V n=swell(p,a,footprint,depression);
+#ifdef HARBOR_WEST
+    F west=ramp(a.t,62.14f,64.27f);
+    F foam=0.f;
+    if(west>0) {
+        F wind=.77f+.22f*sat(-d.z*5.f);
+        // Distant wave trains are broad and directional while the fine
+        // normals still separate glints in the middle distance.
+        W ocean=slope(waves[0],(p.x-1.63f*a.t)*.252f,(p.y-.556f*a.t)*.41f);
+        V broad=V(.0045f*ocean.x,.0024f*ocean.y,0);
+        n=unit(mix(n,V(n.x*.67f,n.y*.66f,1.f)+broad*wind,west));
+        V delta=p-V(1800,2140,0)-shuttle*(a.t-66.f);
+        if(abs(delta.x)<78.f && abs(delta.y)<196.f) {
+            F tail=-dot(delta,shuttle)/8.7f;
+            F side=abs(dot(delta,V(-shuttle.y,shuttle.x,0)))/8.7f;
+            F lobe=side-3.62f-(tail+10.f)*.218f;
+            F chop=haze_noise(p.x*.48f+.52f*a.t,p.y*.41f-.63f*a.t);
+            F fade=ramp(tail,-11,-5)*ramp(tail,146,18);
+            F edge=g(lobe/(1.23f+.026f*abs(tail)));
+            F froth=g(side/(2.2f+tail*.048f))*ramp(tail,9,17);
+            foam=fade*sat((.72f*edge+.87f*froth)*(.44f+.43f*chop));
+            F rings=fade*g(lobe*.094f)*sinf(2.9f*lobe+.46f*chop)*.063f;
+            n=unit(n+V(rings,rings*.47f+foam*.089f,0));
+        }
+    }
+#endif
     V dir=reflect(d,n);
     dir.z=abs(dir.z);
     F nz=sat(-dot(d,n));
@@ -366,6 +439,9 @@ static inline V water(V d,V eye,F distance,F pixelWidth,const State&a){
     V deep=mix(V(6,23,32),V(9,43,61),a.sea);
     deep=mix(deep,V(6,17,36),a.dusk);
     deep=mix(deep,V(5,10,21),a.night)*(1.f+murk+(n.x+n.y)*1.4f);
+#ifdef HARBOR_WEST
+    if(city)surface=surface*mix(V(1),V(.866f,.779f,.681f),ramp(a.t,62.1f,64.2f));
+#endif
     V out=sq(deep)+surface*V(.76f,.87f,.98f)*((.98f+.18f*a.night)*fresnel);
     F sunterm=1.f-a.sunland;
     if(!city && sunterm>0.f){
@@ -383,6 +459,10 @@ static inline V water(V d,V eye,F distance,F pixelWidth,const State&a){
     F fog=1.f-expf(-s*(1.f+.73f*(1.f-a.open)));
     V tide=mix(a.rim,a.haze,.63f);
     out=mix(out,sq(tide),fog*.66f);
+#ifdef HARBOR_WEST
+    out+=sq(V(112,146,160))*foam;
+    if(west>0)out=mix(out,clip(out,160000.f),west);
+#endif
     if(depression>=.005f)return out;
     V nearLine=sky(V(d.x,d.y,.001f),a,false);
     out=mix(out,nearLine,ramp(depression,.005f,.00073f)*.97f);
@@ -451,7 +531,12 @@ static inline V trace(const Camera&c,const State&a,V d,F pixelWidth,F &glass) {
             return visible;
         }
     }
-    if(tWater<80000.f)return water(d,o,tWater,pixelWidth,a);
+    if(tWater<80000.f) {
+#ifdef HARBOR_WEST
+        if(a.t>=62.10f)glass=-1.f;
+#endif
+        return water(d,o,tWater,pixelWidth,a);
+    }
     return sky(d,a);
 }
 extern "C" void expose(int width,int height,int ns,int threads,const Camera *cams,F*dst){
@@ -482,6 +567,16 @@ extern "C" void expose(int width,int height,int ns,int threads,const Camera *cam
                         jx=(xx[k]-3.5f)*.125f;
                         jy=(yy[k]-3.5f)*.125f;
                     }
+#ifdef HARBOR_WEST
+                    if(ns>8){
+                        // Coprime permutations distribute the moving shutter over
+                        // two dimensions without the diagonal of (k, -k).
+                        const int ix=ns==16?5:ns==24?7:ns==32?13:ns==48?17:5;
+                        const int iy=ns==16?7:ns==24?11:ns==32?7:ns==48?13:7;
+                        jx=(((k*ix+2)%ns)+.5f)/ns-.5f;
+                        jy=(((k*iy+5)%ns)+.5f)/ns-.5f;
+                    }
+#endif
                     F pix=c.width*2/width;
                     V d=unit(c.right*((x+.5f-width*.5f+jx)*pix)+c.up*((height*.5f-y-.5f-jy)*pix)-c.back);
                     F m=0;
