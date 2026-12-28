@@ -27,3 +27,7 @@ The [West build](../../film/heart/west/README.md) keeps the Morning edit clock. 
 The prepared blossom inputs now have a [short restore](SETUP.md#short-restore-with-the-baked-flower). Eight retraced foregrounds, including contact and the final frame, matched their original hashes. The type record now includes the inherited scale marks, temple and evening gates as well as the new ending.
 
 The [delivery checks](../STATUS.md#morning-checks) cover both viewing copies, the closing chapter, lossless sound and layer restoration. Open Current in the private register for the working film and guides. The [archive](archive/README.md) retains older approaches. Keep the 51 unresolved older source entries visible before reuse. Artistic review remains with the owner.
+
+### West editing and setup records
+
+The [illustrated editing guide and plate log](builders/README.md#east-to-west-illustrated-guide-and-plate-logs) now use separate private inputs. The guide takes its comparisons from two masters at the same presentation time. The working film is the source for the new pictures. The measurements distinguish two camera views of the same edit time, and separate the final six retained exposures from rendered samples.

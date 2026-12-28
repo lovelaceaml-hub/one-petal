@@ -148,3 +148,19 @@ The packager selects study frames, shot settings, source matches, credit text an
 Add the verified archive location as `verified:studioinputs` to the working link map, then run the preparation and spreadsheet steps again. The package cannot contain its own future URL. Morning has 53 file rows at the restore test and 54 after this last entry. Keep the native sheet and its revision history. A new film should supply its own example ranges, frame checks, delivery names and expected totals.
 
 On this four-core cloud instance x265 logged that it could not set thread affinity for its NUMA mask. The encoder continued. Check its exit status, picture count, the join and the decoded frames before accepting such a run. A progress counter alone cannot establish a successful encode.
+
+## East to West illustrated guide and plate logs
+
+Use the [West picture and sound procedure](../../../film/heart/west/README.md) and the private link map from the West studio inputs. Keep its URLs out of the checkout. Set the variables as in the East to West section. Keep the original Morning master in a different directory. The guide reads presentations from the two film masters and checks the three before and after pairs. It uses the same colors, faces, margins and object links as the recipe book. Page 4 compares Manhattan at 1627, page 5 compares the lake at 1726, and page 8 compares the church at 3612. The home screen links to all nine subject pages.
+
+Use the layout switch only with a private draft. For publication omit that switch. Require the 10 outlines, working page destinations, verified source links, an image on every page and a visual review of the proof sheets. Check the last moment of the turn and the invitation separately at playback speed.
+
+```sh
+b="$F/docs/studio/builders"
+python "$b/westguide.py" --morning "$MORNING_MASTER" --west "$WEST_MASTER"
+python "$b/west_times.py" "$HUDSON_LOG" "$STRIP_LOG" "$K/Finishing" > "$W/plate-times.json"
+```
+
+Capture the two render commands in separate private logs. Append both passes of the boulevard in order to the same Strip log. Read the preset from the production command. The boulevard timing log alone does not prove the sample setting. Record 260 Manhattan and 344 boulevard observations. The final six are retained plates. The two angles overlap for 64 frames. Their clocks include resource contention and overlap in real time. Do not add them up to estimate elapsed production time, CPU time, an invoice or remaining account usage. Memory records represent a high-water mark for the process. Empty fields mean the measure does not apply or was not reported.
+
+Run the guide builder in a fresh stage when the master changes. Keep the private film, cast and television images in the owner's private folder. Archive the prior guides and inputs there. The two guides have different uses. The illustrated guide explains editing decisions and comparisons, while the 18-page visual recipes include the shot codes, settings and restoration links.
