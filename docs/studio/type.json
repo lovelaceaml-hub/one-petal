@@ -1,0 +1,673 @@
+{
+  "schema_version": 1,
+  "scope": {
+    "film": "Heart current 162 second cut",
+    "frame_size_px": [
+      1920,
+      1080
+    ],
+    "frame_rate_fps": 24,
+    "frames_half_open": [
+      0,
+      3888
+    ],
+    "time_seconds_half_open": [
+      0,
+      162
+    ]
+  },
+  "sources": {
+    "raster_and_paint": "film/recut/look.py::{font,lettering,paint,ink}",
+    "foreground_type": "film/heart/last.py::type_over",
+    "foreground_composite": "film/heart/fall/composite.py::compose",
+    "world_sign": "film/vegas/hd/front.py::sign",
+    "copy_keys": "film/spec.py::TEXT",
+    "subtitle_mux": "film/heart/sunrise/screening.py::audit",
+    "current_sunrise_verse": "film/heart/sunrise/lens.py::lettering",
+    "cosmic_overlay": "film/heart/edit.py::cosmic",
+    "current_tv": "film/heart/welcome/__init__.py::Screen"
+  },
+  "faces": {
+    "light": {
+      "family": "Inter Display",
+      "style": "Light",
+      "weight": 300,
+      "file": "film/assets/fonts/InterDisplay-Light.otf",
+      "font_version": "4.000; git-a52131595",
+      "license": "SIL Open Font License 1.1",
+      "license_file": "film/assets/fonts/OFL-Inter.txt",
+      "used_in_ending": true
+    },
+    "regular": {
+      "family": "Inter",
+      "style": "Regular",
+      "weight": 400,
+      "file": "film/assets/fonts/Inter-Regular.otf",
+      "font_version": "4.000; git-a52131595",
+      "license": "SIL Open Font License 1.1",
+      "license_file": "film/assets/fonts/OFL-Inter.txt",
+      "used_in_ending": true
+    },
+    "medium": {
+      "family": "Inter",
+      "style": "Medium",
+      "weight": 500,
+      "file": "film/assets/fonts/Inter-Medium.otf",
+      "font_version": "4.000; git-a52131595",
+      "license": "SIL Open Font License 1.1",
+      "license_file": "film/assets/fonts/OFL-Inter.txt",
+      "used_in_ending": true
+    },
+    "world_sign": {
+      "family": "Hind",
+      "style": "Bold",
+      "weight": 700,
+      "source_form": "stored physical outlines",
+      "source_file": "film/vegas/hd/front.py::sign",
+      "license_evidence": "source comment identifies the outline source as OFL",
+      "used_in_ending": true
+    },
+    "tv_intro_only": {
+      "families": [
+        "Inter",
+        "Source Sans 3"
+      ],
+      "styles": [
+        "Medium",
+        "Bold"
+      ],
+      "files": [
+        "film/assets/fonts/Inter-Medium.otf",
+        "film/assets/fonts/SourceSans3-Bold.ttf"
+      ],
+      "source": "film/heart/welcome/short.py::title",
+      "used_in_frames": false
+    }
+  },
+  "foreground_presets": {
+    "shared_raster": {
+      "supersample": 4,
+      "mask_mode": "grayscale",
+      "resample": "Lanczos",
+      "block_padding_px": 54,
+      "baseline_anchor": "ls",
+      "tracking_unit": "size_px multiplied by tracking, in screen pixels between characters",
+      "alignment": [
+        "left",
+        "center",
+        "right"
+      ]
+    },
+    "shared_ink": {
+      "image_channels": "BGR",
+      "image_depth_bits": 16,
+      "ink_color_input_channels": "RGB",
+      "rgb8_to_bgr16": "reverse channel order and multiply each value by 257",
+      "shadow": {
+        "kind": "clipped grayscale blur mask",
+        "gaussian_sigma_px": [
+          5,
+          19
+        ],
+        "weights": [
+          0.99,
+          1.7
+        ],
+        "shadow_opacity_is_row_alpha_scaled": true
+      }
+    },
+    "current_ending": {
+      "placement_unit": "output screen pixels",
+      "coordinate_origin": "top left",
+      "baseline_unit": "output screen pixels from top",
+      "text_field": {
+        "x_range_px": [
+          0,
+          1267
+        ],
+        "y_start_px": 561,
+        "y_end_px_exclusive": 1080,
+        "meaning": "soft sloped scrim bounds, not a safe-area guarantee"
+      },
+      "scrim_tint_bgr16": [
+        7160,
+        4440,
+        3840
+      ],
+      "rows": {
+        "verse": {
+          "copy_key": "verse",
+          "face": "light",
+          "size_px": 59,
+          "x_px": 112,
+          "baseline_y_px": 926,
+          "align": "left",
+          "tracking": 0,
+          "rgb8": [
+            255,
+            250,
+            244
+          ],
+          "shadow_opacity": 0.41,
+          "alpha_gate": {
+            "start_s": 151.4,
+            "end_s": 155.34,
+            "fade_in_s": 0.6,
+            "fade_out_s": 0.48
+          }
+        },
+        "verse_reference": {
+          "copy_key": "ref",
+          "face": "regular",
+          "size_px": 35,
+          "x_px": 114,
+          "baseline_y_px": 989,
+          "align": "left",
+          "tracking": 0.036,
+          "rgb8": [
+            255,
+            224,
+            183
+          ],
+          "shadow_opacity": 0.44,
+          "alpha_gate": {
+            "start_s": 151.4,
+            "end_s": 155.34,
+            "fade_in_s": 0.6,
+            "fade_out_s": 0.48
+          }
+        },
+        "invitation": {
+          "copy_key": "invite",
+          "face": "light",
+          "size_px": 65,
+          "x_px": 112,
+          "baseline_y_px": 787,
+          "align": "left",
+          "tracking": 0,
+          "rgb8": [
+            255,
+            224,
+            183
+          ],
+          "shadow_opacity": 0.37,
+          "alpha_gate": {
+            "start_s": 157.85,
+            "end_s": 160.57,
+            "fade_in_s": 0.76,
+            "fade_out_s": 0.64
+          }
+        },
+        "organization": {
+          "copy_key": "name",
+          "face": "medium",
+          "size_px": 45,
+          "x_px": 113,
+          "baseline_y_px": 873,
+          "align": "left",
+          "tracking": 0,
+          "rgb8": [
+            255,
+            250,
+            244
+          ],
+          "shadow_opacity": 0.41,
+          "alpha_gate": {
+            "start_s": 155.85,
+            "end_s": 160.57,
+            "fade_in_s": 0.81,
+            "fade_out_s": 0.64
+          }
+        },
+        "card_detail": {
+          "copy_key": "cardaddr",
+          "face": "regular",
+          "size_px": 39,
+          "x_px": 115,
+          "baseline_y_px": 945,
+          "align": "left",
+          "tracking": 0.008,
+          "rgb8": [
+            255,
+            250,
+            244
+          ],
+          "shadow_opacity": 0.46,
+          "alpha_gate": {
+            "start_s": 156.07,
+            "end_s": 160.57,
+            "fade_in_s": 0.81,
+            "fade_out_s": 0.64
+          }
+        }
+      },
+      "alpha_curve": "smoothstep(t,start,start+fade_in) times one minus smoothstep(t,end-fade_out,end)",
+      "scrim_alpha": "max(verse opacity, organization opacity) multiplied by the spatial falloff mask",
+      "overlay_order": [
+        "defocused world and camera image",
+        "premultiplied foreground composite",
+        "scrim and sharp foreground typography"
+      ]
+    }
+  },
+  "other_surfaces": {
+    "world_sign": {
+      "rendering": "physical outlines with material, depth and bevel in the set",
+      "screen_coordinates": "camera projected, no fixed screen-pixel layout",
+      "focus": "scene depth of field applies",
+      "source": "film/vegas/hd/front.py::sign"
+    },
+    "optional_captions": {
+      "burned_in": false,
+      "separate_subtitle_stream": true,
+      "default_enabled": false,
+      "font_and_position": "player or subtitle-renderer controlled",
+      "source": "film/heart/sunrise/screening.py::audit"
+    },
+    "embedded_tv": {
+      "heart_frames_inclusive": [
+        2232,
+        2471
+      ],
+      "frame_count": 240,
+      "daylight_source_frames_inclusive": [
+        1512,
+        1751
+      ],
+      "current_picture": "silent footage in the TV inset, with no type layout defined by the film renderer",
+      "current_title_treatment": "lettering belongs to the supplied footage",
+      "old_programmed_title": "not active in this cut",
+      "old_project_title_source": "film/heart/welcome/short.py::title",
+      "projector_source": "film/heart/welcome/__init__.py::Screen"
+    }
+  },
+  "legacy_and_unused": {
+    "older_layout": {
+      "source": "film/assemble/assemble.py::LAY",
+      "status": "legacy earlier assembly layout, not the latest ending renderer"
+    },
+    "not_ending_faces": [
+      "Archivo Black",
+      "Source Sans 3 Black"
+    ],
+    "older_final_renderer": {
+      "source": "film/heart/last.py::picture",
+      "status": "shared type_over remains active; current arrivals route is film/heart/sunrise/lens.py"
+    },
+    "prior_verse_positions": {
+      "source": "film/heart/last.py::type_over",
+      "status": "the direct prior final renderer used different verse baselines; the current sunrise route uses 926 and 989 px"
+    },
+    "current_television_title": {
+      "status": "The older generated intro title is not the current 240-frame TV footage picture.",
+      "source": "film/heart/welcome/short.py::title"
+    }
+  },
+  "verification": {
+    "source_test": "film/heart/sunrise/test_exposure.py",
+    "tested_relation": "sunrise lettering matches heart.last.type_over for the covered late frames",
+    "font_metadata_checked_from": "local OpenType name tables",
+    "render_performed": false,
+    "subtitle_check": "film/heart/sunrise/screening.py::audit"
+  },
+  "timeline_tracks": {
+    "clock": {
+      "name": "Heart timeline",
+      "fps": 24,
+      "frames_half_open": [
+        0,
+        3888
+      ],
+      "time_seconds_half_open": [
+        0,
+        162
+      ]
+    },
+    "opening_input": {
+      "heart_frames_half_open": [
+        0,
+        666
+      ],
+      "time_seconds_half_open": [
+        0,
+        27.75
+      ],
+      "input": "Daylight frames with same frame indices",
+      "live_overlay_in_heart_edit": false,
+      "type_status": "Inherited from the Daylight picture. The current Heart edit does not add text in this range.",
+      "source": "film/heart/edit.py::frames"
+    },
+    "travel": {
+      "heart_frames_half_open": [
+        666,
+        2148
+      ],
+      "time_seconds_half_open": [
+        27.75,
+        89.5
+      ],
+      "live_overlay_in_heart_route": false,
+      "type_status": "The current route grades and composites source plates. It does not call recut.look.titles.",
+      "source": "film/heart/route.py::frame"
+    },
+    "recut_source_clock_title_recipes": {
+      "status": "Earlier 78.75 second source renderer recipe. Not a live title call from the current Heart travel route.",
+      "source_range_frames_half_open": [
+        309,
+        1527
+      ],
+      "source": "film/recut/picture.py::frames",
+      "clock": "title gates use output frame divided by 24; timing.source(frame) is used only for the moving temple bar width",
+      "titles": {
+        "temple_place": {
+          "copy_key": "place",
+          "start_s": 14.68,
+          "end_s": 19.12,
+          "fade_in_s": 0.63,
+          "fade_out_s": 0.63,
+          "face": "medium",
+          "size_px": 48,
+          "x_px": 144,
+          "baseline_y_px": 894,
+          "align": "left",
+          "tracking": 0,
+          "rgb8": [
+            255,
+            250,
+            244
+          ]
+        },
+        "travel_main": {
+          "copy_key": "main",
+          "start_s": 20.04,
+          "end_s": 23.46,
+          "fade_in_s": 0.56,
+          "fade_out_s": 0.6,
+          "face": "light",
+          "size_px": 81,
+          "x_px": 960,
+          "baseline_y_px": 893,
+          "align": "center",
+          "tracking": 0,
+          "rgb8": [
+            255,
+            250,
+            244
+          ]
+        },
+        "later_place": {
+          "copy_key": "place",
+          "start_s": 52.4,
+          "end_s": 56.32,
+          "fade_in_s": 0.56,
+          "fade_out_s": 0.6,
+          "face": "medium",
+          "size_px": 50,
+          "x_px": 144,
+          "baseline_y_px": 917,
+          "align": "left",
+          "tracking": 0,
+          "rgb8": [
+            255,
+            250,
+            244
+          ]
+        },
+        "temple_scale_label": {
+          "copy_key": "bar_token",
+          "face": "medium",
+          "size_px": 37,
+          "x_px": 144,
+          "baseline_y_px": 1004,
+          "align": "left",
+          "tracking": 0.062,
+          "rgb8": [
+            255,
+            250,
+            244
+          ],
+          "length": "camera-scaled from temple_scale frame_width_m using source camera clock"
+        },
+        "temple_scale_rule": {
+          "x_px": 144,
+          "baseline_y_px": 944,
+          "height_px": 4,
+          "rgb8": [
+            255,
+            250,
+            244
+          ],
+          "length": "dynamic, 10 m world scale projected using timing.source(frame)"
+        }
+      },
+      "opening_main_copy_key": "main",
+      "opening_main_status": "The earliest main copy record is source content, not drawn by recut.look.titles. The current Heart opening inherits its Daylight input.",
+      "background": {
+        "picture": "full-frame moving graded source image",
+        "title_linked_extra_falloff": "film/recut/look.py::finish",
+        "separate_panel": false
+      }
+    },
+    "television": {
+      "heart_frames_inclusive": [
+        2232,
+        2471
+      ],
+      "frame_count": 240,
+      "heart_time_seconds": [
+        93,
+        102.95833333333333
+      ],
+      "daylight_source_frames_inclusive": [
+        1512,
+        1751
+      ],
+      "daylight_to_heart_frame_offset": 720,
+      "local_clip_input_offset_seconds": 0,
+      "picture_type": "silent footage inside the modeled TV",
+      "current_content": "WE DO footage as supplied for this cut",
+      "text_is_part_of_footage": true,
+      "old_programmed_title_active": false,
+      "old_title_source": "film/heart/welcome/short.py::title",
+      "projector_source": "film/heart/welcome/__init__.py::Screen"
+    },
+    "cosmic_overlay": {
+      "heart_frames_half_open": [
+        2736,
+        3408
+      ],
+      "time_seconds_half_open": [
+        114,
+        142
+      ],
+      "copy_key": "main",
+      "face": "light",
+      "size_px": 79,
+      "x_px": 960,
+      "baseline_y_px": 542,
+      "align": "center",
+      "tracking": 0.005,
+      "rgb8": [
+        255,
+        250,
+        244
+      ],
+      "shadow_opacity": 0.82,
+      "alpha_gate": {
+        "start_s": 134.22,
+        "end_s": 137.9,
+        "fade_in_s": 0.68,
+        "fade_out_s": 0.76
+      },
+      "display_clock": "Heart frame divided by 24",
+      "background_reader_index": "2016 + (Heart frame - 2736) * 20 / 28",
+      "background": "moving galaxy pullback",
+      "source": "film/heart/edit.py::cosmic"
+    },
+    "flower_return": {
+      "heart_frames_half_open": [
+        3408,
+        3528
+      ],
+      "time_seconds_half_open": [
+        142,
+        147
+      ],
+      "live_typography_call": false,
+      "source": "film/heart/edit.py::frames"
+    },
+    "current_sunrise_verse": {
+      "copy_key": "verse",
+      "face": "light",
+      "size_px": 59,
+      "x_px": 112,
+      "baseline_y_px": 926,
+      "align": "left",
+      "tracking": 0,
+      "rgb8": [
+        255,
+        250,
+        244
+      ],
+      "shadow_opacity": 0.41,
+      "heart_frame_range": "alpha gate on the Heart clock, fade in at 151.40 s and fade out by 155.34 s",
+      "background": "moving morning church and arrivals; local camera, grade, veil and optical defocus",
+      "type_order": "after background defocus and petal composite",
+      "source": "film/heart/sunrise/lens.py::lettering",
+      "alpha_gate": {
+        "start_s": 151.4,
+        "end_s": 155.34,
+        "fade_in_s": 0.6,
+        "fade_out_s": 0.48,
+        "curve": "smoothstep"
+      }
+    },
+    "current_sunrise_verse_reference": {
+      "copy_key": "ref",
+      "face": "regular",
+      "size_px": 35,
+      "x_px": 114,
+      "baseline_y_px": 989,
+      "align": "left",
+      "tracking": 0.036,
+      "rgb8": [
+        255,
+        224,
+        183
+      ],
+      "shadow_opacity": 0.44,
+      "heart_frame_range": "same gate as current_sunrise_verse",
+      "source": "film/heart/sunrise/lens.py::lettering",
+      "alpha_gate": {
+        "start_s": 151.4,
+        "end_s": 155.34,
+        "fade_in_s": 0.6,
+        "fade_out_s": 0.48,
+        "curve": "smoothstep"
+      }
+    },
+    "previous_card_verse_positions": {
+      "status": "Superseded in current sunrise route. Direct prior heart.last.type_over used these coordinates.",
+      "verse_baseline_y_px": 876,
+      "reference_baseline_y_px": 944,
+      "source": "film/heart/last.py::type_over"
+    },
+    "inherited_source_assembly_style": {
+      "source": "film/assemble/assemble.py::{LAY,card}",
+      "status": "historical recipe for text already present in source pictures. Heart/edit copies Daylight at frames 0 through 665 and does not redraw this type there.",
+      "source_clock": "source frame divided by 24",
+      "supersampling": 2,
+      "layout_tokens": {
+        "main": {
+          "face": "light",
+          "size_px": 76,
+          "x_fraction": 0.5,
+          "baseline_y_fraction": 0.83,
+          "anchor": "ms",
+          "tracking": 0
+        },
+        "place": {
+          "face": "medium",
+          "size_px": 42,
+          "x_fraction": 0.075,
+          "baseline_y_fraction": 0.845,
+          "anchor": "ls",
+          "tracking": 0.01
+        },
+        "invite": {
+          "face": "light",
+          "size_px": 84,
+          "x_fraction": 0.5,
+          "baseline_y_fraction": 0.545,
+          "anchor": "ms",
+          "tracking": 0
+        },
+        "address": {
+          "face": "regular",
+          "size_px": 44,
+          "x_fraction": 0.5,
+          "baseline_y_fraction": 0.945,
+          "anchor": "ms",
+          "tracking": 0.01
+        },
+        "card": {
+          "face_tokens": [
+            "medium",
+            "regular",
+            "light"
+          ],
+          "x_fraction": 0.075,
+          "baseline_y_fractions": [
+            0.375,
+            0.445,
+            0.535,
+            0.655,
+            0.712
+          ],
+          "size_px": [
+            62,
+            62,
+            42,
+            42,
+            40
+          ],
+          "tracking": [
+            0,
+            0,
+            0.005,
+            0,
+            0.01
+          ]
+        }
+      },
+      "ink_rgb8": [
+        255,
+        250,
+        244
+      ],
+      "shadow": {
+        "default_opacity": 0.55,
+        "gaussian_sigma_px_at_1920w": [
+          26,
+          5
+        ],
+        "weights": [
+          2.4,
+          0.9
+        ],
+        "source": "film/assemble/assemble.py::text"
+      }
+    }
+  },
+  "ending_scope": {
+    "frames_half_open": [
+      3528,
+      3888
+    ],
+    "time_seconds_half_open": [
+      147,
+      162
+    ],
+    "source": "film/heart/sunrise/lens.py::Lens.picture"
+  }
+}

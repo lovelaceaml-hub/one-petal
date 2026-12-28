@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "id": "one-petal.realistic-3d.morning.1",
+  "basis": "48b42d5ef2efa32ef1b1c5e32f9f83e7afbcfe52",
+  "edition": "Morning",
+  "purpose": "Describe the production sources. The renderers are authoritative.",
+  "fixed": {
+    "picture_px": [1920, 1080],
+    "fps": 24,
+    "frames": [0, 3888],
+    "audio_hz": 48000,
+    "audio_bits": 24,
+    "channels": 2,
+    "master": ["HEVC Main 10", "ALAC"],
+    "screen": ["H.264", "AAC", "optional English captions off"],
+    "affected_frames": [3528, 3888],
+    "linked_type": "type.json",
+    "linked_scenes": "scenes.json"
+  },
+  "carry": ["recognizable pink petal", "a camera led by the subject", "light tied to place and time", "spoken landmarks visible on cue", "a quiet landing"],
+  "exclude": ["telescope plates for the galaxy", "invented advertising", "hotel names and logos", "unverified landscaping", "framed print in the side window", "unison crowd steps"],
+  "shot": {
+    "units": {"site": "m", "blossom": "mm", "performance_source": "cm", "lens": "output px", "intervals": "[first, past last)"},
+    "view": {"offset_m": [10.04,-35.2,5.56], "heading_deg": -13.79, "pitch_deg": 4.49, "roll_deg": 0.0, "horizontal_fov_deg": 51.1},
+    "key": {"direction_before_normalizing": [0.949,-0.313,0.644], "energy": 5.84, "diameter_deg": 1.30, "linear_rgb": [1.0,0.817,0.614], "sky_strength": 0.171, "aerosol_air_ozone": [1.28,1.09,1.11]},
+    "wardrobe": {"coats_srgb": ["273a50","dad3c9","484950","ab6d68","e9e0ce","37353a","adb0a1","626264","293c50","b18f79","f0decd","2e343e","8b9f9e"], "roughness": {"Tailoring": 0.692,"Complexion": 0.486,"Hair": 0.458,"Leather": 0.316,"Hardware": 0.212}, "pattern_origin": "rest pose"},
+    "walk": {"guests": 13, "capture_hz": 60, "angle_order": "YXZ", "up": "Y", "forward": "Z", "fitting_room_offset_frames": 3527, "gesture_frames": [3612,3639,3678], "shutter_frames": 0.5},
+    "cars": {"parked": 84,"layout_seed_near": 712,"profiles": ["lift","coupe","tour","urban","utility","cross","van","trail"],"base_roughness": [0.201,0.271],"coat": [1,0.067,1.56],"coat_keys": ["weight","roughness","IOR"],"rubber_roughness": 0.64},
+    "plate": {"size_px": [3200,1800], "samples": 64,"bounces": [6,3,4,13],"bounce_keys": ["maximum","diffuse","glossy","transparent"], "clamp_indirect": 5},
+    "movement": {"width_px": 2048, "seed": 125,"bounces": [4,2,3],"bounce_keys": ["maximum","diffuse","glossy"],"denoise": false,"adaptive": false,"ranges_start_stop_spp": [[3535,3552,6],[3552,3573,8],[3573,3735,16],[3735,3784,8],[3784,3888,6]]},
+    "optics": {"intervals_s": {"reveal": [147.70,150.48], "land": [153.54,156.16], "still": [155.82,161.92]}, "minimum_px": 3.21, "initial_excess_px": 16.36, "landing_delta_px": 5.08, "still_delta_px": 1.71, "distance_m": [17,35], "near_far_scale": [1.226,0.756], "channel_gain_rgb": [0.736,0.665,0.58], "gamma": 2.22},
+    "blossom": {"reference_frame": 1761, "bake_samples": 64, "aperture_samples": 48, "contact_s": 155.44, "stamens": 34, "grade_storage": "16-bit display-premultiplied BGR on decode"},
+    "order": ["set and changing reflections", "depth and lens", "tone and finish", "blossom and contact", "verse or invitation", "optional player captions"]
+  }
+}

@@ -1,0 +1,177 @@
+# Studio setup and build
+
+This guide adds the Morning ending to the revised Invitation. The output keeps the existing master through frame 3527 and replaces frames 3528 through 3887, inclusive. That is 360 frames at 24 fps. Start from the exact approved revised Invitation master and preserve it until the new master passes the checks below.
+
+## On this page
+
+- [Scope and source of truth](#scope-and-source-of-truth)
+- [Runtime and dependencies](#runtime-and-dependencies)
+- [Workspace and inputs](#workspace-and-inputs)
+- [Build the Morning ending](#build-the-morning-ending)
+- [Validate and review](#validate-and-review)
+- [Recovery, storage and rollback](#recovery-storage-and-rollback)
+
+## Scope and source of truth
+
+The [studio index](README.md) is the entry point for this folder. The [shot notes](../SHOT-NOTES.md) describe the revised Invitation changes and the review criteria. The [Morning handoff](../../film/heart/sunrise/HANDOFF.md) owns the set, motion, finishing and screening procedures. The [Heart build record](../../film/heart/HANDOFF.md) describes the shared scratch layout and original set dependencies. The [status record](../STATUS.md) distinguishes completed checks from work still needing review.
+
+Build the previous revised Invitation only when its accepted master is unavailable or the previous picture itself must change. In that case, use the rebuild sequence in [shot notes](../SHOT-NOTES.md) and the [revision handoff](../../film/recut/HANDOFF.md). Do not repeat those stages just to add Morning.
+
+The historical 4K and bulk-render instructions elsewhere in the repository are not launch instructions for this change. Use the current cloud host. Check the timing, resources and restored packages before a new exposure. Ask before new cost or a change of access.
+
+## Runtime and dependencies
+
+Use two isolated Python contexts. Keep the scene tools on the Blender Python that imports `bpy`. Run frame assembly and media checks with the picture and finishing Python. Do not mix their package directories. Set paths through variables so the checkout and all work products can live in different locations.
+
+```sh
+export ROOT="$PWD"
+export WORK="/path/to/private/work"
+export PYTHON="python3.12"
+export BLENDER_PYTHON="/path/to/blender/python"
+export DEPS="/path/to/picture/packages"
+export BLENDER_DEPS="/path/to/blender/packages"
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+
+picture_python() { PYTHONPATH="$DEPS:$ROOT/film:$ROOT" "$PYTHON" "$@"; }
+scene_python() { PYTHONPATH="$BLENDER_DEPS:$ROOT/film:$ROOT" "$BLENDER_PYTHON" "$@"; }
+```
+
+Use private, locally controlled paths for `WORK`, `DEPS` and `BLENDER_DEPS`. These paths and all media stay outside the checkout. The commands below use those variables and do not prescribe a provider or a credential.
+
+The inspected cloud picture runtime was Python 3.12.14 with NumPy 2.3.5, SciPy 1.17.0, Pillow 13.0.0, OpenCV headless 5.1.0.95, PyAV 19.1.0, OpenEXR 3.5.5, Numba 0.63.1, SoundFile 0.14.0 and trimesh 5.2.6. The inspected Blender runtime was Python 3.13.5 with `bpy` 5.3.1, NumPy 2.5.5, SciPy 1.18.1, Pillow 13.0.0, OpenCV headless 5.1.0.95, OpenEXR 3.5.5, Numba 0.68.1, Shapely 2.1.2 and triangle 20250106. Blender reported Cycles support built with Embree. These are metadata observations from the available environment, not a clean machine install or proof that a full render completed.
+
+The inspected finishing tools were FFmpeg 7.1.5 and g++ 14.2.0. FFmpeg includes `libx264`, `libx265` and ALAC encoders. The foreground uses the staged Embree **4.4.0** library and its TBB under `film/world/ext/embree` per [the data ledger](../../tools/sources.csv) and [the compiler script](../../film/heart/fall/build.sh). The host package 4.3.3 has a different build. The Morning procedure needs a C++17 compiler to build its finishing routine. Run `g++ --version`, `ffmpeg -version` and `ffmpeg -buildconf` in the target environment before using it.
+
+Repository lock files pin a separate Python 3.13 cloud job environment with hashes. `tools/lock/vegas.txt` includes the `triangle`, Shapely, OpenCV and OpenEXR pins used by the set workflow. `tools/lock/blender.txt` pins `bpy` 5.3.1. The inspected Python 3.12 picture environment is not represented by a repository lock. For a fresh standard job environment, first inspect `bash tools/setup_cloud.sh vegas --list`. Use the setup script only in a disposable, isolated Python 3.13 environment after confirming the host and required disk space. Do not infer that the 3.12 package snapshot is exactly reproduced by those CI pins.
+
+Check the active interpreters and only the packages this workflow uses:
+
+```sh
+picture_python -c 'import sys; print(sys.version.split()[0])'
+picture_python -c 'import importlib.metadata as m; print(*(f"{n}=={m.version(n)}" for n in ("numpy", "scipy", "Pillow", "opencv-python-headless", "av", "OpenEXR", "numba", "soundfile")), sep="\n")'
+scene_python -c 'import bpy, importlib.metadata as m; print(bpy.app.version_string); print("Cycles available", bpy.app.build_options.cycles); print("triangle", m.version("triangle")); print("Shapely", m.version("shapely"))'
+ffmpeg -version | head -n 1
+g++ --version | head -n 1
+```
+
+## Workspace and inputs
+
+Make a new empty work directory for each revision. Keep the approved master, the earlier source masters, the original audio, private picture archives, Blender source files, staged inputs and every output in private storage. Do not copy them into Git, even temporarily. The [public source ledger](../../film/assets/SOURCES.csv) is for public-source records, not a place for private paths or private media.
+
+The Morning rebuild depends on the matching revised Invitation master, the checked set and vehicle data, the foreground from the existing build, the original camera and shape data, and the matching moving-pass archives. The [Morning handoff](../../film/heart/sunrise/HANDOFF.md) lists the expected content and build order. It also names the individual performance source and pinned model inputs. Obtain these only from the authorized source pack or their documented public source. Never substitute an archive from another cut.
+
+Start with one empty private directory. Restore all eight numbered set archives under that same directory. Check the archive’s listed SHA-256 before extracting and verify its included `SHA256.txt` against the restored files. Keep the six motion archives together with the set archive and the three matched opening exposures. The motion set covers frames 3535 through 3887. Do not merge files from an older motion pass, even if the filenames match. If the required checksums or inputs are missing, stop and recover the matching pack before building.
+
+Use `$ONE_PETAL_WORK` as the one scratch root expected by the Heart modules. Inside it, keep distinct directories for source archives, prepared set and foreground, motion, temporary finishing output, review reports and final output. Keep original files immutable. The [Morning handoff](../../film/heart/sunrise/HANDOFF.md) and [fall build notes](../../film/heart/fall/README.md) define the authoritative subdirectory and file conventions.
+
+## Build the Morning ending
+
+Use a disposable **staged project tree** with the checked bloom, Vegas and world inputs at the locations the modules expect. Set ROOT to this tree before using the functions above. Start in that tree. The final frame of this edit is 3887.
+
+### Choose the smallest necessary rebuild
+
+| Intended change | What to use | What to regenerate |
+| --- | --- | --- |
+| Copy or screen the film | Delivered master or existing viewing copy | Nothing |
+| Change type, finishing curve, optical focus or crop within the current view | Matched set, guest and blossom packages | The lens pass and exports |
+| Change gestures, clothing or routes | Current clean set and unmodified blossom | All affected motion and matching empty exposures, lens and exports |
+| Change the physical camera, building, vehicles or lighting | Approved survey and source models | Set, all matching exposures and lens. Check flower perspective and sunlight again |
+| Change the flower or stone | Set and matching movements if the physical view is unchanged | The affected foreground passes, lens and exports |
+
+### Common preparation
+
+```sh
+set -eu
+cd "$ROOT"
+export ONE_PETAL_WORK="$WORK"
+mkdir -p "$WORK/input" "$WORK/output" "$WORK/review"
+g++ -O3 -march=native -std=c++17 -fPIC -shared film/recut/finish.cpp -o "$WORK/finish.so"
+```
+
+Set `PREVIOUS` to the exact revised Invitation master. It has a ten-bit HEVC picture and 24-bit ALAC sound. Keep the corresponding earlier viewing copies for the screening step. Verify the source handoff before writing any output. The two routes below are alternatives.
+
+### Route A. Reuse the existing set and moving guests
+
+The private Morning set includes the set and guest exposures. Its first two archives also supply the overlap sources and a reference list for the flower. Keep that reference list separate from regenerated hashes. With `PACKS` set to the folder of numbered ZIP files, after checking the archive hashes in the private Read me, run
+
+```sh
+(
+  cd "$WORK"
+  for file in "$PACKS"/0[1-8]*.zip
+  do
+      unzip -n "$file" -x SHA256.txt
+      unzip -p "$file" SHA256.txt | sha256sum --check --quiet -
+  done
+)
+```
+
+If verified foreground plates are already present, jump to validation. If absent, rebuild just the flower and ledge as below. A clean restore does not need the set or guest render commands.
+
+### Route B. Rebuild the set and movement
+
+Work from a **different empty work area**. Use the walking and model sources pack and approved source frames 1760 to 1764. The data preparation in the [Morning handoff](../../film/heart/sunrise/HANDOFF.md) precedes these commands. Mark the run with the code revision and all input digests. This is the expensive route.
+
+```sh
+scene_python -m heart.sunrise.reference
+scene_python -m heart.sunrise.set --name originalGrounds --size 3200 --samples 64 --threads 3
+scene_python -m heart.sunrise.check --cars --people --all
+picture_python -m heart.sunrise.soles --report "$WORK/review/soles.json"
+scene_python -m heart.sunrise.moving --threads 4
+```
+
+Use a separate process per exposure density. The default launcher already splits these groups. If restarting, reuse only fully written exposures from exactly the same build. Moving samples per pixel are 16 on [3573,3735), 8 on [3552,3573) and [3735,3784), and 6 on the remaining visible intervals [3535,3552) and [3784,3888).
+
+### Foreground if absent or changed
+
+This is the production recipe for Morning. The earlier [flower rebuild](../../film/heart/fall/README.md) shows lower sample counts. Supply the original lamp frames and restored project data before using it.
+
+```sh
+here=film/heart/fall
+dst="$WORK/fall"
+mkdir -p "$dst"
+scene_python "$here/model.py" "$dst"
+picture_python "$here/rock.py" "$dst"
+bash "$here/build.sh"
+picture_python "$here/bake.py" --count 64 --threads 1
+picture_python "$here/register.py"
+picture_python "$here/check.py" --geometry
+picture_python "$here/render.py" --threads 3 --size 1920 --samples 48
+picture_python "$here/check.py" --seam --plates --digest "$WORK/review/rebuilt.sha256"
+```
+
+## Validate and review
+
+Run the focused checks with the same interpreter and data used by the build. These commands are available in the repository procedure. They are not evidence of a passing result until run against this revision.
+
+```sh
+picture_python -m heart.sunrise.test_exposure
+picture_python -m unittest heart.sunrise.test_exposure heart.sunrise.test_motion heart.sunrise.test_screening
+picture_python -m heart.sunrise.inspect_motion --report "$WORK/review/walk.json"
+picture_python -m heart.sunrise.lens "$WORK/review/look" --frames 3612 3644 3670 3726 3863
+```
+
+The set check covers vehicle and visitor clearances and the tested interval through the ending boundary. The unit tests cover exposure, movement and screening behavior. The motion report inspects restored exposures. Review its silhouette footprints, adjacent masks and reflected-light changes. The lens command generates stills for the listed gestures and landing. Inspect those stills, then watch the complete ending at speed with sound, silently, and frame by frame across the join. Check planted shoes, open doors and access lanes, the glance and answering gesture, flower contact, final hold and the absence of a presentation fade. Confirm the cut still has 3,888 frames at 24 fps and that its 48 kHz stereo audio remains aligned.
+
+Do not call an unrun check passed. Save its output under the private review directory. The [status record](../STATUS.md) and work handoff should say which package versions, source pack checksums, commands and review observations were actually verified.
+
+### Join after the look check
+
+Point `ENDING`, `COMPACT` and `PLAY` at the matching prior AVC chapter, compact and full viewing copies respectively. The chapter has its own approved audio. Use a fresh destination.
+
+```sh
+export RESULT="$WORK/output/morning-master.mp4"
+picture_python -m heart.sunrise.assemble "$PREVIOUS" "$RESULT" --threads 3
+picture_python -m heart.sunrise.screening "$RESULT" "$ENDING" "$WORK/output/ending.mp4" --chapter --threads 3
+picture_python -m heart.sunrise.screening "$RESULT" "$COMPACT" "$WORK/output/compact.mp4" --small --threads 3
+picture_python -m heart.sunrise.screening "$RESULT" "$PLAY" "$WORK/output/play.mp4" --threads 3
+```
+
+Use the independent checks in the [screening record](../../film/heart/sunrise/HANDOFF.md#make-the-viewing-copies). The master edit is at 3528. The preceding independent group of the viewing copies starts at 3497. Optional captions stay off by default.
+
+## Recovery, storage and rollback
+
+Use a new work folder when switching camera, set, motion or package versions. A repeated pass can reuse a complete exposure only when its inputs match. A failed checksum, incomplete archive, missing exposure, media decode error or unexpected frame count is a stop condition. Restore a clean matching pack and rerun the smallest affected stage. Do not work around a failed check by reusing partial files or an old render directory.
+
+Keep intermediate storage to the changed ending and the assets needed to reproduce it. This is a CPU workflow and needs no graphics card. Monitor free space before restoring archives or starting a pass. Remove disposable intermediates only after the new master, review reports and a separate backup have all been checked. Preserve the previous master and source packs. No bulk 4K output is needed for this edit.
+
+If validation fails, keep `PREVIOUS` untouched, discard the unverified destination from consideration, and correct the specific input or stage in a fresh output folder. If review rejects the change, return to the previous master and retain the failed result only as private diagnostic material until the issue is understood. Do not publish or launch another expensive render without fresh evidence and explicit authorization.

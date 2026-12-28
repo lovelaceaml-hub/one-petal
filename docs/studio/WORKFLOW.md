@@ -1,0 +1,47 @@
+# Record each change while making it
+
+[Studio](README.md) · [Copy a change record](templates/change.md) · [Create a new style](templates/style.json)
+
+## Read the minimum
+
+Start with the studio index, current change summary and only the page for the work in front of you. Look up one asset ID or one shot in the private register. Open its source or older version only if needed. A source-code revision, a frame range, a reference key and one test result are a better handoff than chat history.
+
+## Who maintains what
+
+The coordinator owns the plan, money, privacy, release decision and final review. This revision used four short assignments on the lower-cost GPT-6 Luna model. Use compact, separate assignments when delegated work is requested and available. A single editor can also follow the same checklists without starting another process. No background agents, automatic uploads or paid calls are part of this reference system.
+
+| Assignment | Read | Write and check |
+| --- | --- | --- |
+| Scene recorder | Edit boundaries, camera handoffs and selected clean frames | [Scene map](SCENES.md), [ranges](scenes.json). Distinguish what is visible from where an encoder starts a new group |
+| Type recorder | Active paint function, source fonts, overlay order and output clock | [Type guide](TYPE.md), [tokens](type.json). Verify glyphs, face, size, track, color, shadow, coordinates and timings |
+| Setup recorder | Actual run, package information, input manifests and saved outputs | [Setup](SETUP.md). Label observed versions, required pins, route for reuse and route for rebuilding |
+| Sound recorder | Timed edit code and approved delivery check | [Sound map](SOUND.md). Check channel count, sample bounds, loudness, cues, captions and unchanged ranges |
+| Coordinator | The four findings, film, list of sources and private verification | [Visual direction](STYLE.md), [change log](CHANGES.md), private links, rights checks, rollback and the final signed-off state |
+
+Give each recorder an allowed file list, a read-only source list, one evidence requirement and a stop condition. Keep sensitive media with its authorized editor. Ask for a compact reply with the paths, exact change, proof and uncertainty. The coordinator checks the result against source and picture, resolves any overlap, then commits related material together. No recorder may approve or publish an edit.
+
+## Checkpoints
+
+1. **Plan.** Copy the change template. Identify what stays fixed, the actual visible problem, the reference frame and the smallest exposure or edit that could resolve it. Choose a style ID. List the expected time, peak resources, existing assets to reuse and cleanup. Log estimates separately from measurements.
+2. **Intake.** Assign the resource key before using a file. Verify the authorized source, license and allowed uses. Record creator, attribution, transformations, version and content digest privately. Add only public-safe descriptors to the shared ledger. Preserve source files. If the source is a tutorial, record the lesson ID, observed technique, relevant shot, adaptation and acceptance test. Do not treat a lesson as permission to reuse its footage.
+3. **Set up.** Record interpreter, packages, CPU or GPU, thread caps, color and unit conventions, entry point, data packs, seed, commands and dependencies. Test a representative frame and a join. Preserve the command or implement it in the module. A history of shell invocations alone is insufficient.
+4. **Work.** For each decision, write the result and evidence while its context is local. Log what failed and the smallest change that fixed it. Capture a clean before and after, plus a short motion span at normal speed. Keep failed tests separate. Change the implementation and its numeric profile in the same work session.
+5. **Check.** Compare source against current records using the audit below. Review the frame at size, next to its neighbors and at playback speed with sound. Test the end points, plates, audio clock, framing, type, privacy and accessibility. Compare unchanged ranges with the approved version. For anything untested, write “not checked” and say why.
+6. **Handoff.** Save the media privately and reopen the result. Record checksum, size, parent, access and revision. Put the new design in the private supplement, link its lesson and add its matching visual example. Rebuild the private register from the latest catalog. Update the plan, current log and handover together. Push only public-safe records and code. Keep the earlier master and previous register revisions available.
+7. **Close.** Test recovery with a separate directory. Compare at least one frame from each changed pass and its blend boundaries. Archive retired guidance behind one link. Clean only disposable working files once the durable copies and restore path are verified. Record an open governance issue for any unresolved operational risk.
+
+## Keep the front page short
+
+Keep the current edition, known limits and next action on one screen. Move replaced entries to [history](archive/README.md) with the reason, date, previous revision and successor. Version copies by revision in Git and private file history. Do not paste a prior page into a new one. A design used in several films has one reusable recipe and a short deviation in each film. A new style starts with the blank template. Promote it only after its own review.
+
+## Check the records
+
+From the project root, with Python 3.11 or later, run
+
+```sh
+python docs/studio/audit.py
+python docs/studio/test_audit.py
+python docs/studio/audit.py --export "$ONE_PETAL_WORK/catalog.json"
+```
+
+The export form emits data for private indexing, outside the checkout. Reconcile row counts, code links, license fields, unknowns, digest coverage, shot durations and the record for each deliverable. Run the public project checks in [the tool guide](../../tools/README.md) before pushing. The audit checks the records against selected source facts. File integrity, artistic review and rights clearance each require separate evidence.

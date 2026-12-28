@@ -207,3 +207,17 @@ packets. The chapter starts at 3402 and has its own approved sound.
 Check the MP4 timescales, the last partial audio packet and the caption
 flag. A remux can otherwise turn on the captions or lose a fraction of
 the final audio packet.
+
+## Inspect the shoe contacts
+
+With the same verified garment and motion sources and the finishing Python, run
+
+```sh
+python -m heart.sunrise.soles --report "$ONE_PETAL_WORK/soles.json"
+```
+
+The report includes single-frame remnants at the boundaries. Only multi-frame holds count as sliding tests. The production solve has 348 such planted steps and four paused feet. Across all 354 intervals the peak drift at the sole was below 0.00001 mm. The lowest sole point ranged from 5.91 mm below the terrain to 1.40 mm above it. These are different tests. A stationary foot can still sit too high or sink into a curb. Inspect the silhouettes and shadows in the unsoftened view, especially at the change of grade. The check is for planted contact, independent of the moving toe during swing.
+
+## Assemble a recovery set
+
+Use the [studio setup](../../../docs/studio/SETUP.md) for the two interpreter environments. The private foreground checklist is a reference. Never overwrite it when checking a new bake. Restore and verify each numbered ZIP in turn. Set 02 contains source frames 1760 through 1769, including the five required at the join. Each included SHA256.txt applies only to the contents of that ZIP. This differs from the split master archive, whose volumes must be combined. A complete test should compare the original and recovered plate and depth arrays, three empty exposures and selected composite arrays both with and without the final type.

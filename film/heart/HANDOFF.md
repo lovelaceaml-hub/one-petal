@@ -1,5 +1,5 @@
 # Rebuilding the Heart edit
-In review. The Invitation tools work with the existing Heart and Daylight masters and preserve the 24 fps timeline.
+For the current Morning ending, use [the studio setup](../../docs/studio/SETUP.md) and [sunrise](sunrise/HANDOFF.md). The Invitation tools work with the existing Heart and Daylight masters and preserve the 24 fps timeline.
 
 Heart runs for 162 seconds at 24 pictures per second, from frame 0 through 3887. Use the private Daylight 1080p master and its matching recording. Keep the earlier editions intact. Times below are on the Heart clock unless the column says Daylight.
 
@@ -94,7 +94,7 @@ The new survey mesh contains 2,969,257 triangles. The ten initial 1920 by 1080 r
 
 ## Church and space
 
-The TV in the downloadable cut plays the project-made short. The online screening plays the requested introduction in its own player. For the earlier close-up camera, extract the three entrance layer archives under one folder. Export `ONE_PETAL_CLOSE` pointing to that folder and `ONE_PETAL_SCREEN` pointing to the local introduction before encoding or saving stills. Set `ONE_PETAL_SCREEN_START=0` unless selecting another in point. To update only the TV in an existing master, follow the [two-reel procedure](welcome/HANDOFF.md).
+The current [wide shot](welcome/HANDOFF.md#background-television) includes the supplied silent church footage on the television in the film. The project-made short and separate player were earlier options. For the earlier close-up camera, extract the three entrance layer archives under one folder. Export `ONE_PETAL_CLOSE` pointing to that folder and `ONE_PETAL_SCREEN` pointing to the local introduction before encoding or saving stills. Set `ONE_PETAL_SCREEN_START=0` unless selecting another in point. To update only the TV in an existing master, follow the [two-reel procedure](welcome/HANDOFF.md).
 
 Use the [lobby](welcome/HANDOFF.md), [galaxy camera](space/README.md) and [blossom](fall/README.md) instructions. The galaxy camera file goes in `space/pullback.mkv`. Only geometry and rendered light from the original Blender galaxy builds feed this camera. It does not use telescope photographs.
 

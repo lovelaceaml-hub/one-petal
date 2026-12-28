@@ -1,5 +1,7 @@
 # One Petal | Heart
 
+For Morning, open the [current studio](../../docs/studio/README.md) and [new ending](sunrise/HANDOFF.md). The first and second passes below describe earlier stages.
+
 Follow the [picture clock and production handoff](HANDOFF.md) to rebuild the edit and check the result.
 
 Heart runs from frame 0 to frame 3887 at 24 fps. The [Invitation instructions](HANDOFF.md#invitation) use the wide entrance and the [final narration](sound/HANDOFF.md#final-narration). Use only code and non-sensitive documentation here. Keep all media outside the checkout.

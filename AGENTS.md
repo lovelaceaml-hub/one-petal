@@ -2,7 +2,7 @@
 
 **Heart is the latest private review cut.** It runs 162 seconds at 1920 by 1080 and 24 fps. Start with [the pick-up guide](docs/HANDOVER.md), then [the picture and sound checks](docs/STATUS.md) and [the build record](film/heart/HANDOFF.md). Keep the Daylight and original masters. Review the existing work before requesting new pictures. The [documentation index](docs/README.md) covers the rest.
 
-Start a render on GitHub by changing `tools/render_request.json` on your branch and pushing it.
+Use [the studio](docs/studio/README.md) and [current changes](docs/studio/CHANGES.md) for Morning. Record decisions and the evidence as you work. Run `python docs/studio/audit.py` after updating a record. Reuse existing packages and check the smallest affected range first. The historical render-request workflow is separate.
 
 The rules that matter most:
 - Work on your own branch, push it often, and keep one open pull request for it. The coordinator merges.
