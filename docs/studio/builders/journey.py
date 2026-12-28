@@ -67,7 +67,7 @@ UPDATES = {
         desc="Let the tower, lit balloon, wheel and line of fountains identify the Strip as the voice names the city.",
         steps=[
             "Start with the surveyed lake edge and street. Check the wheel to the left of the replica tower, the balloon near the road and the mountains beyond the light.",
-            "Break the nearest long rows into rooms, terraces, separate pools of traffic light and gaps. Keep hotel names, logos and invented boards out of view.",
+            "Let warm light pick out seams on the roofs. Break long rows into rooms, terraces and pools of traffic light. Keep signs and logos out of view.",
             "Turn only partway while the voice is speaking. Keep the tower and balloon together, then guide the eye left over running water.",
         ],
         settings="The place name begins at 75.875 s. Trace at 48 samples per pixel through 1859, then 64 through 2003. Use the early and late camera joins in OP19.",

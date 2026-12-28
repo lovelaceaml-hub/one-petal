@@ -154,7 +154,20 @@ At each frame, find the real moving outline in the foreground alpha. Look five p
 
 Review weak locations with half a second of lead and tail. Check a narrowing petal against its turn. On the lake, check pink against pink and the instant the fountain passes the lower edge. If attention strays, try reducing only the competing light, then restore the surrounding scene. Rebuild the foreground exposure for that interval and repeat the review with sound before choosing.
 
-## 7. Record the accepted exposures
+## 7. Check the first view of the galaxy
+
+Review the moment the bright core enters the frame, before the wide view gives way to many galaxies. Use the camera curve and then the decoded 10-bit picture. The optical test works on the full-length master at 24 fps. Use a new output name for each run.
+
+```sh
+"$PYTHON" film/heart/space/test_motion.py
+"$PYTHON" -m heart.journey.spiral "$MASTER" "$OUT/Spiral.json"
+```
+
+1. Read the [flight curve](../space/flight_curve.py) at fractional frames. The retained path takes 4.672 seconds from the edge to within 48 pixels of centre. Peak visible speed is 14.25 pixels per frame. Peak acceleration is 0.40 pixels per frame squared.
+2. Inspect 2895 through 3036 inclusive. [The checker](spiral.py) projects the nucleus, compares the bright centre with the model every 12 frames once in view and predicts the next image using the expected scale and shift. The report records the largest horizontal offset, changes in mean brightness and residual motion. A low residual means that the planned motion accounts for most of the change on screen.
+3. The earlier master measured 3.84 pixels or less in horizontal offset. Its largest step in mean brightness was 0.91 on a 255 scale. The 95th percentile ratio of compensated to stationary error was 0.262. Repeat on the joined master. Any failed check calls for a closer look. Watch this span and its lead-in at speed with sound. Keep the source curves and export diagnosis separate.
+
+## 8. Record the accepted exposures
 
 Save each renderer's output to a private log. Preserve the process order within a log and list later replacement passes last. Retain the sample settings and commands separately. After the checks and before clearing the plates, run [the time and image inventory](times.py). The first Harbor pass covered the island. The second used revised glass lighting over the Hudson. Keep the accepted plate hash and log lines from the same pass.
 

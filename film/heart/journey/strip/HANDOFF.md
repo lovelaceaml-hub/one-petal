@@ -97,6 +97,15 @@ The short, low-resolution test of frames 1806 through 1835 had no adjacent dupli
 
 Only the selected surfaces receive the adjustment. Rooms and optical falloff are artistic estimates. Secondary reflections retain the underlying render. The short motion comparison used the existing proxy plates. Check the finished sequence in motion at delivery size.
 
+## Bring out the nearer roof line
+
+Start at 1818. Look at the buildings between the street, the blue pool and the replica tower. In the flat trial, three adjacent roofs merged into a black band. In the first lighting study, a blue reflection pulled attention away from the balloon. The second study uses a weaker sky contribution and lets warm light from the ironwork pick out the raised metal edges.
+
+1. Use the same survey as the curtain pass. Extend its reach down to 1 m on the east block, including nearby trees for occlusion. Identify the caps, slopes, eaves, hall, dormers, arcade and deck by their world position, pigment, surface and orientation. If a model changes, revisit `arcadePart` in [the shader](panes.hpp) before adjusting brightness.
+2. Follow the cap fan out from its centre. Orient the lapped seams across each slope. Hold the surface variation in world space. Each ray projects its footprint along the panel. Fade the seams to their local average as detail approaches the sampling limit. This keeps fine metal lines from flashing as the lens moves.
+3. Use `stone` for the zinc, edge lights and pool apron. Use `rooms` for the low windows, trims and shaded openings. Both default to 1. This is a single material pass sharing ten shutter samples. Preserve the first hit and the existing background, including the distant view through the office glass. Apply the distance pass below, then regenerate the light on the flower.
+4. Compare 1740, 1818, 1845 and 1859. The low buildings leave the composition by 1890. In the 1818 check two corners of the old rectangular controls showed facade through lattice and foliage. The updated controls avoid those walls and test for changes at the roof and arcade separately. They still protect the sky, tower, road and bright water. Compare in motion at full size before changing the sampling.
+
 ## Distant light
 
 At frame 1818 the pink front of the distant building and the petal almost share a value. Review this at normal speed with the voice. Keep the street lights crisp at the front. Let the background separate by distance, even when the petal moves away.

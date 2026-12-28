@@ -135,8 +135,12 @@ def check():
         np.testing.assert_array_equal(apply(plate, i), plate)
     np.testing.assert_array_equal(apply(plate, 1818, 0., 0.), plate)
     # Compare the sky, replica tower, median and fountain array.
-    for region in (np.s_[0:190, :], np.s_[258:648, 1270:1464],
-                   np.s_[475:668, 853:1062], np.s_[686:1077, 404:1154]):
+    # The near roofs and stone now graze the old tower and lake crop
+    # corners. Keep every pixel outside the two affected intersections.
+    for region in (np.s_[0:190, :], np.s_[258:604, 1270:1464],
+                   np.s_[604:627, 1287:1464], np.s_[627:648, 1270:1464],
+                   np.s_[475:668, 853:1062], np.s_[686:743, 404:1130],
+                   np.s_[743:1077, 404:1154]):
         np.testing.assert_array_equal(result[region], plate[region])
     for start, stop in ((210, 502), (1560, 1825)):
         region = np.s_[338:478, start:stop]
@@ -144,6 +148,9 @@ def check():
         if delta < 1.:
             raise ValueError('No visible material change at wall ' + str(start))
         print('Mean absolute change in wall at x', start, round(float(delta), 2))
+    for area in (np.s_[746:763, 1505:1557], np.s_[828:911, 1387:1461]):
+        if cv2.absdiff(result[area], plate[area]).mean() < 1.:
+            raise ValueError('Missing roof or arcade relief')
     print('Repeat, bypass, joins and protected regions passed')
 
 
