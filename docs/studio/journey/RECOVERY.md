@@ -2,6 +2,8 @@
 
 This page covers reusable environment and source recovery for Journey. It does not replace the scene handoffs or describe full film assembly. Keep the existing West source and approved picture intact while preparing a separate staged tree and work area.
 
+See [the tested source and screening commands](../../../film/heart/journey/REOPEN.md) for the four selected data packs, verified stage contents, recovery order and per-frame camera and performance tables.
+
 ## On this page
 
 - [Readiness and version checks](#readiness-and-version-checks)

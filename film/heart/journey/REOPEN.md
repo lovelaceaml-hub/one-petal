@@ -1,0 +1,115 @@
+# Reopen Journey
+
+[Picture steps](EFFECTS.md) · [Runtime and dependencies](../../../docs/studio/journey/RECOVERY.md) · [Directions](README.md) · [Private transfer](../../../docs/studio/WORKFLOW.md#private-delivery)
+
+Use the smallest part of the process that can answer the question. Begin with the earlier master, scene archives and approved sound. Keep files, captions, images, cue text, contacts, private library links and check reports outside Git. Keep the West, Morning and earlier inputs in their existing homes.
+
+## Choose a starting point
+
+| Intent | Minimum material | First check |
+| --- | --- | --- |
+| Watch the cut | One AVC screening | Check the line in the heart. English captions start off. |
+| Change captions only | Master, mixed WAV, revised SRT | Confirm all 19 cues. The mix has 2,000 stereo sample frames per picture. |
+| Adjust one camera or a material | Scene ZIP, appropriate base and [handoff](README.md), West master | Compare the same shutter centre at 1080p before replacing a reel. |
+| Change the crowd performance | Arriving together, Morning sources, movement code and survey | Inspect the fitted shoes and timing. Changes in the Blender study must be carried to the performance solver. |
+| Change only the final aperture | Six stored motion packs, Morning 01, 02, 09, 10, 11, original foreground and set | Reuse the Cycles light differences. Recheck focus for the entire shot. |
+| Change the heart lettering | West master and numerical field from the checked cosmos pack | Re-expose the unlettered field. Check the central cavity without the old title. |
+| Reopen the full edit | All the above, matching source revisions, West city, aerial and original Harbor packs | Keep the old cut and produce in a fresh work area. Use [the precise intervals](EFFECTS.md#1-preserve-the-cut). |
+
+## 1. Establish the stage
+
+Use a private empty directory named by WORK. Choose CODE as the source revision with these helpers and SCENE_CODE as the revision in the scene archive. Follow the separate Blender and picture environments in the runtime guide. Use a full code export for STAGE. Never unpack data in the active checkout. For partial source exports keep the matching decisions file at docs/studio/journey/decisions.json. Avoid copying credentials or Git metadata.
+
+```sh
+set -eu
+umask 077
+STAGE="$WORK/stage"
+mkdir -p "$STAGE"
+git archive "$CODE" | tar -xf - -C "$STAGE"
+cd "$STAGE"
+export ONE_PETAL_WORK="$WORK" ONE_PETAL_ROOT="$STAGE"
+export PYTHONPATH="$DEPS:$STAGE/film:$STAGE" PYTHONDONTWRITEBYTECODE=1
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+"$PYTHON" -m heart.journey.stage "$STAGE" "$INDEX" --source "$PACKS"
+"$PYTHON" -m heart.journey.stage "$STAGE" "$INDEX"
+```
+
+INDEX is the private recovery directory of three release manifests. PACKS holds their four matching tar.zst parts from the scene-data release. This offline [selective loader](stage.py) validates the pinned indices, then verifies every required file in the stage. A clean stage needs all four parts. The second command can verify an existing stage with no pack downloads. Only missing files are restored. A changed file requires investigation. The selector never copies unused files from a World or Bloom pack.
+
+| Index | Part | Restored subset |
+| --- | --- | --- |
+| world.fe28c4d9.json | world-d0fd7279308b4e89.tar.zst | 36 headers, libraries and local links for Embree and TBB |
+| world.fe28c4d9.json | world-ca997eb92241d77a.tar.zst | Two sky arrays |
+| bloom.5f8c1911.json | bloom-4b0979f8066934e8.tar.zst | Four texture arrays |
+| vegas.565d2b6f.json | vegas-9f5fea675eb2b98b.tar.zst | 28 cache files and 42 material inputs |
+
+The full render here used 112 verified entries in this subset. A separate [numerical field utility](../space/stage_matter.py) uses only webB.bin in cosmos-ff8b4a91cc55a55b.tar.zst. It verifies the entire archive and the extracted field. It does not install historical sky imagery. The staged toolchain also needs the original checked fonts and shaders. Do not use the machine's default Embree at link time.
+
+## 2. Recover a scene or make a replacement backup
+
+Each of the three archives has a read-first note, source credit, common production identifier and internal checks. Keep the outer checksum list with them. The [source verifier](sources.py) compares the exact member order and individual contents before extracting anything. Recheck the output bytes. Run it on the folder and use a **different empty** folder for extraction.
+
+```sh
+"$PYTHON" -m heart.journey.sources check "$SCENES"
+"$PYTHON" -m heart.journey.sources check "$SCENES" --root "$RESTORED"
+```
+
+| Group | Contents | Dependencies |
+| --- | --- | --- |
+| 01 | Liberty and cove Blender scenes, island, landscape, cove exports, new survey and source note | [Liberty](liberty/HANDOFF.md), [Harbor](harbor/HANDOFF.md), 155 original meshes, map and city pack |
+| 02 | Boulevard Blender file, camera transforms, terrace mesh and lamp streams | [Street](strip/HANDOFF.md), prior district materials, terrain and 20 aerial frames |
+| 03 | Cast Blender study, individual settings, soles and greeting checks, exposure identity | [Arrivals](arrivals/HANDOFF.md), Morning scene and walk inputs, separate revised motion archives |
+
+Match the 14 named library dependencies against their stored hashes. The scene record includes 9 staged material checks and 19 street buffers for validation. It does not duplicate those large inputs. Keep the source notice and original license next to the media. All map and design reference views remain reference material. Open Blender sources with automatic script execution disabled.
+
+Recover West city and aerial with the [West setup](../west/README.md). Run each original package check before loading. Keep the cast work under WORK/walk, in a separate runtime. Restore the earlier source and the revised motion there using [the arrivals commands](arrivals/HANDOFF.md). An existing fixed lens and revised people only need the stored exposures and the original subject. A new gait requires a fresh exposure. Use a new destination for each change. A recovery into an empty walk folder must precede copying anything else to that folder.
+
+To preserve a **new** scene revision, supply LIBRARY as the private project root. Check all three against the work files, then test the independent restoration.
+
+```sh
+"$PYTHON" -m heart.journey.sources pack "$NEW_SCENES" "$WORK" "$LIBRARY" "$SCENE_CODE"
+"$PYTHON" -m heart.journey.sources check "$NEW_SCENES" --work "$WORK" --root "$SECOND_COPY"
+"$PYTHON" -m heart.journey.records "$NEW_TABLES" "$CAST_RECORD"
+"$PYTHON" -m unittest heart.journey.test_recovery
+```
+
+CAST_RECORD is the cast and fleet JSON. NEW_TABLES must be unused. [The six tables](records.py) record 772 shutter centres including the 64-frame double view, every emission, 13 editorial groups, seven chapters, seven study ranges, 13 arrivals, eight action marks and 84 cars. Coordinates are metres in **separate local surveys**. The common frame and petal projection join the two views. The camera table uses positive distance in mm. In the emissions table the film faces negative Z. Drift and target use mm per frame. Turn is the coefficient of the quadratic sweep term in [the grain solver](pollen.py). Beat is seconds per step, stride is metres and lift is metres. A cue may lie outside the shot because a route can start in progress. The cast register holds the full source units.
+
+## 3. Inspect movement and sound
+
+To inspect an earlier cut, give [playback](playback.py) the original West master plus the completed revised groups. Each group must already have a raw-frame receipt and pass codec and time checks. The partial splice is temporary. The final verification command always reads the assembled master. Keep separate chapter fades out of the film. Avoid joining the chapters to make a movie.
+
+```sh
+"$PYTHON" -m heart.journey.playback "$WEST" "$MIX" clip "$STUDIES" spark --reels "$WORK/output" --threads 1
+ONE_PETAL_WORK="$WORK/walk" "$PYTHON" -m heart.journey.arrivals.details "$PERFORMANCE" 3564 3709
+```
+
+The [performance comparison](arrivals/details.py) shows the same Cycles lighting change twice, before defocus and at the approved lens setting. It crops to the lot for inspection and omits the hero, lettering and sound. The comparison alone cannot establish visibility in the finished film. Look again with the subject in place.
+
+| Chapter | Frames, stop excluded | Listen and watch |
+| --- | --- | --- |
+| 01 | 0 to 630 | Separation, texture and the change from a single blossom to distance |
+| 02 | 630 to 1278 | A turn along the bricks, cover at the pyramid, river and open water on the spoken sea cue |
+| 03 | 1278 to 1764 | Torch and strings, then the east and west cues across the glass |
+| 04 | 1764 to 2137 | Name spoken while the landmarks remain clear, bank over the lake, return to the higher path |
+| 05 | 2137 to 2520 | One open door and the supplied moving churches inside the television |
+| 06 | 2520 to 3402 | Galaxy reveal, expanding heart and the quiet line at centre |
+| 07 | 3402 to 3888 | Flower returns, two different greetings, the landing shadow, verse and invitation |
+
+## 4. Print the screenings and check them
+
+Use DEST for the assembled HEVC and ALAC master. Keep its approved mix. A viewing copy has AVC picture with 320 kb/s stereo AAC and an optional English track. The compact version keeps the full 1920 by 1080 raster and uses two passes to fit the transfer budget. Retain the high-bitrate copy and lossless-sound master. For previously printed clips, skip the corresponding generation line and run the verification line.
+
+```sh
+screen_journey() { "$PYTHON" -m heart.journey.playback "$DEST" "$MIX" "$@"; }
+screen_journey movie "$SRT" "$VIEW" --threads 3
+screen_journey movie "$SRT" "$COMPACT" --threads 3 --compact
+screen_journey clip "$CHAPTERS" 01 02 03 04 05 06 07 --threads 2
+screen_journey clip "$CHAPTERS" 01 02 03 04 05 06 07 --verify
+screen_journey clip "$STUDIES" island glass return light spark west ocean --threads 2
+screen_journey clip "$STUDIES" island glass return light spark west ocean --verify
+```
+
+Excerpts cut the PCM at exact sample numbers. A 160 ms fade enters and a 230 ms fade clears the last edge of each separate excerpt unless it ends with the film. The film uses its own last fade. Both channels are checked independently inside each clip. Outside the fade regions the measured offset must be zero. Compare the full picture against the intended frame on all three planes at 1080p. Watch all joins with sound. Inspect low points of the similarity trace before accepting the edit. Full screening checks include the mix, colour tags, track clocks, subtitle disposition, picture identity after adding sound and captions, and the offset over overlapping two-second windows.
+
+Finish through the owner-only delivery workflow. Preserve the checks, archive reconstruction commands, source version, research decisions and completed film links in the private register. Leave the last finished edition in its history.

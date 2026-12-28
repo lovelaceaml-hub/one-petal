@@ -1,6 +1,6 @@
 # Light, movement and finishing
 
-[Outline](README.md) · [Runtime](../../../docs/studio/journey/RECOVERY.md) · [Decisions](../../../docs/studio/journey/decisions.json) · [Lettering](../../../docs/studio/TYPE.md) · [Sound](../../../docs/studio/SOUND.md)
+[Outline](README.md) · [Screenings and restore](REOPEN.md) · [Runtime](../../../docs/studio/journey/RECOVERY.md) · [Decisions](../../../docs/studio/journey/decisions.json) · [Lettering](../../../docs/studio/TYPE.md) · [Sound](../../../docs/studio/SOUND.md)
 
 The viewer follows one bending petal across two very different scales. A handful of grains leave its edge at the start. The sunset catches the flame on the first returning string phrase. Windows and fountain spray change the light on the same petal. After that the picture gets progressively quieter. The last light cue belongs to the words inside the heart. No extra characters or lettering appear over the church return.
 
@@ -40,7 +40,7 @@ bash film/heart/air/build.sh
 "$PYTHON" -m heart.air.trace 682:741 818:917 1002:1060 1170:1265 1296:1450 --samples 32
 ```
 
-Restore the original hero mesh and 1450 to 2004 foreground from the [West city pack](../west/inputs.py). The early foreground alpha masks hide light behind the petal. The 1296 to 1450 foreground also serves as a control for the new light. Retain the originals in their own folder. The new city engine uses a second library and a separate fold folder.
+Restore the original hero mesh and 1450 to 2004 foreground from the [West city pack](../west/inputs.py). The 1,020 masks include 311 early holdouts, 154 new harbor controls and 555 original handles from 1450 through 2004. Alpha hides light behind the petal. The 1296 to 1450 foreground also serves as a control for the new light. Retain the originals in their own folder. The new city engine uses a second library and a separate fold folder.
 
 Run the two city plate passes at 1920 by 1080, with 48 samples per pixel for Harbor, 48 on the Strip before 1860 and 64 thereafter. Check 1660, 1689, 1692, 1704, 1722 and 1723 in both sets. Keep all four channels of the near view. Retire a stale background, its fold and the related picture group together if the underlying geometry, shader or lighting changes. Keep sample and lens records with the rebuild. The Strip's mist pass needs the generated C++ source, mesh and visibility structures until compositing finishes.
 

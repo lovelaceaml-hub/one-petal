@@ -1,6 +1,6 @@
 # Journey
 
-[Finishing](EFFECTS.md) · [Rebuild](../../../docs/studio/journey/RECOVERY.md) · [Studio](../../../docs/studio/README.md) · [Baseline](../west/README.md) · [Record a change](../../../docs/studio/WORKFLOW.md)
+[Finishing](EFFECTS.md) · [Restore and print](REOPEN.md) · [Rebuild](../../../docs/studio/journey/RECOVERY.md) · [Studio](../../../docs/studio/README.md) · [Baseline](../west/README.md) · [Record a change](../../../docs/studio/WORKFLOW.md)
 
 Keep the entire East to West master. This pass stays on its 3,888-frame timeline. Each interval starts at the first picture listed and stops just before the second. The private plan holds the reference views, edit decisions and delivery links. The production journal distinguishes observations, work in progress and checks on an exported film.
 
