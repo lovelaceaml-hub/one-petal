@@ -154,6 +154,7 @@ def chapter(master,mix,folder,key,threads,reels=None,verify=False):
         deliver.check(target,b-a,master=False)
         check=picture_score(src,target,a-offset,b-offset)
         data=dict(key=key,first=a,stop=b,bytes=target.stat().st_size,sha256=sha(target),
+                  source=sha(master) if reels is None else None,
                   basis='early splice' if reels else 'joined master',
                   **viewing.audio_match(mix,target,a,b),**check)
         data['lowest']+=a
@@ -177,7 +178,7 @@ def movie(master,mix,srt,path,threads,compact=False):
         viewing.mux(silent,mix,srt,out)
         require(not compact or out.stat().st_size<viewing.LIMIT,'Compact too large')
         data=dict(audio=compare.sound(master,out,0,COUNT,mix),video=compare.picture(master,out,0,COUNT),
-                  bytes=out.stat().st_size,sha256=sha(out),source=sha(master),captions=19,
+                  bytes=out.stat().st_size,sha256=sha(out),source=sha(master),captions=19,srt_sha256=sha(srt),
                   captions_default=False,compact=compact)
         os.link(out,path)
         print(json.dumps(data,indent=2),flush=True)

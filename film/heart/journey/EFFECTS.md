@@ -25,7 +25,7 @@ Together these cover 1,692 picture positions in 13 groups. Preserve all 2,196 ot
 
 ## 2. Stage the optical layers
 
-Follow the [setup](../../../docs/studio/journey/RECOVERY.md) and the component handoffs. Use absolute paths for the private stage, work, archive, West files and outputs. Set WORK to a new disposable folder. STAGE is its stage subdirectory containing the project and staged assets. Keep the arrival workspace in a separate walk subdirectory. Set PYTHON to the picture interpreter and DEPS to its package directory. Use the Blender Python only for the steps that require it. The CLI below assumes a clean work area. Each pass checks or skips existing outputs. A file from a different revision in the same folder would silently keep the older look.
+Complete [stage setup](REOPEN.md#1-establish-the-stage) and [source recovery](REOPEN.md#2-recover-a-scene-or-make-a-replacement-backup) first. Keep the variables in that Bash session. In particular, `WORK/flight/hero.npz` and the saved 1450 through 2004 foreground must be in place **before** running the tracer. The [West city pack](../west/inputs.py) supplies both. Use the picture interpreter for finishing. Keep Blender's interpreter separate. Start with a clean work area. A renderer may skip an existing frame even if the lens or lighting changed.
 
 ```sh
 set -eu
@@ -40,13 +40,44 @@ bash film/heart/air/build.sh
 "$PYTHON" -m heart.air.trace 682:741 818:917 1002:1060 1170:1265 1296:1450 --samples 32
 ```
 
-Restore the original hero mesh and 1450 to 2004 foreground from the [West city pack](../west/inputs.py). The 1,020 masks include 311 early holdouts, 154 new harbor controls and 555 original handles from 1450 through 2004. Alpha hides light behind the petal. The 1296 to 1450 foreground also serves as a control for the new light. Retain the originals in their own folder. The new city engine uses a second library and a separate fold folder.
+The tracer adds to the restored `flight/tissue` directory. The 1,020 masks include 311 early holdouts, 154 new harbor controls and 555 original handles from 1450 through 2004. Alpha hides light behind the petal. The 1296 to 1450 foreground also serves as a control for the new light. Retain the originals in their own folder. The new city engine uses a second library and a separate fold folder.
 
 Run the two city plate passes at 1920 by 1080, with 48 samples per pixel for Harbor, 48 on the Strip before 1860 and 64 thereafter. Check 1660, 1689, 1692, 1704, 1722 and 1723 in both sets. Keep all four channels of the near view. Retire a stale background, its fold and the related picture group together if the underlying geometry, shader or lighting changes. Keep sample and lens records with the rebuild. The Strip's mist pass needs the generated C++ source, mesh and visibility structures until compositing finishes.
 
+For saved sets keep `strip/camera.npy`, `detail3d.bin` and `practicals.bin` from the verified archive. Rebuild the 19 inherited street buffers and compare them to that edition's manifest. Use the [set construction steps](strip/HANDOFF.md#set-construction-and-source-maintenance) separately for design changes. The two Harbor ranges below use the checked final shader. Keep each range's exposure log for [the frame inventories](REOPEN.md#8-record-the-accepted-exposures).
+
 ```sh
-"$PYTHON" -m heart.journey.harbor.render --build --garden liberty/garden --width 1920 --threads 1 --samples 48 --out "$WORK/port/prints" 1296:1536 1536:1724
+harbor_pass() {
+    "$PYTHON" -u -m heart.journey.harbor.render --garden liberty/garden --width 1920 \
+        --threads 1 --samples 48 --out "$WORK/port/prints" "$@"
+}
+harbor_pass --build 1296:1536 >>"$PORT" 2>&1
+harbor_pass 1536:1724 >>"$RIVER" 2>&1
+"$PYTHON" -m heart.journey.strip.base
+"$PYTHON" - "$SCENES" "$WORK" <<'PY'
+import json, sys
+from pathlib import Path
+from zipfile import ZipFile
+from heart.journey import sources
+from heart.west import inputs
+scenes, work = map(Path, sys.argv[1:])
+with ZipFile(scenes / sources.PACKS['strip'][0]) as archive:
+    manifest = json.loads(archive.read(sources.MANIFEST))
+if inputs.hashes(work / 'strip/mesh', inputs.RENDER) != manifest['street_buffers']:
+    raise ValueError('Street buffers differ from the archived set')
+PY
+"$PYTHON" -m heart.journey.strip.checks
+"$PYTHON" -m heart.journey.strip.build
+"$PYTHON" -m heart.journey.strip.panes
 "$PYTHON" -m heart.journey.strip.spray
+lake_pass() {
+    "$PYTHON" -u -m heart.journey.strip --size 1920x1080 --threads 1 \
+        --out "$WORK/boulevard" --samples "$1" --start "$2" --end "$3"
+}
+lake_pass 48 1660 1860 >>"$LAKE" 2>&1
+lake_pass 64 1860 2004 >>"$LAKE" 2>&1
+"$PYTHON" -m heart.journey.strip --verify
+"$PYTHON" -m heart.journey.strip.panes --check
 cd "$WORK/heart"
 "$PYTHON" -m heart.space.stage_matter "$COSMOS_PACKS"
 "$PYTHON" -m heart.space.build matter
@@ -70,7 +101,29 @@ Only the verified cosmos part with the webB numerical field is needed here. The 
 
 Begin each set of lighting, geometry, material or camera changes with a fresh `flight/fold` directory. Keep earlier exposures with their version until comparison is done. Each new exposure has a `.light` digest of the frame, sample count, incident light array and exact RGBA file. A changed or unpaired file stops a restart. Use an empty directory to remake the affected group. The digest checks the incoming light and the saved print. It cannot detect a changed shader, camera or model.
 
-Point WEST to the lossless-sound master, MIX to the exact 24-bit WAV and DEST to an unused master path. Check the 19 inner cut points on that specific master. Each section runs independently. Omit completed starts on resumption. The trial assembles the first revision into the full timeline, checks it and discards the temporary file. Allow one temporary master of space. Copy the closed ending reel and checks from the separate arrival workspace to the same output directory.
+Use the approved West lossless-sound master and matching 24-bit WAV. Run the [arrival finisher](arrivals/HANDOFF.md) in its own process with the restored walk tree. Write the reel and its receipt directly into the coordinator's output folder. To reuse an already checked pair, copy both `ending.mp4` and `ending.checks.json` to that folder and omit the `arrivals.finish` command. Keep the build and geometry check for the acting comparison and stills. Run the receipt check in both cases.
+
+```sh
+(
+    cd "$STAGE"
+    export ONE_PETAL_WORK="$WORK/walk"
+    g++ -O3 -march=native -std=c++17 -fPIC -shared film/recut/finish.cpp -o "$ONE_PETAL_WORK/finish.so"
+    bash film/heart/fall/build.sh
+    "$PYTHON" -m heart.fall.check --geometry
+    "$PYTHON" -u -m heart.journey.arrivals.finish "$WORK/output/ending.mp4" --threads 3
+)
+"$PYTHON" - "$WORK/output" <<'PY'
+from pathlib import Path
+import sys
+from heart.journey import release
+for first, stop, path in release.sources(Path(sys.argv[1]), (release.ARRIVAL,)):
+    print(path.name, first, stop, release.sha(path))
+PY
+```
+
+Check for frames 3528 through 3887, 360 distinct uncompressed image digests, foreground digests, 48 foreground samples and the fixed 8.55 px aperture. The reader compares the reel SHA-256 with the receipt. The [production archive](REOPEN.md#9-keep-a-review-record-with-the-cut) also compares it with `reels["3528"]` in the assembly log. Inspect both greetings and the landing with the foreground in place. For the silent acting comparison in [step 3](REOPEN.md#3-inspect-movement-and-sound), keep the two walk libraries even if reusing the completed reel.
+
+Check the 19 inner cut points on the specific master. Each section runs independently. Omit completed starts on resumption. The trial assembles the first revision into the full timeline, checks it and discards the temporary file. Allow one temporary master of space. Use an unused DEST.
 
 ```sh
 cd "$WORK/heart"
@@ -84,7 +137,7 @@ mkdir -p "$WORK/log"
 journey_print assemble "$MIX" "$DEST" >"$WORK/log/assemble" 2>"$WORK/log/assembly.log"
 ```
 
-The [assembler](release.py) checks half-open coverage, parameter sets, packet order and each raw receipt. It rejects moved cut points, mismatched groups or an incorrect finishing lens. It decodes the entire result and compares the decoded lossless mix with the approved WAV. Inspect the actual picture across joins and play with sound. Retain the validation receipts with the private recovery package. The existing WAV and optional subtitle file have no editorial changes.
+The [assembler](release.py) checks half-open coverage, parameter sets, packet order and each raw receipt. It rejects moved cut points, mismatched groups or an incorrect finishing lens. It decodes the entire result and compares the decoded lossless mix with the approved WAV. Inspect the actual picture across joins and play with sound. Retain the validation receipts with the private recovery package. The existing WAV and optional subtitle file have no editorial changes. Retain the camera and 38 office plates through [both window tests](REOPEN.md#check-the-rail-and-the-window-lights) after making the screenings.
 
 ## 5. Evidence during production
 

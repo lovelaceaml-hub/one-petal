@@ -120,7 +120,7 @@ def _check_record(work: Path, start: int, stop: int, assembly: dict) -> dict:
     else:
         _need((note.get('first'),note.get('stop'),note.get('packets')) == (start,stop,stop-start),
               'Wrong reel clock or packet count: '+rel)
-        _need(digest == _sha(note.get('sha256'),rel), 'Reel changed after checking: '+rel)
+    _need(digest == _sha(note.get('sha256'),rel), 'Reel changed after checking: '+rel)
     recorded = assembly.get('reels',{}).get(str(start),assembly.get('reels',{}).get(start))
     _need(digest == _sha(recorded, 'log/assemble'), 'Reel differs from assembly: '+rel)
     return {'path':f'output/{name}', 'sha256':digest, 'bytes':size,
@@ -130,6 +130,7 @@ def _check_record(work: Path, start: int, stop: int, assembly: dict) -> dict:
 def _receipt_sets(work: Path, delivery: Path):
     records = []
     review_json = ('West.json','Journey.json','Spiral West.json','Spiral Journey.json','Stills.json',
+                   'Windows Master.json','Windows Compact.json',
                    *(f'Silhouette {n}.json' for n in SILHOUETTES))
     for name in review_json:
         records.append(f'records/Review/{name}')
@@ -201,6 +202,7 @@ def validate(work: Path, delivery: Path, revision: str):
 
     master=_delivery_file(delivery,MASTER_NAME)
     mix=_delivery_file(delivery,'Sound/'+MIX_NAME)
+    captions=_delivery_file(delivery,'Sound/One Petal - Journey.srt')
     full=_delivery_file(delivery,PLAYBACK_NAME)
     compact=_delivery_file(delivery,COMPACT_NAME)
     assemble=_json(work,'log/assemble')
@@ -265,6 +267,20 @@ def validate(work: Path, delivery: Path, revision: str):
               'Continuity report has incomplete frame rows: '+rel)
         _need(note.get('source')==assemble['source' if name=='West' else 'master'],
               'Continuity source differs: '+rel)
+    previous=None
+    for name,movie in (('Master',master),('Compact',compact)):
+        rel=f'records/Review/Windows {name}.json'; note=_json(work,rel)
+        _need(note.get('source')==movie['sha256'],'Window study checks another film: '+rel)
+        camera=_sha(note.get('camera'),rel)
+        _need(not previous or previous==camera,'Camera changed between screenings')
+        previous=camera
+        rails=note.get('rails',[])
+        _need([r.get('frame') for r in rails]==list(range(1686,1725)) and
+              all(r.get('maximum_loss')==0 for r in rails[-3:]),'Office mask: '+rel)
+        for plane in ('near','far'):
+            frames=note.get('windows',{}).get(plane,{}).get('rows',[])
+            _need([r.get('frame') for r in frames]==list(range(1848,1873)),
+                  'Window sequence incomplete: '+rel)
 
     chapter_results=_jsonl(_file(work,'log/check-chapters'),'log/check-chapters')
     study_results=_jsonl(_file(work,'log/check-studies'),'log/check-studies')
@@ -284,6 +300,7 @@ def validate(work: Path, delivery: Path, revision: str):
             first,stop,_=group[key]
             _need((row.get('first'),row.get('stop'),row.get('basis'))==(first,stop,'joined master'),
                   'Playback check is stale or used an early splice: '+str(key))
+            _need(row.get('source')==master['sha256'],'Playback check used a different master: '+str(key))
             rel=next(p for k,a,b,p in expected if k==key and (a,b)==(first,stop))
             item=_delivery_file(delivery,rel)
             _need(item['sha256']==row.get('sha256') and item['bytes']==row.get('bytes'),
@@ -305,7 +322,8 @@ def validate(work: Path, delivery: Path, revision: str):
         _need(note.get('source')==master['sha256'] and note.get('sha256')==media['sha256'],
               'Screening does not match the delivered master or playback file: '+rel)
         _need(note.get('bytes')==media['bytes'] and note.get('compact') is want_compact
-              and note.get('captions')==19 and note.get('captions_default') is False,
+              and note.get('captions')==19 and note.get('captions_default') is False
+              and note.get('srt_sha256')==captions['sha256'],
               'Screening receipt is incomplete: '+rel)
         audio,video=note.get('audio',{}),note.get('video',{})
         _need(audio.get('samples')==7776000 and audio.get('checks',0)>0
@@ -350,13 +368,13 @@ def validate(work: Path, delivery: Path, revision: str):
                       'screenings_match_delivery':True},
         'assembly':{k:assemble[k] for k in ('mode','source','master','mix','frames','ranges','retained','replaced','pcm','checked')},
         'records':record_manifest,'reels':reels,
-        'delivery':[master,mix,full,compact,*still_files,*sorted(checked_outputs,key=lambda x:x['path']),greeting],
+        'delivery':[master,mix,captions,full,compact,*still_files,*sorted(checked_outputs,key=lambda x:x['path']),greeting],
         'screenings':screen,
     }
     orientation=(f'# Journey review archive\n\nRevision `{revision}`. This private archive contains the selected review records, '
                  'the three pinned stage indices, reel checks, and machine-readable validation results. '
                  'The films, sound, stills, chapters and studies remain in DELIVERY. Their SHA-256 digests and byte sizes are in `manifest.json`.\n\n'
-                 'The review includes the two continuity reports, both spiral reports, the still and silhouette receipts, '
+                 'The review includes both continuity reports, the spiral and window comparisons, the still and silhouette receipts, '
                  'the three review CSVs, assembly and screening logs, and chapter and study verification lines. '
                  'The silent comparison `Two greetings.mp4` has a separate inventory entry. '
                  'Six timing tables stay with the Studio input package. Both continuity reports match the '

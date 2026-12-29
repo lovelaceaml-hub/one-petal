@@ -52,7 +52,7 @@ class EvidenceTest(unittest.TestCase):
             reel_hashes[str(start)]=digest(movie)
             rows=[{'frame':i,'bgr48le_sha256':hashlib.sha256(str(i).encode()).hexdigest()}
                   for i in range(start,stop)]
-            note={'pictures':rows}
+            note={'pictures':rows,'sha256':digest(movie)}
             if start==3528:
                 note.update(width=1920,height=1080,fps=24,aperture_px=8.55,foreground_samples=48)
                 for row in rows: row['foreground_sha256']='b'*64
@@ -63,8 +63,15 @@ class EvidenceTest(unittest.TestCase):
 
         final=put(delivery,evidence.MASTER_NAME,b'joined master')
         mix=put(delivery,'Sound/'+evidence.MIX_NAME,b'final wav')
+        captions=put(delivery,'Sound/One Petal - Journey.srt',b'approved cues')
         full=put(delivery,evidence.PLAYBACK_NAME,b'full playback')
         compact=put(delivery,evidence.COMPACT_NAME,b'compact playback')
+        for label,src in (('Master',final),('Compact',compact)):
+            json_file(work,f'records/Review/Windows {label}.json',
+                      {'source':digest(src),'camera':'1'*64,
+                       'rails':[{'frame':f,'maximum_loss':0} for f in range(1686,1725)],
+                       'windows':{k:{'rows':[{'frame':f} for f in range(1848,1873)]}
+                                  for k in ('near','far')}})
         for name in evidence.STILLS:
             put(delivery,'Stills/'+name+'.png',b'png '+name.encode())
         still_rows=[]
@@ -95,7 +102,7 @@ class EvidenceTest(unittest.TestCase):
             for key,(first,stop,title) in groups.items():
                 rel=f'{folder}/{key} - {title}.mp4' if label=='check-chapters' else f'{folder}/{title}.mp4'
                 movie=put(delivery,rel,b'clip '+key.encode())
-                lines.append({'key':key,'first':first,'stop':stop,'basis':'joined master',
+                lines.append({'key':key,'first':first,'stop':stop,'basis':'joined master','source':digest(final),
                               'sha256':digest(movie),'bytes':movie.stat().st_size,
                               'pictures':stop-first,'min_ssim':.99,
                               'offset':0,'windows':4,'correlation':.999})
@@ -103,7 +110,7 @@ class EvidenceTest(unittest.TestCase):
         put(delivery,'Studio/Studies/Motion/Two greetings.mp4',b'silent auxiliary')
         for rel,movie,is_compact in (('log/screen-full',full,False),('log/screen-small',compact,True)):
             note={'source':digest(final),'sha256':digest(movie),'bytes':movie.stat().st_size,
-                  'compact':is_compact,'captions':19,'captions_default':False,
+                  'compact':is_compact,'captions':19,'captions_default':False,'srt_sha256':digest(captions),
                   'audio':{'samples':7776000,'checks':5,'max_sample_offset':0,'minimum_correlation':.999,
                            'lufs':-16.,'dBTP':-1.3},'video':{'pictures':3888,'min_ssim':.95}}
             prefix='Compact analysis passed\n' if is_compact else ''
@@ -148,6 +155,33 @@ class EvidenceTest(unittest.TestCase):
             path=work/'records/Review/Lake.csv'
             path.write_text('\n'.join(path.read_text().splitlines()[:-1]))
             with self.assertRaisesRegex(ValueError,'Incomplete plate clock'):
+                evidence.validate(work,delivery,'synthetic-rev')
+
+    def test_original_ending_reel_receipt_cannot_be_swapped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work,delivery=self.fixture(Path(tmp))
+            receipt=work/'output/ending.checks.json'
+            data=json.loads(receipt.read_text())
+            data['sha256']='e'*64
+            receipt.write_text(json.dumps(data))
+            with self.assertRaisesRegex(ValueError,'Reel changed after checking'):
+                evidence.validate(work,delivery,'synthetic-rev')
+
+    def test_chapter_check_uses_approved_master(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work,delivery=self.fixture(Path(tmp))
+            path=work/'log/check-chapters'
+            rows=path.read_text().splitlines()
+            rows[0]=json.dumps({**json.loads(rows[0]),'source':'d'*64})
+            path.write_text('\n'.join(rows))
+            with self.assertRaisesRegex(ValueError,'different master'):
+                evidence.validate(work,delivery,'synthetic-rev')
+
+    def test_loose_cues_match_the_viewing_copies(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work,delivery=self.fixture(Path(tmp))
+            (delivery/'Sound/One Petal - Journey.srt').write_bytes(b'other cues')
+            with self.assertRaisesRegex(ValueError,'Screening receipt'):
                 evidence.validate(work,delivery,'synthetic-rev')
 
 

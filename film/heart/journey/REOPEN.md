@@ -18,22 +18,62 @@ Use the smallest part of the process that can answer the question. Begin with th
 
 ## 1. Establish the stage
 
-Use a private empty directory named by WORK. Choose CODE as the source revision with these helpers and SCENE_CODE as the revision in the scene archive. Follow the separate Blender and picture environments in the runtime guide. Use a full code export for STAGE. Never unpack data in the active checkout. For partial source exports keep the matching decisions file at docs/studio/journey/decisions.json. Avoid copying credentials or Git metadata.
+Run the full rebuild in one Bash session, starting at the repository root. For a partial repair use only the relevant steps. Follow the separate Blender and picture environments in the [runtime guide](../../../docs/studio/journey/RECOVERY.md). Set CODE to the revision with the release helpers. Use absolute paths for these inputs.
+
+| Variable | Location |
+| --- | --- |
+| WORK, DELIVERY | Two empty, separate private directories outside the checkout and earlier editions. Use local storage with hard links for both. Only WORK is disposable. |
+| PYTHON, DEPS | Picture interpreter and its package directory |
+| LIBRARY | Private project root containing Final/West, Final/Morning and Recovery |
+| SCENES, MOTION | The three Journey scene ZIPs and the six motion ZIPs, each group with its checksum list in its own folder |
+| INDEX, PACKS, COSMOS_PACKS | The earlier production log's `records/Stage` directory, the four release parts below and the folder containing the cosmos part |
+| PRIOR_REVIEW | The earlier production log's `records/Review` directory, for unchanged arrival exposures only |
+
+Verify each private download against its trusted checksum list. Preserve the earlier log intact. Export the full source tree to include the shaders, fonts and decision records. Use fresh paths for a replacement edition. Never unpack private data into the active checkout.
 
 ```sh
-set -eu
+set -euo pipefail
 umask 077
+REV=$(git rev-parse --verify "$CODE^{commit}")
 STAGE="$WORK/stage"
+RESTORED="$WORK/restored"
 REVIEW="$WORK/records/Review"
 OUT="$REVIEW"
-mkdir -p "$STAGE" "$REVIEW" "$WORK/log" "$WORK/records/Stage"
-git archive "$CODE" | tar -xf - -C "$STAGE"
+WEST_FOLDER="$LIBRARY/Final/West"
+MORNING="$LIBRARY/Final/Morning/Finishing"
+WEST="$WEST_FOLDER/One Petal - West Master.mp4"
+CITY_INPUTS="$WEST_FOLDER/Finishing/West city inputs.zip"
+AERIAL_INPUTS="$WEST_FOLDER/Finishing/West aerial inputs.zip"
+DEST="$DELIVERY/One Petal - Journey Master.mp4"
+VIEW="$DELIVERY/One Petal - Journey.mp4"
+COMPACT="$DELIVERY/One Petal - Journey Compact.mp4"
+MIX="$DELIVERY/Sound/One Petal - Journey.wav"
+SRT="$DELIVERY/Sound/One Petal - Journey.srt"
+STILLS="$DELIVERY/Stills"
+CHAPTERS="$DELIVERY/Chapters"
+STUDIES="$DELIVERY/Studio/Studies/Motion"
+PERFORMANCE="$STUDIES/Two greetings.mp4"
+PORT="$WORK/log/port"
+RIVER="$WORK/log/river"
+LAKE="$WORK/log/lake"
+WALK="$WORK/log/walk"
+mkdir -p "$STAGE" "$REVIEW" "$WORK/log" "$WORK/records/Stage" "$WORK/output" "$WORK/heart"
+mkdir -p "$DELIVERY/Sound" "$STUDIES"
+cp -n "$WEST_FOLDER/One Petal - West.wav" "$MIX"
+cp -n "$WEST_FOLDER/One Petal - West.srt" "$SRT"
+cmp "$WEST_FOLDER/One Petal - West.wav" "$MIX"
+cmp "$WEST_FOLDER/One Petal - West.srt" "$SRT"
+git archive "$REV" | tar -xf - -C "$STAGE"
 cd "$STAGE"
 export ONE_PETAL_WORK="$WORK" ONE_PETAL_ROOT="$STAGE"
 export PYTHONPATH="$DEPS:$STAGE/film:$STAGE" PYTHONDONTWRITEBYTECODE=1
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 "$PYTHON" -m heart.journey.stage "$STAGE" "$INDEX" --source "$PACKS"
 "$PYTHON" -m heart.journey.stage "$STAGE" "$INDEX"
+for name in world.fe28c4d9.json bloom.5f8c1911.json vegas.565d2b6f.json
+do
+    cp "$INDEX/$name" "$WORK/records/Stage/"
+done
 ```
 
 INDEX is the private recovery directory of three release manifests. PACKS holds their four matching tar.zst parts from the scene-data release. This offline [selective loader](stage.py) validates the pinned indices, then verifies every required file in the stage. A clean stage needs all four parts. The second command can verify an existing stage with no pack downloads. Only missing files are restored. A changed file requires investigation. The selector never copies unused files from a World or Bloom pack.
@@ -64,11 +104,62 @@ Each of the three archives has a read-first note, source credit, common producti
 
 Match the 14 named library dependencies against their stored hashes. The scene record includes 9 staged material checks and 19 street buffers for validation. It does not duplicate those large inputs. Keep the source notice and original license next to the media. All map and design reference views remain reference material. Open Blender sources with automatic script execution disabled.
 
-Recover West city and aerial with the [West setup](../west/README.md). Run each original package check before loading. Keep the cast work under WORK/walk, in a separate runtime. Restore the earlier source and the revised motion there using [the arrivals commands](arrivals/HANDOFF.md). An existing fixed lens and revised people only need the stored exposures and the original subject. A new gait requires a fresh exposure. Use a new destination for each change. A recovery into an empty walk folder must precede copying anything else to that folder.
+### Restore the existing edit
 
-To preserve a **new** scene revision, supply LIBRARY as the private project root. Check all three against the work files, then test the independent restoration.
+The scene verifier extracts into RESTORED. The renderers read from WORK. Restore the cast first because [the motion loader](arrivals/restore.py) requires an empty `WORK/walk` and uses hard links within that filesystem. It checks Morning's studio and walking inputs, set packs 01, 02, 09, 10 and 11, then the six **Journey** motion packs 03 through 08. Run the [West checks](../west/inputs.py) before installing the flight mesh, city and aerial inputs. Checking a West ZIP alone does not install its files.
 
 ```sh
+ONE_PETAL_WORK="$WORK/walk" "$PYTHON" -m heart.journey.arrivals.restore "$MORNING" --motion "$MOTION"
+"$PYTHON" - "$WORK" "$RESTORED" "$SCENES" "$LIBRARY" "$CITY_INPUTS" "$AERIAL_INPUTS" <<'PY'
+import json, sys
+from pathlib import Path
+from zipfile import ZipFile
+from heart.journey import sources
+from heart.west import inputs
+
+work, restored, scenes, library, city, aerial = map(Path, sys.argv[1:])
+with ZipFile(scenes / sources.PACKS['harbor'][0]) as archive:
+    record = json.loads(archive.read(sources.MANIFEST))
+for name, digest in record['shared_library'].items():
+    path = library / name
+    if not path.resolve().is_relative_to(library.resolve()) or sources.digest(path) != digest:
+        raise ValueError(name)
+
+def install(name, data):
+    path = work / name
+    if path.is_symlink() or not path.resolve().is_relative_to(work.resolve()):
+        raise ValueError(name)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if not path.exists():
+        with path.open('xb') as target:
+            target.write(data)
+    if path.read_bytes() != data:
+        raise ValueError(name)
+
+for kind, path in [('city', city), ('aerial', aerial)]:
+    inputs.verify(path, stage=work / 'stage')
+    with ZipFile(path) as archive:
+        for name in inputs.CATEGORIES[kind]:
+            install(name, archive.read(name))
+for group, (_, names) in sources.PACKS.items():
+    for name in names:
+        install(name, (restored / name).read_bytes())
+PY
+"$PYTHON" -m heart.journey.sources check "$SCENES" --work "$WORK"
+```
+
+The shared Harbor notice must match on both copies. The final check compares the restored scene files with the source ZIPs. The [street rebuild](EFFECTS.md#2-stage-the-optical-layers) separately checks the 19 generated buffers in `WORK/strip/mesh`. The West checker’s `--work` option expects the older street layout, so use its stage check here. Keep the 14 library files in their original layout, including West pickup and the Harbor source archive. The first render uses the saved meshes. Only source reconstruction and repacking need the 155 original GLBs and `maps.zip` unpacked from `Recovery/Heart - harbor sources.zip` under `WORK/original` with member paths preserved.
+
+For **new acting**, omit `--motion "$MOTION"`, skip the `cast` group in the install loop and omit the final full-scene comparison against the old cast. Follow the [arrival handoff](arrivals/HANDOFF.md) after its restore step. Run it in a subshell with `ONE_PETAL_WORK="$WORK/walk"` exported. Capture the actual exposure commands' output in WALK for step 8. For a replacement archive, give the sole and greeting audits `--report "$ONE_PETAL_WORK/soles-v2.json"` and `--report "$ONE_PETAL_WORK/greeting-motion.json"` respectively. Keep the other scenes on the original work root.
+
+Next follow [the optical layers through assembly](EFFECTS.md#2-stage-the-optical-layers). Return here for viewing copies, prints and review. Keep the 38 office plates through the [window checks](#check-the-rail-and-the-window-lights).
+
+### Optional replacement backup
+
+For a new scene version set SCENE_CODE to the full commit used for that version. Keep the archived scene revision distinct from the release helper revision REV. Use new private directories for NEW_SCENES, SECOND_COPY and NEW_TABLES. Recheck all three groups against the work files and test a separate restore after the street buffers are built.
+
+```sh
+CAST_RECORD="$WORK/walk/output/One Petal - Cast and fleet.json"
 "$PYTHON" -m heart.journey.sources pack "$NEW_SCENES" "$WORK" "$LIBRARY" "$SCENE_CODE"
 "$PYTHON" -m heart.journey.sources check "$NEW_SCENES" --work "$WORK" --root "$SECOND_COPY"
 "$PYTHON" -m heart.journey.records "$NEW_TABLES" "$CAST_RECORD"
@@ -79,14 +170,14 @@ CAST_RECORD is the cast and fleet JSON. NEW_TABLES must be unused. [The six tabl
 
 ## 3. Inspect movement and sound
 
-To inspect an earlier cut, give [playback](playback.py) the original West master plus the completed revised groups. Each group must already have a raw-frame receipt and pass codec and time checks. The partial splice is temporary. The final verification command always reads the assembled master. Keep separate chapter fades out of the film. Avoid joining the chapters to make a movie.
+The first command is optional. To inspect an earlier cut, give [playback](playback.py) the original West master plus the completed revised groups. Each group must already have a raw-frame receipt and pass codec and time checks. The partial splice is temporary. The final verification command always reads the assembled master. Keep separate chapter fades out of the film. Avoid joining the chapters to make a movie.
 
 ```sh
-"$PYTHON" -m heart.journey.playback "$WEST" "$MIX" clip "$STUDIES" spark --reels "$WORK/output" --threads 1
+"$PYTHON" -m heart.journey.playback "$WEST" "$MIX" clip "$WORK/preview" spark --reels "$WORK/output" --threads 1
 ONE_PETAL_WORK="$WORK/walk" "$PYTHON" -m heart.journey.arrivals.details "$PERFORMANCE" 3573 3709
 ```
 
-The [performance comparison](arrivals/details.py) shows the same Cycles lighting change twice, before defocus and at the approved lens setting. It crops to the lot for inspection and omits the hero, lettering and sound. The comparison alone cannot establish visibility in the finished film. Look again with the subject in place.
+Run the comparison after building the arrival lens and finishing library in [the ending step](EFFECTS.md#4-print-join-and-verify). The [performance comparison](arrivals/details.py) shows the same Cycles lighting change twice, before defocus and at the approved lens setting. It crops to the lot for inspection and omits the hero, lettering and sound. The comparison alone cannot establish visibility in the finished film. Look again with the subject in place.
 
 | Chapter | Frames, stop excluded | Listen and watch |
 | --- | --- | --- |
@@ -113,6 +204,8 @@ screen_journey clip "$STUDIES" island glass return light spark west ocean --veri
 ```
 
 Excerpts cut the PCM at exact sample numbers. A 160 ms fade enters and a 230 ms fade clears the last edge of each separate excerpt unless it ends with the film. The film uses its own last fade. Both channels are checked independently inside each clip. Outside the fade regions the measured offset must be zero. Compare the full picture against the intended frame on all three planes at 1080p. Watch all joins with sound. Inspect low points of the similarity trace before accepting the edit. Full screening checks include the mix, colour tags, track clocks, subtitle disposition, picture identity after adding sound and captions, and the offset over overlapping two-second windows.
+
+Read both clip logs. Each of the seven chapter and seven study rows must have `basis` equal to `joined master`, `source` equal to the SHA-256 of DEST and `sha256` equal to its own delivered excerpt digest. Verify using DEST without `--reels` even for an early print. The silent acting comparison has a separate inventory entry. Both screening receipts must name the same master digest and carry the same `srt_sha256` as the delivered SRT. Check the text and timing of the 19 cues on readback. The [archive check](evidence.py) in step 9 enforces the file matches. Preserve the first line of the compact log, `Compact analysis passed`, before its JSON receipt.
 
 Finish through the owner-only delivery workflow. Preserve the checks, archive reconstruction commands, source version, research decisions and completed film links in the private register. Leave the last finished edition in its history.
 
@@ -161,7 +254,7 @@ Review weak locations with half a second of lead and tail. Check a narrowing pet
 Review the moment the bright core enters the frame, before the wide view gives way to many galaxies. Use the camera curve and then the decoded 10-bit picture. The optical test works on the full-length master at 24 fps. Use a new output name for each run.
 
 ```sh
-"$PYTHON" film/heart/space/test_motion.py
+"$PYTHON" "$STAGE/film/heart/space/test_motion.py"
 "$PYTHON" -m heart.journey.spiral "$WEST" "$REVIEW/Spiral West.json"
 "$PYTHON" -m heart.journey.spiral "$DEST" "$REVIEW/Spiral Journey.json"
 ```
@@ -170,16 +263,51 @@ Review the moment the bright core enters the frame, before the wide view gives w
 2. Inspect 2895 through 3036 inclusive. [The checker](spiral.py) projects the nucleus, compares the bright centre with the model every 12 frames once in view and predicts the next image using the expected scale and shift. The report records the largest horizontal offset, changes in mean brightness and residual motion. A low residual means that the planned motion accounts for most of the change on screen.
 3. The earlier master measured 3.84 pixels or less in horizontal offset. Its largest step in mean brightness was 0.91 on a 255 scale. The 95th percentile ratio of compensated to stationary error was 0.262. Repeat on the joined master. Any failed check calls for a closer look. Watch this span and its lead-in at speed with sound. Keep the source curves and export diagnosis separate.
 
+### Check the rail and the window lights
+
+Keep `WORK/strip/camera.npy` and all 38 RGBA plates from `WORK/port/prints/01686.png` through `01723.png`. After making the compact screening, run [the same measurement](windows.py) on each decoded film.
+
+```sh
+"$PYTHON" -m heart.journey.windows "$DEST" "$REVIEW/Windows Master.json"
+"$PYTHON" -m heart.journey.windows "$COMPACT" "$REVIEW/Windows Compact.json"
+```
+
+1. Watch the last rail across frames 1686 through 1724. The test compares the black office mask and a clear layer over a constant grey field at 185, with identical coating and focus. It excludes the petal. Compare rail contrast with the moving image at that row. Mask loss must be zero from 1722 onward.
+2. Use the measured camera at frame 1859. The near rectangle runs from (194, 350) to (280, 443) and the far one from (505, 346) to (654, 454), excluding the right and lower edges. Project the samples onto the two measured façade planes and follow the same windows with the moving camera. After 1.25 px Gaussian smoothing, compare the 90th percentile of one-frame Rec.709 luma reversals over 1848 through 1872. A reversal measures the smaller of two changes in opposite directions. Frames 1847 and 1873 provide the outside samples. Check the median, peak and frame 1860, where the renderer changes from 48 to 64 samples. Review both films in motion at those instants.
+
 ## 8. Record the accepted exposures
 
-Save each renderer's output to a private log. Preserve the process order within a log and list later replacement passes last. Retain the sample settings and commands separately. After the checks and before clearing the plates, run [the time and image inventory](times.py). The first Harbor pass covered the island. The second used revised glass lighting over the Hudson. Keep the accepted plate hash and log lines from the same pass.
+Save each renderer's output to a private log. Preserve the process order within a log and list later replacement passes last. Retain the sample settings and commands separately. After the checks and before clearing the plates, run [the time and image inventory](times.py). The original first Harbor pass covered the island. The second used revised glass lighting over the Hudson. Keep the accepted plate hash and log lines from the same pass.
 
 ```sh
 times_for() { "$PYTHON" -m heart.journey.times "$@"; }
 times_for harbor "$WORK/port/prints" "$PORT" "$RIVER" --output "$OUT/Harbor.csv"
 times_for lake "$WORK/boulevard" "$LAKE" --output "$OUT/Lake.csv"
-times_for arrivals "$WORK/walk/daylight/company" "$WALK" --output "$OUT/Arrivals.csv"
+if test -s "$WALK"
+then
+    times_for arrivals "$WORK/walk/daylight/company" "$WALK" --output "$OUT/Arrivals.csv"
+else
+    "$PYTHON" - "$PRIOR_REVIEW/Arrivals.csv" "$WORK/walk/daylight/company" "$OUT/Arrivals.csv" <<'PY'
+import csv, hashlib, sys
+from pathlib import Path
+old, company, output = map(Path, sys.argv[1:])
+data = old.read_bytes()
+rows = list(csv.DictReader(data.decode('utf-8').splitlines()))
+if [int(row['frame']) for row in rows] != list(range(3535, 3888)):
+    raise ValueError('Incomplete arrival inventory')
+for row in rows:
+    path = company / ('d' + row['frame'] + '.npz')
+    with path.open('rb') as source:
+        digest = hashlib.file_digest(source, 'sha256').hexdigest()
+    if path.stat().st_size != int(row['bytes']) or digest != row['sha256']:
+        raise ValueError(path.name)
+with output.open('xb') as target:
+    target.write(data)
+PY
+fi
 ```
+
+For each city, list all accepted logs before `--output`. Include the 64-sample worker in the lake inventory. Combine fresh arrival exposure logs in process order into a single WALK file. For unchanged stored motion leave WALK absent. The fallback above checks all 353 restored exposures against the earlier verified inventory and preserves its original measurements. Record their reuse in the diary. New exposures require their own render logs.
 
 The Harbor inventory checks 48 samples, dimensions, image means and channel counts. It records the 64 transmission mattes, including the fully opaque opening and clear last two frames. For a retake with the same rounded mean the final listed matching exposure wins. The Strip launcher prints elapsed time but omits samples, so the sample column for that camera follows the recorded command ranges. Six aerial handles came from the existing edited film inputs. The Cycles inventory differences cumulative wall and CPU clocks at each saved pose. The first frame of each sample group includes initialization. It starts after the seven inherited empty frames. Compare with the motion report and restore the six archives before releasing the cache.
 
@@ -191,12 +319,12 @@ Use [the private archive builder](evidence.py) once the screenings, chapter chec
 
 1. Preserve the three checked JSON index files from step 1 unchanged in `records/Stage` under WORK. Keep the production diary in `records/Journey.txt` and the source and dependency instructions in `records/source-recovery.md`. Use neutral role codes for people.
 2. Save the 13 movie groups and their `.checks.json` files together in `output`. Use the filenames from the [printing steps](EFFECTS.md#4-print-join-and-verify), including `ending.mp4`. Capture standard output of the actual assembly in `log/assemble`. Keep standard error separate. Preserve the four screening and clip logs created in step 4.
-3. Put the three exposure inventories from step 8, the still check, five silhouette checks, both spiral checks and both [whole-film scans](EFFECTS.md#6-compare-one-movement-across-editions) in REVIEW. Each continuity report must match the complete input by SHA-256. Append every additional worker log to the relevant inventory command before its `--output` argument. In this pass a second Strip process picked up the 64-sample run from 1860. Confirm its result on an existing frame before switching thread counts.
-4. DELIVERY is the directory containing the master and both viewing copies. Use the filenames in [the inventory](evidence.py). Put the mix in Sound, the 17 prints in Stills, the seven numbered movies in Chapters and the seven named excerpts in Studio/Studies/Motion. Include the separate silent acting comparison there as `Two greetings.mp4`. Reopen the joined master to check every excerpt, even when made before assembly.
+3. Put the three exposure inventories from step 8, the still check, five silhouette checks, both spiral checks, both window checks and both [whole-film scans](EFFECTS.md#6-compare-one-movement-across-editions) in REVIEW. Each continuity report must match the complete input by SHA-256. In this pass a second Strip process picked up the 64-sample run from 1860. Confirm its result on an existing frame before switching thread counts.
+4. DELIVERY is the directory containing the master and both viewing copies. Use the filenames in [the inventory](evidence.py). Put the mix and matching SRT in Sound, the 17 prints in Stills, the seven numbered movies in Chapters and the seven named excerpts in Studio/Studies/Motion. Include the separate silent acting comparison there as `Two greetings.mp4`. Reopen the joined master to check every excerpt, even when made before assembly.
 5. Produce the private ZIP and reopen it. Compare the digest of each online copy with its local file before releasing the scratch data.
 
 ```sh
-"$PYTHON" -m unittest heart.journey.test_evidence heart.journey.test_recovery
+"$PYTHON" -m unittest heart.journey.test_evidence heart.journey.test_recovery heart.journey.test_windows
 "$PYTHON" -m heart.journey.evidence "$WORK" "$DELIVERY" "$DELIVERY/Studio/Journey production log.zip" "$REV"
 ```
 

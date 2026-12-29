@@ -120,7 +120,7 @@ def sources(folder,ranges):
             raise ValueError(('Unexpected exact duplicates',a))
         if (a,b)!=ARRIVAL and (note.get('first'),note.get('stop'),note.get('packets'))!=(a,b,b-a):
             raise ValueError(('Unexpected reel clock',a))
-        if (a,b)!=ARRIVAL and sha(p)!=note.get('sha256'):
+        if sha(p)!=note.get('sha256'):
             raise ValueError(('Reel digest changed',a))
         if (a,b)==ARRIVAL:
             if (note['width'],note['height'],note['fps'])!=(1920,1080,24):

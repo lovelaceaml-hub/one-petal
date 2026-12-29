@@ -1,7 +1,7 @@
 """Stream the original 48-sample flower through the fixed West lens one plate at a time."""
 import argparse
 from contextlib import contextmanager
-from hashlib import sha256
+from hashlib import file_digest, sha256
 import json
 from pathlib import Path
 import resource
@@ -118,8 +118,10 @@ def main():
                 print('Composed',len(rows),'of',len(frames),'elapsed %.1fs'%(monotonic()-start),
                       'peak %.1f MiB'%(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024.),
                       flush=True)
+    with dst.open('rb') as fp:
+        movie_hash=file_digest(fp,'sha256').hexdigest()
     with report.open('x') as out:
-        json.dump(dict(width=1920,height=1080,fps=24,aperture_px=8.55,
+        json.dump(dict(width=1920,height=1080,fps=24,aperture_px=8.55,sha256=movie_hash,
                        foreground_samples=48,pictures=rows),out,indent=2)
 
 
