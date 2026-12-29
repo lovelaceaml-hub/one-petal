@@ -5,6 +5,7 @@ import io
 import json
 import os
 from pathlib import Path
+import shutil
 import tarfile
 from tempfile import TemporaryDirectory
 import unittest
@@ -13,6 +14,30 @@ import zstandard
 
 os.environ.setdefault('ONE_PETAL_WORK','.')
 from heart.journey import stage, playback, release
+
+
+class ArchiveTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which('zip'), 'Requires the zip command')
+    def test_private_restore_labels_and_payload(self):
+        from recut import archive
+        with TemporaryDirectory() as base:
+            root = Path(base)
+            movie = root/'example.bin'
+            movie.write_bytes(bytes(range(256))*4600)
+            expected = sha256(movie.read_bytes()).hexdigest()
+            for name,screening,kind in [('master',False,'HEVC'),('screening',True,'H.264')]:
+                with self.subTest(name=name), redirect_stdout(io.StringIO()):
+                    out = root/name
+                    archive.pack(movie,out,1,'Example',screening=screening)
+                    guide = (out/f'Restore the {name}.txt').read_text()
+                    self.assertIn(kind,guide)
+                    self.assertIn(expected,guide)
+                    self.assertEqual(archive.verify([out/'Example.z01',out/'Example.zip'],movie),expected)
+                    with (out/'Example.z01').open('r+b') as fp:
+                        fp.seek(900)
+                        fp.write(b'changed')
+                    with self.assertRaisesRegex(ValueError,'restored file changed'):
+                        archive.verify([out/'Example.z01',out/'Example.zip'],movie)
 
 
 def make_part(root):

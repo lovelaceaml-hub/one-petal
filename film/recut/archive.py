@@ -1,4 +1,4 @@
-"""Pack one private master into split ZIP volumes. Check the payload by streaming it back."""
+"""Pack one private film into split ZIP volumes. Check it by streaming it back."""
 from pathlib import Path
 import argparse
 import hashlib
@@ -51,7 +51,7 @@ def verify(parts, source):
     return original
 
 
-def pack(source, folder, megabytes=96, title='One Petal - Daylight'):
+def pack(source, folder, megabytes=96, title='One Petal - Daylight', screening=False):
     source=source.resolve()
     folder=folder.resolve()
     folder.mkdir(exist_ok=True,parents=True)
@@ -65,13 +65,17 @@ def pack(source, folder, megabytes=96, title='One Petal - Daylight'):
         raise ValueError('part numbering')
     parts=volumes+[target]
     original=verify(parts,source)
-    with (folder/'Restore the master.txt').open('w') as f:
+    notes = 'Restore the screening.txt' if screening else 'Restore the master.txt'
+    with (folder/notes).open('x') as f:
         print(title,file=f)
         print('Download all %d archive files into the same folder.'%len(parts),file=f)
         print('Keep the .z01 and later numbered files beside the .zip file.',file=f)
         print('Open %s with a split ZIP reader such as 7-Zip or Keka.'%target.name,file=f)
         print('The movie inside is %s.'%source.name,file=f)
-        print('1920 x 1080, 24 fps, HEVC Main 10, lossless 24-bit stereo ALAC at 48 kHz.',file=f)
+        if screening:
+            print('1920 x 1080, 24 fps, H.264, stereo AAC at 48 kHz. Optional English captions.',file=f)
+        else:
+            print('1920 x 1080, 24 fps, HEVC Main 10, lossless 24-bit stereo ALAC at 48 kHz.',file=f)
         print('\nSHA-256 of the extracted movie\n'+original+'  '+source.name,file=f)
         print('\nSHA-256 of each volume',file=f)
         for path in parts:
@@ -86,4 +90,6 @@ if __name__=='__main__':
     cli.add_argument('folder',type=Path)
     cli.add_argument('--megabytes',type=int,default=96)
     cli.add_argument('--title',default='One Petal - Daylight')
+    cli.add_argument('--screening',action='store_true',
+                     help='Label the recovery guide for a captioned 1080p AVC and AAC copy')
     pack(**vars(cli.parse_args()))

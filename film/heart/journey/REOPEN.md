@@ -209,6 +209,17 @@ Read both clip logs. Each of the seven chapter and seven study rows must have `b
 
 Finish through the owner-only delivery workflow. Preserve the checks, archive reconstruction commands, source version, research decisions and completed film links in the private register. Leave the last finished edition in its history.
 
+### Recover the full-size files through a limited transfer
+
+Keep a single, captioned 1080p compact movie for immediate viewing. If a file exceeds the service limit, make a split ZIP of that original file in a fresh directory. The master and higher-rate screening are independent. These commands read back each stored payload and compare its bytes with the original by length, CRC and SHA-256.
+
+```sh
+"$PYTHON" -m recut.archive "$DEST" "$DELIVERY/Master archive" --title 'One Petal - Journey'
+"$PYTHON" -m recut.archive "$VIEW" "$DELIVERY/Screening archive" --title 'One Petal - Journey Screening' --screening
+```
+
+Keep each matching numbered set together with its final ZIP and instructions. Read the instructions before extracting. Verify every part against its online copy, check the extracted movie against the recorded digest and use the subtitle menu on the screening copy. Use the master for later picture and sound work. Transferring a set of volumes preserves the original encoding.
+
 ## 5. Make a print for a still image
 
 Use [the artwork exporter](artwork.py) while the source layers are still mounted. Point WEST_FOLDER to the folder containing the earlier master, original Stills directory and Finishing checksum list. Use a new STILLS folder. Set the active picture interpreter, stage and work paths as in step 1. The heart needs the numerical field in the current working directory. The return uses the separate arrival workspace. Its original moving foreground is regenerated one picture at a time.
