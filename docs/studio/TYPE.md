@@ -1,6 +1,14 @@
 # Typography
 
-**Light 02 is the current private print.** Six cues form five pauses in the Journey picture. EAST and WEST share one thought. The opening and departure have no new words. The master and both screenings passed picture and sound checks. Public release remains a separate decision.
+## Clear
+
+**The current film carries the narration through the travel shots.** Keep the scale marks, temple location, church display, heart message, verse, final invitation and optional captions. The direction change across the skylines is spoken.
+
+Use only the two rows marked Clean below for [Clear](../../film/heart/clear.json). The six numbered studies are retired. To check the current pictures, compare frames 298, 663, 1253, 1636, 1717 and 3019 with Journey. Check the opening and departure against Light. The [master results](../STATUS.md#clear) cover all frames in those eight intervals.
+
+## Previous Light study
+
+Light 02 added six environmental titles in five pauses. Keep its sketches and settings as references in History. The [Clear build](../../film/heart/lettering/README.md#clear) uses the two repairs from this study.
 
 [Timing](#light-cue-sheet) · [Placement](#placement-sketches) · [Controls](#light-build-controls) · [Recipes](#light-recipes) · [Earlier Journey treatment](#journey-heart-reel)
 

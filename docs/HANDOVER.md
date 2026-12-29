@@ -1,12 +1,20 @@
 # Pick up here
 
+## Clear
+
+**Review Clear with sound.** The private film runs 2:42 at 1080p and 24 fps. Use the One Petal tab in the existing Video Editing Field Guide for the illustrated plan and keep earlier examples in History.
+
+1. Watch the blossom lift at 0:12, the ridge at 0:28 and the water at 0:52. Follow the spoken line across the glass from Manhattan to Las Vegas at 1:06 to 1:13. Watch the spiral at 2:05. All [six former titles](studio/TYPE.md#clear) should be absent.
+2. Check the opening and departure against Light. Keep the scale marks, temple location, television picture, heart message, verse and invitation. Listen for the same narration through each transition.
+3. Start any rebuild with the [Clear instructions](../film/heart/lettering/README.md#clear), original Journey master and [two repair intervals](../film/heart/clear.json). Compare the [master checks](STATUS.md#clear) before [private delivery](studio/WORKFLOW.md#private-delivery). Release still requires a separate decision.
+
 ## Light
 
-**Play Light from the top of the private project folder.** The current print runs 2:42 at 1080p and 24 fps. Production holds the seven chapters, ten stills, recovery files and studio register. Earlier work remains accessible from Archive. The single Video Editing Field Guide has a One Petal project tab with the storyboard, lettering, tutorial applications, scene recipes, production and history. Update it in place.
+**Previous lettering study.** These checks apply only to Light. The print runs 2:42 at 1080p and 24 fps. Production holds the seven chapters, ten stills, recovery files and studio register. Earlier work remains accessible from Archive. The single Video Editing Field Guide has a One Petal project tab with the storyboard, lettering, tutorial applications, scene recipes, production and history. Update it in place.
 
 1. Watch with sound. At 0:12 a branch passes in front of the words. Look at the leaf edges at 0:28 and the glints under the waterline at 0:52. At 1:07 the spire divides EAST. Follow the glass through WEST and let the Strip open up. In the spiral at 2:05, follow the light through O.
 2. Compare the [cue plan](studio/TYPE.md#light-cue-sheet) with three actual frames per shot and a moving chapter in the same tab. Verify both restored areas and the three frames of glass without lettering. The verse and invitation keep their own timing.
-3. For changes, start at [the restoration instructions](../film/heart/lettering/README.md) with the untouched Journey master. Keep its ALAC, WAV and caption file. Check all three editable packages. The third contains the current instructions. The earlier timing belongs to a study.
+3. For changes, start at [the restoration instructions](../film/heart/lettering/README.md#light) with the untouched Journey master. Keep its ALAC, WAV and caption file. Check all three editable packages. The third contains the Light 02 instructions. The earlier timing belongs to a study.
 4. Read [the film checks](STATUS.md#light) and [private delivery rules](studio/WORKFLOW.md#private-delivery). Record viewer feedback by time and intended effect. Keep screening, sign-off and public release as separate decisions.
 
 ## Journey

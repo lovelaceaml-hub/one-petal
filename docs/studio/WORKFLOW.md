@@ -15,7 +15,7 @@ Every layout, outline, breakdown and storyboard includes visuals, starting with 
 
 For a new reference, study its introduction as well as the demonstration. Record source, time, what was observed, the technique in steps and a new visual example in context. Mark any unavailable motion and never infer a playback time from a thumbnail. Keep every final design in the same catalog with reusable settings, a check, an asset key, a film example and a revision. Reuse a technique across styles by adapting lens, light, pace and type to the new film.
 
-For One Petal, decide first where silence or an unobstructed view carries the line. Pick a surface in the shot, track the camera, sample that surface inside the type and keep closer objects in front. Let the movement of the scene set the pace. Log retired placements in History.
+For One Petal, use the [Clear decision](TYPE.md#clear) for the current film and its examples. Keep the earlier lettering placements in History. When studying the effect for another project, pick a surface in the shot, track the camera, sample that surface inside the type and keep closer objects in front. Let the movement of the scene set the pace.
 
 Treat designed words as elements of the environment. Parts may move out of frame or behind a person, petal, building or landscape. Judge how the phrase reads over time. Keep ordinary captions, invitations and practical information independently readable. Put artwork and reference media only in the appropriate private storage.
 

@@ -1,12 +1,12 @@
 # One Petal
 
-**Light** is the current private edition of One Petal. A blossom petal travels from South Korea to Las Vegas. The Great Wall paving becomes sand. The edge of a pyramid reveals Paris. The Seine opens onto the ocean. The sun sets by Liberty Island and Manhattan gives way to the Strip in the glass of an office. The petal passes the church, then the camera pulls back to a heart of light. In daylight, a flower lands in front of the same church.
+**Clear** is the current private edition of One Petal. A blossom petal travels from South Korea to Las Vegas. The Great Wall paving becomes sand. The edge of a pyramid reveals Paris. The Seine opens onto the ocean. The sun sets by Liberty Island and Manhattan gives way to the Strip in the glass of an office. The petal passes the church, then the camera pulls back to a heart of light. In daylight, a flower lands in front of the same church.
 
-The 1920 by 1080 film runs 2 minutes 42 seconds at 24 fps. Start with [the film checks](docs/STATUS.md#light), [pick-up guide](docs/HANDOVER.md) or [rebuild procedure](film/heart/lettering/README.md). The [studio](docs/studio/README.md) records shots, sources, type and sound. The media, annotated studies and living register stay in the private project folder. Follow the [delivery steps](docs/studio/WORKFLOW.md#private-delivery).
+The 1920 by 1080 film runs 2 minutes 42 seconds at 24 fps. Start with [the film checks](docs/STATUS.md#clear), [pick-up guide](docs/HANDOVER.md#clear) or [rebuild procedure](film/heart/lettering/README.md#clear). The [studio](docs/studio/README.md) records shots, sources, type and sound. The media, annotated studies and living register stay in the private project folder. Follow the [delivery steps](docs/studio/WORKFLOW.md#private-delivery).
 
-The [scene guide](docs/studio/SCENES.md) follows the petal across the cuts. Use the [production profile](docs/studio/journey/PROFILE.md) for lighting, camera, type and gestures. In [five moments](docs/studio/TYPE.md#light-cue-sheet), the words take their light from blossom, forest, water, windows and stars. The private field guide adds six illustrated examples to the 22 scene recipes.
+The [scene guide](docs/studio/SCENES.md) follows the petal across the cuts. Use the [production profile](docs/studio/journey/PROFILE.md) for lighting, camera, type and gestures. Clear [removes six environmental titles](docs/studio/TYPE.md#clear). The narration follows the petal from the blossoms to the spiral. The words at the heart and the closing invitation remain.
 
-Earlier films and their reusable elements are indexed in [History](docs/studio/archive/README.md). Keep Journey for Light, and East to West for Journey.
+Earlier films and their reusable elements are indexed in [History](docs/studio/archive/README.md). Keep Journey as the picture and sound source for Clear. Light preserves the earlier lettering study.
 
 ## Before anyone starts a large render on GitHub
 The owner requested a private review on up to 40 machines. [The review plan](tools/README.md) records the limits and the separate decision on the finished film. Ordinary runs still use the six hour project limit.

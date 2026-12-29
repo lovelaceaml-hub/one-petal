@@ -2,9 +2,13 @@
 
 [Studio](README.md) · [Workflow](WORKFLOW.md) · [Archive](archive/README.md)
 
+## Clear assets
+
+Use the original Journey master, mix and captions. Keep the [two repair ranges](../../film/heart/clear.json), [clean plate method](../../film/heart/lettering/clean/README.md) and [rebuild instructions](../../film/heart/lettering/README.md#clear) with this edition. Check the [master results](../STATUS.md#clear) before generating stills and chapters. Preserve the earlier lettering and its examples under Light in History.
+
 ## Light assets
 
-The [restoration record](../../film/heart/lettering/README.md) maps the private volumes, their manifests, the source code and the Journey parent. The Files tab of the studio register lists the screening, chapters, stills, digital master and editable assets. Match its SHA-256 values before restoring. The 539-entry source ledger below describes the inherited production assets. The Light packages have independent file manifests. Keep the type licences with the editable sources.
+The [restoration record](../../film/heart/lettering/README.md#light) maps the private volumes, their manifests, the source code and the Journey parent. The Files tab of the studio register lists the screening, chapters, stills, digital master and editable assets. Match its SHA-256 values before restoring. The 539-entry source ledger below describes the inherited production assets. The Light packages have independent file manifests. Keep the type licences with the editable sources.
 
 ## Journey assets
 

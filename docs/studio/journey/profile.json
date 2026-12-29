@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "one-petal.realistic-3d.journey.production-1",
   "design_profile_id": "one-petal.realistic-3d.journey.1",
-  "status": "Current private edition. Verified against the joined Journey film.",
+  "status": "Picture and sound source for Clear and Light. Verified against the joined Journey film.",
   "baseline": {
     "profile": "../style.json",
     "role": "Preserved comparison and source baseline. Journey records additions without rewriting baseline or historic editions.",

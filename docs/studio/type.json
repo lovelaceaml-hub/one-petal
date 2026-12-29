@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "scope": {
-    "film": "Light lettering in production, with preserved Journey, East to West, Morning and Heart specifications",
+    "film": "Clear private edition with preserved Light, Journey, East to West, Morning and Heart specifications",
     "frame_size_px": [
       1920,
       1080
@@ -20,7 +20,8 @@
       "morning": "Sunrise verse and closing card in foreground_presets.current_ending",
       "west": "Preserved East to West picture, including timeline_tracks.cosmic_overlay and the Morning lettering with a fixed entrance iris",
       "journey": "Rendered heart reel in edition_specific_additions.journey_heartlight. Arrival lettering retains the Morning coordinates.",
-      "light": "Six environmental cues in five pauses and two clean plates are in edition_specific_additions.light_lettering. The Inter light face remains a separate token."
+      "clear": "Use film/heart/clear.json on Journey. Retain only edition_specific_additions.light_lettering.clean_only from Light. No environmental title cues.",
+      "light": "Previous study with six environmental cues and two clean plates in edition_specific_additions.light_lettering. The Inter light face remains a separate token."
     }
   },
   "sources": {
@@ -849,7 +850,7 @@
     "light_lettering": {
       "edition": "Light",
       "revision": "light-02",
-      "status": "Private print verified. Public release is pending.",
+      "status": "Previous lettering study. Clear retains only the two clean plates.",
       "picture_source": "Journey",
       "clock": {
         "fps": 24,

@@ -2,9 +2,11 @@
 
 [Start here](../README.md) · [Catalog and IDs](../REGISTRY.md) · [Set and film](../SETUP.md) · [Update procedure](../WORKFLOW.md)
 
-Use the [current tab workflow](../WORKFLOW.md#visual-production-standard) and [Light picture builders](../../../film/heart/lettering/board/README.md) for the single field guide. The third private editing package holds the additional production and study generators. Keep the register as structured data. Never replace the current guide with an earlier builder output.
+Use the [current tab workflow](../WORKFLOW.md#visual-production-standard) for the single field guide. Take the [Clear frames](../TYPE.md#clear) from the [current master](../../../film/heart/lettering/README.md#clear). Keep the register as structured data. Never replace the current guide with an earlier builder output.
 
 ## Earlier editions
+
+Use the [Light picture builders](../../../film/heart/lettering/board/README.md) only for the archived lettering study. Its third private editing package holds the additional production and study generators.
 
 Use the older guides and register for a historical lookup. Run these builders to **reissue** them after a change. The concrete example below targets Morning. The checks intentionally stop if the input edition, frame count, number of sheets or record counts have changed. Review the difference and update the affected tests once the new design has been checked.
 

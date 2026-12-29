@@ -10,6 +10,10 @@ Use realistic dimensional cinematography for this film. Most scenes combine mode
 
 **Continuity rules.** Hold the visible subject and the spoken noun together. Carry motion across boundaries through a physical surface or matching depth. Use light appropriate to the place. Follow reference evidence at the real buildings. Keep the windows plain where the artwork was removed. Do not add plants, generic advertising, hotel lettering or props to solve a composition problem. Preserve the existing horizon and survey. Keep the flower and the words distinct.
 
+## Clear
+
+Leave the petal and the landscape unobstructed. Let the viewer follow the reflection through the two cities and the stars into the heart. Preserve the [existing information and closing lines](TYPE.md#clear). The six lettering treatments below belong to the earlier study.
+
 ## Light 02
 
 Use [six quiet cues in five pauses](TYPE.md#light-cue-sheet). Restore a wordless microscopic opening and departure. Let the lifted petal, ridge and water each hold one thought. Carry EAST to WEST through the glass with three clear frames between them. Let the galaxy illuminate YOU and leave room for the existing heart phrase. Keep the Strip, church arrival and closing blossom free of added titles.

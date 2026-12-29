@@ -1,8 +1,30 @@
 # Where the film stands
 
+## Clear
+
+**Current private master.** The film runs 2:42 at 1920 by 1080 and 24 fps. See the [review order](HANDOVER.md#clear), [lettering decisions](studio/TYPE.md#clear) and [restoration procedure](../film/heart/lettering/README.md#clear).
+
+| Check | Verified result |
+| --- | --- |
+| Picture | All 3,888 frames decoded. Five HEVC Main 10 groups covering 236 frames match Light. The other 3,652 picture packets match Journey. |
+| Retired titles | All 472 decoded frames across the six former title ranges match Journey pixel for pixel. The six comparison frames differ from the lettered Light print. |
+| Preserved repairs | All 161 frames in the two [repairs](../film/heart/clear.json) match Light pixel for pixel. Samples at the heart, verse, invitation and final frame also match Light. |
+| Sound | All 1,899 ALAC packets and their timing match both earlier masters. The 48 kHz audio matches the original 7,776,000 samples per channel. |
+
+The 236 frames include neighbors needed for video compression. The two repairs affect 161 frames.
+
+| Screening | Verified result |
+| --- | --- |
+| Full | Mean SSIM 0.992184, minimum 0.972902 at frame 2794. |
+| Compact | Mean SSIM 0.979291, minimum 0.933006 at frame 48. |
+| Both | Each contains 3,888 frames and 19 caption events. All 322 audio windows per print had zero measured offset. Integrated loudness was -16.1 LUFS and peak was -1.2 dBTP. |
+| Chapters | Seven parts cover the 3,888 pictures once each. Across 302 audio checks the measured offset was zero. Minimum picture SSIM was 0.953716. |
+
+Public release is a separate decision.
+
 ## Light
 
-**29 December 2026. Private review print.** The film runs 2:42 at 1920 by 1080 and 24 fps. [Start here](HANDOVER.md#light) for the review order. Use the [cue sheet](studio/TYPE.md#light-cue-sheet) for placement and the [build record](../film/heart/lettering/README.md) for restoration.
+**29 December 2026. Previous lettering study.** The film runs 2:42 at 1920 by 1080 and 24 fps. [Start here](HANDOVER.md#light) for the review order. Use the [cue sheet](studio/TYPE.md#light-cue-sheet) for placement and the [build record](../film/heart/lettering/README.md#light) for restoration.
 
 | Element | Measured result |
 | --- | --- |
@@ -21,7 +43,7 @@ Watch the moving edges and the quiet gaps in context. The closing church scene a
 
 ## Journey
 
-**29 December 2026. Parent of Light.** This film runs 162 seconds at 1920 by 1080 and 24 frames per second. The [handover](HANDOVER.md#journey), [source recipe](studio/journey/PROFILE.md) and [rebuild procedure](../film/heart/journey/REOPEN.md) refer to one timeline. Use the viewing sheet or Current in the private register.
+**29 December 2026. Source for Clear and Light.** This film runs 162 seconds at 1920 by 1080 and 24 frames per second. The [handover](HANDOVER.md#journey), [source recipe](studio/journey/PROFILE.md) and [rebuild procedure](../film/heart/journey/REOPEN.md) refer to one timeline. Use the viewing sheet or Current in the private register.
 
 | Element | Check on the finished film |
 | --- | --- |

@@ -1,14 +1,20 @@
 # Studio setup and build
 
+## Restore Clear
+
+1. Start from the intact Journey master. Follow [the Clear procedure](../../film/heart/lettering/README.md#clear) with [the two repair ranges](../../film/heart/clear.json). The eight-range Light plan would restore the six retired titles.
+2. Check the [decoded master](../STATUS.md#clear) with the [comparison frames](TYPE.md#clear). Keep the original soundtrack and caption timing. Use Clear when making new chapter prints and illustrated examples.
+3. Keep the older lettering recipes, storyboards and five-moment clip in History. The steps below reproduce those earlier editions.
+
 ## Restore Light
 
-1. Use [the current recipe](../../film/heart/lettering/README.md) for software, package checks, source revision, environment and controls. Use the lossless-sound Journey master. A different source invalidates the masks.
-2. The editable packages contain the alphabet and masks, the city layers, then the current materials, plan, build evidence and earlier study. Follow the third package first. The master and high-rate screening have separate sets of recovery parts. Use the restoration note in the corresponding folder.
+1. Use [the Light recipe](../../film/heart/lettering/README.md#light) for software, package checks, source revision, environment and controls. Use the lossless-sound Journey master. A different source invalidates the masks.
+2. The editable packages contain the alphabet and masks, the city layers, then the Light 02 materials, plan, build evidence and earlier study. Follow the third package first. The master and high-rate screening have separate sets of recovery parts. Use the restoration note in the corresponding folder.
 3. Restore outside the checkout. Use the [delivery steps](../../film/heart/lettering/delivery/README.md). Compare the frame count, original packets, colour, sample clock and [measured results](../STATUS.md#light). Inspect a foreground edge and three motion samples per cue. Refresh the [illustrated tabs](../../film/heart/lettering/board/README.md) in the existing guide.
 
 ### Rebuild the optional review clip
 
-Use the restored Light master, the same Journey WAV and the matching join receipt. Keep the main guide and its tabs intact. Link the optional clip from the existing Lettering page. Use the full film for the uninterrupted travel and the separate chapters for longer comparisons.
+Use the restored Light master, the same Journey WAV and the matching join receipt. Keep the main guide and its tabs intact. Keep this clip with the Light study in History. Use the full film for the uninterrupted travel and the separate chapters for longer comparisons.
 
 ```sh
 python -m heart.review_light "$MASTER" "$MIX" "$PRINTS/Five moments.mp4" "$DATA/checks/records/Join2.json"

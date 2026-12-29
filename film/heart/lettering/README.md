@@ -1,4 +1,30 @@
-# Light
+# One Petal picture finishing
+
+## Clear
+
+Clear is the current private print. Use the [Journey master](../journey/REOPEN.md) and the [two restoration windows](../clear.json). Preserve the opening and departure cleanup. Leave the blossom, Great Wall, ocean, both cities and galaxy free of the six environmental titles. The original sound, optional captions, location, scale marks, heart, verse and invitation stay in place.
+
+Use [the delivery environment](delivery/README.md) and unpack the private Clear recovery ZIP into a fresh folder called DATA. The key `light-02` identifies the original five clean picture groups. Keep it to verify their receipts. The selected ranges alone define this edit. Frames 6 through 85 and 482 through 562 use the clean pass. Of the 3,888 frames, 236 are in those groups and the other 3,652 retain their original Journey picture packets.
+
+```sh
+set -eu
+umask 077
+export PYTHONPATH="$REPO/film/heart/lettering:$REPO/film:$REPO${PYTHONPATH:+:$PYTHONPATH}"
+export ONE_PETAL_WORK="$WORK" OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+mkdir -p "$WORK" "$PRINTS"
+PLAN="$REPO/film/heart/clear.json"
+MASTER="$PRINTS/One Petal - Clear Master.mp4"
+cmp "$PLAN" "$DATA/clear.json"
+python -m delivery join "$SOURCE" "$PLAN" "$DATA/groups" "$MIX" "$MASTER" --receipt "$WORK/clear-master.json"
+python -m delivery verify "$SOURCE" "$MIX" "$MASTER" --receipt "$WORK/clear-master.json"
+python -m delivery movie "$MASTER" "$MIX" "$SRT" "$PRINTS/One Petal.mp4" --compact --threads 3 --receipt "$WORK/compact.json"
+```
+
+For new clean plates, use a fresh cache with `ONE_PETAL_CLEAN="$DATA/clean.zip"` and `--renderer clean:restore --mode u8 --crf 9`. The [clean pass](clean/README.md) contains no environmental text. Keep the original Journey mix and all 19 optional English cues. The high-rate copy reused Journey's AVC outside frames 0 to 108 and 440 to 582 inclusive. The private recovery package holds the exact assembly instructions and screening checks. Rebuild chapter 01 and verify all seven chapters against Clear. Chapters 02 through 07 can use the intact Journey files.
+
+Review frames 298, 663, 1253, 1636, 1717 and 3019 along with their moving surroundings. The old lettering is available only for historical comparisons. Keep it out of the active storyboard and production notes.
+
+## Light
 
 Five moments belong to the petal. In the first, a flower opens a space between two branches. In the last, the light of the galaxy completes a word. Let the eye find those details while the film keeps moving.
 

@@ -2,6 +2,10 @@
 
 Studio home is [README.md](README.md). This page is a short working map. The detailed commands and checks live in [the Heart sound handoff](../../film/heart/sound/HANDOFF.md).
 
+## Clear soundtrack
+
+The [master comparison](../STATUS.md#clear) confirms the same sound as Journey and Light. Keep the narration from east to west across the glass and the complete sentence over the spiral. Preserve the optional caption track for screenings. The six titles were picture layers.
+
 ## Light soundtrack
 
 Light preserves every Journey master audio packet, all 19 caption events and the same voice timing. Render with [the original mix](../../film/heart/lettering/delivery/README.md) and check [both prints](../STATUS.md#light). Let the words pass through the glass on the two directional cues. The separate chapters have short audio tapers at excerpt cuts. Keep the unbroken master for assembly.
