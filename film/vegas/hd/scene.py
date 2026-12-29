@@ -128,11 +128,16 @@ def walk(P, rng):
     co, cu = P['conc'], P['curb']; xs = [XW-.6]
     while xs[-1] < XE+4.: xs.append(xs[-1]+1.524)
     for a, b in zip(xs, xs[1:]):
-        if -3.72 < (a+b)/2 < 3.72 and abs(a) < 4.4 and abs(b) < 4.4: continue
-        a_, b_ = a+.003, b-.003
-        if a < -3.70 < b: b_ = -3.70
-        if a < 3.70 < b: a_ = 3.70
-        n = max(2, int((b_-a_)/.05)); X = np.linspace(a_, b_, n+1); dz = rng.normal(0, .0015); tl = rng.normal(0, .0012); dk = float(np.clip(rng.normal(.10, .10), 0, .4))
+        # Clip at the two faces of the tower. Testing the centre of a
+        # slab used to discard the last 55 cm of the west walk.
+        if a >= -3.70 and b <= 3.70: continue
+        west = a < -3.70 < b
+        a_ = 3.70 if a < 3.70 < b else a+.003
+        b_ = -3.70 if west else b-.003
+        # Keep the existing joints, curbs and wheel stops in their places.
+        stone = np.random.default_rng(4254) if west else rng
+        n = max(2, int((b_-a_)/.05)); X = np.linspace(a_, b_, n+1)
+        dz = stone.normal(0, .0015); tl = stone.normal(0, .0012); dk = float(np.clip(stone.normal(.10, .10), 0, .4))
         dc = curb_d(X); wz = np.interp(X, [-18, -8, 0, 8, 16, 27, 31], [.165, .185, .165, .145, .09, .02, 0]); prof = []
         for f in np.linspace(0, 1, 34): prof.append((f, 0))
         G = np.stack([np.stack([X, -(dc-.155)*f+(.03 if f == 0 else 0.), wz+dz+tl*(f-.5)-.012*f+wob(np.stack([X, 0*X+f, 0*X], 1), .0012)], 1) for f in np.linspace(0, 1, 34)][::-1]); co.grid(G, a=(dk, 0, 0, 1))      # the slab runs on under the plaster, which is not flat

@@ -53,9 +53,29 @@ def frame_file(f, W, H, spp, out, d, crop=None, bounces=2, denoise=1., adapt=.01
     if aux: T.append('aux '+aux)
     T += [cam_text(t, float(shut(t))/360/spec.FPS).rstrip(), extra]; p = d+'/frame.txt'; open(p, 'w').write('\n'.join(T)+'\n'); return p
 def mix(a, b, k): return a+(b-a)*k
+def edge_density(t):
+    """Soft scattering close to the lens. The volume behind it still moves.
+    At the wall its far end once cleared in two frames. At Giza the top
+    of the climb needs to meet the first Paris frame at the same white."""
+    f = t * spec.FPS
+    if 550 < f < 563:
+        # A very short, thin layer remains near the lens as we accelerate.
+        density = float(ss_(f, 550., 556.) * (1-ss_(f, 555., 563.))) * .43
+        return density, spec.C['cloud']
+    elif 660 < f <= 672:
+        density = .20 * float(ss_(f, 660., 664.) * (1-ss_(f, 665., 668.)))
+        density += float(ss_(f, 668., 672.))
+        return density, WHITE
+    return 0., WHITE
+
+def cloud_edge(rgb, t):
+    density, colour = edge_density(t)
+    if not density: return rgb
+    return rgb*(1-density) + np.asarray(colour, np.float32)*density
+
 def finish(I, t, W, H, x0=0, y0=0):
     """Scene light to an 8 bit picture: exposure, faint lens falloff, film response, dither."""
-    h, w, _ = I.shape; y, x = np.mgrid[y0:y0+h, x0:x0+w]; r2 = ((x+.5)/W*2-1)**2+(((y+.5)/H*2-1)*H/W)**2; v = 1-.075*r2; o = tone(I*float(expo(t))*v[..., None], (float(contr(t)), 1.18)); rng = np.random.default_rng(int(t*24)); return np.clip(o*255+rng.random(o.shape, np.float32)-.5+.5, 0, 255).astype(np.uint8)
+    h, w, _ = I.shape; y, x = np.mgrid[y0:y0+h, x0:x0+w]; r2 = ((x+.5)/W*2-1)**2+(((y+.5)/H*2-1)*H/W)**2; v = 1-.075*r2; o = tone(I*float(expo(t))*v[..., None], (float(contr(t)), 1.18)); rng = np.random.default_rng(int(t*24)); return np.clip(cloud_edge(o*255, t)+rng.random(o.shape, np.float32), 0, 255).astype(np.uint8)
 def trace(scene, files, threads=2):
     r = subprocess.run([BIN, scene]+files, env=dict(os.environ, WG_THREADS=str(threads)), capture_output=True, text=True); print(r.stdout+r.stderr, flush=True); r.check_returncode()
 def extras(t, d):

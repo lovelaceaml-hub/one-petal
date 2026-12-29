@@ -1,5 +1,20 @@
 # The opening, 0 to 9.5 s: atom to petal skin
-**State: newest version of the second builder, paused on 26 December 2026.** It holds everything of the version that was finished on 25 December, plus finer folds, grain on steep sides and a cleaner join to the blossom. The maker looked at it, no fresh reviewer has.
+**In review at 1920x1080.** Keep the fine folds, the grain on steep sides and the existing join to the blossom. The first contact with the surface now uses a smaller cache.
+
+### First contact at frame 135
+
+Two hosted jobs lost contact while rendering intervals that included 135. At this point the camera reaches the skin. Its footprint is still very small and the shadow rays still need a wide margin. At 1920x1080 the resulting grid has about 1.7 billion samples. The previous height, material and shadow arrays would need about 22.7 GB together, before the scene and image buffers.
+
+`skin.h` keeps a floating point height for every sample. Above 400 million samples it computes the first shadow maximum from its four corners on demand. `light.h` reads the exact material at the rounded hit coordinate. The other shadow levels, ray count, lens and surface functions remain the same. The grid arrays now need about 9.1 GB for this exposure. Both figures are allocation estimates. The planner in `tools/plan.py` saves each individual picture for a job containing 135 and allows more time for the transition.
+
+[The recovery run](https://github.com/lovelaceaml-hub/one-petal/actions/runs/51949066916) completed on 26 December. All six 1920x1080 PNGs from 135 to 140 were read back and verified. The receipt for each uses scene key `e8729c73`. The rest of this cut uses the 222 checked opening pictures under `62943a28`. Those keys describe specific inputs. Matching a frame number alone is insufficient.
+
+Run this check from the repository root. It compares all heights, material bytes, shadow levels and 16,384 ray tests with both memory layouts. Odd and even edge dimensions are covered.
+
+```bash
+g++ -std=c++17 -O3 -march=x86-64-v3 -ffast-math -fopenmp tools/test_micro_field.cpp -o /tmp/check-field
+/tmp/check-field
+```
 
 How it was made and how to do it again: [METHOD.md](METHOD.md).
 

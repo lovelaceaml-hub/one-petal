@@ -95,16 +95,100 @@ def plates(size, quality, frames):
     n = 8 if size == '3840x2160' and quality == 'final' else 2
     return ['vegas-plates-%s-%s-%dof%d' % (size, quality, i, n) for i in range(n)]
 
+def review_wave(todo, cost, setup, machines, seconds, minimum=2):
+    """One long, single-scene motion test. Share its consecutive frames by
+    estimated work, including setup in the budget. Never add duplicate frames.
+    Keep the ordinary planner for short, multi-scene or expensive jobs."""
+    if len(todo) != 1 or machines < 2:
+        return
+    section, frames = next(iter(todo.items()))
+    if len(frames) < 10 * machines or frames[-1] - frames[0] + 1 != len(frames):
+        return
+    work = np.cumsum(cost[section])
+    start = setup[section]
+    if work[-1] + machines * start > seconds:
+        return
+    # The nearest boundary at each multiple of a worker's fair share.
+    edges = np.r_[0., work]
+    cuts = np.searchsorted((edges[:-1] + edges[1:]) * .5,
+                           np.linspace(0, work[-1], machines + 1))
+    if np.min(np.diff(cuts)) < minimum:
+        return
+    jobs = [(section, frames[i:j], float(edges[j] - edges[i] + start))
+            for i, j in zip(cuts, cuts[1:])]
+    if max(j[2] for j in jobs) <= JOB_HOURS * 3600:
+        return sorted(jobs, key=lambda j: -j[2])
+
+
+def release_cost(frames, baseline, width=3840):
+    """The first petal takes the whole temple scene. A final 1956 square
+    crop took 46:09 including about 4:36 of setup in the four-core test.
+    Scale the remaining seconds by the area of each actual window.
+    From 294 to 305 add the second pass in flight as well.
+    """
+    from assemble import petal_flight as track
+    cost = baseline.copy()
+    for i, f in enumerate(frames):
+        if not 270 <= f < 306:
+            continue
+        t = f / spec.FPS
+        w = track.place(t)[2]
+        n = np.ceil(w * width * track.canvas(t) * (1.6 if w < .05 else 1.2 if w < .15 else 1.))
+        seconds = (2769 - 276) * (n / 1956) ** 2
+        cost[i] = max(seconds, cost[i]) if f < 294 else seconds + cost[i]
+    return cost
+
+
+def checkpoints(section, frames, slow, each, native):
+    """Minutes without a complete image and images per saved archive."""
+    limit = int(20 + 6 * slow / 60)
+    piece = int(np.clip(PIECE_MINUTES * 60 / each,
+                        -(-len(kit.frames_of(section)) // 600), PIECE_FRAMES))
+    if section == 'micro' and 135 in frames:
+        # First contact with the cuticle covers an unusually large shadow
+        # grid. Save the preceding pictures before this exposure begins.
+        return max(limit, 120), 1
+    if native and section == 'petal' and any(270 <= f < 306 for f in frames):
+        # The attached petal may need six tiles. At 294 to 305 both views
+        # must finish before any picture of the handoff can be written.
+        # A retry for a single missing picture still needs that setup.
+        return max(limit, 120), 1
+    return limit, piece
+
+
 def plan(a, listing, stored):
     """The jobs for a request, and the scene data that must be prepared first."""
     want = kit.wanted(a.section, a.range, a.step); T = Times(a.size, a.quality); todo, cost, setup, packs, kept = {}, {}, {}, {}, {}
     for s, fs in want.items():
         done = kit.finished(listing, s, a.keep); left = [f for f in fs if f not in done]; kept[s] = len(fs) - len(left)
         if left: todo[s], cost[s], setup[s], packs[s] = left, T.of(s, left, done), T.setup[s], kit.SECTIONS[s][3]
+    native = os.environ.get('NATIVE_REVIEW') == 'true'
+    if native and 'petal' in todo:
+        cost['petal'] = release_cost(todo['petal'], cost['petal'], int(a.size.split('x')[0]))
+        setup['petal'] = max(276, setup['petal'])
     jobs, prepare, slowest = [], [], {s: max(c) for s, c in cost.items()}
-    for s, fs, sec in balance(todo, cost, setup, a.machines) if todo else []:
+    per_frame = dict(zip(todo.get('petal', []), cost.get('petal', [])))
+    wave = None
+    if a.quality == 'draft' and len(todo) == 1:
+        packaging = sum(T.making(n) for n in next(iter(packs.values())) if not data.stored(n, stored))
+        wave = review_wave(todo, cost, setup, a.machines, SUPPORT_HOURS * 3600 - packaging)
+    batch = (wave or balance(todo, cost, setup, a.machines)) if todo else []
+    if native and 'petal' in todo:
+        # Light is measured after the backgrounds. The independent layer
+        # pass can then use all available workers, with setup still counted.
+        layers = review_wave({'petal': todo['petal']}, cost, setup, a.machines, 240*3600, minimum=1)
+        if layers:
+            # The petal workers cannot run until the camera pass has finished.
+            # Balance that pass by itself and give it all available workers.
+            scenes = {s: fs for s, fs in todo.items() if s != 'petal'}
+            batch = (balance(scenes, cost, setup, a.machines) if scenes else []) + layers
+    for s, fs, sec in batch:
         p = packs[s] + (plates(a.size, a.quality, fs) if s == 'vegas' else []); each = (sec - setup[s]) / len(fs)
-        jobs.append(dict(name='%s %d to %d' % (s, fs[0], fs[-1]), section=s, runs=' '.join(kit.runs(fs)), key=kit.key(s), limit=int(20 + 6 * slowest[s] / 60), piece=int(np.clip(PIECE_MINUTES * 60 / each, -(-len(kit.frames_of(s)) // 600), PIECE_FRAMES)), packs=' '.join(p), minutes=round(sec / 60, 1)))
+        slow = max(per_frame[f] for f in fs) if native and s == 'petal' else slowest[s]
+        limit, piece = checkpoints(s, fs, slow, each, native)
+        jobs.append(dict(name='%s %d to %d' % (s, fs[0], fs[-1]), section=s,
+                         runs=' '.join(kit.runs(fs)), key=kit.key(s), limit=limit,
+                         piece=piece, packs=' '.join(p), minutes=round(sec / 60, 1)))
         prepare += [q for q in p if q not in prepare and not data.stored(q, stored)]
     got = collections.Counter((j['section'], f) for j in jobs for f in kit.unrun(j['runs']))              # the proof: every missing frame once, no other frame
     assert got == collections.Counter((s, f) for s in todo for f in todo[s]), 'the plan does not cover the request exactly once'
@@ -123,11 +207,34 @@ def prove():
     print('film frames %d, pictures planned %d, different pictures %d, needed for joining %d, needed but not planned %d' % (spec.N, len(got), len(set(got)), len(need), len(need - set(got))))
     assert len(got) == len(set(got)) == sum(len(kit.frames_of(s)) for s in kit.SECTIONS) and not need - set(got); print('covered: every frame once, overlaps included')
 
+def native_review(a, hours, *, announce=True):
+    """One full native pass by the owner, with assembly disabled by the workflow."""
+    if os.environ.get('NATIVE_REVIEW') != 'true':
+        return False
+    if (not a.github or os.environ.get('OWNER_RUN') != 'true' or a.support_agreed or
+            a.size != '1920x1080' or a.quality != 'final' or a.section != 'all' or
+            a.range or a.step != 1 or a.keep != 'same' or a.machines != 40 or
+            not 0 <= hours <= 90):
+        sys.exit('The native test requires the owner, final 1080p, every frame of all scenes, matching code and up to 40 standard workers within the approved test plan.')
+    if announce: kit.say('Owner requested a native 1080p test of the renderer on up to 40 machines. Only matching layers go into draft storage. No film will be joined. This is an owner decision, with no Support attestation.')
+    return True
+
 def main():
     a = read_request()
     if a.prove: return prove()
     F, D = {s: kit.frame_store(a.size, a.quality, s) for s in kit.wanted(a.section, a.range, a.step)}, kit.Store(kit.DATA_TAG)
     lists = {s: f.list() for s, f in F.items()}; want, todo, kept, jobs, prepare = plan(a, {n: t for l in lists.values() for n, t in l.items()}, D.list())
+    if os.environ.get('NATIVE_REVIEW') == 'true' and a.github:
+        # Validate the complete request before writing to any draft. Never
+        # count these transfers as new ray tracing in the timing history.
+        limit = sum(j['minutes'] for j in jobs) / 60 + 2
+        limit += sum(map(Times(a.size, a.quality).making, prepare)) / 3600
+        if native_review(a, limit, announce=False):
+            from reuse import transfer
+            saved = sum(transfer(s, todo.get(s, []), F[s]) for s in ('micro', 'vegas'))
+            if saved:
+                lists = {s: f.list() for s, f in F.items()}
+                want, todo, kept, jobs, prepare = plan(a, {n: t for l in lists.values() for n, t in l.items()}, D.list())
     if absent := [s for s in todo if not os.path.exists(os.path.join(kit.ROOT, kit.SECTIONS[s][0]))]: sys.exit('Not in the project yet: %s. Choose another section.' % ', '.join(absent))
     if bad := sorted({g for s in todo for p in kit.SECTIONS[s][3] for g in data.gaps(p)}): sys.exit('\n'.join(bad))
     for p in prepare:
@@ -139,13 +246,20 @@ def main():
             'gh release view %s --json assets --jq ".assets[].name" | grep -v "^%s\\.%s\\." | xargs -n1 gh release delete-asset %s --yes' % (len(old), s, kit.key(s), F[s].tag, s, kit.key(s), F[s].tag)) if old else 'Ask for fewer frames.'))
     kit.say('**Plan**: %s, step %d, %s, %s. %d pictures asked, %d already finished, %d to render.' % (a.section + (' frames ' + a.range if a.range else ''), a.step, a.size, a.quality, sum(map(len, want.values())), sum(kept.values()), sum(map(len, todo.values()))))
     if jobs: kit.say('Estimate: %.1f machine hours in %d jobs on up to %d machines, about %.1f hours in all, longest job %.1f hours. Scene data to prepare first: %s.' % (hours, len(jobs), a.machines, wall([j['minutes'] / 60 for j in jobs], a.machines), longest / 60, '%s. This is estimated to take %.1f machine hours more, once' % (', '.join(prepare), making) if prepare else 'none'))
-    if a.github and hours + making > SUPPORT_HOURS and not a.support_agreed:
+    if os.environ.get('NATIVE_REVIEW') == 'true' and 'petal' in todo:
+        # Include a conservative reservation for a single light worker.
+        making += 2
+        kit.say('Allow two additional machine hours for metering native frames. Petal jobs run only after that pass.')
+    native = native_review(a, hours + making)
+    if a.github and hours + making > SUPPORT_HOURS and not a.support_agreed and not native:
         kit.say('**Stopped before any machine renders.** This run is planned for about %.0f machine hours. Whether large renders are allowed on GitHub\'s free machines is a gray area, the terms name no number, and the penalty can fall on the whole account. Our own line is %d machine hours: above it, ask GitHub Support first (tools/README.md has the text). After a yes, start again and tick "GitHub Support has agreed to this load".' % (hours + making, SUPPORT_HOURS)); sys.exit(1)
     if a.github:
         for s, f in F.items(): f.ensure('Frames %s %s %s' % (s, a.size, a.quality), 'Finished frames of the film, kept only until the film is approved. Delete this draft then.')
         data.make_release(D)
     for j in jobs: print('  %-20s %5.0f min  %-28s files of %d  data: %s' % (j['name'], j['minutes'], j['runs'][:60], j['piece'], j['packs'] or 'none'))
     if a.github and os.environ.get('GITHUB_OUTPUT'):
+        petal = [j for j in jobs if j['section'] == 'petal'] if native else []
+        if native: jobs = [j for j in jobs if j['section'] != 'petal']
         with open(os.environ['GITHUB_OUTPUT'], 'a') as o:
-            for k, v in dict(render=json.dumps(jobs), prepare=json.dumps(prepare), machines=a.machines, section=a.section, range=a.range, step=a.step, size=a.size, quality=a.quality, keep=a.keep).items(): o.write('%s=%s\n' % (k, v))
+            for k, v in dict(render=json.dumps(jobs), petal=json.dumps(petal), prepare=json.dumps(prepare), machines=a.machines, section=a.section, range=a.range, step=a.step, size=a.size, quality=a.quality, keep=a.keep).items(): o.write('%s=%s\n' % (k, v))
 if __name__ == '__main__': main()

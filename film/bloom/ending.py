@@ -37,6 +37,7 @@ class Section:
         for f in range(min(FR)-1,max(FR)+2):
             p,sx,sy,_=s.pose(f/24); co.location=p; co.rotation_euler=(math.radians(90),0,0); cam.shift_x=-(sx-.5)*pk; cam.shift_y=(sy-.5)*RH/RW*pk; fd=float(s.L[1]-p[1])-.0022; cam.dof.focus_distance=fd; cam.dof.aperture_fstop=cam.lens/1000/max(fd*(.42*(1-ease(f/24,71.2,72.05))+.030*(1-ease(f/24,71.9,73.4))+.017),1e-7)
             for o,k in ((co,'location'),(cam,'shift_x'),(cam,'shift_y'),(cam.dof,'focus_distance'),(cam.dof,'aperture_fstop')): o.keyframe_insert(k,frame=f)
+        SH.linear(co,cam)
         s.shoot=SH.Shooter(sc,0)
     def pose(s,t):
         """Lens looks along +y. The aim slides from the light (exact frame centre) to the centre of the blossom at REST."""

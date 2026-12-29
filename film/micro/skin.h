@@ -93,20 +93,56 @@ extern "C" void micro_cells(const float*uv,int n,int*id,float*e){for(int i=0;i<n
 struct Field{int w,h;float px,x0,y0,cr,sr,ca,sa,su,sv,h0,top;VF H;std::vector<uint8_t>A;std::vector<VF>M;std::vector<int>mw,mh;
  inline float at(float x,float y)const{x=cl(x,0,w-1.001f);y=cl(y,0,h-1.001f);int i=(int)x,j=(int)y;x-=i;y-=j;const float*a=&H[(size_t)j*w+i],*b=a+w;return (a[0]+(a[1]-a[0])*x)*(1-y)+(b[0]+(b[1]-b[0])*x)*y;}
  void uv(float gx,float gy,float&u,float&v)const{float X=(x0+gx*px)*1e-3f,Y=(y0+gy*px)*1e-3f;u=X*ca+Y*sa+su;v=-X*sa+Y*ca+sv;}
- void make(const Par&p,float xa,float ya,float xb,float yb,float step,int nt){px=step;w=(int)((xb-xa)/px)+2;h=(int)((yb-ya)/px)+2;x0=xa;y0=ya;cr=cosf(p.roll);sr=sinf(p.roll);float A0=(35-90)*PI/180+p.roll;ca=cosf(A0);sa=sinf(A0);su=p.sx;sv=p.sy;H.resize((size_t)w*h);A.resize((size_t)w*h*4);
+ // At first contact the camera footprint is microscopic and the shadow
+ // margin is large. Keep the exact height grid. On very large fields, look
+ // up the four material bytes only where a ray lands, and derive the first
+ // level of the shadow tree from its four heights instead of caching it.
+ float baseMax(int i,int j)const{
+  const float* a=&H[(size_t)j*w+i];
+  return max(max(a[0],a[1]),max(a[w],a[w+1]));
+ }
+ float bound(int level,int i,int j)const{
+  if(level==0 && M[0].empty())return baseMax(i,j);
+  return M[level][(size_t)j*mw[level]+i];
+ }
+ const uint8_t* surface(const Par&p,int i,int j,uint8_t* scratch)const{
+  if(!A.empty())return &A[((size_t)j*w+i)*4];
+  float u,v;uv(i,j,u,v);
+  SkO s=skin(u,v,p.skinPx*1e-3f,p.relief,p.pol);
+  scratch[0]=s.e;scratch[1]=s.tone;scratch[2]=s.ridge;scratch[3]=s.kind;
+  return scratch;
+ }
+ void make(const Par&p,float xa,float ya,float xb,float yb,float step,int nt,size_t cacheLimit=400000000){
+  px=step;w=(int)((xb-xa)/px)+2;h=(int)((yb-ya)/px)+2;x0=xa;y0=ya;cr=cosf(p.roll);sr=sinf(p.roll);float A0=(35-90)*PI/180+p.roll;ca=cosf(A0);sa=sinf(A0);su=p.sx;sv=p.sy;
+  size_t count=(size_t)w*h;
+  bool cache=count<=cacheLimit;
+  H.resize(count); A.resize(cache ? count*4 : 0);
   float pu=px*1e-3f,sc=1/pu;h0=0;h0=skin(su,sv,.0002f,p.relief,0).h;float tp=-1e9f;
   #pragma omp parallel for schedule(dynamic,8) num_threads(nt) reduction(max:tp)
-  for(int j=0;j<h;j++)for(int i=0;i<w;i++){float u,v;uv(i,j,u,v);SkO s=skin(u,v,p.skinPx*1e-3f,p.relief,p.pol);size_t o=(size_t)j*w+i;H[o]=(s.h-h0)*sc;tp=max(tp,H[o]);uint8_t*q=&A[o*4];q[0]=s.e;q[1]=s.tone;q[2]=s.ridge;q[3]=s.kind;}
-  top=tp+.01f;M.clear();mw.clear();mh.clear();int W=w-1,Q=h-1;M.emplace_back((size_t)W*Q);mw.push_back(W);mh.push_back(Q);
-  #pragma omp parallel for num_threads(nt)
-  for(int j=0;j<Q;j++)for(int i=0;i<W;i++){const float*a=&H[(size_t)j*w+i];M[0][(size_t)j*W+i]=max(max(a[0],a[1]),max(a[w],a[w+1]));}
-  while(W>1||Q>1){int W2=(W+1)/2,Q2=(Q+1)/2;const VF&S=M.back();VF D((size_t)W2*Q2);for(int j=0;j<Q2;j++)for(int i=0;i<W2;i++){int i1=min(2*i+1,W-1),j1=min(2*j+1,Q-1);D[(size_t)j*W2+i]=max(max(S[(size_t)2*j*W+2*i],S[(size_t)2*j*W+i1]),max(S[(size_t)j1*W+2*i],S[(size_t)j1*W+i1]));}M.push_back(std::move(D));W=W2;Q=Q2;mw.push_back(W);mh.push_back(Q);}}
+  for(int j=0;j<h;j++)for(int i=0;i<w;i++){float u,v;uv(i,j,u,v);SkO s=skin(u,v,p.skinPx*1e-3f,p.relief,p.pol);size_t o=(size_t)j*w+i;H[o]=(s.h-h0)*sc;tp=max(tp,H[o]);if(cache){uint8_t*q=&A[o*4];q[0]=s.e;q[1]=s.tone;q[2]=s.ridge;q[3]=s.kind;}}
+  top=tp+.01f;M.clear();mw.clear();mh.clear();int W=w-1,Q=h-1;
+  M.emplace_back(cache ? (size_t)W*Q : 0);mw.push_back(W);mh.push_back(Q);
+  if(cache){
+   #pragma omp parallel for num_threads(nt)
+   for(int j=0;j<Q;j++)for(int i=0;i<W;i++)M[0][(size_t)j*W+i]=baseMax(i,j);
+  }
+  while(W>1||Q>1){
+   int W2=(W+1)/2,Q2=(Q+1)/2,level=(int)M.size()-1;
+   VF D((size_t)W2*Q2);
+   #pragma omp parallel for num_threads(nt) if(Q2>128)
+   for(int j=0;j<Q2;j++)for(int i=0;i<W2;i++){
+    int x=2*i,y=2*j,x1=min(x+1,W-1),y1=min(y+1,Q-1);
+    D[(size_t)j*W2+i]=max(max(bound(level,x,y),bound(level,x1,y)),max(bound(level,x,y1),bound(level,x1,y1)));
+   }
+   M.push_back(std::move(D));W=W2;Q=Q2;mw.push_back(W);mh.push_back(Q);
+  }
+ }
  V toG(V o,float zS)const{return{(o.x*cr-o.y*sr-x0)/px,(o.x*sr+o.y*cr-y0)/px,(o.z-zS)/px};} V dirG(V d)const{return{d.x*cr-d.y*sr,d.x*sr+d.y*cr,d.z};} V dirW(V d)const{return{d.x*cr+d.y*sr,-d.x*sr+d.y*cr,d.z};}
  bool hit(V o,V d,float tmax,float&th)const{float T0=0;if(o.z>top){if(d.z>=0)return false;T0=(top-o.z)/d.z;o=o+d*T0;o.z=top;tmax-=T0;} // start at the highest point: short ways keep their precision
   float t=0,ix=1/(fabsf(d.x)<1e-9f?1e-9f:d.x),iy=1/(fabsf(d.y)<1e-9f?1e-9f:d.y);const float W=w-1,Q=h-1,nx=d.x>0?6e-4f:-6e-4f,ny=d.y>0?6e-4f:-6e-4f;int L=min((int)M.size()-1,T0>0?5:3);
   for(int it=0;it<900;it++){if(t>tmax)return false;float x=o.x+d.x*t,y=o.y+d.y*t,z=o.z+d.z*t;if(x<0||y<0||x>=W||y>=Q||(z>top&&d.z>=0))return false;int i=(int)cl(x+nx,0,W-.01f)>>L,j=(int)cl(y+ny,0,Q-.01f)>>L;float s=(float)(1<<L); // a ray at a border already counts to the next field, or a nearly upright one would never get across
    float tx=((d.x>0?(i+1)*s:i*s)-o.x)*ix,ty=((d.y>0?(j+1)*s:j*s)-o.y)*iy,te=max(min(tx,ty),t)+3e-4f;float ze=o.z+d.z*te;
-   if(min(z,ze)>M[L][(size_t)j*mw[L]+i]){t=te;if(L<(int)M.size()-1&&L<9)L++;continue;}if(L>0){L--;continue;}
+   if(min(z,ze)>bound(L,i,j)){t=te;if(L<(int)M.size()-1&&L<9)L++;continue;}if(L>0){L--;continue;}
    float f0=z-at(x,y);if(f0<=0){th=T0+t;return true;}float f1=ze-at(o.x+d.x*te,o.y+d.y*te);if(f1<=0){float a=t+(te-t)*f0/(f0-f1);th=T0+a;return true;}t=te;if(L<2)L++;}
   return false;}
  V normal(float x,float y)const{float e=.75f;float gx=(at(x+e,y)-at(x-e,y))/(2*e),gy=(at(x,y+e)-at(x,y-e))/(2*e);return nrm({-gx,-gy,1});}};

@@ -72,6 +72,7 @@ class Falling:
     def at(s,q,t):
         d=t-q['t']; w=q['w']; p=q['p']+q['v']*d+q['a']*np.array([math.sin(w*d+q['ph'][0]),math.cos(w*d*.8+q['ph'][1]),.45*math.sin(2*w*d+q['ph'][2])]); from mathutils import Quaternion as Qn; u=Qn(q['ax'].tolist(),q['sp']*d+q['ph'][3])@Qn((1,0,0),.9*math.sin(w*d+q['ph'][0])); return p,u
     def keys(s,frames,lens):
+        import shot as SH
         keep=[]
         for q in s.P:
             ds=min(np.linalg.norm(s.at(q,f/24)[0]-lens(f)) for f in range(246,471,3));             # over the whole flight, so that every job leaves out the same ones
@@ -82,5 +83,6 @@ class Falling:
                 p,u=s.at(q,f/24)
                 if q0 is not None and u.dot(q0)<0: u.negate()
                 q0=u; o.location=p; o.rotation_quaternion=u; o.keyframe_insert('location',frame=f); o.keyframe_insert('rotation_quaternion',frame=f)
+            SH.linear(o)
         s.P=keep
 def link_(col,me,name): o=bpy.data.objects.new(name,me); col.objects.link(o); return o

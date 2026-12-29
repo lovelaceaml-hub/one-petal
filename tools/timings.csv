@@ -67,9 +67,24 @@ vegas,1304,3840x2160,2700,scaled
 vegas,1314,3840x2160,40,scaled
 cosmos,1298,3840x2160,20,measured
 cosmos,1366,3840x2160,35,measured
-cosmos,1530,1920x1080,7,scaled
-cosmos,1598,3840x2160,35,assumed
-cosmos,1605,3840x2160,130,scaled
+# The Milky Way uses a Cycles pass plus a lens. Budget the new work only inside the active interval.
+# Allow for the model build and export as well as tracing. Calibrate these provisional allowances
+# from matching saved jobs. Local times on shared processors are not dedicated worker measurements.
+cosmos,1508,1920x1080,10,assumed
+cosmos,1509,1920x1080,23,assumed
+cosmos,1514,1920x1080,23,assumed
+cosmos,1515,1920x1080,162,assumed
+cosmos,1525,1920x1080,190,assumed
+cosmos,1539,1920x1080,337,assumed
+cosmos,1546,1920x1080,393,assumed
+cosmos,1556,1920x1080,320,assumed
+cosmos,1574,1920x1080,167,assumed
+cosmos,1592,1920x1080,75,assumed
+cosmos,1604,1920x1080,72,assumed
+cosmos,1625,1920x1080,92,assumed
+cosmos,1626,1920x1080,68,assumed
+cosmos,1629,1920x1080,68,assumed
+cosmos,1630,1920x1080,54,assumed
 cosmos,1640,3840x2160,212,scaled
 cosmos,1675,3840x2160,130,scaled
 cosmos,1682,3840x2160,35,assumed

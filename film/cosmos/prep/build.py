@@ -25,7 +25,6 @@ STEPS=dict(
     globe=lambda:[py('globe_maps.py','land','clouds','lights'),py('trim_far_side.py'),py('globe_height.py')],
     solar=lambda:py('solar.py'),
     stars=lambda:py('stars.py'),
-    galaxy=lambda:[py(x) for x in('m83_align.py','milkyway.py','sunside.py','sprites.py','near.py')],
     web=web,
     places=lambda:[py('halos.py'),py('gals.py')])
 if __name__=='__main__':

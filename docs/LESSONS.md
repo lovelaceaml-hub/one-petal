@@ -5,6 +5,18 @@ Newest first within each part. One row each: what happened, why, what helps.
 ## Pictures
 | What happened | Why | What helps |
 | --- | --- | --- |
+| Moving toward the TV hid the doorway and pulled attention away from the invitation | The larger camera move and a bright picture competed with the lettering | Keep the entrance camera, dim the display and project the four corners against both faces of the window posts on all 240 frames |
+| The stucco arches bent on two frames as the porch lamps switched on | The motion estimate followed a moving edge of light across stationary masonry | Reproject both neighbouring camera views onto the facade and the back of the porch, then interpolate their light inside the affected arch |
+| The city looked generic under rows of invented glowing signs | Large rectangles hid the building outlines and the water | Block the shot against the actual road survey. Keep the tower and balloon in frame through the spoken destination, then bank over the lake |
+| A pyramid corner ran across the picture in a few exposures | The camera passed very close to the masonry | Track the width of the visible stone courses and ease the clock at their fastest point |
+| The river went nearly dark on the way to the sea | Looking straight down removed the visible reflection of the sky | Carry the wave detail through the tilt with a narrow, moving reflection in world coordinates |
+| The sea cue sounded while land was still visible | A single recording covered two short views | Give each noun a place in the edit and watch its whole syllable over the intended landscape, including both cloud banks |
+| The camera lurched on the way out of the spiral | A short interval contained a sharp change of speed in log distance | Match both endpoint velocities, check acceleration over the whole interval and compare projected movement to the curve |
+| The near ridge briefly lost its shape | The unlit surface passed the lens at dusk | Project the original elevation samples into the scene before the petal and measure the result through the transition |
+| Two computers disconnected on the same six-frame interval | The shadow margin covers far more surface samples than the camera sees when it first touches the cuticle | Estimate the whole grid. Keep every height, evaluate material bytes only at ray hits, and compare the two shadow trees before rendering. |
+| A star changed six frames before the spiral appeared | The previous disc modulated the light of the nearer stars | Check the whole exposure interval. For this shot, replace 1509 to 1629 and compare 1508 and 1630 with independent renders. |
+| The shadow moved a few pixels between different jobs rendering the same time | The editor preference did not set interpolation on keys inserted by Python | Set the stored curves to linear and compare shutter samples of isolated frames with the full batch. |
+| The flower setup stopped before the release | The moving shadow starts while the petal is attached, before any separate screen layer exists | Use the flower position until the lift starts. Test the actual world pose at every quarter frame across the release before building the flower. |
 | Faint rings on dark backgrounds in the finished clip | 8 bit video cannot hold slow changes from dark to darker. The rendered pictures were smooth | The film is written as 10 bit HEVC from unrounded pictures. The H.264 copy gets fine grain, a different one in each color channel. The same grain in all three still left steps of color |
 | The petal showed double for four frames as it came loose | A dissolve between two pictures of the same thing | The scene renders the petal itself until both show the same outline and light, then hand over in one frame |
 | The petal looked like a shell a metre wide at the church | Its size was set by the picture, not by the place | Size and shadow come from its real place in the scene. It has to touch the ground |
@@ -17,9 +29,15 @@ Newest first within each part. One row each: what happened, why, what helps.
 | The night in the scene became dusk | Two parts of one scene used different clocks | One clock for sun and sky, from `spec.py` |
 | Stills passed and the moving clip did not | Flicker, ghosts and jumps show only in movement | Always look at 10 or more consecutive frames in final quality |
 
+## Sound
+| What happened | Why | What helps |
+| --- | --- | --- |
+| A city cue disappeared during a correction to the ocean line | The city and sea phrases sounded similar and shared a take | Check the dry recording against the full travel list. Protect the two sample ranges independently and listen to both phrases in the finished movie. |
+
 ## Programs
 | What happened | Why | What helps |
 | --- | --- | --- |
+| An earlier title study and the current film use the same receipt revision | Clear reuses five clean picture groups from Light. Each edition selects different frame ranges | Compare the receipt with the intended plan using `verify --plan`. Keep the original source revision for checking historical archive manifests |
 | The renderer crashed with some data files | Embree reads a few bytes past the end of a buffer, and the file ended at a page border | Map one page more behind it, as `npy()` in `film/world/pc/pc.cpp` does |
 | A program built on one machine crashed on another | It used instructions the other processor does not have | Build for AVX2 and pick AVX-512 only while running. Never commit compiled programs |
 | Memory reached 10.9 GB for a 4K frame of the city | The whole picture was kept in one piece | Render the picture in smaller parts |

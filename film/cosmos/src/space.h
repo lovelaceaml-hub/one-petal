@@ -40,7 +40,7 @@ static void giant(const Tex&T,V3 p,double R,V3 ax,V3 sun,double spin,double flat
 static Tex TX[8],TMOON; static bool TXL=false; static Map<float>MN;
 static void texload(){if(TXL)return;TXL=true;const char*n[8]={"mercury","venus","","mars","jupiter","saturn","uranus","neptune"};for(int i=0;i<8;i++)if(i!=2)TX[i].open(n[i],i==4||i==5?4096:1024,i==4||i==5?2048:512);TMOON.open("moon",2048,1024);RING.open(DIR+"/ring.bin");MN=npy<float>("minor.npy");}
 static V3 icrs(double ra,double de){static double R[9];static bool l=false;if(!l){l=true;V3 z=SK.ngp;(void)z;double r[9]={-0.21197792386226155,-0.8608584479365846,-0.4625884698203604,0.5659963981291233,-0.49402260827999134,0.659992227084968,-0.7966890466798922,-0.12191962567174791,0.5919646676756524};memcpy(R,r,72);}ra*=M_PI/180;de*=M_PI/180;double x=cos(de)*cos(ra),y=cos(de)*sin(ra),z=sin(de);return{R[0]*x+R[1]*y+R[2]*z,R[3]*x+R[4]*y+R[5]*z,R[6]*x+R[7]*y+R[8]*z};}
-static void solar(){float lw=C.lw;if(lw<8.2f||lw>20.4f)return;texload();V3 E=SK.pl[2].pos;V3 su=E*-1.; // Earth sits at the origin while the frame is centred on it
+static void solar(){float lw=C.lw;if(lw<8.2f||lw>20.4f)return;if(lw<14.6f)texload();V3 E=SK.pl[2].pos;V3 su=E*-1.; // Earth sits at the origin while the frame is centred on it
  const double k=1;CEN=E;  // the frame stays centred on the Earth all the way: the Sun comes in from the side when the frame is wide enough
  auto at=[&](V3 h){return h-E*k;}; // heliocentric place to camera place
  double z0=exp(-LNR*SHUT*.5),z1=exp(LNR*SHUT*.5);

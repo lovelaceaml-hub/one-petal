@@ -1,0 +1,164 @@
+[
+  {
+    "code": "OP24",
+    "title": "Between the petals",
+    "words": "ONE PETAL",
+    "hero": "ONE PETAL",
+    "accent": "",
+    "start": 269,
+    "stop": 332,
+    "frames": [
+      281,
+      298,
+      316
+    ],
+    "labels": [
+      "From the bloom",
+      "Beneath the bud",
+      "Above the branch"
+    ],
+    "camera": "Let the blossom open a view of the title. Texture the strokes with a crop of the petal. Pull back until the twig slips below the letters.",
+    "front": "Keep the close blossom, moving bud and freed petal in front. The title has a brief clear read as the branch recedes.",
+    "desc": "Let the blossom open a view of the title. Texture the strokes with a crop of the petal. Pull back until the twig slips below the letters.",
+    "check": "Keep the close blossom, moving bud and freed petal in front. The title has a brief clear read as the branch recedes.",
+    "techniques": [
+      "T08.3",
+      "T08.2"
+    ]
+  },
+  {
+    "code": "OP26",
+    "title": "Beyond the first ridge",
+    "words": "MOUNTAINS",
+    "hero": "MOUNTAINS",
+    "accent": "",
+    "start": 630,
+    "stop": 696,
+    "frames": [
+      647,
+      663,
+      681
+    ],
+    "labels": [
+      "The mist lifts",
+      "Through the trees",
+      "Camera passes"
+    ],
+    "camera": "Anchor a single line between the snow and the near green crest. Fill it with forest from this slope. Let the camera take the first letters out of frame.",
+    "front": "Preserve the irregular edge of the leaves at the foot of each letter. Watch for a jump as the camera climbs.",
+    "desc": "Anchor a single line between the snow and the near green crest. Fill it with forest from this slope. Let the camera take the first letters out of frame.",
+    "check": "Preserve the irregular edge of the leaves at the foot of each letter. Watch for a jump as the camera climbs.",
+    "techniques": [
+      "T17.1",
+      "T08.3"
+    ]
+  },
+  {
+    "code": "OP29",
+    "title": "A moving waterline",
+    "words": "SEAS",
+    "hero": "SEAS",
+    "accent": "",
+    "start": 1228,
+    "stop": 1303,
+    "frames": [
+      1239,
+      1253,
+      1289
+    ],
+    "labels": [
+      "Horizon appears",
+      "Ripples rise",
+      "Sinking into haze"
+    ],
+    "camera": "As the camera lifts, bring the evening water into the strokes. Follow the bank of the horizon. The lower edge sinks into the sea and a broken reflection remains.",
+    "front": "Keep the sun and the flying petal clear. The sea is already in view when the narrator says the word.",
+    "desc": "As the camera lifts, bring the evening water into the strokes. Follow the bank of the horizon. The lower edge sinks into the sea and a broken reflection remains.",
+    "check": "Keep the sun and the flying petal clear. The sea is already in view when the narrator says the word.",
+    "techniques": [
+      "T17.1",
+      "T18.1"
+    ]
+  },
+  {
+    "code": "OP30",
+    "title": "Behind the spire",
+    "words": "EAST",
+    "hero": "EAST",
+    "accent": "",
+    "start": 1583,
+    "stop": 1668,
+    "frames": [
+      1608,
+      1636,
+      1655
+    ],
+    "labels": [
+      "City rises",
+      "Behind the spire",
+      "Petal crosses"
+    ],
+    "camera": "Hold the letters at a fixed scale relative to the spire. Bring the moving pattern of windows into the lower strokes. Let the petal and offices cross them.",
+    "front": "Leave space between A and S for the spire. Keep a piece of the lower stroke of E visible over the roofs before the petal covers it.",
+    "desc": "Hold the letters at a fixed scale relative to the spire. Bring the moving pattern of windows into the lower strokes. Let the petal and offices cross them.",
+    "check": "Leave space between A and S for the spire. Keep a piece of the lower stroke of E visible over the roofs before the petal covers it.",
+    "techniques": [
+      "T08.3",
+      "T17.2"
+    ]
+  },
+  {
+    "code": "OP31",
+    "title": "Through the glass",
+    "words": "WEST",
+    "hero": "WEST",
+    "accent": "",
+    "start": 1671,
+    "stop": 1749,
+    "frames": [
+      1691,
+      1717,
+      1740
+    ],
+    "labels": [
+      "Through the glass",
+      "Among the lights",
+      "Clear the Strip"
+    ],
+    "camera": "Use the same window to reveal warmer light behind the wheel. Let the tower interrupt the S and the sphere meet the T. Leave the fountains to carry the next shot.",
+    "front": "Respect each window rail once. Check the change from cool to warm with the sound on. Let the word leave before the next spoken place name.",
+    "desc": "Use the same window to reveal warmer light behind the wheel. Let the tower interrupt the S and the sphere meet the T. Leave the fountains to carry the next shot.",
+    "check": "Respect each window rail once. Check the change from cool to warm with the sound on. Let the word leave before the next spoken place name.",
+    "techniques": [
+      "T17.2",
+      "T17.1"
+    ]
+  },
+  {
+    "code": "OP36",
+    "title": "The personal turn",
+    "words": "YOU",
+    "hero": "YOU",
+    "accent": "",
+    "start": 2960,
+    "stop": 3065,
+    "frames": [
+      2996,
+      3019,
+      3041
+    ],
+    "labels": [
+      "Starlight appears",
+      "Within the O",
+      "Back to the spiral"
+    ],
+    "camera": "Hold the galaxy nucleus in the open O. Let the film’s own point lights and dust cross the strokes. Dissolve from the edges inward as the galaxy recedes.",
+    "front": "Leave the scale clear. Let the stars carry the pause before the heart and keep the closing flower free of any new type.",
+    "desc": "Hold the galaxy nucleus in the open O. Let the film’s own point lights and dust cross the strokes. Dissolve from the edges inward as the galaxy recedes.",
+    "check": "Leave the scale clear. Let the stars carry the pause before the heart and keep the closing flower free of any new type.",
+    "techniques": [
+      "T19.1",
+      "T08.3"
+    ]
+  }
+]
