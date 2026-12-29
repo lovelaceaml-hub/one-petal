@@ -1,6 +1,6 @@
 # One Petal visual direction
 
-[Studio](README.md) · [Numerical settings](style.json) · [Type](TYPE.md) · [Timing](SCENES.md)
+[Studio](README.md) · [Journey settings](journey/profile.json) · [Type](TYPE.md) · [Timing](SCENES.md)
 
 ## What makes the film recognizable
 
@@ -10,9 +10,15 @@ Use realistic dimensional cinematography for this film. Most scenes combine mode
 
 **Continuity rules.** Hold the visible subject and the spoken noun together. Carry motion across boundaries through a physical surface or matching depth. Use light appropriate to the place. Follow reference evidence at the real buildings. Keep the windows plain where the artwork was removed. Do not add plants, generic advertising, hotel lettering or props to solve a composition problem. Preserve the existing horizon and survey. Keep the flower and the words distinct.
 
+## Journey
+
+The [Journey profile](journey/PROFILE.md) builds on the West clock and the Morning physical set. Keep one sharp subject through the city change. Its edges catch the local light and its central fold stays darker. At the lake, judge the turn against the distant tower before inspecting individual lamps. Wait for the second greeting at the door. In the closing shot the camera never shifts the focus away from the flower.
+
+The private design book covers OP01 to OP22. Read the matched pairs first when deciding whether to repeat an effect. The short [playbook](journey/PLAYBOOK.md) points to the scene-specific controls.
+
 ## East to West
 
-The [current profile](style.json) inherits the set, performance and type from [Morning](archive/style-morning.json). Cross the Hudson toward the lit upper floors with a recognizable skyline above a distinct waterline. Let the office glass reveal the second location. Separate the gold shore from the blue and purple landmarks with unlit glass and darker foreground metal. Hold the lake and tower in one moving view before following the fountain wave. See the [camera, surfaces and sources](../../film/heart/west/README.md).
+The [West profile](style.json) inherits the set, performance and type from [Morning](archive/style-morning.json). Cross the Hudson toward the lit upper floors with a recognizable skyline above a distinct waterline. Let the office glass reveal the second location. Separate the gold shore from the blue and purple landmarks with unlit glass and darker foreground metal. Hold the lake and tower in one moving view before following the fountain wave. See the [camera, surfaces and sources](../../film/heart/west/README.md).
 
 Maintain the settled reference blur from the first daylight frame through the last. Crop and move the scenery before the nominal 8.55 px depth filter. Only then lay in the sharp 3D flower, contact shadows and type. Check the earliest doorway, visitors and reflected windshields as carefully as the landed frame. For this edition skip step 7 of the earlier Morning settings below and use [the constant iris](../../film/heart/west/ending.py).
 

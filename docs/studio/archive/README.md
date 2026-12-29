@@ -4,9 +4,12 @@
 
 Use a previous version for its evidence and reusable method. Its old “next step”, equipment plan, permission state and source selection belong to that edition. Use [current status](../../STATUS.md) for the working release.
 
+The 29 December 2026 edition of Journey supersedes East to West. Preserve the original source recipe at [the West delivery revision](https://github.com/lovelaceaml-hub/one-petal/tree/8c0e05a09855fefebb0f2363be63afe20e78ab9b/docs/studio). Its [delivery results](../../STATUS.md#east-to-west) and [West settings](../style.json) remain available. The replacement keeps the soundtrack and cut clock and revises the travel, lettering and arrivals.
+
 | Edition or subject | Keep for | Current decision |
 | --- | --- | --- |
-| [Morning optics and complete profile](style-morning.json) | Prior composition, gesture reveal, exposure and camera | Follow [West](../../../film/heart/west/README.md) for the current cities, constant aperture and mix |
+| [East to West](../../../film/heart/west/README.md) | The original master, narration, city comparison, constant iris and earlier books | Restore these exact inputs before rebuilding Journey. Use History in the private register. |
+| [Morning optics and complete profile](style-morning.json) | Prior composition, gesture reveal, exposure and camera | Use [Journey](../../../film/heart/journey/README.md) for the current cities and closing shot. West supplies the soundtrack. |
 | [Original pause, 4K studies and flight](../../STATUS.md#previous-4k-review) | Source art, test methodology, camera development | Delivery is 1920 by 1080 at 24 fps. No pending 4K work |
 | [First 1080p cut](../../STATUS.md#earlier-verified-1080p-cut) | Original layer clocks, microscopy, blossom and temple | Reuse the approved opening |
 | [Daylight](../../STATUS.md#daylight-120-seconds-at-24-fps) | 120-second sources and the original star scenes | Convert the frame clock before reusing material |
@@ -22,4 +25,4 @@ The earlier project catalog had two records for the same microscopic structure. 
 
 The 13-second visible boulevard reel includes the office glass overlap. The encoder's split at 1908 is internal. The true aerial handoff is at 2004. The TV plays a silent local ten-second extract in the scene. Retain the prior separate player and generated intro only as historical options.
 
-When another release supersedes Morning, link its exact source revision, evidence and private receipt code from this table. Move the prior summary here, leaving only the current edition in [the change log](../CHANGES.md). Retain old masters in the private folders.
+When a later edition supersedes Journey, link the archived source revision and evidence from this table. Keep private locations in History. Move the prior summary here, leaving only the current edition in [the change log](../CHANGES.md). Retain old masters in the private folders.

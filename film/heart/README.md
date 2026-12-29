@@ -1,6 +1,6 @@
 # One Petal | Heart
 
-For Morning, open the [current studio](../../docs/studio/README.md) and [new ending](sunrise/HANDOFF.md). The first and second passes below describe earlier stages.
+**Journey** uses the [Heart timeline](edit.py) and the [East to West baseline](west/README.md). Begin with [the current film](journey/README.md), [the rebuild order](journey/REOPEN.md) and the [studio](../../docs/studio/README.md). The older steps below explain the inherited work.
 
 Follow the [picture clock and production handoff](HANDOFF.md) to rebuild the edit and check the result.
 

@@ -846,7 +846,7 @@
   },
   "edition_specific_additions": {
     "journey_heartlight": {
-      "status": "Heart reel rendered, decoded and screened. This record covers the reel only.",
+      "status": "Printed on the Journey master. This recipe covers the 144-frame heart group.",
       "source": "film/heart/journey/heartlight.py::{title,lightfield,paint,raw,frame}",
       "copy_reference": "journey_heartlight_line",
       "reuse": {

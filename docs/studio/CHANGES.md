@@ -2,6 +2,18 @@
 
 [Studio](README.md) · [Prior editions and decisions](archive/README.md) · [Delivery evidence](../STATUS.md)
 
+## 2026-12-29 | Environment lettering in development
+
+Journey is the verified parent. A separate pass is exploring text on different depth planes, deliberate coverage and reflected light. The [visual production standard](WORKFLOW.md#visual-production-standard) now applies to every layout, outline, breakdown, storyboard and effects entry. The new version will have its own picture and sound checks.
+
+## 2026-12-29 | Journey
+
+**Current cut.** Follow the light on a single petal. The harbor and Strip use new 3D backgrounds, through-glass lighting and a slower bank over the water. The foreground sheds small grains on nine occasions. The heart lettering uses a quiet traveling light. Two greetings break up the walk into church. The lens always favors the flower.
+
+**What stayed.** The 162-second soundtrack, caption times, original frame clock and 2,196 picture packets carry over from the preceding edition. The church program is still the supplied silent montage. See the [completed checks](../STATUS.md#journey), [earlier edition](archive/README.md) and [rebuild instructions](../../film/heart/journey/REOPEN.md).
+
+**How to reuse it.** The private study book and the register include refreshed OP06, OP07, OP10, OP11 and OP14, and new OP15 through OP22. Use the [profile](journey/PROFILE.md) and [type record](TYPE.md) for settings. Keep original reference frames, measurements and coverage separate. The camera atlas, editing record and [builders](builders/README.md#journey) let another editor repeat the comparisons.
+
 ## 2026-12-28 | East to West
 
 The [West build](../../film/heart/west/README.md) keeps the Morning edit clock. A new reading bridges the two cities. The full last scene keeps the same soft iris, including the return of daylight. New York gains the west-side waterfront, a moving ferry, an updated tower and office interiors. The [Strip set](../../film/heart/west/README.md#las-vegas-boulevard) adds the surveyed walks, four crossings and new resort detail to the original terrain. A slower diagonal camera keeps the lake, wheel, sphere and tower together. The fan changes direction across the jet row. The final turn uses extra samples. See the [scene log](SCENES.md) for exact frame ranges. Morning is archived for comparison and rollback. The [join](../../film/heart/west/README.md#join-just-the-selected-pictures) preserves 2,988 master picture packets. Selected groups must begin on closed keys. The [sound archive](SOUND.md) restored every sample of the new printed mix on a separate check.

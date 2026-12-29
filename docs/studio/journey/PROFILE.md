@@ -2,7 +2,7 @@
 
 [Editable recipe](profile.json) · [Direction and judgment](../STYLE.md) · [West baseline](../style.json) · [Journey production notes](PLAYBOOK.md)
 
-The current Journey recipe covers realistic 3D production. The full picture, sound and chapter review follows assembly. East to West remains available as the finished comparison.
+The [Journey film](../../STATUS.md#journey) uses this realistic 3D profile over the preserved East to West baseline. The 22 private design records use the same settings. Match the book’s `profile` field to `design_profile_id` in the production recipe. Its own `id` identifies the production settings. Keep the earlier profile intact when changing the style.
 
 ## Carry into another series
 
@@ -17,7 +17,7 @@ The current Journey recipe covers realistic 3D production. The full picture, sou
 | --- | --- | --- |
 | Surface | Modeled and surveyed sets with local materials. Harbor, Liberty, Strip and arrivals are separate components. | [Liberty shader](../../../film/heart/journey/liberty/liberty.hpp), [Harbor renderer](../../../film/heart/journey/harbor/render.py), [Strip set](../../../film/heart/journey/strip/model.py), [arrival performance](../../../film/heart/journey/arrivals/performance.py) |
 | Look | Scene grade, surface response, low-frequency weather, reflected light and glass are tuned separately. | [optics](../../../film/heart/journey/optics.py), [petal lighting](../../../film/heart/journey/fold.py), [route grade](../../../film/heart/route.py) |
-| Type | Journey adds a candidate central Heartlight line in Inter Display Light at 79 px, tracking 0.005, centered at (960, 542), frames 3221 through 3312. | [Heartlight source](../../../film/heart/journey/heartlight.py), [type registry](../type.json) |
+| Type | Journey adds a central Heartlight line in Inter Display Light at 79 px, tracking 0.005, centered at (960, 542), frames 3221 through 3312. | [Heartlight source](../../../film/heart/journey/heartlight.py), [type registry](../type.json) |
 | Lens | City focus adds up to 79 px between frames 1686 and 1712, with the near glass contribution eased down by 58% between 1694 and 1718. Arrival iris stays 8.55 output px. | [city optics](../../../film/heart/journey/optics.py), [fold camera](../../../film/heart/journey/fold.py), [fixed arrival lens](../../../film/heart/west/ending.py) |
 | Effects | Petal pollen uses seed 60821, 109 scheduled emissions and at most nine simultaneous grains. Strip spray enters and leaves on its own frame gates. | [pollen](../../../film/heart/journey/pollen.py), [spray](../../../film/heart/journey/strip/spray.py) |
 | Motion | Preserve subject-led camera continuity. The Strip curve is editable, and the 13 arrival figures have independently timed motion. | [Strip camera](../../../film/heart/journey/strip/camera.py), [arrival exposure](../../../film/heart/journey/arrivals/expose.py) |
@@ -31,6 +31,6 @@ The exact controls are in `profile.json` and renderer source. In particular, `op
 
 For a distinct visual language, start with [the blank style template](../templates/style.json), assign a new id and choose the continuity anchors you want to keep. Set surface, look, type, lens, effects and motion values in that new project. Compare an establishing image, a readable middle, a quiet close and one full motion range before applying the new direction more widely.
 
-## Pending checks
+## Verification and reuse
 
-Use [the component playbook](PLAYBOOK.md) and [Journey handoffs](../../../film/heart/journey/README.md). Full reel review still needs to confirm the assembled joins, retained West ranges, sound, optional captions, runtime and complete decode. Until those checks finish, treat this file as a production recipe only.
+Start with [the component playbook](PLAYBOOK.md) and [the Journey handoffs](../../../film/heart/journey/README.md). Review the [finished results](../../STATUS.md#journey). For a revision, run the same checks on its actual master and exported viewing files. Retain the old results with their matching edition.

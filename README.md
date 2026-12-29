@@ -1,12 +1,12 @@
 # One Petal
 
-**East to West** is the current private edition of One Petal. A blossom petal travels from South Korea to Las Vegas. The Great Wall paving becomes sand. The edge of a pyramid reveals Paris. The Seine opens onto the ocean. The sun sets by Liberty Island and Manhattan gives way to the Strip in the glass of an office. The petal passes the church, then the camera pulls back to a heart of light. In daylight, a flower lands in front of the same church.
+**Journey** is the current private edition of One Petal. A blossom petal travels from South Korea to Las Vegas. The Great Wall paving becomes sand. The edge of a pyramid reveals Paris. The Seine opens onto the ocean. The sun sets by Liberty Island and Manhattan gives way to the Strip in the glass of an office. The petal passes the church, then the camera pulls back to a heart of light. In daylight, a flower lands in front of the same church.
 
-The 1920 by 1080 film runs 2 minutes 42 seconds at 24 fps. Start with [the film checks](docs/STATUS.md#east-to-west), [pick-up guide](docs/HANDOVER.md) or [rebuild procedure](film/heart/west/README.md). The [studio](docs/studio/README.md) records shots, sources, type and sound. The media, annotated studies and living register stay in the private project folder. Follow the [delivery steps](docs/studio/WORKFLOW.md#private-delivery).
+The 1920 by 1080 film runs 2 minutes 42 seconds at 24 fps. Start with [the film checks](docs/STATUS.md#journey), [pick-up guide](docs/HANDOVER.md) or [rebuild procedure](film/heart/journey/REOPEN.md). The [studio](docs/studio/README.md) records shots, sources, type and sound. The media, annotated studies and living register stay in the private project folder. Follow the [delivery steps](docs/studio/WORKFLOW.md#private-delivery).
 
-**Daylight** follows a cherry blossom petal from the temple in South Korea to a church in Las Vegas. The camera pulls back past the galaxies, returns through the blossom and finds people arriving at the same church in daylight.
+The [scene guide](docs/studio/SCENES.md) follows the petal across the cuts. Use the [production profile](docs/studio/journey/PROFILE.md) for lighting, camera, type and gestures. The private book pairs 22 designs with their sources, working steps and review frames.
 
-The private Daylight edit runs for two minutes at 1920 by 1080, with 2,880 frames at 24 frames per second. See [the review and frame ranges](docs/STATUS.md), [the editing guide](film/recut/HANDOFF.md) and [the Blender galaxy camera](film/recut/space/README.md). The original 78.75 second edit remains a source for this version.
+Earlier films and their reusable elements are indexed in [History](docs/studio/archive/README.md). Keep the exact East to West master when rebuilding Journey.
 
 ## Before anyone starts a large render on GitHub
 The owner requested a private review on up to 40 machines. [The review plan](tools/README.md) records the limits and the separate decision on the finished film. Ordinary runs still use the six hour project limit.

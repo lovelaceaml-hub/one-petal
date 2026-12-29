@@ -14,6 +14,10 @@ The [Journey lettering](#journey-light-and-timing) was printed, decoded and scre
 
 All 144 pictures pass through the new encoder. The 52 matching pictures come from West before encoding. Keep them distinct from the 2,196 untouched West picture packets outside the 13 [Journey replacement groups](journey/decisions.json). Six early groups add drifting grains to the West picture. Five city groups rebuild the view, with West water at the entrance. The heart is the twelfth group. The last group changes the arrivals and keeps the fixed West lens, verse and closing card. See [the edit map](../../film/heart/journey/EFFECTS.md#1-preserve-the-cut) for exact boundaries.
 
+## Environmental type direction
+
+Partial occlusion can direct attention. Use tracked 3D letter placement, scene masks, different focal planes and light from the shot. Give the viewer a reading interval before or after a key stroke goes behind something. A word can be fully obscured during the move. Check it through time, with the original sound. Evaluate accessible captions separately. See the [visual production standard](WORKFLOW.md#visual-production-standard).
+
 ## East to West baseline
 
 West inherits the lettering, baselines, tracking, alpha gates and anti-aliasing from Morning. Its [constant iris](../../film/heart/west/ending.py) affects the distant entrance lettering before the foreground composition. Keep the final two overlays outside the depth filter. Only the ninth optional subtitle is retimed. The script sheet keeps DejaVu Sans Mono at 9 pt for the time, Noto Sans Bold at 8.25 pt for the voice, Liberation Serif at 13.65 pt for speech and Noto Sans at 8.7 pt for the view. Embed the fonts. Use [the screening check](../../film/heart/west/viewing.py) to compare recovered SRT with the approved file and verify the default flag.

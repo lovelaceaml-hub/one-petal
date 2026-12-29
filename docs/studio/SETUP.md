@@ -1,5 +1,14 @@
 # Studio setup and build
 
+## Restore Journey
+
+1. Start with the original East to West master, the unchanged WAV and the approved captions. Check the file hashes before restoring anything else. For viewing, use the existing film or the private master archive.
+2. Use the [recovery map](journey/RECOVERY.md) to select the relevant scene or source pack and the [reopen procedure](../../film/heart/journey/REOPEN.md) for executable steps. The arrival set uses its own work root. Keep the six motion archives together.
+3. Check an endpoint and a middle frame at 1920 by 1080. Restore only the changed picture group and the necessary handles. The [edit decisions](journey/decisions.json) give all 13 ranges. Retain the camera file and the 38 near-window plates through the master and compact checks.
+4. Read the review archive and [finished results](../STATUS.md#journey). For a new export, compare every picture, all 19 caption events, the full audio clock and the moving TV in all four prints. Take fresh guide images from the joined master. [Rebuild the books](builders/README.md#journey) before clearing your work folder.
+
+## Restore the West parent
+
 The [East to West recipe](../../film/heart/west/README.md) starts with the intact Morning master. Only restore the closing layers if the lens, lettering or performance changes. For a new city view restore the sky packages, world and city source data, tissue and existing flight. Keep the original 24 Hz clock.
 
 ## West restoration notes

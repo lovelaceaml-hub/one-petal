@@ -2,13 +2,23 @@
 
 [Studio](README.md) · [Copy a change record](templates/change.md) · [Create a new style](templates/style.json)
 
+## Visual production standard
+
+Use the one private Video Editing Field Guide for every project. Add to its existing catalog and keep older techniques and example codes usable. The matching design register is its editable data. Link the catalog from each plan.
+
+Every layout, outline, breakdown and storyboard includes visuals, starting with the first draft. Pair each section with the actual frame, sketch or annotated composition being discussed. A motion example shows entry, the main beat and release. Provide the time, the intended response, the layers and the camera move. Include a playable excerpt when one exists. Label the difference between a draft, a direct observation and the result used in the film. Replace provisional panels with final frames and keep the prior drawing in history.
+
+For a new reference, study its introduction as well as the demonstration. Record source, time, what was observed, the technique in steps and a new visual example in context. Mark any unavailable motion and never infer a playback time from a thumbnail. Keep every final design in the same catalog with reusable settings, a check, an asset key, a film example and a revision. Reuse a technique across styles by adapting lens, light, pace and type to the new film.
+
+Treat designed words as elements of the environment. Parts may move out of frame or behind a person, petal, building or landscape. Judge how the phrase reads over time. Keep ordinary captions, invitations and practical information independently readable. Put artwork and reference media only in the appropriate private storage.
+
 ## Read the minimum
 
 Start with the studio index, current change summary and only the page for the work in front of you. Look up one asset ID or one shot in the private register. Open its source or older version only if needed. A source-code revision, a frame range, a reference key and one test result are a better handoff than chat history.
 
 ## Who maintains what
 
-The coordinator owns the plan, money, privacy, release decision and final review. This revision used four short assignments on the lower-cost GPT-6 Luna model. Use compact, separate assignments when delegated work is requested and available. A single editor can also follow the same checklists without starting another process. No background agents, automatic uploads or paid calls are part of this reference system.
+The coordinator owns the plan, money, privacy, release decision and final review. The earlier studio setup used four short assignments. Journey separated the place studies, camera, cast, guide, typography and release checks. The coordinator compared the results with the rendered frames and the retained film. Use compact, separate assignments when delegated work is requested and available. A single editor can also follow the same checklists without starting another process. No background agents, automatic uploads or paid calls are part of this reference system.
 
 | Assignment | Read | Write and check |
 | --- | --- | --- |

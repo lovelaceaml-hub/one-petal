@@ -1,7 +1,8 @@
 {
   "schema": 1,
   "id": "one-petal.realistic-3d.journey.production-1",
-  "status": "Production recipe pending full reel verification. Components are in production. The integrated film is not assembled.",
+  "design_profile_id": "one-petal.realistic-3d.journey.1",
+  "status": "Current private edition. Verified against the joined Journey film.",
   "baseline": {
     "profile": "../style.json",
     "role": "Preserved comparison and source baseline. Journey records additions without rewriting baseline or historic editions.",
@@ -42,14 +43,14 @@
     },
     "type": {
       "direction": "One quiet central phrase, with room to resolve. Retain the existing West and base records.",
-      "candidate_source": "film/heart/journey/heartlight.py",
-      "candidate_registry": "docs/studio/type.json::edition_specific_additions.journey_heartlight",
+      "source": "film/heart/journey/heartlight.py",
+      "registry": "docs/studio/type.json::edition_specific_additions.journey_heartlight",
       "face_token": "light",
       "size_px": 79,
       "tracking": 0.005,
       "center_px": [960, 542],
       "frames_half_open": [3221, 3313],
-      "claim": "Source recipe only. Not marked current or delivered."
+      "claim": "Printed in the 144-frame group with 92 fresh heart exposures."
     },
     "lens": {
       "direction": "Keep camera movement subject-led and preserve scale and tangent through handoffs. Separate camera, depth and screen-space softness.",
@@ -89,7 +90,7 @@
       "Compare an establishing frame, readable middle, quiet close and a motion range. Leave West and Journey settings unchanged."
     ]
   },
-  "pending_full_reel_verification": [
+  "repeat_for_each_new_master": [
     "Complete and inspect all selected full-resolution reels.",
     "Check original cuts, match pairs and retained West ranges.",
     "Verify joined picture, sound identity, optional captions, runtime and full decode before any current or delivered designation."

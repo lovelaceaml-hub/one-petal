@@ -1,8 +1,30 @@
 # Where the film stands
 
+## Journey
+
+**29 December 2026. Complete for private review.** The current film runs 162 seconds at 1920 by 1080 and 24 frames per second. The [handover](HANDOVER.md#journey), [source recipe](studio/journey/PROFILE.md) and [rebuild procedure](../film/heart/journey/REOPEN.md) refer to one timeline. Use the viewing sheet or Current in the private register.
+
+| Element | Check on the finished film |
+| --- | --- |
+| Master | HEVC Main 10, BT.709. The joined film decoded to 3,888 pictures. The 13 replacement ranges account for 1,692 frames. The other 2,196 compressed picture packets match East to West. The 19 original groups keep their timing. |
+| Sound | The 24-bit lossless stereo track matches the original 48 kHz WAV, 7,776,000 samples per channel. Both viewing prints use AAC at 48 kHz. |
+| Full playback | Mean SSIM 0.992150, minimum 0.972902 at frame 2794. Both channels had zero measured lag in 322 windows. Integrated loudness -16.1 LUFS, peak -1.2 dBTP. |
+| Compact playback | Mean SSIM 0.979180, minimum 0.928528 at frame 48. Both channels had zero measured lag in 322 windows. Integrated loudness -16.1 LUFS, peak -1.2 dBTP. |
+| Captions and television | Both H.264 prints contain the 19 original English cues, off by default. All 240 TV pictures match their timed reference on the master, both screenings and chapter 05. The lowest median correlation was 0.997408. |
+| Motion checks | No exact duplicate neighbors. The first spiral has the same 142-frame motion as the previous master. Both window checks last detect the office structure on frame 1718. |
+| Recovery | The intact compact screening and the five-part master and six-part high-rate screening ZIP sets are in private storage. Restoring each ZIP reproduced the original movie. The two one-piece large files remain in the private workspace. |
+| Motion | The Harbor has 428 checked backgrounds. The Strip has 344, including six aerial matches. The overlap covers 64 pictures. The camera joins the aerial with matching position and velocity at 83.25 seconds. |
+| Return | The 353 changing cast layers and 352 neighboring pairs passed the movement checks. All 360 foreground sources matched their recorded digests. The background uses an 8.55 px nominal iris for the entire return. |
+| Extras | Seven chapters and seven edits with sound were compared against the joined film. The acting comparison is silent and separate. Fourteen revised prints match their inputs before movie encoding. Three prints come from the preserved source. All 17 are 16-bit RGB at 1920 by 1080. |
+| Records | A viewing sheet, camera atlas, 22 illustrated studies, editable design data and a separate archive of checks accompany the film. The private [restore procedure](../film/heart/journey/REOPEN.md) identifies the work files and packet comparisons. |
+
+The shorelines and sightlines use map and photographic references. The new cities are modeled interpretations. Facade detail, traffic, lighting, jets and figures are art-directed. A public live map connection was unavailable during production. The [camera references](../film/heart/journey/harbor/HANDOFF.md#reference-index) and the private atlas distinguish observed views from new geometry. At the closing camera scale, only part of the set of 84 parked vehicles is visible. The 13 animated visitors were designed for the soft wide shot.
+
+Keep the source notices with the film. Check third-party media and attribution separately before any broader release. The public repository stores methods only.
+
 ## East to West
 
-**28 December 2026. Complete for private review.** Open Current in the private studio register or the owner-only project folder. The film runs 162 seconds at 1920 by 1080 and 24 fps. The [pick-up guide](HANDOVER.md#east-to-west) and [West recipe](../film/heart/west/README.md) are the starting points. Preserve the original Morning master for comparison and restoration.
+**28 December 2026. Previous edition.** Use History in the private studio register or the owner-only archive. This is the exact parent of Journey. See the [West handoff](HANDOVER.md#east-to-west) and [West recipe](../film/heart/west/README.md). Preserve the Morning master for comparison and restoration.
 
 | Scope | Checked result |
 | --- | --- |

@@ -15,7 +15,7 @@ See [the tested source and screening commands](../../../film/heart/journey/REOPE
 
 ## Readiness and version checks
 
-All four Journey components are now in full-resolution production at 1920 by 1080. Initial prints and component checks are recorded in the [Journey overview](../../../film/heart/journey/README.md) and the four scene handoffs. The full Journey film has not been assembled. Use those records for current production status and completed frame ranges.
+Journey is complete for private viewing. Use [the verified delivery record](../../STATUS.md#journey), [the setup checklist](../../../film/heart/journey/REOPEN.md) and [the scene handoffs](../../../film/heart/journey/README.md). The preceding East to West master remains the source required for assembly.
 
 Liberty and Harbor use the staged Embree 4.4.0 runtime. The host has a separate Embree 4.3.3 package. The local Blender authoring Python uses `bpy` 5.3.1 and Python 3.13.5. Python 3.12 and Blender command line 4.3.2 are separate tools for compatible workflows. Do not exchange their libraries or resave a Blender 5.3.1 source in Blender 4.3.2. Check the exact component handoff for the active interpreter, package versions, compiler and native libraries before building.
 
@@ -63,7 +63,7 @@ Use the component handoffs for their exact operations. The reusable order is:
 3. Verify existing packs and restore only missing inputs into a fresh work area. Stage the checked overlays and matching Journey code separately from the active tree.
 4. Run the survey and camera checks before changing scene geometry. Review their results in the target coordinates and plate clock.
 5. Build or reopen the relevant Blender scene. Export evaluated geometry and any required lamp data from a clean process. Reopen the saved scene and repeat the export comparison before tracing.
-6. Build the offline C++ renderer against the staged Embree 4.4.0 and TBB. Run component checks with a fresh output directory. The four full-resolution scene runs are in progress; their first prints do not represent an assembled or verified full film.
+6. Build the offline C++ renderer against the staged Embree 4.4.0 and TBB. Run component checks with a fresh output directory. Compare the restored prints and the finished evidence from the same edition. Check the clock before comparing camera or lighting changes.
 7. Record which source digests, versions and checks actually passed. Keep generated binaries and images private. Retain the original source packages and accepted outputs for rollback.
 
 On a failed restore, keep the archive unchanged and recover into a new directory. On an export mismatch, reopen the matching Blender version and regenerate only that component’s export. On a native-library mismatch, rebuild into a fresh work directory with the matching staged libraries. On a camera or source revision change, invalidate the dependent exports and traced pictures rather than mixing revisions. No full render, delivery command, access change, network fetch or paid service is part of this recovery recipe.

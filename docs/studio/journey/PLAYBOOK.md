@@ -4,14 +4,14 @@ This is a short working index for the Journey edition. It points to current comp
 
 ## Production status
 
-Harbor, Liberty, Strip and arrivals are in full production at 1920 by 1080. Initial production prints and component checks are recorded in their handoffs. A full-length test splice at 298 through 345 passed. It retained 3,840 original pictures and the lossless soundtrack. The full Journey film has not been assembled.
+The 1920 by 1080 Journey film is assembled and checked. See [the results](../../STATUS.md#journey) for the full 3,888 pictures, sound, captions and delivery. The early trial replaced 48 frames. The final assembly replaces 1,692, with 2,196 packets retained from the original master.
 
 | Component | Actual production evidence | Source record |
 | --- | --- | --- |
 | Liberty | The first full-width production print is frame 1462. The source round trip, mesh and projection checks passed. | `film/heart/journey/liberty/HANDOFF.md` |
 | Harbor | Initial full-width production prints include frames 1462, 1558, 1643 and 1689. | `film/heart/journey/harbor/HANDOFF.md` |
-| Strip | Production spans 1660 to 2003, with 48 shutter samples before 1860 and 64 thereafter. Production prints include 1740, 1818, 1845, 1890, 1912, 1925, 1952, 1987 and 2003. The Blender mesh and light exports matched after reopen. Frames 1998 through 2003 match the retained aerial pictures. | `film/heart/journey/strip/HANDOFF.md` |
-| Arrivals | Thirteen adults, 84 vehicle placements, matching vehicle proxies and 360 study frames passed the geometry checks. Check all 353 Cycles masks and 352 adjacent pairs after rendering. The landing study reports first flower contact at frame 3731. | `film/heart/journey/arrivals/HANDOFF.md` |
+| Strip | Production spans 1660 to 2003, with 48 shutter samples before 1860, 64 through 1997 and six retained aerial matches. Production prints include 1740, 1818, 1845, 1890, 1912, 1925, 1952, 1987 and 2003. The Blender mesh and light exports matched after reopen. Frames 1998 through 2003 match the retained aerial pictures. | `film/heart/journey/strip/HANDOFF.md` |
+| Arrivals | Thirteen adults, 84 vehicle placements, matching vehicle proxies and 360 study frames passed the geometry checks. The 353 Cycles masks and 352 adjacent pairs passed the moving-layer checks. The landing study reports first flower contact at frame 3731. | `film/heart/journey/arrivals/HANDOFF.md` |
 
 Liberty and Harbor use the staged Embree 4.4.0 runtime. Their local Blender Python is `bpy` 5.3.1 on Python 3.13.5. Keep the separate Python 3.12 and Blender command line 4.3.2 for workflows that require those tools. The host Embree 4.3.3 package is not the Liberty or Harbor production runtime.
 
@@ -28,7 +28,7 @@ Use the [production profile](PROFILE.md) and [editable settings](profile.json) f
 | Natural arrivals | People should arrive at different paces and respond to each other without acting in unison. | Pose and exposure separately in `film/heart/journey/arrivals/performance.py` and `film/heart/journey/arrivals/expose.py`. |
 | Subtle effects | Pollen and light should remain attached to the flower and fit the scene exposure. | Tune `heartlight.py`, `pollen.py` and `fold.py` separately from camera and character timing. |
 
-## Open reference questions
+## Questions for a new screening
 
 - Does the change from Liberty through the east and west harbor views preserve a clear sense of place and direction?
 - Does the shoreline and skyline motion keep Manhattan geography legible through the Strip turn?

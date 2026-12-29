@@ -1,14 +1,23 @@
 # Pick up here
 
+## Journey
+
+**Open Journey on Current in the private studio register.** The viewing sheet links to the 162-second movie, seven chapters and the source shelf. Download the film to judge detail. For editing, preserve the 10-bit master and open a separate work folder.
+
+1. Watch chapter 03 from open water through the reflection. Listen to the strings as the torch clears the coast. On the words “from the east” the camera faces Manhattan. At “to the west” the lake appears through the glass. Watch the first part of chapter 04 for tower clearance, water and the bank.
+2. Check the ten seconds of moving church exteriors inside chapter 05. Review the first spiral and the heart in 06. At 2:27 in the full film, follow one greeting at a time. The petal settles onto the ledge at 2:35.44. The background stays soft.
+3. Open the private book for a visual comparison. OP15 to OP22 are the new studies. The [production profile](studio/journey/PROFILE.md) gives the exact controls. The [verification record](STATUS.md#journey) covers the print. Read [how to restore](../film/heart/journey/REOPEN.md) before reconstructing a source.
+4. Follow [the private delivery record](studio/WORKFLOW.md#private-delivery). The approved West score, narration and captions carry through unchanged. Preserve East to West, Morning and the earlier editable sources. Rendering services and public distribution are separate decisions.
+
 ## East to West
 
-**Open East to West in the private studio register.** Current opens the film, Files holds the deliverables and History keeps past editions. Watch the full film, then use the chapters for close review. The public checkout contains the reproducible methods. Media and private links stay in the approved owner-only project folder.
+For the original West, use History in the private studio register. Its studio folder includes the seven chapters, screenings and original guides. Keep the source master unchanged.
 
 1. Watch Lower Manhattan at 1:07.805, then the reflection at 1:10.893. Hold the tower clear at the city name and follow the bank over the lake to 1:23.25.
 2. At 1:33 the TV plays ten seconds of the supplied church exteriors. At 2:27 the final reel keeps the background soft. Check the flower and shadow near 2:35.44.
 3. Start edits from the [West recipe](../film/heart/west/README.md) and the [technical record](STATUS.md#east-to-west). Use the [private delivery procedure](studio/WORKFLOW.md#private-delivery) and keep the earlier master for rollback. No new voice request or render is needed to play or restore the film.
 
-The [studio](studio/README.md) keeps the current settings in one place. Use the 10-page illustrated guide for the comparisons and the 18-page recipe book for the 14 shot examples and source methods. Use [a separate style profile](studio/templates/style.json) for other looks.
+For the earlier West settings, use the 10-page illustrated guide for the comparisons and the 18-page recipe book for the 14 shot examples and source methods. Use [a separate style profile](studio/templates/style.json) for other looks.
 
 ## Morning
 

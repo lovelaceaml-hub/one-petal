@@ -1,7 +1,10 @@
 {
   "edition": "Journey",
-  "status": "component production in progress",
-  "integrated_film": "Not assembled",
+  "status": "verified for private review",
+  "integrated_film": "1920 x 1080 at 24 fps, 162 seconds",
+  "verified_on": "29 December 2026",
+  "source_revision": "335c238931e03920d62a105cf6204c13206987f2",
+  "delivery": {"record": "docs/STATUS.md#journey", "decoded_frames": 3888, "preserved_video_packets": 2196, "replaced_frames": 1692, "samples_per_channel": 7776000, "screening_cues": 19, "chapters": 7, "motion_excerpts_with_sound": 7, "silent_acting_comparisons": 1, "stills": 17, "television_checks": 4},
   "edit": {
     "clock_fps": 24,
     "range_convention": "Half-open, zero-based",
@@ -26,7 +29,7 @@
     "components": [
       {
         "id": "liberty",
-        "status": "full-resolution production in progress",
+        "status": "full-resolution production and integration checked",
         "first_print_frames": [1462],
         "checks": [
           "The source was reopened and re-evaluated. Both mesh exports matched, and the geometry and projection checks passed.",
@@ -36,7 +39,7 @@
       },
       {
         "id": "harbor",
-        "status": "full-resolution production in progress",
+        "status": "full-resolution production and integration checked",
         "first_print_frames": [1462, 1558, 1643, 1689],
         "checks": [
           "Initial full-width production prints were inspected at the listed frames.",
@@ -46,10 +49,11 @@
       },
       {
         "id": "strip",
-        "status": "full-resolution production in progress",
+        "status": "full-resolution production and integration checked",
         "production_ranges": [
           {"frames": [1660, 1860], "interval": "half-open", "shutter_samples": 48},
-          {"frames": [1860, 2004], "interval": "half-open", "shutter_samples": 64}
+          {"frames": [1860, 1998], "interval": "half-open", "shutter_samples": 64},
+          {"frames": [1998, 2004], "interval": "half-open", "method": "retained aerial plates"}
         ],
         "surface_grade": {
           "room_rays": 10,
@@ -71,7 +75,7 @@
       },
       {
         "id": "arrivals",
-        "status": "full-resolution production in progress",
+        "status": "full-resolution production and integration checked",
         "cast_count": 13,
         "vehicle_placements": 84,
         "motion_masks_required": 353,
@@ -87,7 +91,7 @@
     ],
     "look_development": [
       {"module": "film/heart/journey/heartlight.py", "status": "144-frame reel decoded"},
-      {"module": "film/heart/journey/pollen.py", "status": "earlier reels checked and city pass in progress"},
+      {"module": "film/heart/journey/pollen.py", "status": "early travel and city exposures checked"},
       {"module": "film/heart/journey/fold.py", "status": "lighting trials checked with the updated street and distance passes"}
     ]
   },
@@ -129,7 +133,7 @@
     "relationship": "Keep West as a separate preserved comparison build. Match unchanged picture ranges to it and report any intentional seam change explicitly."
   },
   "verification_plan": [
-    "Continue full-resolution production with each component handoff and record completed ranges separately from first prints.",
+    "When revising the film, use the original component handoffs and record completed ranges separately from first prints.",
     "Review Harbor and Liberty prints in motion with the matched petal and compare coastline, skyline, horizon and landmark screen positions to West.",
     "Review the Strip entry, revised turn and exit together. Check position and velocity at both sides of each source match pair.",
     "Review arrivals at normal speed before and after lens treatment. Check foot support, clearances, independent pacing and the lack of synchronized gestures.",

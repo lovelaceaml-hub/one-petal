@@ -2,9 +2,15 @@
 
 [Studio](README.md) · [Workflow](WORKFLOW.md) · [Archive](archive/README.md)
 
+## Journey assets
+
+- Use [the scene index](journey/RECOVERY.md) and [the actual restoration order](../../film/heart/journey/REOPEN.md). There are three independent editable packages, an outer checksum list and six separate motion packs with their own checklist. Keep the camera export and the evaluated buffers with their matching Blender scenes.
+- Keep the silent church program in the original editing archive. Check its [projection at 24 fps](../../film/heart/journey/panel.py). The private source record separates city references, model attribution, survey rights and third-party footage from the backdrop built for the film.
+- The design records contain 22 examples. The eight additions are OP15 to OP22. Each points to its working method, lesson numbers and selected film frames. The private production log identifies the actual film, cut ranges, review records and deliveries by digest. The source and input ledgers below remain historical catalogs. They count descriptors across versions.
+
 ## West assets
 
-The [current profile](style.json) inherits the archived [Morning profile](archive/style-morning.json). West adds geometry, procedural materials, a camera, a depth setting and an approved private cue. The reference photographs are for observation only. Follow the [West reference register](../../film/heart/west/README.md#visual-reference-register) for attribution and the [harbor manifests](../../film/heart/harbor/README.md) for source verification. Do not count a study image as part of the render. The private final chapter and the unfiltered motion study have separate uses.
+The [West profile](style.json) inherits the archived [Morning profile](archive/style-morning.json). West adds geometry, procedural materials, a camera, a depth setting and an approved private cue. The reference photographs are for observation only. Follow the [West reference register](../../film/heart/west/README.md#visual-reference-register) for attribution and the [harbor manifests](../../film/heart/harbor/README.md) for source verification. Do not count a study image as part of the render. The private final chapter and the unfiltered motion study have separate uses.
 
 ## Find the right layer
 
