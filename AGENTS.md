@@ -4,6 +4,8 @@
 
 Use [the studio](docs/studio/README.md) and [current changes](docs/studio/CHANGES.md). The [private delivery workflow](docs/studio/WORKFLOW.md#private-delivery) records the standing destination for this film and its backups. Record decisions as you work and run `python docs/studio/audit.py`. Reuse the smallest affected range. The historical render-request workflow is separate.
 
+Follow the [field guide workflow](docs/studio/WORKFLOW.md#visual-production-standard). Update the existing private Video Editing Field Guide in place. Use one project tab with subtabs, inline visuals and links to the shared effects library. Keep only current essentials at the top. Preserve earlier editions in History and keep the studio register as structured recovery data. Do not create separate reader guides.
+
 The rules that matter most:
 - Work on your own branch, push it often, and keep one open pull request for it. The coordinator merges.
 - Messages go into the pull request of your branch. See [docs/WORKING-TOGETHER.md](docs/WORKING-TOGETHER.md).

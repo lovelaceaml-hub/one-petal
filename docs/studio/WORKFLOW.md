@@ -4,7 +4,12 @@
 
 ## Visual production standard
 
-Use the one private Video Editing Field Guide for every project. Add to its existing catalog and keep older techniques and example codes usable. The matching design register is its editable data. Link the catalog from each plan.
+Use one native, tabbed Video Editing Field Guide for all films. Edit it in place. Put new reader material in the existing guide, including lessons and visual breakdowns. Do not create separate supplements or project guides.
+
+1. Give each film one project tab. Lead with the current cut, what changed, known limits and the next decision. Group the illustrated plan, scenes, references, assets, typography, sound, setup, checks and recovery in subtabs under that project.
+2. Keep one shared effects library. Record each reusable method once with its settings, visual example and check. Link directly to that entry from each plan. In the project, show the shot and explain only the changes for that film.
+3. Embed the actual image or diagram beside the step it explains. Add a caption and frame or time reference. A link to a source file alone leaves the example incomplete.
+4. Keep the studio register as structured recovery data. Link to the relevant record from the project tab. Preserve the asset keys, checksums and revision history there.
 
 Every layout, outline, breakdown and storyboard includes visuals, starting with the first draft. Pair each section with the actual frame, sketch or annotated composition being discussed. A motion example shows entry, the main beat and release. Provide the time, the intended response, the layers and the camera move. Include a playable excerpt when one exists. Label the difference between a draft, a direct observation and the result used in the film. Replace provisional panels with final frames and keep the prior drawing in history.
 
@@ -37,7 +42,7 @@ Give each recorder an allowed file list, a read-only source list, one evidence r
 3. **Set up.** Record interpreter, packages, CPU or GPU, thread caps, color and unit conventions, entry point, data packs, seed, commands and dependencies. Test a representative frame and a join. Preserve the command or implement it in the module. A history of shell invocations alone is insufficient.
 4. **Work.** For each decision, write the result and evidence while its context is local. Log what failed and the smallest change that fixed it. Capture a clean before and after, plus a short motion span at normal speed. Keep failed tests separate. Change the implementation and its numeric profile in the same work session.
 5. **Check.** Compare source against current records using the audit below. Review the frame at size, next to its neighbors and at playback speed with sound. Test the end points, plates, audio clock, framing, type, privacy and accessibility. Compare unchanged ranges with the approved version. For anything untested, write “not checked” and say why.
-6. **Handoff.** Save the media privately and reopen the result. Record checksum, size, parent, access and revision. Put the new design in the private supplement, link its lesson and add its matching visual example. Rebuild the private register from the latest catalog. Update the plan, current log and handover together. Push only public-safe records and code. Keep the earlier master and previous register revisions available.
+6. **Handoff.** Save the media privately and reopen the result. Record checksum, size, parent, access and revision. Update the guide's project subtabs, shared effects and matching visuals. Refresh the private register from the latest catalog. Update the plan, current log and handover together. Push only public-safe records and code. Keep the earlier master and previous register revisions available.
 7. **Close.** Test recovery with a separate directory. Compare at least one frame from each changed pass and its blend boundaries. Archive retired guidance behind one link. Clean only disposable working files once the durable copies and restore path are verified. Record an open governance issue for any unresolved operational risk.
 
 ## Private delivery
@@ -48,7 +53,9 @@ Verify the uploaded file by byte count and SHA-256, then check its parent and ow
 
 ## Keep the front page short
 
-Keep the current edition, known limits and next action on one screen. Move replaced entries to [history](archive/README.md) with the reason, date, previous revision and successor. Version copies by revision in Git and private file history. Do not paste a prior page into a new one. A design used in several films has one reusable recipe and a short deviation in each film. A new style starts with the blank template. Promote it only after its own review.
+Keep the project tab and folder focused on the current edition. Use one History subtab with direct links to earlier cuts, archived guides, source versions and prior register revisions. Record the reason, date and successor. Keep [public history](archive/README.md) free of private links.
+
+Before reorganizing files, record their original locations. Move superseded items into the project's archive only when ownership and access stay the same. Preserve file identities and version history. Reopen the links and check access afterward. Restore the original location if a check fails. Leave items in place and link to them when a move would change access. A new style starts with the blank template. Promote it only after its own review.
 
 ## Check the records
 
