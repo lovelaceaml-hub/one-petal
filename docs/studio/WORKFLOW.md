@@ -67,6 +67,8 @@ The One Petal root holds the current viewing film, Directory, Production and Arc
 
 In Previews, keep a private Drive file chip for each of the seven chapters and ten stills. Hover to preview or open the original. Check those 17 targets after a move. Never publish a picture to make the preview work.
 
+Keep a searchable Files tab in this same Directory. List each stored file once. Include the area, name, type, direct file link, actual parent link and relative folder path. Group current material first. Keep archive volumes together in restore order. After a change, compare file IDs to a fresh folder listing and verify that each folder link points to the file's actual parent. Links to a shared reference guide belong on the front page.
+
 Record original locations before moving files. Keep live edit paths working, preserve file IDs and version history, then verify the new parent and project access. If a move breaks a reference, repair the link or restore the original location. Start a new style from the blank template and review it before use.
 
 ## Check the records

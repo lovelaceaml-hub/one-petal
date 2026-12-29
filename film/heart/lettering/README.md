@@ -4,7 +4,7 @@
 
 Clear is the current private print. Use the [Journey master](../journey/REOPEN.md) and the [two restoration windows](../clear.json). Preserve the opening and departure cleanup. Leave the blossom, Great Wall, ocean, both cities and galaxy free of the six environmental titles. The original sound, optional captions, location, scale marks, heart, verse and invitation stay in place.
 
-Use [the delivery environment](delivery/README.md) and unpack the private Clear recovery ZIP into a fresh folder called DATA. The key `light-02` identifies the original five clean picture groups. Keep it to verify their receipts. The selected ranges alone define this edit. Frames 6 through 85 and 482 through 562 use the clean pass. Of the 3,888 frames, 236 are in those groups and the other 3,652 retain their original Journey picture packets.
+Use [the delivery environment](delivery/README.md) and unpack the private Clear recovery ZIP into a fresh folder called DATA. For a join with the saved groups, the smaller assembly kit also works. It contains the five verified groups, plan, receipt and comparison results. Keep the full recovery ZIP for changing plates and illustrations. The key `light-02` identifies the original five clean picture groups. Keep it to verify their receipts. The selected ranges alone define this edit. Frames 6 through 85 and 482 through 562 use the clean pass. Of the 3,888 frames, 236 are in those groups and the other 3,652 retain their original Journey picture packets.
 
 For an exact delivery, use the five master volumes or the six screening volumes in Recovery. Keep each set in its own directory, follow its restoration note, then compare the extracted file and size with the private register. Play the single compact film at the project root for review. A fresh screening encode may differ in bytes.
 
@@ -93,7 +93,8 @@ export PLAN="$CODE/editorial/render.json" RENDERER="comps:composite"
 mkdir -p "$WORK" "$PRINTS"
 (cd "$DATA" && sha256sum -c MANIFEST-0[123].sha256)
 (cd "$CODE" && sha256sum -c "$DATA/CODE-03.sha256")
-python -I -S "$CODE/supplement.py" --verify-only --root "$DATA" --code "$CODE" --source "$SOURCE" --output "$PRODUCTION"
+python -I -S "$CODE/supplement.py" --verify-only --root "$DATA" --code "$CODE" --source "$SOURCE" --output "$PRODUCTION" --extra "$DATA/checks"
+python -I -S "$CODE/recovery.py" --verify-only --root "$DATA" --code "$DATA/archive" --source "$SOURCE" --output "$PRODUCTION"
 python -m heart.lettering.delivery scan "$SOURCE" "$PLAN" > "$WORK/scan.json"
 cmp "$WORK/scan.json" "$DATA/plan.json"
 python "$CODE/restore_check.py" "$SOURCE" "$DATA/checks/records/Join2.json" --all

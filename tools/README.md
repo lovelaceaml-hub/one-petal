@@ -146,6 +146,8 @@ GitHub allows 1000 files in one release. A part needs at most about 340 for each
 GitHub answers 1000 requests an hour for one repository. When they are used up, a step says so and waits for the next hour. A transfer that gets no answer is stopped and tried again.
 
 ## At home
+
+The hosted join check first looks for FFprobe and the FFmpeg encoders libx264, libx265, alac and aac. When any are missing, setup installs FFmpeg and limits network waits per attempt. The system and Python installation steps log separately. The pinned Python package hashes and the local setup remain the same.
 Set `ONE_PETAL_STORE` to a folder and the same programs use that folder in place of GitHub. They need a Git checkout, that is the clone, and changes count before they are committed. In the project folder put `GIT_DIR=CLONE/.git GIT_WORK_TREE=.` before each command, as above. `setup_cloud.sh` installs system packages, so use it on Ubuntu 24.04 or in a container; `--list` only shows them. Five small frames, from nothing to the clip:
 
 ```

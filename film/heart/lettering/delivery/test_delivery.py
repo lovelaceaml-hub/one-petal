@@ -9,15 +9,34 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 import wave
+from zipfile import ZipFile
 
 import cv2
 import numpy as np
 
 from heart.journey import release
+from heart.lettering import recovery
 from recut import deliver
 from . import pixels, render, publish
 
 cv2.setNumThreads(1)
+
+
+class RecoveryInstructions(unittest.TestCase):
+    def test_saved_and_current_notes_are_distinct_from_changed_notes(self):
+        old = b"Original recovery notes"
+        with TemporaryDirectory() as td, patch.object(
+                recovery, "ORIGINAL_README_SHA256", recovery.digest(old)):
+            file = Path(td) / "materials.zip"
+            for data in (old, recovery.README, b"Changed", None):
+                with self.subTest(size=len(data or b"")):
+                    with ZipFile(file, "w") as z:
+                        z.writestr("README.txt" if data else "other.txt", data or b"missing")
+                    if data in (old, recovery.README):
+                        self.assertEqual(recovery.stored_instructions(file), data)
+                    else:
+                        with self.assertRaisesRegex(ValueError, "instructions"):
+                            recovery.stored_instructions(file)
 
 
 class Placement(unittest.TestCase):

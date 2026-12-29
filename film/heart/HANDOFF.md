@@ -1,5 +1,7 @@
 # Rebuilding the Heart edit
 
+The shared tool changes concern [setup](../../tools/setup_cloud.sh) and the [delivery guide](../../tools/README.md). A hosted join check can reuse FFmpeg when FFprobe and all four encoders are available. Otherwise setup installs the system package with bounded network waits. The scene versions, locks and render request are unchanged.
+
 Start with the [Clear rebuild](lettering/README.md#clear) for the current film. This page covers the underlying Heart and Invitation edits. For the earlier Morning ending, use [the studio setup](../../docs/studio/SETUP.md) and [sunrise](sunrise/HANDOFF.md). The Invitation tools work with the existing Heart and Daylight masters and preserve the 24 fps timeline.
 
 Heart runs for 162 seconds at 24 pictures per second, from frame 0 through 3887. Use the private Daylight 1080p master and its matching recording. Keep the earlier editions intact. Times below are on the Heart clock unless the column says Daylight.

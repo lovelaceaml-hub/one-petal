@@ -33,6 +33,8 @@ ASSETS = (
 EDITORIAL = ("editorial/render.json", "editorial/shots.json")
 ALLOWED = {".png", ".a8", ".f32", ".npy", ".npz", ".txt", ".json", ".csv"}
 REVISIONS = ("comps/__init__.py", "comps/choreography.py", "comps/engine.py", "comps/expose.py")
+# The original Light 01 volumes predate the current team filing instructions.
+ORIGINAL_README_SHA256 = "47276dc9ea8959453908db450cae1b5ad75e7463c7a5cbf906128e87fbf054c7"
 README = """ONE PETAL    LIGHT    01 + 02    PRIVATE RECOVERY
 
 These volumes hold editable lettering and foreground data for the Light edition.
@@ -185,7 +187,20 @@ def provenance(root, code, source):
             "code_sha256": {k: sha(code / k) for k in EDITORIAL + REVISIONS}}
 
 
-def inputs(root, idx, provenance_record):
+def stored_instructions(path):
+    """Accept only known editions of the instructions when verifying a saved volume."""
+    require(path.is_file() and not path.is_symlink() and path.stat().st_size < 100*MIB,
+            "volume size or type")
+    with ZipFile(path) as z:
+        member_checks(z)
+        require("README.txt" in z.namelist() and z.getinfo("README.txt").file_size < 64*1024,
+                "invalid instructions")
+        data = z.read("README.txt")
+    require(data == README or digest(data) == ORIGINAL_README_SHA256, "changed instructions")
+    return data
+
+
+def inputs(root, idx, provenance_record, instructions=README):
     items = {}
     hashes = {}
     archives = {}
@@ -213,7 +228,7 @@ def inputs(root, idx, provenance_record):
     rec = dict(provenance_record, volume=part, archive_stats=archives, bytes_by_file={
         key: items[key].stat().st_size for key in ASSETS[idx]})
     receipt = (json.dumps(rec, indent=2, sort_keys=True) + "\n").encode("ascii")
-    metadata = {"README.txt": README, f"RECOVERY-{part}.json": receipt}
+    metadata = {"README.txt": instructions, f"RECOVERY-{part}.json": receipt}
     order = {**metadata, **items}
     expected = {**{k:digest(v) for k,v in metadata.items()}, **hashes}
     manifest_name = f"MANIFEST-{part}.sha256"
@@ -266,8 +281,9 @@ def main():
     require(args.verify_only or scratch.stat().st_dev == output.stat().st_dev, "use same filesystem")
     if not args.verify_only:
         require(not any(output.iterdir()), "use an empty delivery folder")
+    instructions = stored_instructions(output / NAMES[0]) if args.verify_only else README
     for i,name in enumerate(NAMES):
-        items, expected, comment = inputs(root, i, base)
+        items, expected, comment = inputs(root, i, base, instructions)
         target = output / name
         local = target if args.verify_only else scratch / (name + ".checked")
         if not args.verify_only:

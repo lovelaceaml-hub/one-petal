@@ -1,5 +1,7 @@
 # One Petal: for everyone who works on this film
 
+Shared instructions live in `INSTRUCTIONS.md` in the team's private configuration repository. The Media Production team guide in the private projects index covers the current decisions. Work in the cloud, keep private files in the project, verify your work, clean up disposable files and record unresolved findings in the private governance register. Keep private links out of this public checkout.
+
 **Clear is the current private film.** It runs 162 seconds at 1920 by 1080 and 24 fps. Open the [pick-up guide](docs/HANDOVER.md#clear), [delivery checks](docs/STATUS.md#clear) and [build steps](film/heart/lettering/README.md#clear). Review the existing pictures first. Preserve Journey as the source, Light as a previous lettering study and the [earlier masters](docs/studio/archive/README.md). The [documentation index](docs/README.md) covers the rest.
 
 Use [the studio](docs/studio/README.md) and [current changes](docs/studio/CHANGES.md). The [private delivery workflow](docs/studio/WORKFLOW.md#private-delivery) records the standing destination for this film and its backups. Record decisions as you work and run `python docs/studio/audit.py`. Reuse the smallest affected range. The historical render-request workflow is separate.
