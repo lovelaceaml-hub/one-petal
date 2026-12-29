@@ -130,9 +130,82 @@ class Integrity(unittest.TestCase):
                         audit.journey_type(tokens, profile)
                         audit.journey_edit(style, tokens, profile, decisions)
 
+    @staticmethod
+    def light_spec():
+        return audit.doc('type.json')['edition_specific_additions']['light_lettering']
+
+    def test_light_clock_roles_and_techniques(self):
+        for path, value, error in [
+                (('fonts','main','weight'), 700, 'outline'),
+                (('active_face',), 'italic', 'main mesh'),
+                (('geometry','radius'), .06, 'bevel'),
+                (('clean_only',0,'frames'), [6,85], 'clean windows'),
+                (('clock','city_gap'), [1668,1670], 'city gap'),
+                (('clock','unique_frames'), 632, 'print ranges'),
+                (('cues',0,'samples',0), 268, 'editorial match OP24'),
+                (('cues',1,'anchor','size'), [968,141], 'forest plane'),
+                (('cues',2,'reflection'), ['lake',.31], 'reflection strengths'),
+                (('cues',3,'pause'), 3, 'pauses'),
+                (('cues',4,'studies'), ['T17.1','T19.2'], 'recipe links OP31'),
+                (('cues',5,'gap'), .03, 'O placement'),
+                (('textures','trees','frame'), 660, 'crop changed')]:
+            with self.subTest(path=path):
+                spec = data = self.light_spec()
+                for k in path[:-1]:
+                    data = data[k]
+                data[path[-1]] = value
+                with self.assertRaisesRegex(ValueError, error):
+                    audit.light_check(spec)
+
+    def test_light_renderer_matches_records(self):
+        # Change only a parsed copy. No renderer or private material is loaded.
+        read_source = audit.tree
+        for name, old, new, expected in [
+                ('comps/choreography','269 <= i < 332','270 <= i < 332','renderer clock'),
+                ('comps/choreography','width=918.0','width=968.0','forest plane'),
+                ('comps/choreography','1244, 1273','1245, 1273','gate or spacing'),
+                ('comps/choreography','1670 < i < 1749','1669 < i < 1749','city branch'),
+                ('comps/textures','32:555','32:556','crop changed'),
+                ('comps/expose','flora(i, pic)','ridge(i, pic)','layer assignment'),
+                ('comps/expose','0.89 * p.cap','0.68 * p.cap','window sampling'),
+                ('comps/expose','west.through(i)','west.through(i)**2','office glass'),
+                ('petal/bud/bud','275, 332','275, 331','bud timing'),
+                ('east/ridge','_great_wall(661)','_great_wall(662)','ridge calibration'),
+                ('west/skyline','235.0 * scale','241.0 * scale','skyline controls OP30'),
+                ('space/cosmo/prepare','frame(2910)','frame(2900)','spiral sources'),
+                ('space/cosmo/horizon','phase / 0.099','phase / 0.9','spiral exposure')]:
+            with self.subTest(file=name, source=old):
+                path = audit.LETTERING/(name+'.py')
+                code = ast.unparse(read_source(path))
+                self.assertEqual(code.count(old), 1)
+                changed = ast.parse(code.replace(old,new))
+                with patch.object(audit, 'tree', lambda p: changed if p == path else read_source(p)):
+                    with self.assertRaisesRegex(ValueError, expected):
+                        audit.light_check(self.light_spec())
+
+    def test_light_range_gap_and_heading_links(self):
+        real_doc = audit.doc
+
+        def joined_gap(path):
+            data = real_doc(path)
+            if Path(path).name == 'render.json':
+                data['ranges'][5][1] += 1
+            return data
+
+        with patch.object(audit, 'doc', joined_gap):
+            with self.assertRaisesRegex(ValueError, 'print ranges'):
+                audit.light_check(self.light_spec())
+        spec = self.light_spec()
+        spec['recipes']['T17.2'] = 'Unlinked glass test'
+        with self.assertRaisesRegex(ValueError, 'recipe name'):
+            audit.light_check(spec)
+
     def test_real_index(self):
         d = audit.check()
         self.assertEqual(d['frames'], 3888)
+        self.assertEqual(d['light'], dict(revision='light-02', cues=6, pauses=5, ranges=8,
+                                          clean_frames=161, cue_frames=472, unique_frames=633,
+                                          study_links=6))
         self.assertEqual(sum(d['samples'].values()), 353)
         self.assertEqual(d['journey'], dict(baseline='one-petal.realistic-3d.west.1',
                                             groups=13, replaced=1692, retained=2196,

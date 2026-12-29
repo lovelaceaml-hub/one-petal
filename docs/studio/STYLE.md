@@ -10,11 +10,17 @@ Use realistic dimensional cinematography for this film. Most scenes combine mode
 
 **Continuity rules.** Hold the visible subject and the spoken noun together. Carry motion across boundaries through a physical surface or matching depth. Use light appropriate to the place. Follow reference evidence at the real buildings. Keep the windows plain where the artwork was removed. Do not add plants, generic advertising, hotel lettering or props to solve a composition problem. Preserve the existing horizon and survey. Keep the flower and the words distinct.
 
+## Light 02
+
+Use [six quiet cues in five pauses](TYPE.md#light-cue-sheet). Restore a wordless microscopic opening and departure. Let the lifted petal, ridge and water each hold one thought. Carry EAST to WEST through the glass with three clear frames between them. Let the galaxy illuminate YOU and leave room for the existing heart phrase. Keep the Strip, church arrival and closing blossom free of added titles.
+
+Build each word from one upright alphabet. Take its color and texture from the petal, leaves, water, city windows or the film’s own sky. Let the camera reveal the word and the real subject hide a stroke. Keep the whole line together. Review [the three study frames per cue](../../film/heart/lettering/editorial/shots.json) and the full move with sound. Add verified visuals beside the [placement sketches](TYPE.md#placement-sketches) in the existing project tab. Link to the [shared techniques](TYPE.md#light-recipes).
+
 ## Journey
 
 The [Journey profile](journey/PROFILE.md) builds on the West clock and the Morning physical set. Keep one sharp subject through the city change. Its edges catch the local light and its central fold stays darker. At the lake, judge the turn against the distant tower before inspecting individual lamps. Wait for the second greeting at the door. In the closing shot the camera never shifts the focus away from the flower.
 
-The private design book covers OP01 to OP22. Read the matched pairs first when deciding whether to repeat an effect. The short [playbook](journey/PLAYBOOK.md) points to the scene-specific controls.
+The Journey design records cover OP01 to OP22. Read the matched pairs first when deciding whether to repeat an effect. The short [playbook](journey/PLAYBOOK.md) points to the scene-specific controls.
 
 ## East to West
 

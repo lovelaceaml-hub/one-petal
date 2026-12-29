@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "scope": {
-    "film": "Journey heart reel with preserved Heart, Morning and East to West specifications",
+    "film": "Light lettering in production, with preserved Journey, East to West, Morning and Heart specifications",
     "frame_size_px": [
       1920,
       1080
@@ -19,7 +19,8 @@
       "base": "Heart timeline tracks and earlier source recipes",
       "morning": "Sunrise verse and closing card in foreground_presets.current_ending",
       "west": "Preserved East to West picture, including timeline_tracks.cosmic_overlay and the Morning lettering with a fixed entrance iris",
-      "journey": "Rendered heart reel in edition_specific_additions.journey_heartlight. Arrival lettering retains the Morning coordinates."
+      "journey": "Rendered heart reel in edition_specific_additions.journey_heartlight. Arrival lettering retains the Morning coordinates.",
+      "light": "Six environmental cues in five pauses and two clean plates are in edition_specific_additions.light_lettering. The Inter light face remains a separate token."
     }
   },
   "sources": {
@@ -845,6 +846,191 @@
     "source": "film/heart/sunrise/lens.py::Lens.picture"
   },
   "edition_specific_additions": {
+    "light_lettering": {
+      "edition": "Light",
+      "revision": "light-02",
+      "status": "Private print verified. Public release is pending.",
+      "picture_source": "Journey",
+      "clock": {
+        "fps": 24,
+        "frame_size_px": [
+          1920,
+          1080
+        ],
+        "frame_origin": 0,
+        "stop": "exclusive",
+        "pauses": 5,
+        "cue_count": 6,
+        "range_count": 8,
+        "clean_frames": 161,
+        "cue_frames": 472,
+        "unique_frames": 633,
+        "city_gap": [
+          1668,
+          1671
+        ]
+      },
+      "clean_only": [
+        {
+          "name": "Microscopic opening",
+          "frames": [
+            6,
+            86
+          ],
+          "method": "pigment"
+        },
+        {
+          "name": "Departure",
+          "frames": [
+            482,
+            563
+          ],
+          "method": "facade"
+        }
+      ],
+      "sources": {
+        "editorial": "film/heart/lettering/editorial/shots.json",
+        "ranges": "film/heart/lettering/editorial/render.json",
+        "clean": "film/heart/lettering/clean/clean.py::restore",
+        "fonts": "film/heart/lettering/glyphs/outlines.py::FACES",
+        "glyphs": "film/heart/lettering/glyphs/construct.py",
+        "spacing": "film/heart/lettering/glyphs/layout.py::Letters.pens",
+        "placement": "film/heart/lettering/comps/choreography.py::cues",
+        "projection": "film/heart/lettering/comps/engine.py::block",
+        "composite": "film/heart/lettering/comps/expose.py::composite",
+        "textures": "film/heart/lettering/comps/textures.py::extract",
+        "bud": "film/heart/lettering/petal/bud/bud.py::flora",
+        "ridge": "film/heart/lettering/east/ridge.py::quad,ridge",
+        "cities": "film/heart/lettering/west/skyline.py::city",
+        "sky": "film/heart/lettering/space/cosmo/prepare.py::extract",
+        "galaxy": "film/heart/lettering/space/cosmo/horizon.py::expose"
+      },
+      "font_license": "SIL Open Font License 1.1",
+      "fonts": {
+        "main": {
+          "name": "Plus Jakarta Sans",
+          "weight": 750,
+          "cap_per_1000": 745,
+          "file": "PlusJakartaSans[wght].ttf",
+          "notice": "OFL-PlusJakartaSans.txt",
+          "source": "https://github.com/google/fonts/tree/main/ofl/plusjakartasans"
+        },
+        "italic": {
+          "name": "Libre Baskerville Italic",
+          "weight": 400,
+          "cap_per_1000": 770,
+          "file": "LibreBaskerville-Italic[wght].ttf",
+          "notice": "OFL-LibreBaskerville.txt",
+          "source": "https://github.com/google/fonts/tree/main/ofl/librebaskerville"
+        }
+      },
+      "active_face": "main",
+      "study_only_face": "italic",
+      "geometry": {
+        "cap_units": 1,
+        "depth": 0.047,
+        "radius": 0.006,
+        "italic_g_radius": 0.00425,
+        "sections": 4,
+        "crease_degrees": 25
+      },
+      "plane": {
+        "depth_scale": 0.03,
+        "polish": 0,
+        "lag": 0,
+        "turn": 0,
+        "coverage_channel": 3
+      },
+      "textures": {
+        "crop_order": "left, top, right, bottom in output pixels. Right and bottom excluded.",
+        "tissue": {
+          "frame": 260,
+          "crop": [
+            515,
+            32,
+            1320,
+            555
+          ]
+        },
+        "trees": {
+          "frame": 661,
+          "crop": [
+            8,
+            395,
+            711,
+            725
+          ]
+        },
+        "stars": {
+          "frame": 2745
+        },
+        "gas": {
+          "frame": 2910,
+          "crop": [
+            240,
+            0,
+            1110,
+            958
+          ]
+        }
+      },
+      "recipe_index": "docs/studio/TYPE.md#light-recipes",
+      "recipes": {
+        "T08.2": "Separate the focal word with depth of field",
+        "T08.3": "Let the subject divide a phrase",
+        "T17.1": "Hide a title in the landscape",
+        "T17.2": "Carry two places through glass",
+        "T18.1": "Send light across a word",
+        "T19.1": "Frame a small word with larger letters"
+      },
+      "reading_key": {
+        "frames": "First and exclusive stop at 24 fps. The two clean windows carry no new letters.",
+        "samples": "Three full-film frames for motion review. They are not render receipts.",
+        "gate": "Start, full, last full and zero. For the two cities the first active integer follows the first gate key.",
+        "density": "Factor before masks. For the two cities multiply by the city placement gain. YOU uses a spatial envelope instead of four keys.",
+        "gap": "Additional spacing per pair in cap heights. Width is a horizontal scale before projection.",
+        "reflection": "Water preset and relative strength. An omitted preset has no reflected lettering.",
+        "anchor": "Values specific to the film projection. Calibrations in standalone studies may differ."
+      },
+      "cues": [
+        {
+          "code": "OP24", "word": "ONE PETAL", "frames": [269, 332],
+          "samples": [281, 298, 316], "studies": ["T08.3", "T08.2"], "pause": 1,
+          "gate": [269, 286, 314, 332], "density": 0.93, "gap": 0.065, "width": 0.93, "face": "blossom_face", "shield": "flora",
+          "anchor": {"curve": "BRANCH", "keys": [259, 271, 282, 292, 302, 312, 322, 336], "bud_frames": [275, 332]}
+        },
+        {
+          "code": "OP26", "word": "MOUNTAINS", "frames": [630, 696],
+          "samples": [647, 663, 681], "studies": ["T17.1", "T08.3"], "pause": 2,
+          "gate": [630, 650, 677, 696], "density": 0.95, "gap": 0.035, "width": 0.89, "face": "wall_face", "shield": "ridge",
+          "anchor": {"reference": 661, "baseline_xy": [614, 329], "size": [918, 135], "bank_degrees": -6.6, "distance": 2620}
+        },
+        {
+          "code": "OP29", "word": "SEAS", "frames": [1228, 1303],
+          "samples": [1239, 1253, 1289], "studies": ["T17.1", "T18.1"], "pause": 3,
+          "gate": [1228, 1244, 1273, 1303], "density": 0.94, "gap": 0.085, "width": 0.98, "face": "ocean_face", "shield": "east.foreground",
+          "anchor": {"phase": [1224, 85], "cap": [166, 27], "x": [1218, 47], "ebb": [1271, 1308]}, "reflection": ["sea", 1.16]
+        },
+        {
+          "code": "OP30", "word": "EAST", "frames": [1583, 1668],
+          "samples": [1608, 1636, 1655], "studies": ["T08.3", "T17.2"], "pause": 4,
+          "gate": [1582, 1615, 1642, 1668], "density": 0.9, "gap": 0.03, "width": 0.87, "face": "city_face", "shield": "west.foreground",
+          "anchor": {"point": "spire_roof", "scale_divisor": 151, "offset_and_cap": [-12, 235, 222], "gain": 0.935, "room_offset_caps": 0.89, "glass_passes": 0}, "reflection": ["hudson", 0.48]
+        },
+        {
+          "code": "OP31", "word": "WEST", "frames": [1671, 1749],
+          "samples": [1691, 1717, 1740], "studies": ["T17.2", "T17.1"], "pause": 4,
+          "gate": [1670, 1699, 1729, 1749], "density": 0.9, "gap": 0.03, "width": 0.84, "face": "city_face", "shield": "west.foreground",
+          "anchor": {"point": "wheel", "scale_divisor": 312, "offset_and_cap": [-58, -11, 191], "gain": 0.935, "room_offset_caps": 0.89, "glass_passes": 1}, "reflection": ["lake", 0.31]
+        },
+        {
+          "code": "OP36", "word": "YOU", "frames": [2960, 3065],
+          "samples": [2996, 3019, 3041], "studies": ["T19.1", "T08.3"], "pause": 5,
+          "density": 0.86, "gap": 0.066, "width": 1, "face": "expose", "shield": "core",
+          "anchor": {"phase": [2960, 105], "cap": [190, -41], "opening": "O", "edge_fractions": [0.099, 0.12]}
+        }
+      ]
+    },
     "journey_heartlight": {
       "status": "Printed on the Journey master. This recipe covers the 144-frame heart group.",
       "source": "film/heart/journey/heartlight.py::{title,lightfield,paint,raw,frame}",

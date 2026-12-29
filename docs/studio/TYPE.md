@@ -1,6 +1,100 @@
 # Typography
 
-This specification maps typography across the 1920 by 1080, 24 fps, 162 second Heart timeline. The token values live in [type.json](type.json). It distinguishes source-clock recipes, live overlays, inherited picture type, and the current ending.
+**Light 02 is the current private print.** Six cues form five pauses in the Journey picture. EAST and WEST share one thought. The opening and departure have no new words. The master and both screenings passed picture and sound checks. Public release remains a separate decision.
+
+[Timing](#light-cue-sheet) · [Placement](#placement-sketches) · [Controls](#light-build-controls) · [Recipes](#light-recipes) · [Earlier Journey treatment](#journey-heart-reel)
+
+## Light cue sheet
+
+Use the [film edit](../../film/heart/lettering/editorial/shots.json) and [print ranges](../../film/heart/lettering/editorial/render.json) together. The film starts at zero and runs at 24 fps, 1920 × 1080. The second frame and clock bounds are excluded. Clocks show minutes, seconds and frames. The three sample frames are prompts for inspection.
+
+| Pause | Study | Screen | Frames | Film clock | Inspect | Recipes |
+| --- | --- | --- | --- | --- | --- | --- |
+| Clean | Plate | Microscopic opening | 6 to 86 | 00:00:06 to 00:03:14 | Both edges | [Restore](../../film/heart/lettering/clean/README.md) |
+| 1 | OP24 | ONE PETAL | 269 to 332 | 00:11:05 to 00:13:20 | 281, 298, 316 | [T08.3](#t083) · [T08.2](#t082) |
+| Clean | Plate | Departure | 482 to 563 | 00:20:02 to 00:23:11 | Both edges | [Restore](../../film/heart/lettering/clean/README.md) |
+| 2 | OP26 | MOUNTAINS | 630 to 696 | 00:26:06 to 00:29:00 | 647, 663, 681 | [T17.1](#t171) · [T08.3](#t083) |
+| 3 | OP29 | SEAS | 1228 to 1303 | 00:51:04 to 00:54:07 | 1239, 1253, 1289 | [T17.1](#t171) · [T18.1](#t181) |
+| 4 | OP30 | EAST | 1583 to 1668 | 01:05:23 to 01:09:12 | 1608, 1636, 1655 | [T08.3](#t083) · [T17.2](#t172) |
+| 4 | OP31 | WEST | 1671 to 1749 | 01:09:15 to 01:12:21 | 1691, 1717, 1740 | [T17.2](#t172) · [T17.1](#t171) |
+| 5 | OP36 | YOU | 2960 to 3065 | 02:03:08 to 02:07:17 | 2996, 3019, 3041 | [T19.1](#t191) · [T08.3](#t083) |
+
+The eight ranges cover **633 distinct frames**. The two [clean plates](../../film/heart/lettering/clean/clean.py) restore 80 microscopic frames and 81 departure frames. Preserve the scale rule and temple location. Six lettering cues occupy 472 frames. Frames 1668, 1669 and 1670 carry only the city transition. There is no extra sign over the Strip or text over the church approach. The heart, verse, invitation and optional captions keep their own timing.
+
+## Placement sketches
+
+The sketches show layer order and movement. In the private guide, place the three actual frames and a playable excerpt beside each matching project entry. Check the full sentence with sound. Let the unlettered shots carry the pauses between words.
+
+| Pause | Entry | Read | Release |
+| --- | --- | --- | --- |
+| 1 · Blossom | `( bud )  O N E` | `ONE (bud) PETAL` behind the blossom | `ONE PETAL ↖` above the branch |
+| 2 · Ridge | `   snow   ` | `M O U N T A I N S` with foliage across the feet | `← T A I N S` as the camera passes |
+| 3 · Sea | `  S E A S  ` | `≈S≈E≈A≈S≈` strokes touch water | `≈ ≈ ≈ ≈` reflected light sinks |
+| 4 · Cities | `E A ↑ S T` with the spire in the gap | `│    │` three frames clear of letters | `W E S↑T` behind the wheel and tower |
+| 5 · Spiral | `·   ✧   ·` | `Y ( ✧ ) U` with the nucleus inside O | `    ✧    ` the outer edges fade first |
+
+## Light build controls
+
+**One alphabet.** Sample [Plus Jakarta Sans](https://github.com/google/fonts/tree/main/ofl/plusjakartasans) at weight 750, cap height 745 per 1,000 em units. Keep the original variable font and SIL Open Font License 1.1 notice with the private kit. [`FACES`](../../film/heart/lettering/glyphs/outlines.py) pins their digests. The [mesh builder](../../film/heart/lettering/glyphs/construct.py) uses 0.047 cap depth, 0.006 bevel radius and four bevel sections. [`Letters.pens`](../../film/heart/lettering/glyphs/layout.py) adds advance, pair kerning and one gap per pair.
+
+**One exposure.** [`plane` and `cues`](../../film/heart/lettering/comps/choreography.py) keep each line together, with depth scale 0.03 and polish, lag and individual turn at zero. [`block`](../../film/heart/lettering/comps/engine.py) projects the Blender meshes. [`composite`](../../film/heart/lettering/comps/expose.py) reads the projected coverage, takes the color from the film and holds foreground objects in front. The letters have no second line or independent specular sweep.
+
+| Cue | Placement and density controls | Texture, edge and motion checks |
+| --- | --- | --- |
+| OP24 | `BRANCH` interpolates center, baseline, cap and bank. Gap 0.065, width 0.93, density 0.93. Fade keys 269, 286, 314, 332. | `blossom_face` mixes petal veins and the moving sky. Apply the [bud and twig](../../film/heart/lettering/petal/bud/bud.py) once during 275 to 332, separately from the flower and flying petal. Inspect the 309 to 310 change in sample spacing. |
+| OP26 | At 661 the [projected plane](../../film/heart/lettering/east/ridge.py) has baseline center (614, 329), size 918 × 135 px, bank −6.6° and distance 2,620. Gap 0.035, width 0.89, density 0.95. Fade keys 630, 650, 677, 696. | `planted` and `wall_face` share four corners. Project the canopy texture into the strokes. Use `ridge` to preserve the irregular leaves over the feet. Inspect the first M as it leaves the frame. |
+| OP29 | Let `p = (i − 1224) / 85`. Cap height is `166 + 27p` and x is `1218 + 47p`. Bank with the measured horizon. Gap 0.085, width 0.98, density 0.94. Fade keys 1228, 1244, 1273, 1303. | `ocean_face` reflects the live water into the letters. The baseline sinks from 1271. Sea reflection strength is 1.16. Watch the petal and sun and listen for the noun after the water appears. |
+| OP30 | [`city`](../../film/heart/lettering/west/skyline.py) divides spire height by 151 for scale `r`. From the spire roof move (−12r, +235r). Cap 222r, width 0.87, gap 0.03. Ease keys 1582, 1615, 1642, 1668. | `city_face` samples windows 0.89 cap below the live sky. Use the cool tint and Hudson reflection strength 0.48. Watch the lower E through the approach. |
+| OP31 | Divide the tower to tower-mid height by 312 for scale `q`. From the wheel move (−58q, −11q). Cap 191q, width 0.84, gap 0.03. Ease keys 1670, 1699, 1729, 1749. | Use the warmer windows and lake strength 0.31. Apply office transmission once. Check the rail against the S and clear the word before the fountains take over. |
+| OP36 | Follow the measured core. Align the O using its actual bounds and pen offset. Let `p = (i − 2960) / 105`. Cap height is `190 − 41p`, gap 0.066, width 1 and density 0.86. | [`expose`](../../film/heart/lettering/space/cosmo/horizon.py) uses a spatial reveal with edge fractions 0.099 and 0.12. Preserve the bright center and scale, then allow the spiral to continue alone. |
+
+Fade keys mean start, full, last full and zero. For both cities the first active integer follows the initial easing key. The city helper multiplies each gate by 0.935 and the compositor uses 0.90 of that result. Density comes before foreground masking. YOU follows its own star-driven envelope.
+
+### Restore the surface sources
+
+Use the private Journey master at its original clock. [`textures.extract`](../../film/heart/lettering/comps/textures.py) takes the petal at 260, rows 32 to 555 and columns 515 to 1320, and leaves at 661, rows 395 to 725 and columns 8 to 711. [`cosmo.prepare`](../../film/heart/lettering/space/cosmo/prepare.py) separates the film's rendered stars at 2745 and takes dust from the outer spiral at 2910, rows 0 to 958 and columns 240 to 1110. Crop stops are exclusive. Sky, windows and water move with the live frame.
+
+Set LETTERING to the source package directory, PYTHON to the picture interpreter, MASTER to Journey and CACHE to a new private directory outside the checkout. Set ONE_PETAL_BUD to the corrected coverage file from [the bud rebuild](../../film/heart/lettering/petal/bud/README.md#rebuild). Use a new process after replacing a cache.
+
+```sh
+export ONE_PETAL_TEXTURES="$CACHE" ONE_PETAL_HORIZON="$CACHE/horizon.npz"
+"$PYTHON" "$LETTERING/comps/textures.py" "$MASTER" "$CACHE/tissue.npz"
+"$PYTHON" "$LETTERING/space/cosmo/prepare.py" "$MASTER" "$ONE_PETAL_HORIZON"
+```
+
+### Earlier studies
+
+Keep the [alphabet study](../../film/heart/lettering/glyphs/README.md), including Libre Baskerville Italic 400, for comparison. Its 96-frame clock, italic line and reflective materials belong to the study. The [ridge pilot](../../film/heart/lettering/east/RIDGE.md), [skyline pilot](../../film/heart/lettering/west/note.md) and [star proofs](../../film/heart/lettering/space/cosmo/README.md) have separate placement or timing trials. For this cut use the six settings above and the film compositor. Retain the earlier lettering trial in History.
+
+## Light recipes
+
+Use these shared study IDs to find the related method. The following notes describe its adaptation to this cut.
+
+### T08.2
+
+**Separate the focal word with depth of field.** OP24 brings the whole line into focus as the branch recedes. Check the first readable frame before the twig clears.
+
+### T08.3
+
+**Let the subject divide a phrase.** Separate the petal from the distant word. For YOU, let the bright center sit inside the O.
+
+### T17.1
+
+**Hide a title in the landscape.** Use the original leaves, waterline or skyline to interrupt the strokes. Keep the foreground edge intact.
+
+### T17.2
+
+**Carry two places through glass.** Use the three-frame interval between EAST and WEST. Preserve the rail and let the warm lake appear beyond it.
+
+### T18.1
+
+**Send light across a word.** For SEAS, use the moving reflections inside and below the letters. The motion comes from the water.
+
+### T19.1
+
+**Frame a small word with larger letters.** Use the opening in the O to frame a point of light. Let the single word carry the whole thought.
+
+For revisions, change the [register](type.json), shot list, print ranges and matching controls together. Run `python docs/studio/audit.py` and `python docs/studio/test_audit.py`. These check the public recipe. Reopen the rendered work to judge the effect.
 
 ## Journey heart reel
 
@@ -70,6 +164,8 @@ For the evening invitation, subtract 720 frames from the film frame, then pass t
 **Measurement rules.** The [original assembler](../../film/assemble/assemble.py) divides the real length by the current field width and multiplies by 1920. Place the nominal 4 px line at 7.5 percent of the picture width and 89.5 percent of its height. Fade the original small and large marks against log width at 90, 135, 720 and 900 px. The approximate windows before the opacity threshold are frames 60 to 96, 169 to 206, 261 to 294 and 2604 to 2648. The temple has its own tracked width. The [new space rule](../../film/heart/space/lens.py) fades against screen width at 95, 193, 728 and 936 px. Its [label](../../film/recut/space/lens.py) uses three-times sampling with Lanczos reduction and paired shadow blurs at 26 and 4 px. Keep units and length tied to the current lens.
 
 ## Reusable system
+
+The following Inter specifications describe the earlier Heart, Morning and West layers and the Journey heart and ending. Light 02 uses the main mesh alphabet above. The `light` token below still selects Inter Display Light.
 
 Use the three Inter files in `film/assets/fonts` for overprinted film type. The current Inter builds identify themselves as version 4.000 in their OpenType name tables. `OFL-Inter.txt` gives the SIL Open Font License 1.1. The repository does not record a more specific download or source revision for these files.
 

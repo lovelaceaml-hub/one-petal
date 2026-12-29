@@ -13,6 +13,7 @@ ROOT = HERE.parents[1]
 FILM = ROOT / 'film'
 SUN = FILM / 'heart/sunrise'
 JOURNEY = FILM / 'heart/journey'
+LETTERING = FILM / 'heart/lettering'
 ASSETS = FILM / 'assets/SOURCES.csv'
 PACKS = ROOT / 'tools/sources.csv'
 COLUMNS = ['file', 'source page', 'license', 'credit line', 'download', 'sha256']
@@ -382,6 +383,237 @@ def journey_edit(style, tokens, profile, decisions):
                 retained=cuts[-1]-changed, heart_exposures=end-start, heart_group=words[1]-words[0])
 
 
+def light_fonts(spec):
+    """Check variable face definitions without opening any font or mesh."""
+    faces = assigned(tree(LETTERING/'glyphs/outlines.py'), 'FACES')
+    expected = {'main': ('Plus Jakarta Sans', 750, 745),
+                'italic': ('Libre Baskerville Italic', 400, 770)}
+    require(spec['font_license'] == 'SIL Open Font License 1.1' and set(spec['fonts']) == set(expected)
+            and [ast.literal_eval(call.args[0]) for call in faces.elts] == list(expected),
+            'Light needs both mesh alphabets')
+    for call in faces.elts:
+        key, name, file, weight, cap = map(ast.literal_eval, call.args[:5])
+        face = spec['fonts'][key]
+        require((name, weight, cap) == expected[key] ==
+                (face['name'], face['weight'], face['cap_per_1000'])
+                and file == face['file'] and ast.literal_eval(call.args[7]) == face['notice']
+                and all(SHA.fullmatch(ast.literal_eval(call.args[i])) for i in (6,8)),
+                'Light outline or license changed for '+key)
+    geom = spec['geometry']
+    mesh = tree(LETTERING/'glyphs/construct.py')
+    require(geom['cap_units'] == 1 and geom['crease_degrees'] == literal(mesh,'CREASE')
+            and all(geom[name] == literal(mesh,name.upper()) for name in ('radius','depth','sections'))
+            and geom['italic_g_radius'] == .00425
+            and expression(assigned(function(mesh,'build'),'radius'),
+                           ".00425 if (face.key,ch)==('italic','g') else RADIUS"),
+            'Light bevel or mesh depth changed')
+
+
+def light_surfaces(spec, source, cues):
+    """Follow the actual crop and projection paths. Never run a renderer."""
+    paths = spec['sources']
+    for item in paths.values():
+        path = ROOT / item.split('::')[0]
+        require(path.is_relative_to(LETTERING) and path.is_file(), 'Missing Light source '+item)
+    tex = spec['textures']
+    extract = function(tree(LETTERING/'comps/textures.py'), 'extract')
+    for name in ('tissue','trees'):
+        tile = tex[name]
+        x,y,right,bottom = tile['crop']
+        expected = f"frame({tile['frame']})[{y}:{bottom},{x}:{right}]"
+        require(expression(assigned(extract,name), expected), 'Light crop changed for '+name)
+    sky = function(tree(LETTERING/'space/cosmo/prepare.py'),'extract')
+    x,y,right,bottom = tex['gas']['crop']
+    require(expression(assigned(sky,'star'), f"frame({tex['stars']['frame']})")
+            and any(isinstance(n,ast.Assign) and ast.unparse(n.targets[0])=='gas'
+                    and expression(n.value,f"frame({tex['gas']['frame']})") for n in ast.walk(sky))
+            and y == 0 and any(isinstance(n,ast.Assign) and expression(n.value, f'gas[:{bottom},{x}:{right}]')
+                               for n in sky.body), 'Light spiral sources changed')
+
+    exposure = tree(LETTERING/'comps/expose.py')
+    comp = function(exposure,'composite')
+    require(expression(assigned(comp,'pic'), 'clean.restore(i,bgr)')
+            and expression(assigned(comp,'cue'),'next(cues(i),None)')
+            and expression(assigned(comp,'a'), 'cv.extractChannel(word,3)')
+            and spec['plane']['coverage_channel'] == 3, 'Light clean or mask path changed')
+    branches = {ast.unparse(n.test):n for n in ast.walk(comp) if isinstance(n,ast.If)}
+    for code, guard in [('OP24','n == 24'), ('OP26','n == 26'), ('OP29','n == 29'),
+                        ('OP30','n in (30, 31)'), ('OP31','n in (30, 31)')]:
+        require(guard in branches, 'Missing Light mask '+code)
+        branch = branches[guard]
+        require(all(ast.unparse(assigned(branch,key).func) == cues[code][key] for key in ('face','shield')),
+                'Light layer assignment '+code)
+    reflect = ast.literal_eval(assigned(comp,'(kind, strength)').value)
+    require(reflect == {n:tuple(cues[f'OP{n}']['reflection']) for n in (29,30,31)},
+            'Light reflection strengths changed')
+    require(sum(isinstance(n,ast.Call) and ast.unparse(n.func)=='west.through'
+                for n in ast.walk(comp)) == 1 and 'n == 31' in branches
+            and expression(branches['n == 31'].body[0].value,'west.through(i)')
+            and [cues[c]['anchor']['glass_passes'] for c in ('OP30','OP31')]==[0,1],
+            'Light office glass must cover WEST once')
+    sample = assigned(function(exposure,'city_face'),'room')
+    require(expression(sample,'sample(pic,x,y+.89*p.cap)')
+            and all(cues[c]['anchor']['room_offset_caps']==.89 for c in ('OP30','OP31')),
+            'Light window sampling changed')
+
+    bud = cues['OP24']['anchor']
+    keys = assigned(source, 'BRANCH')
+    require(bud['curve']=='BRANCH' and list(ast.literal_eval(keys.args[0]))==bud['keys']
+            and list(literal(tree(LETTERING/'petal/bud/bud.py'),'(FIRST, STOP)'))==bud['bud_frames'],
+            'Light bud timing changed')
+    ridge = tree(LETTERING/'east/ridge.py')
+    wall = cues['OP26']['anchor']
+    require(expression(assigned(function(ridge,'_plane'),'(eye, axes, focal)'),
+                       f"_great_wall({wall['reference']})")
+            and [ast.literal_eval(x) for x in function(ridge,'quad').args.defaults[-2:]]
+            == [wall['bank_degrees'], wall['distance']], 'Light ridge calibration changed')
+    spiral = cues['OP36']
+    sky = function(tree(LETTERING/'space/cosmo/horizon.py'),'expose')
+    require(spiral['face']=='expose' and spiral['shield']=='core'
+            and spiral['anchor']['edge_fractions']==[.099,.12]
+            and expression(assigned(sky,'envelope'),'min(1.,max(0.,min(phase/.099,(1.-phase)/.12)))')
+            and expression(assigned(branches['n == 36'],'output'),
+                           'expose(i,pic,a,box,phase=(i-2960.)/105.,strength=cue.density)'),
+            'Light spiral exposure changed')
+
+
+def light_poses(spec, cues):
+    """Check the full-film gates, including the shared city branch and separate sky reveal."""
+    source = tree(LETTERING/'comps/choreography.py')
+    engine = tree(LETTERING/'comps/engine.py')
+    pose = function(source,'plane').body[0].value
+    scale = spec['plane']
+    require(spec['active_face']=='main' and spec['study_only_face']=='italic'
+            and expression(pose,'Pose(text,x,y,cap,depth=.03,skew=width,polish=0.,gap=gap,lag=0.,turn=0.,**kwargs)')
+            and [scale[k] for k in ('depth_scale','polish','lag','turn')]==[.03,0,0,0]
+            and any(isinstance(n,ast.AnnAssign) and ast.unparse(n.target)=='tiny'
+                    and ast.literal_eval(n.value) is False for n in ast.walk(engine)),
+            'Light main mesh or motion changed')
+    require(expression(function(source,'fade').body[0].value,
+                       'smooth(i,first,rise)*smooth(i,stop,fall)'), 'Light fade formula changed')
+    branches = [n for n in function(source,'cues').body if isinstance(n,ast.If)]
+    require(len(branches) == 5 and sum(isinstance(n,ast.Yield) for n in ast.walk(function(source,'cues')))==5,
+            'Light must have five pauses')
+    for branch,code in zip(branches, ('OP24','OP26','OP29','OP30','OP36')):
+        cue = cues[code]
+        first, stop = cue['frames']
+        call = branch.body[-1].value.value
+        number,plane,alpha = call.args[:3]
+        if code == 'OP30':
+            require(expression(branch.test,'1582<i<1668 or 1670<i<1749')
+                    and expression(assigned(branch,'eastern'),'i<1668')
+                    and expression(number,'30 if eastern else 31')
+                    and expression(plane,"plane('EAST' if eastern else 'WEST',x,y,cap,gap,width,focus=focus)")
+                    and expression(alpha,'.90*a'), 'Light city branch changed')
+            continue
+        require(expression(branch.test, f'{first}<=i<{stop}')
+                and ast.literal_eval(number)==int(code[2:]) and ast.literal_eval(plane.args[0])==cue['word'],
+                'Light renderer clock or word '+code)
+        if code == 'OP36':
+            require(ast.literal_eval(alpha)==cue['density'] and cue['anchor']['opening']=='O'
+                    and cue['anchor']['phase']==[2960,105] and cue['anchor']['cap']==[190,-41]
+                    and expression(assigned(branch,'cap'),'190.-41.*((i-2960.)/105.)')
+                    and literal(branch,'gap')==cue['gap'] and cue['width']==1.
+                    and expression(assigned(branch,'origin'),'x+cap*(width*.5-pens[1]-(left+right)*.5)'),
+                    'Light O placement changed')
+            continue
+        gate = assigned(branch,'a') if code == 'OP24' else alpha.right
+        require(ast.literal_eval(alpha.left)==cue['density'] and ast.unparse(gate.func)=='fade'
+                and [ast.literal_eval(k) for k in gate.args[1:]]==cue['gate']
+                and [ast.literal_eval(k) for k in plane.args[4:6]]==[cue['gap'],cue['width']],
+                'Light gate or spacing '+code)
+        if code == 'OP26':
+            target = cue['anchor']
+            require([ast.literal_eval(k.value) for k in call.args[3].keywords]
+                    == target['baseline_xy']+target['size'], 'Light forest plane changed')
+        if code == 'OP29':
+            a = cue['anchor']
+            require(a['phase']==[1224,85] and a['cap']==[166,27] and a['x']==[1218,47]
+                    and a['ebb']==[1271,1308] and expression(assigned(branch,'phase'),'(i-1224)/85.')
+                    and expression(assigned(branch,'cap'),'166.+27.*phase')
+                    and expression(assigned(branch,'x'),'1218.+47.*phase')
+                    and expression(assigned(branch,'ebb'),'smooth(i,1271,1308)')
+                    and expression(assigned(branch,'y'),'east.waterline(i,x)+cap*(.087+.48*ebb)'),
+                    'Light waterline changed')
+    city = function(tree(LETTERING/'west/skyline.py'),'city')
+    sides = [n for n in city.body if isinstance(n,ast.If)]
+    require(len(sides)==2, 'Light skyline count changed')
+    for branch,code in zip(sides, ('OP30','OP31')):
+        cue = cues[code]
+        anchor = cue['anchor']
+        a,b,c,d = cue['gate']
+        x,y,h = anchor['offset_and_cap']
+        call = branch.body[-1].value
+        require(cue['frames']==[a+1,d] and expression(branch.test, f'{a}<i<{d}')
+                and expression(assigned(branch,'gate'),f'_ease(i,{a},{b})*(1.-_ease(i,{c},{d}))')
+                and expression(assigned(branch,'(x, y)'),f"points[{anchor['point']!r}]")
+                and ast.literal_eval(assigned(branch,'scale').right)==anchor['scale_divisor']
+                and expression(call, f"Placement(x-{float(-x)}*scale,y{'+' if y>0 else '-'}{float(abs(y))}*scale,"
+                               f"{float(h)}*scale,{cue['width']},{cue['gap']},gate*{anchor['gain']})")
+                and cue['density']==.90, 'Light skyline controls '+code)
+    light_surfaces(spec, source, cues)
+
+
+def light_check(spec):
+    """Check all eight print ranges against the clean and lettering branches."""
+    light_fonts(spec)
+    shots = doc(LETTERING/'editorial/shots.json')
+    render = doc(LETTERING/'editorial/render.json')
+    clock = spec['clock']
+    require(spec['picture_source']=='Journey' and spec['revision']==render['revision']=='light-02'
+            and clock['fps']==24 and clock['frame_origin']==0 and clock['stop']=='exclusive'
+            and clock['frame_size_px']==list(literal(tree(LETTERING/'comps/engine.py'),'(W, H)'))==[1920,1080],
+            'Light source or timeline changed')
+    clean = [c['frames'] for c in spec['clean_only']]
+    require(clean==[list(pair) for pair in literal(tree(LETTERING/'clean/clean.py'),'WINDOWS')]
+            ==[[6,86],[482,563]], 'Light clean windows changed')
+    rows = spec['cues']
+    cues = {c['code']:c for c in rows}
+    require(len(shots)==len(rows)==len(cues)==clock['cue_count']==6
+            and list(cues)==['OP24','OP26','OP29','OP30','OP31','OP36']
+            and [r['pause'] for r in rows]==[1,2,3,4,4,5] and clock['pauses']==5,
+            'Light cue order or pauses changed')
+    ranges = sorted(clean+[c['frames'] for c in rows])
+    clean_count = sum(b-a for a,b in clean)
+    total = sum(b-a for a,b in ranges)
+    require(ranges==render['ranges'] and len(ranges)==clock['range_count']==8
+            and all(0 <= a < b <= 3888 for a,b in ranges)
+            and all(l[1] < r[0] for l,r in zip(ranges,ranges[1:]))
+            and [cues['OP30']['frames'][1],cues['OP31']['frames'][0]]==clock['city_gap']==[1668,1671]
+            and total==clock['unique_frames']==633 and clean_count==clock['clean_frames']==161
+            and total-clean_count==clock['cue_frames']==472, 'Light print ranges or city gap changed')
+    light_poses(spec, cues)
+    guide = (HERE/'TYPE.md').read_text(encoding='utf-8')
+    used = set()
+    for shot,cue in zip(shots,rows):
+        code = cue['code']
+        a,b = cue['frames']
+        samples, studies = cue['samples'], cue['studies']
+        require(code==shot['code'] and [a,b]==[shot['start'],shot['stop']]
+                and cue['word']==shot['hero']==shot['words'] and shot['accent']==''
+                and samples==shot['frames'] and len(samples)==3
+                and a <= samples[0] < samples[1] < samples[2] < b, 'Light editorial match '+code)
+        require(studies==shot['techniques'] and len(set(studies))==len(studies)==2
+                and set(studies)<=spec['recipes'].keys(), 'Light recipe links '+code)
+        used.update(studies)
+    require(set(spec['recipes'])==used and
+            all(f'### {k}\n\n**{title}.**' in guide for k,title in spec['recipes'].items()),
+            'Light recipe name changed')
+
+    def tc(i):
+        return f'{i//1440:02d}:{i//24%60:02d}:{i%24:02d}'
+
+    for row in [*spec['clean_only'],*rows]:
+        a,b = row['frames']
+        samples = ', '.join(map(str,row.get('samples',[]))) or 'Both edges'
+        links = ' · '.join(f"[{k}](#{k.lower().replace('.','')})" for k in row.get('studies',[]))
+        values = [str(row.get('pause','Clean')),row.get('code','Plate'),row.get('word',row.get('name')),
+                  f'{a} to {b}',f'{tc(a)} to {tc(b)}',samples]
+        require('| '+' | '.join(values)+' | '+links in guide, 'Light guide clock or link '+values[2])
+    return dict(revision=spec['revision'], cues=len(shots), pauses=clock['pauses'], ranges=len(ranges),
+                clean_frames=clean_count, cue_frames=total-clean_count, unique_frames=total, study_links=len(used))
+
+
 def production(style):
     camera = tree(SUN/'set.py')
     guests = tree(SUN/'arrivals.py')
@@ -445,12 +677,14 @@ def check():
     profile, decisions = map(doc, ['journey/profile.json','journey/decisions.json'])
     journey_type(tokens, profile)
     journey = journey_edit(style, tokens, profile, decisions)
+    light = light_check(tokens['edition_specific_additions']['light_lettering'])
     spp = production(style)
     return dict(profile=style['id'], sources=sources, packages=packages,
-                frames=frames, samples=spp, groups=len(scenes['scenes']), journey=journey,
+                frames=frames, samples=spp, groups=len(scenes['scenes']), journey=journey, light=light,
                 records={p.relative_to(ROOT).as_posix():sha(p.read_bytes())
                          for p in [ASSETS,PACKS,HERE/'scenes.json',HERE/'type.json',HERE/'style.json',
-                                   HERE/'journey/profile.json',HERE/'journey/decisions.json']})
+                                   HERE/'journey/profile.json',HERE/'journey/decisions.json',
+                                   LETTERING/'editorial/shots.json',LETTERING/'editorial/render.json']})
 
 
 def main():
@@ -468,6 +702,10 @@ def main():
     print(journey['groups'], 'Journey groups,', journey['replaced'], 'replacement frames,',
           journey['retained'], 'West packets retained,', journey['heart_exposures'],
           'heart exposures in', journey['heart_group'], 'reel frames')
+    light = state['light']
+    print(light['revision'], 'source checks,', light['cues'], 'cues,', light['pauses'], 'pauses,',
+          light['ranges'], 'ranges,', light['cue_frames'], 'lettered +', light['clean_frames'],
+          'clean =', light['unique_frames'], 'frames,', light['study_links'], 'linked techniques')
     if args.export:
         require(not args.export.resolve().is_relative_to(ROOT), 'Export outside the checkout')
         with args.export.open('x', encoding='utf-8') as f:
