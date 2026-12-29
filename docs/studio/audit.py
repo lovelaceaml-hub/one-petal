@@ -12,6 +12,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 FILM = ROOT / 'film'
 SUN = FILM / 'heart/sunrise'
+JOURNEY = FILM / 'heart/journey'
 ASSETS = FILM / 'assets/SOURCES.csv'
 PACKS = ROOT / 'tools/sources.csv'
 COLUMNS = ['file', 'source page', 'license', 'credit line', 'download', 'sha256']
@@ -103,9 +104,20 @@ def function(block, name):
                 if isinstance(n, ast.FunctionDef) and n.name == name)
 
 
+def assigned(block, target):
+    for n in ast.walk(block):
+        if isinstance(n, ast.Assign) and ast.unparse(n.targets[0]) == target:
+            return n.value
+    raise ValueError('Missing assignment for '+target)
+
+
+def expression(node, expected):
+    """Compare expressions without depending on formatting or comments."""
+    return ast.dump(node) == ast.dump(ast.parse(expected, mode='eval').body)
+
+
 def literal(block, target):
-    return next(ast.literal_eval(n.value) for n in ast.walk(block)
-                if isinstance(n, ast.Assign) and ast.unparse(n.targets[0]) == target)
+    return ast.literal_eval(assigned(block, target))
 
 
 def clock(style, scenes):
@@ -199,6 +211,177 @@ def type_check(tokens):
             == [a, b], 'TV timebase mismatch')
 
 
+def journey_type(tokens, profile):
+    """Check the printed heart's source without loading any renderer or font."""
+    spec = tokens['edition_specific_additions']['journey_heartlight']
+    recipe = profile['production_recipe']['type']
+    before = tokens['timeline_tracks']['cosmic_overlay']
+    reuse, place, timing = spec['reuse'], spec['placement'], spec['clock']
+    light = tree(JOURNEY/'heartlight.py')
+    title, paint = function(light, 'title'), function(light, 'paint')
+    start, end = literal(light, '(START, END)')
+    fps = profile['baseline']['target']['fps']
+    require(spec['reel_checks'] == ['rendered', 'decoded', 'screened']
+            and spec['source'].startswith('film/heart/journey/heartlight.py::')
+            and spec['copy_source'] == 'film/heart/journey/heartlight.py::COPY',
+            'Journey printed type record changed')
+    require([start, end] == [3221, 3313] == timing['frame_interval_half_open']
+            == recipe['frames_half_open'] and end-start == timing['frame_count'] == 92
+            and fps == timing['fps'] == 24
+            and [round(i/fps, 10) for i in (start, end)] == timing['time_seconds_interval_half_open'],
+            'Journey heart interval changed')
+    require(any(isinstance(n, ast.If) and expression(n.test, 'i < START or i >= END')
+                and ast.unparse(n.body[0]) == 'return img' for n in paint.body),
+            'Journey lettering guard changed')
+
+    # The shadow, veil and travelling highlight have separate gates.
+    def gate(node, record, expected):
+        calls = [n for n in ast.walk(node) if isinstance(n, ast.Call)
+                 and ast.unparse(n.func) == 'look.gate']
+        require(len(calls) == 1 and len(calls[0].args) == 5 and
+                ast.unparse(calls[0].args[0]) == 'i', 'Journey gate clock changed')
+        values = [record[k] for k in ('start', 'end', 'fade_in_frames', 'fade_out_frames')]
+        require(values == expected == [ast.literal_eval(a) for a in calls[0].args[1:]],
+                'Journey lettering gate changed')
+
+    lighting = spec['appearance']['light']
+    gate(assigned(paint, 'gate'), timing['text_gate_frames'], [start, end-1, 17, 19])
+    gate(assigned(paint, 'veil'), timing['veil_gate_frames'], [start, end-1, 14, 18])
+    gate(assigned(paint, 'glint'), lighting['glint_gate_frames'], [start, 3254, 10, 12])
+    reveal = lighting['reveal']
+    require([reveal[k] for k in ('start_frame','sweep_frames','rise_frames','fade_frames')]
+            == [3222, 4.25, 15, [3293, 3312]]
+            and expression(assigned(paint,'age'), 'np.clip((i-3222-u*4.25)/15.,0.,1.)')
+            and expression(assigned(paint,'opacity'),
+                           'age*age*(3.-2.*age)*(1-look.smooth(i,3293.,3312.))'),
+            'Journey light reveal changed')
+    mid, baseline, size, track = literal(light, '(MID, BASELINE, SIZE, TRACKING)')
+    require([mid, baseline, size, track] == [960, 542, 79, .005]
+            == [place[k] for k in ('horizontal_center_x_px','baseline_y_px','size_px','tracking')]
+            == [*recipe['center_px'], recipe['size_px'], recipe['tracking']]
+            == [before[k] for k in ('x_px','baseline_y_px','size_px','tracking')]
+            and place['alignment'] == before['align'] == 'center'
+            and expression(assigned(title, '(x, y)'), '(round(MID-pad-w*.5),BASELINE-pad-SIZE)'),
+            'Journey heart placement changed')
+    face = tokens['faces']['light']
+    require(reuse['face_token'] == recipe['face_token'] == before['face'] == 'light'
+            and (face['family'],face['style'],face['weight']) == ('Inter Display','Light',300)
+            and all(reuse[k] == face[k] for k in ('family','style','weight','font_version','license_file'))
+            and reuse['font_file'] == face['file'] == 'film/assets/fonts/InterDisplay-Light.otf'
+            and expression(assigned(title, '(a, s, w, pad)'), "look.lettering(COPY,'light',SIZE,TRACKING)"),
+            'Journey Inter Display Light changed')
+    before_ink = function(tree(FILM/'heart/edit.py'), 'cosmic')
+    require(any(isinstance(n, ast.Call) and ast.unparse(n.func) == 'ink'
+                and ast.literal_eval(n.args[1]) == literal(light,'COPY') for n in ast.walk(before_ink)),
+            'Journey heart wording differs from West')
+    # The optical check is performed in the staged image test. Here compare
+    # its expected rounded position, leaving the nominal centre at x=960.
+    raster_test = function(tree(JOURNEY/'test_light.py'), 'test_type')
+    require(any(isinstance(n,ast.Call) and ast.unparse(n.func) == 'self.assertEqual'
+                and expression(n.args[0], '(block[1].start+pad+width*.5,heartlight.BASELINE)')
+                and ast.literal_eval(n.args[1]) == (place['raster_center_x_px'],baseline)
+                for n in ast.walk(raster_test)), 'Journey raster centre changed')
+    glyph = function(tree(FILM/'recut/look.py'), 'lettering')
+    raster = tokens['foreground_presets']['shared_raster']
+    scale, pad = literal(glyph,'ss'), literal(glyph,'pad')
+    space = round(size*scale*track)
+    require(scale == raster['supersample'] == place['supersample'] == 4
+            and pad == raster['block_padding_px'] == place['glyph_block_padding_px'] == 54
+            and baseline-pad-size == place['glyph_block_top_y_px']
+            and expression(assigned(glyph,'space'), 'round(px*ss*tracking)')
+            and space == place['tracking_raster_px'] and space/scale == place['tracking_output_px']
+            and place['resample'] == raster['resample'] == 'Lanczos'
+            and any(isinstance(n,ast.Attribute) and ast.unparse(n)=='Image.Resampling.LANCZOS'
+                    for n in ast.walk(glyph)), 'Journey raster changed')
+
+
+def journey_edit(style, tokens, profile, decisions):
+    """Distinguish newly encoded groups from frames with new lettering."""
+    fixed, base = style['fixed'], profile['baseline']
+    west, edit = decisions['preserved_west_and_edit'], decisions['edit']
+    spec = tokens['edition_specific_additions']['journey_heartlight']
+    handoff = spec['west_handoff']
+    release = tree(JOURNEY/'release.py')
+    cuts = literal(tree(FILM/'heart/edit.py'), 'CUTS')
+    west_release = tree(FILM/'heart/west/release.py')
+    joins = [*literal(west_release,'CUTS'), cuts[-2]]
+    require(base['profile'] == '../style.json' and handoff['source_profile'] == 'style.json'
+            and handoff['source_edition'] == style['edition'] == 'East to West'
+            and style['id'] == 'one-petal.realistic-3d.west.1'
+            and west['comparison_baseline'] == 'film/heart/west/README.md'
+            and west['source_match_checks'] == [[i-1,i] for i in joins]
+            and handoff['group_source'] == 'film/heart/journey/release.py::WORDS'
+            and handoff['source_record'] == 'film/heart/journey/sources.py::MASTER'
+            and SHA.fullmatch(literal(tree(JOURNEY/'sources.py'),'MASTER'))
+            and west['original_cut_boundaries'] == list(cuts)
+            and edit['clock_fps'] == fixed['fps'] == base['target']['fps']
+            and edit['expected_total_frames'] == cuts[-1] == base['target']['frames']
+            == literal(west_release,'COUNT') == 3888,
+            'Journey West baseline changed')
+    # Read the actual assembler expressions and cross-check both independent lists.
+    dust, cities = literal(release,'DUST'), literal(release,'CITIES')
+    words, arrival = literal(release,'WORDS'), literal(release,'ARRIVAL')
+    groups = (*dust, *cities, words, arrival)
+    require(expression(assigned(release,'PICTURES'), '(*DUST,*CITIES,WORDS)')
+            and expression(assigned(release,'REELS'), '(*PICTURES,ARRIVAL)')
+            and expression(assigned(function(release,'assemble'),'ranges'),
+                           'DUST[:1] if test else REELS')
+            and groups == literal(tree(JOURNEY/'evidence.py'),'REELS')
+            and [list(pair) for pair in groups] == edit['spans'],
+            'Journey replacement groups changed')
+    require(len(dust) == 6 and len(cities) == 5 and cities[0][0] == 1296
+            and cities[-1][1] == fixed['affected_frames'][0][1]
+            and list(arrival) == fixed['affected_frames'][1]
+            and all(0 <= a < b <= cuts[-1] and not any(a < c < b for c in cuts) for a,b in groups)
+            and all(left[1] <= right[0] for left,right in zip(groups,groups[1:])),
+            'Journey group crosses an edit or another group')
+    changed = sum(b-a for a,b in groups)
+    require(changed == edit['expected_replacement_frames'] == 1692
+            and cuts[-1]-changed == edit['expected_retained_frames'] == 2196,
+            'Journey West packet counts changed')
+    start, end = spec['clock']['frame_interval_half_open']
+    require(list(words) == handoff['reel_frames_half_open'] == [3203,3347]
+            and words[1]-words[0] == handoff['reel_frame_count'] == 144
+            and [[words[0],start],[end,words[1]]] == handoff['west_picture_ranges_half_open']
+            and handoff['retains_west_on_both_sides'] is True,
+            'Journey West heart handles changed')
+    # Each revised picture group must use the intended source at the same frame.
+    reel = function(release,'reel')
+    render = function(release,'render')
+    require(any(expression(n, 'picture.Reader(master)') for n in ast.walk(render) if isinstance(n, ast.Call))
+            and any(expression(n, 'reel(old,start,end)') for n in ast.walk(render) if isinstance(n, ast.Call)),
+            'Journey West reader changed')
+    branches = {ast.unparse(n.test): n for n in ast.walk(reel) if isinstance(n,ast.If)}
+    for condition, call in [('(start, stop) in DUST', 'pollen.expose(old(i).copy(),i)'),
+                            ('(start, stop) in CITIES', 'pollen.expose(optics.make(i,old,camera),i)')]:
+        require(condition in branches and any(expression(n, call)
+                for stmt in branches[condition].body for n in ast.walk(stmt) if isinstance(n,ast.Call)),
+                'Journey early or city source changed')
+    arrivals = function(tree(JOURNEY/'arrivals/finish.py'), 'pictures')
+    require(expression(assigned(arrivals,'lens'), "FixedLens(moving='company')")
+            and expression(assigned(arrivals,'shot'), 'lettering(img,i)'),
+            'Journey closing lens or lettering changed')
+    require(any(expression(node.test, 'heartlight.START<=i<heartlight.END')
+                and isinstance(node.body[0], ast.Expr) and isinstance(node.orelse[0], ast.Expr)
+                and expression(node.body[0].value, '(yield i,heartlight.frame(camera,i,old))')
+                and expression(node.orelse[0].value, '(yield i,old(i))')
+                for node in ast.walk(reel) if isinstance(node,ast.If) and node.orelse),
+            'Journey heart reader changed')
+    light = tree(JOURNEY/'heartlight.py')
+    # The reel must read the same West frame on both sides of each blend.
+    frame = function(light, 'frame')
+    require(expression(assigned(frame, 'new'), 'paint(raw(camera,i),i)')
+            and any(isinstance(n, ast.Return)
+                    and expression(n.value, 'cv2.addWeighted(new,a,west(i),1.-a,0.)')
+                    for n in ast.walk(frame)), 'Journey West picture changed')
+    blend = handoff['blend_gate_frames']
+    require([blend[k] for k in ('start','end','fade_in_frames','fade_out_frames')]
+            == [start-1,end,4,5] and expression(assigned(frame,'a'), 'look.gate(i,START-1.,END,4.,5.)'),
+            'Journey West edge blend changed')
+    return dict(baseline=style['id'], groups=len(groups), replaced=changed,
+                retained=cuts[-1]-changed, heart_exposures=end-start, heart_group=words[1]-words[0])
+
+
 def production(style):
     camera = tree(SUN/'set.py')
     guests = tree(SUN/'arrivals.py')
@@ -259,11 +442,15 @@ def check():
     sources, packages = catalog(), catalog(PACKS, True)
     frames = clock(style, scenes)
     type_check(tokens)
+    profile, decisions = map(doc, ['journey/profile.json','journey/decisions.json'])
+    journey_type(tokens, profile)
+    journey = journey_edit(style, tokens, profile, decisions)
     spp = production(style)
     return dict(profile=style['id'], sources=sources, packages=packages,
-                frames=frames, samples=spp, groups=len(scenes['scenes']),
+                frames=frames, samples=spp, groups=len(scenes['scenes']), journey=journey,
                 records={p.relative_to(ROOT).as_posix():sha(p.read_bytes())
-                         for p in [ASSETS,PACKS,HERE/'scenes.json',HERE/'type.json',HERE/'style.json']})
+                         for p in [ASSETS,PACKS,HERE/'scenes.json',HERE/'type.json',HERE/'style.json',
+                                   HERE/'journey/profile.json',HERE/'journey/decisions.json']})
 
 
 def main():
@@ -277,6 +464,10 @@ def main():
           len(state['packages']), 'build inputs')
     print(state['groups'], 'encoder groups,', state['frames'], 'frames,',
           'planned guest exposures by sample count', state['samples'])
+    journey = state['journey']
+    print(journey['groups'], 'Journey groups,', journey['replaced'], 'replacement frames,',
+          journey['retained'], 'West packets retained,', journey['heart_exposures'],
+          'heart exposures in', journey['heart_group'], 'reel frames')
     if args.export:
         require(not args.export.resolve().is_relative_to(ROOT), 'Export outside the checkout')
         with args.export.open('x', encoding='utf-8') as f:

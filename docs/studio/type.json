@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "scope": {
-    "film": "Morning ending and inherited Heart timeline",
+    "film": "Journey heart reel with preserved Heart, Morning and East to West specifications",
     "frame_size_px": [
       1920,
       1080
@@ -14,7 +14,13 @@
     "time_seconds_half_open": [
       0,
       162
-    ]
+    ],
+    "edition_layers": {
+      "base": "Heart timeline tracks and earlier source recipes",
+      "morning": "Sunrise verse and closing card in foreground_presets.current_ending",
+      "west": "Preserved East to West picture, including timeline_tracks.cosmic_overlay and the Morning lettering with a fixed entrance iris",
+      "journey": "Rendered heart reel in edition_specific_additions.journey_heartlight. Arrival lettering retains the Morning coordinates."
+    }
   },
   "sources": {
     "raster_and_paint": "film/recut/look.py::{font,lettering,paint,ink}",
@@ -91,7 +97,7 @@
       "resample": "Lanczos",
       "block_padding_px": 54,
       "baseline_anchor": "ls",
-      "tracking_unit": "size_px multiplied by tracking, in screen pixels between characters",
+      "tracking_unit": "Nominal screen spacing is size_px times tracking. Round to whole supersampled pixels before downsampling.",
       "alignment": [
         "left",
         "center",
@@ -502,7 +508,8 @@
       "display_clock": "Heart frame divided by 24",
       "background_reader_index": "2016 + (Heart frame - 2736) * 20 / 28",
       "background": "moving galaxy pullback",
-      "source": "film/heart/edit.py::cosmic"
+      "source": "film/heart/edit.py::cosmic",
+      "edition": "Heart through East to West. Journey replaces this treatment inside the heart reel."
     },
     "flower_return": {
       "heart_frames_half_open": [
@@ -839,7 +846,7 @@
   },
   "edition_specific_additions": {
     "journey_heartlight": {
-      "status": "candidate only; not current, not rendered, not joined, not delivered",
+      "status": "Heart reel rendered, decoded and screened. This record covers the reel only.",
       "source": "film/heart/journey/heartlight.py::{title,lightfield,paint,raw,frame}",
       "copy_reference": "journey_heartlight_line",
       "reuse": {
@@ -892,7 +899,12 @@
         "y_placement": "542 - glyph_block_padding_px - 79",
         "glyph_block_padding_px": 54,
         "supersample": 4,
-        "resample": "Lanczos"
+        "resample": "Lanczos",
+        "tracking_raster_px": 2,
+        "tracking_output_px": 0.5,
+        "glyph_block_top_y_px": 409,
+        "raster_center_x_px": 959.5,
+        "raster_test": "film/heart/journey/test_light.py::test_type"
       },
       "appearance": {
         "image_channels": "BGR",
@@ -902,9 +914,9 @@
           1
         ],
         "base_ink_bgr16_normalized": [
-          244,
-          250,
-          255
+          0.9568627450980393,
+          0.9803921568627451,
+          1.0
         ],
         "contrast_region_px": {
           "top_inclusive": 190,
@@ -937,7 +949,8 @@
         },
         "shadow": {
           "source": "shared recut.look lettering shadow mask",
-          "frame_gate_multiplier": 0.56
+          "frame_gate_multiplier": 0.56,
+          "gate": "clock.text_gate_frames"
         },
         "light": {
           "glyph_mask_bloom_sigma_px": 6.3,
@@ -956,8 +969,27 @@
             "fade_out_frames": 12
           },
           "opacity": "smoothstep(clamp((frame - 3222 - u * 4.25) / 15)) * (1 - smoothstep(frame, 3293, 3312))",
-          "u": "normalized glyph x coordinate, zero at left and one at right"
-        }
+          "u": "normalized glyph x coordinate, zero at left and one at right",
+          "reveal": {
+            "start_frame": 3222,
+            "sweep_frames": 4.25,
+            "rise_frames": 15,
+            "fade_frames": [
+              3293,
+              3312
+            ]
+          },
+          "glint_subtraction_bgr": [
+            0.215,
+            0.096,
+            0.006
+          ]
+        },
+        "base_ink_bgr8": [
+          244,
+          250,
+          255
+        ]
       },
       "west_handoff": {
         "base_picture": "fresh full exposure from the existing heart volume, graded by look.finish",
@@ -969,7 +1001,27 @@
           "fade_out_frames": 5
         },
         "retains_west_on_both_sides": true,
-        "existing_west_and_base_tokens_modified": false
+        "existing_west_and_base_tokens_modified": false,
+        "source_edition": "East to West",
+        "source_profile": "style.json",
+        "source_record": "film/heart/journey/sources.py::MASTER",
+        "group_source": "film/heart/journey/release.py::WORDS",
+        "reel_frames_half_open": [
+          3203,
+          3347
+        ],
+        "west_picture_ranges_half_open": [
+          [
+            3203,
+            3221
+          ],
+          [
+            3313,
+            3347
+          ]
+        ],
+        "reel_frame_count": 144,
+        "note": "52 same-frame West pictures and 92 exposures of the unlettered heart form one newly encoded group."
       },
       "protected_captions": {
         "burned_into_this_type_pass": false,
@@ -981,7 +1033,13 @@
         "approved_cue_count": 19,
         "text_and_srt_copied_here": false,
         "source": "film/heart/west/viewing.py::{mux,screening}"
-      }
+      },
+      "copy_source": "film/heart/journey/heartlight.py::COPY",
+      "reel_checks": [
+        "rendered",
+        "decoded",
+        "screened"
+      ]
     }
   }
 }
