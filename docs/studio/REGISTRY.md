@@ -4,7 +4,7 @@
 
 ## Light assets
 
-The [restoration record](../../film/heart/lettering/README.md) maps the private volumes, their manifests, the source code and the Journey parent. Files in the studio register lists the screening, chapters, stills, digital master and editable assets. Match its SHA-256 values before restoring. The 539-entry source ledger below describes the inherited production assets. The Light packages have independent file manifests. Keep the type licences with the editable sources.
+The [restoration record](../../film/heart/lettering/README.md) maps the private volumes, their manifests, the source code and the Journey parent. The Files tab of the studio register lists the screening, chapters, stills, digital master and editable assets. Match its SHA-256 values before restoring. The 539-entry source ledger below describes the inherited production assets. The Light packages have independent file manifests. Keep the type licences with the editable sources.
 
 ## Journey assets
 

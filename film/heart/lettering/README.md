@@ -46,7 +46,10 @@ mkdir -p "$WORK" "$PRINTS"
 python -I -S "$CODE/supplement.py" --verify-only --root "$DATA" --code "$CODE" --source "$SOURCE" --output "$PRODUCTION"
 python -m heart.lettering.delivery scan "$SOURCE" "$PLAN" > "$WORK/scan.json"
 cmp "$WORK/scan.json" "$DATA/plan.json"
+python "$CODE/restore_check.py" "$SOURCE" "$DATA/checks/records/Join2.json" --all
 ```
+
+The last command recomputes 633 requested pictures without encoding and compares them with their original raw-plane fingerprints. Omit `--all` for the 18 design samples and six clean-plate samples. The third package also holds the checked JPEG artwork and tab sources. Keep these with the private guide.
 
 Follow [render, join and verification](delivery/README.md) with this environment. Keep the same path order when entering Python. Use the projected mesh silhouette with local surface colour. The final renderer is **comps:composite**, mode **u8**, HEVC CRF **9**. It applies the difference to the source 10-bit planes. The 22 independent picture groups have 1,004 frames. Of the 633 requested frames, 623 changed at the compositor. The other 2,884 packets outside those groups are identical to the source. Both full screenings keep the optional English captions off by default.
 

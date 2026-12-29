@@ -86,8 +86,8 @@ RESTORE
    light from the rendered stars and galaxy. The bud cache covers nearby
    flowers and a twig. Keep these files aligned with the original master.
    The optional checks folder holds private evidence such as caption files,
-   measurements, delivery receipts and documentation generators. Review any
-   optional scripts as text before use. The 03 record indexes all checks.
+   measurements, receipts, guide generators and their checked illustration
+   strips. Review scripts as text before use. The 03 record indexes all checks.
    Preserve the master, sound and finished prints separately.
 
 EARLIER STUDY
@@ -149,11 +149,65 @@ def collect(folder, evidence=False):
         safe(key)
         need(p.is_file() and p.stat().st_size < LIMIT, "Invalid input")
         if evidence:
-            validate_text(key, p.read_bytes())
+            validate_evidence(key, p.read_bytes())
             key = "checks/" + key
         result[key] = p
     need(result and len(result) == len({k.casefold() for k in result}), "Empty or duplicate inventory")
     return result
+
+
+PLATE = re.compile(
+    r"(?:catalog/tabs/(?:T[0-9]{2}(?:\.[1-9])?|D[0-9]{2}|OP[0-9]{2})|"
+    r"board/output/strips/(?:ch[1-7]|cue-sheet|[0-9]{2}-[a-zA-Z0-9-]+)|"
+    r"board/output/history/earlier-layouts)\.jpg")
+
+
+def validate_evidence(key, data):
+    """Accept only the named guide illustrations and the text records."""
+    if not PLATE.fullmatch(key):
+        validate_text(key, data)
+        return
+    need(len(data) < 2 << 20 and data.startswith(b"\xff\xd8\xff")
+         and data.endswith(b"\xff\xd9"), "Invalid guide illustration")
+    # The archived strips use three-channel JPEG. Require the known JFIF
+    # or encoder marker. Reject embedded EXIF, XMP and secondary images.
+    pos = 2
+    frame = False
+    while pos < len(data) - 2:
+        need(data[pos] == 255 and pos + 4 <= len(data), "Invalid marker")
+        marker = data[pos+1]
+        length = int.from_bytes(data[pos+2:pos+4], "big")
+        need(length >= 2 and pos+length+2 <= len(data), "Invalid length")
+        segment = data[pos+4:pos+2+length]
+        pos += length + 2
+        if marker == 224:
+            need(len(segment) == 14 and segment.startswith(b"JFIF\0"), "Invalid JFIF")
+        elif marker == 254:
+            need(re.fullmatch(rb"Lavc[0-9.]{1,18}\0", segment), "Unexpected comment")
+        elif marker in (192, 194):
+            need(not frame and len(segment) == 15 and segment[0] == 8 and
+                 segment[5] == 3 and 1 <= int.from_bytes(segment[1:3], "big") <= 1600
+                 and 1 <= int.from_bytes(segment[3:5], "big") <= 2200, "Invalid frame")
+            frame = True
+        elif marker == 218:
+            need(frame and len(segment) >= 6, "Missing frame")
+            # Skip stuffed bytes and restart markers to the next table,
+            # scan or end marker. Progressive JPEG has multiple scans.
+            end = re.search(rb"\xff[^\x00\xd0-\xd7]", data[pos:])
+            need(end is not None, "Unterminated scan")
+            pos += end.start()
+        else:
+            need(marker in (196, 219, 221), "Unexpected marker")
+    need(frame and pos == len(data)-2, "Trailing bytes")
+
+
+def check_plates(hashes, read):
+    """Compare JPEG identity with the inventory made before packaging."""
+    plates = {k.removeprefix("checks/"): v for k,v in hashes.items()
+              if k.startswith("checks/") and k.endswith(".jpg")}
+    key = "checks/illustrations.sha256"
+    if plates or key in hashes:
+        need(key in hashes and sums(plates) == read(key), "Guide artwork mismatch")
 
 
 def validate_text(key, data):
@@ -272,6 +326,9 @@ def create(path, root, code, source, extra, refs):
     need(tuple(c[0] for c in cues) == WORDS and all(c[1:] in scan["plan"]["ranges"] for c in cues),
          "Editorial words or timing differ")
     additions = collect(extra, True) if extra else {}
+    if additions:
+        check_plates({k:file_info(v)["sha256"] for k,v in additions.items()},
+                     lambda k: additions[k].read_bytes())
     meta = {"volume":"03", "revision":"light-02", "study":"light-01", "journey":master,
             "earlier_volumes":prior, "code_sha256":mapping, "placements":cues,
             "checks":{k:file_info(p) for k,p in additions.items()}}
@@ -332,9 +389,10 @@ def verify(path, root, code, source, extra, refs):
             with z.open(k) as stream:
                 inspect_material(stream, k)
         for k,expected in checks.items():
-            validate_text(k,z.read(k))
+            validate_evidence(k.removeprefix("checks/"),z.read(k))
             need(expected == {"bytes":z.getinfo(k).file_size, "sha256":hashes[k]},
                  "Receipt metadata mismatch")
+        check_plates(hashes, z.read)
         if source is not None:
             need(file_info(source) == rec["journey"], "Master size or digest mismatch")
         if root is not None:
@@ -385,7 +443,7 @@ def main():
     p.add_argument("--source",type=Path,help="Original Journey master")
     p.add_argument("--output",type=Path,required=True,help="Folder for the third ZIP")
     p.add_argument("--volumes",type=Path,help="Read 01 and 02 here instead of the output folder")
-    p.add_argument("--extra",type=Path,help="One curated folder of text evidence to retain under checks")
+    p.add_argument("--extra",type=Path,help="One curated folder of text evidence and optional guide strips")
     p.add_argument("--verify-only",action="store_true",help="Read only, compare any supplied inputs")
     os.umask(0o077)
     try:
