@@ -2,7 +2,7 @@
 
 ## Clear
 
-**Review Clear with sound.** The private film runs 2:42 at 1080p and 24 fps. Use the One Petal tab in the existing Video Editing Field Guide for the illustrated plan and keep earlier examples in History.
+**Start with the Directory at the project root.** Play the current film, Clear, with sound. It runs 2:42 at 1080p and 24 fps. Open the One Petal tab in the Video Editing Field Guide for the illustrated plan. Use History for earlier cuts. Follow the [directory checks](studio/WORKFLOW.md#keep-the-front-page-short) when anything moves or changes.
 
 1. Watch the blossom lift at 0:12, the ridge at 0:28 and the water at 0:52. Follow the spoken line across the glass from Manhattan to Las Vegas at 1:06 to 1:13. Watch the spiral at 2:05. All [six former titles](studio/TYPE.md#clear) should be absent.
 2. Check the opening and departure against Light. Keep the scale marks, temple location, television picture, heart message, verse and invitation. Listen for the same narration through each transition.

@@ -10,7 +10,7 @@
 
 1. Use [the Light recipe](../../film/heart/lettering/README.md#light) for software, package checks, source revision, environment and controls. Use the lossless-sound Journey master. A different source invalidates the masks.
 2. The editable packages contain the alphabet and masks, the city layers, then the Light 02 materials, plan, build evidence and earlier study. Follow the third package first. The master and high-rate screening have separate sets of recovery parts. Use the restoration note in the corresponding folder.
-3. Restore outside the checkout. Use the [delivery steps](../../film/heart/lettering/delivery/README.md). Compare the frame count, original packets, colour, sample clock and [measured results](../STATUS.md#light). Inspect a foreground edge and three motion samples per cue. Refresh the [illustrated tabs](../../film/heart/lettering/board/README.md) in the existing guide.
+3. Restore outside the checkout. Use the [delivery steps](../../film/heart/lettering/delivery/README.md). Compare the frame count, original packets, colour, sample clock and [measured results](../STATUS.md#light). Inspect a foreground edge and three motion samples per cue. Use the [Light illustrations](../../film/heart/lettering/board/README.md) for historical recovery only. Preserve the active Clear storyboard and its chapter links.
 
 ### Rebuild the optional review clip
 

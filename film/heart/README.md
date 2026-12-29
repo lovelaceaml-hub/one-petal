@@ -1,6 +1,6 @@
 # One Petal | Heart
 
-**Journey** uses the [Heart timeline](edit.py) and the [East to West baseline](west/README.md). Begin with [the current film](journey/README.md), [the rebuild order](journey/REOPEN.md) and the [studio](../../docs/studio/README.md). The older steps below explain the inherited work.
+**[Clear](lettering/README.md#clear)** is the current film. Start at the [studio](../../docs/studio/README.md) for the project Directory and guide. Its [Journey source](journey/README.md) uses the [Heart timeline](edit.py) and the [East to West baseline](west/README.md). Use the [Journey rebuild order](journey/REOPEN.md) to recover the source. The older steps below explain the inherited work.
 
 Follow the [picture clock and production handoff](HANDOFF.md) to rebuild the edit and check the result.
 

@@ -4,6 +4,8 @@
 
 ## Clear
 
+**Project organization.** Use the existing [Directory and illustrated guide](WORKFLOW.md#keep-the-front-page-short). The directory distinguishes the viewing file from the master and links to the current chapters, stills, recovery files and previous cuts. The guide now links back to it. Lettering archive preserves the older study under its original tab ID.
+
 **The edit.** The six Light titles competed with the petal for attention. Clear restores the Journey images at the blossom, ridge, sea, Manhattan, Strip and spiral. The narration continues through each shot. The heart message, verse, invitation and optional captions retain their timing.
 
 **What carries over.** Keep the [two Light repairs](../../film/heart/clear.json) at the opening and departure. The [master checks](../STATUS.md#clear) cover all six retired placements and the original soundtrack. Start a rebuild with the [Clear procedure](../../film/heart/lettering/README.md#clear).

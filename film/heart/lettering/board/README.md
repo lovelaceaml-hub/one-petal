@@ -1,6 +1,8 @@
 # One Petal illustrated guide
 
-The current guide has one seven-chapter outline, a 29-page Storyboard tab and a seven-page Lettering tab. Storyboard covers 15 transitions, eight quiet scenes and six views with environmental text. The two city views share one pause. The cue chart and the six lettering examples occupy seven pages in the same guide.
+**Archived Light illustrations.** Use these builders only to recover that study. The current [Clear storyboard](../README.md#clear) uses clean frames from the active film and its seven chapter links. Keep all 29 current story pages intact. The same guide retains the earlier cue chart and six examples in Lettering archive.
+
+The historical Light layout covers 15 transitions, eight quiet scenes and six views with environmental text. The two city views share one pause.
 
 | Pause | Record | Picture |
 | --- | --- | --- |
@@ -94,7 +96,7 @@ The planning array can be built without `--catalog` when verified tutorial links
 
 1. Use `strips/strips.json` to place the chapter pictures in the outline. Read `chapters`, resolve each `image` relative to the manifest and preserve its aspect ratio. Use `description`, `alt`, the visible range and playback `url`. The Paris layout image is a separate optional illustration for the production notes. Its inset is a review aid.
 2. Use `tabs/storyboard.json` and `tabs/lettering.json` as paragraph arrays. Each row contains text, a style and a map from visible phrases to URLs. The optional fourth value starts a page. Image rows use the absolute path, the image style, and a map of width, height and description. Rebuild when image files move.
-3. Update the existing native tabs. Keep prose, times and hyperlinks editable. Inspect the full document after saving. Confirm the 29 story pages, five pauses, seven chapter illustrations and all navigation. Play each chapter link, inspect captions and check page breaks and image scale. Local link checks verify their target syntax and labels. A live readback verifies actual access.
+3. Check the restored Light layout in a separate working directory. Keep the 29 historical story pages, five pauses and seven chapter illustrations out of the live Clear storyboard. If a historical example needs repair, edit only that example in Lettering archive. Preserve its navigation. Play each chapter link, inspect captions and check page breaks and image scale. Local link checks verify their target syntax and labels. A live readback verifies actual access.
 4. Preserve the earlier comparison only as a single image in History. Keep its former codes out of active listings. Retain the protected masters, restoration source, selected shot register and checked examples. Obtain approval before deleting disposable caches, after the verified library copy is safe.
 
 ## Reuse on another production

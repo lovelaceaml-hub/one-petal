@@ -2,7 +2,7 @@
 
 Every plan includes visuals for its layout, outline, breakdown and storyboard. Keep examples and settings in the single [effects catalog and production workflow](WORKFLOW.md#visual-production-standard).
 
-**Clear is the current private film.** Start with the One Petal tab of the Video Editing Field Guide for pictures and chapter links. See [what changed](CHANGES.md), [which words remain](TYPE.md#clear), [master checks](../STATUS.md#clear) and [private delivery](WORKFLOW.md#private-delivery). The [archive](archive/README.md) keeps Light and the earlier editions for comparison.
+**Open the Directory at the project root.** It links to Clear, the current film, and to the One Petal tab of the Video Editing Field Guide. Follow the [directory checks](WORKFLOW.md#keep-the-front-page-short) after any change. See [what changed](CHANGES.md), [which words remain](TYPE.md#clear), [master checks](../STATUS.md#clear) and [private delivery](WORKFLOW.md#private-delivery). The [archive](archive/README.md) keeps Light and the earlier editions for comparison.
 
 Read one row below, then only the corresponding source. The older 4K and paused plans belong to previous editions.
 

@@ -2,6 +2,8 @@
 
 [Studio](README.md) · [Workflow](WORKFLOW.md) · [Archive](archive/README.md)
 
+Use the [root Directory](WORKFLOW.md#keep-the-front-page-short) for current links. The studio register in Production holds the detailed file and recovery records. Keep both current when an asset moves or a new cut takes its place.
+
 ## Clear assets
 
 Use the original Journey master, mix and captions. Keep the [two repair ranges](../../film/heart/clear.json), [clean plate method](../../film/heart/lettering/clean/README.md) and [rebuild instructions](../../film/heart/lettering/README.md#clear) with this edition. Check the [master results](../STATUS.md#clear) before generating stills and chapters. Preserve the earlier lettering and its examples under Light in History.
@@ -32,7 +34,7 @@ The [West profile](style.json) inherits the archived [Morning profile](archive/s
 | Final set | [Sunrise](../../film/heart/sunrise/HANDOFF.md), [foreground](../../film/heart/fall/README.md), [setup](SETUP.md) | Survey, vehicles, wardrobe, motion, anatomy, foreground, lenses and editable fitting room |
 | Audio and lettering | [Sound](SOUND.md), [fonts](../../film/assets/fonts), [type guide](TYPE.md) | Clock, files, licenses, separate overlays, world lettering and timed captions |
 | Media and personal details | Private One Petal folder | Originals, actual copy, names, credits, sources, script, marks, master, clips, checksums, gesture study and review evidence |
-| Reference lessons | Private Editing Field Guide and One Petal supplement | Search by T-number for the original lesson, OP-number for this film's adaptation. Keep the lesson and the example distinct |
+| Reference lessons | Video Editing Field Guide, Effects library and One Petal tabs | Search by T-number for the original lesson, OP-number for this film's adaptation. Keep the lesson and the example distinct |
 
 ## Rules for identity and use
 
@@ -46,7 +48,7 @@ The [West profile](style.json) inherits the archived [Morning profile](archive/s
 
 ## Rebuild the register
 
-The audit emits a stable source key, category, use note, original row location, license and digest state. The source ledger owns the attribution text. The public audit intentionally leaves names and private media out of its report. Resolve the original by following the exact ledger line. Pair this with the current shot map, private disposition of delivered files and the private design supplement. Keep public links pinned to the matching revision. Retain the previous register in version history and test the new links on readback.
+The audit emits a stable source key, category, use note, original row location, license and digest state. The source ledger owns the attribution text. The public audit intentionally leaves names and private media out of its report. Resolve the original by following the exact ledger line. Pair this with the current shot map, private disposition of delivered files and the illustrated scene recipes in the same guide. Keep public links pinned to the matching revision. Retain the previous register in version history and test the new links on readback.
 
 ### The private register
 
