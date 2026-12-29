@@ -115,7 +115,28 @@ class EvidenceTest(unittest.TestCase):
                            'lufs':-16.,'dBTP':-1.3},'video':{'pictures':3888,'min_ssim':.95}}
             prefix='Compact analysis passed\n' if is_compact else ''
             put(work,rel,(prefix+json.dumps(note,indent=2)+'\n').encode())
+        json_file(work,'records/Review/Television.json',[
+            dict(path=path,start=start,movie=digest(delivery/path),inset='3'*64,
+                 first=2232,stop=2472,count=240,picture_rate=24,lowest_match_frame=2238,
+                 min_luma_match=.94,median_luma_match=.99,median_five_seconds_off=.08)
+            for path,start in evidence.PANELS])
         return work,delivery
+
+    def test_panel_must_track_the_same_inset_in_every_movie(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work,delivery=self.fixture(Path(tmp))
+            rel='records/Review/Television.json'
+            for key,value in (('inset','4'*64),('movie','0'*64),('start',0),('stop',2471),
+                              ('median_five_seconds_off',.998),('min_luma_match',.3)):
+                with self.subTest(field=key):
+                    rows=json.loads((work/rel).read_text())
+                    original=rows[-1][key]
+                    rows[-1][key]=value
+                    json_file(work,rel,rows)
+                    with self.assertRaisesRegex(ValueError,'[Tt]elevision'):
+                        evidence.validate(work,delivery,'synthetic-rev')
+                    rows[-1][key]=original
+                    json_file(work,rel,rows)
 
     def test_builds_records_only_archive_and_detects_changed_clip(self):
         with tempfile.TemporaryDirectory() as tmp:

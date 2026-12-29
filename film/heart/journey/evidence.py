@@ -49,6 +49,8 @@ MASTER_NAME = 'One Petal - Journey Master.mp4'
 PLAYBACK_NAME = 'One Petal - Journey.mp4'
 COMPACT_NAME = 'One Petal - Journey Compact.mp4'
 MIX_NAME = 'One Petal - Journey.wav'
+PANELS = ((MASTER_NAME,0),(PLAYBACK_NAME,0),(COMPACT_NAME,0),
+          ('Chapters/05 - One open door.mp4',CHAPTERS['05'][0]))
 
 
 def _need(ok: bool, message: str) -> None:
@@ -130,7 +132,7 @@ def _check_record(work: Path, start: int, stop: int, assembly: dict) -> dict:
 def _receipt_sets(work: Path, delivery: Path):
     records = []
     review_json = ('West.json','Journey.json','Spiral West.json','Spiral Journey.json','Stills.json',
-                   'Windows Master.json','Windows Compact.json',
+                   'Windows Master.json','Windows Compact.json','Television.json',
                    *(f'Silhouette {n}.json' for n in SILHOUETTES))
     for name in review_json:
         records.append(f'records/Review/{name}')
@@ -335,6 +337,22 @@ def validate(work: Path, delivery: Path, revision: str):
         screen.append({'log':rel,'sha256':media['sha256'],'bytes':media['bytes'],
                        'compact':want_compact,'captions':19,'captions_default':False})
 
+    panel_log='records/Review/Television.json'
+    panels=_rows(_json(work,panel_log),panel_log)
+    hashes={m['path']:m['sha256'] for m in [master,full,compact,*checked_outputs]}
+    _need(len(panels)==len(PANELS),'Incomplete television checks')
+    inset=_sha(panels[0].get('inset'),panel_log)
+    for (path,start),row in zip(PANELS,panels):
+        _need(row.get('movie')==hashes[path] and row.get('inset')==inset
+              and (row.get('path'),row.get('start'))==(path,start),
+              'Television check used a different movie or inset: '+path)
+        _need((row.get('first'),row.get('stop'),row.get('count'),row.get('picture_rate'))
+              ==(2232,2472,240,24) and 2232<=row.get('lowest_match_frame',0)<2472
+              and .90<=row.get('min_luma_match',0)<=row.get('median_luma_match',0)<=1
+              and row['median_luma_match']>=.97
+              and -1<=row.get('median_five_seconds_off',1)<=.90,
+              'Inspect television motion: '+path)
+
     # Inventory the two remaining fixed delivery groups, with no extras.
     chapter_paths=sorted(x[3] for x in expected if x[3].startswith('Chapters/'))
     study_paths=sorted(x[3] for x in expected if x[3].startswith('Studio/'))
@@ -365,7 +383,7 @@ def validate(work: Path, delivery: Path, revision: str):
                       'continuity_sources_and_clocks_match':True,
                       'spiral_west_source_match':True,'spiral_journey_master_match':True,
                       'reel_receipts_match_assembly':True,
-                      'screenings_match_delivery':True},
+                      'screenings_match_delivery':True,'television_prints':len(panels)},
         'assembly':{k:assemble[k] for k in ('mode','source','master','mix','frames','ranges','retained','replaced','pcm','checked')},
         'records':record_manifest,'reels':reels,
         'delivery':[master,mix,captions,full,compact,*still_files,*sorted(checked_outputs,key=lambda x:x['path']),greeting],

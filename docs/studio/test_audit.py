@@ -110,18 +110,18 @@ class Integrity(unittest.TestCase):
         read_source = audit.tree
         for file, old, new, message in [
                 ('heartlight', '3221, 3313', '3222, 3314', 'interval'),
-                ('heartlight', '17.,19.', '17.,20.', 'gate'),
-                ('heartlight', 'u*4.25', 'u*5.25', 'reveal'),
-                ('heartlight', 'COPY,\'light\'', 'COPY,\'medium\'', 'Inter Display'),
+                ('heartlight', '17.0, 19.0', '17.0, 20.0', 'gate'),
+                ('heartlight', 'u * 4.25', 'u * 5.25', 'reveal'),
+                ('heartlight', "COPY, 'light'", "COPY, 'medium'", 'Inter Display'),
                 ('heartlight', 'west(i)', 'west(i+1)', 'West picture'),
                 ('release', '(*PICTURES, ARRIVAL)', '(*PICTURES, WORDS)', 'replacement groups'),
                 ('release', 'old(i).copy()', 'old(i+1).copy()', 'early or city source'),
                 ('release', 'picture.Reader(master)', 'picture.Reader(dest)', 'West reader'),
                 ('arrivals/finish', "moving='company'", "moving='members'", 'closing lens'),
-                ('release', 'yield i,old(i)', 'yield i,old(i-1)', 'heart reader')]:
+                ('release', 'yield (i, old(i))', 'yield (i, old(i-1))', 'heart reader')]:
             with self.subTest(file=file, source=old):
                 path = audit.JOURNEY/(file+'.py')
-                original = path.read_text(encoding='utf-8')
+                original = ast.unparse(read_source(path))
                 self.assertEqual(original.count(old), 1)
                 changed = ast.parse(original.replace(old,new))
                 style, tokens, profile, decisions = self.journey_inputs()

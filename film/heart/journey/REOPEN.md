@@ -321,10 +321,12 @@ Use [the private archive builder](evidence.py) once the screenings, chapter chec
 2. Save the 13 movie groups and their `.checks.json` files together in `output`. Use the filenames from the [printing steps](EFFECTS.md#4-print-join-and-verify), including `ending.mp4`. Capture standard output of the actual assembly in `log/assemble`. Keep standard error separate. Preserve the four screening and clip logs created in step 4.
 3. Put the three exposure inventories from step 8, the still check, five silhouette checks, both spiral checks, both window checks and both [whole-film scans](EFFECTS.md#6-compare-one-movement-across-editions) in REVIEW. Each continuity report must match the complete input by SHA-256. In this pass a second Strip process picked up the 64-sample run from 1860. Confirm its result on an existing frame before switching thread counts.
 4. DELIVERY is the directory containing the master and both viewing copies. Use the filenames in [the inventory](evidence.py). Put the mix and matching SRT in Sound, the 17 prints in Stills, the seven numbered movies in Chapters and the seven named excerpts in Studio/Studies/Motion. Include the separate silent acting comparison there as `Two greetings.mp4`. Reopen the joined master to check every excerpt, even when made before assembly.
-5. Produce the private ZIP and reopen it. Compare the digest of each online copy with its local file before releasing the scratch data.
+5. Restore only the prepared, silent ten-second television inset from the retained editing materials. Point `INSET` to the MKV. Recheck the perspective of the television in all three full movies and chapter 05. The [panel comparison](panel.py) samples the screen through the original camera at every frame from 2232 to 2471. Chapter 05 starts at film frame 2137. The check also compares the view with a deliberate five-second time shift. A still or wrongly timed inset should fail. Retain the inset digest in the private report.
+6. Produce the private ZIP and reopen it. Compare the digest of each online copy with its local file before releasing the scratch data.
 
 ```sh
 "$PYTHON" -m unittest heart.journey.test_evidence heart.journey.test_recovery heart.journey.test_windows
+"$PYTHON" -m heart.journey.panel "$INSET" "$DELIVERY" "$WORK/records/Review/Television.json"
 "$PYTHON" -m heart.journey.evidence "$WORK" "$DELIVERY" "$DELIVERY/Studio/Journey production log.zip" "$REV"
 ```
 
