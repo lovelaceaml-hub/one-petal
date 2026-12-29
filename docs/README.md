@@ -2,7 +2,7 @@
 
 [Studio home](studio/README.md) covers the current working cut, style, typography, resources, setup and archive. Read the short [latest changes](studio/CHANGES.md) before using an older procedure.
 
-[Journey rebuild](../film/heart/journey/REOPEN.md) · [Current verification](STATUS.md#journey) · [Private delivery](studio/WORKFLOW.md#private-delivery) · [Previous editions](studio/archive/README.md)
+[Restore Light](../film/heart/lettering/README.md) · [Current verification](STATUS.md#light) · [Private delivery](studio/WORKFLOW.md#private-delivery) · [Previous editions](studio/archive/README.md)
 
 | Read | When |
 | --- | --- |

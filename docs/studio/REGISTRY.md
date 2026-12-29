@@ -2,6 +2,10 @@
 
 [Studio](README.md) · [Workflow](WORKFLOW.md) · [Archive](archive/README.md)
 
+## Light assets
+
+The [restoration record](../../film/heart/lettering/README.md) maps the private volumes, their manifests, the source code and the Journey parent. Files in the studio register lists the screening, chapters, stills, digital master and editable assets. Match its SHA-256 values before restoring. The 539-entry source ledger below describes the inherited production assets. The Light packages have independent file manifests. Keep the type licences with the editable sources.
+
 ## Journey assets
 
 - Use [the scene index](journey/RECOVERY.md) and [the actual restoration order](../../film/heart/journey/REOPEN.md). There are three independent editable packages, an outer checksum list and six separate motion packs with their own checklist. Keep the camera export and the evaluated buffers with their matching Blender scenes.

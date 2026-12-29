@@ -4,6 +4,8 @@
 
 Use a previous version for its evidence and reusable method. Its old “next step”, equipment plan, permission state and source selection belong to that edition. Use [current status](../../STATUS.md) for the working release.
 
+Light 02 supersedes Journey on 29 December 2026. Restore Journey for its original picture, soundtrack and study records. The 14-cue Light 01 test is an earlier type study. Its control files are under archive in editable package 03. Use [the current cue map](../TYPE.md#light-cue-sheet) for the print.
+
 The 29 December 2026 edition of Journey supersedes East to West. Preserve the original source recipe at [the West delivery revision](https://github.com/lovelaceaml-hub/one-petal/tree/8c0e05a09855fefebb0f2363be63afe20e78ab9b/docs/studio). Its [delivery results](../../STATUS.md#east-to-west) and [West settings](../style.json) remain available. The replacement keeps the soundtrack and cut clock and revises the travel, lettering and arrivals.
 
 | Edition or subject | Keep for | Current decision |

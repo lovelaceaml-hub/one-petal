@@ -4,6 +4,8 @@ The [studio index](README.md) leads to the 19 Heart edit groups. The table below
 
 ## Current cut
 
+Light uses the Journey clock below. Its [additional layer](TYPE.md#light-cue-sheet) passes through six placements and restores two inherited title areas. Use [the lettered storyboard](../../film/heart/lettering/board/README.md) to connect each foreground crossing to its chapter. There is no new lettering over Giza, Paris, the church, the heart or the daylight return.
+
 Journey takes its clock and sound from East to West. Its [13 replacement ranges](journey/decisions.json) affect 1,692 encoded frames. Use [the lighting guide](../../film/heart/journey/EFFECTS.md) for the pollen cues in the early journey. All other picture packets come from the parent.
 
 | Heart frames | Shot | Production source and next read |
@@ -56,4 +58,4 @@ Keep the project's visual standard in [STANDARD.md](../STANDARD.md). Build groun
 4. Review both joins at speed and inspect consecutive frames. Check shared consumers when a source group or shared code changes.
 5. Rebuild the affected reels against the master required by that edition. For Journey use [the East to West input and verification steps](../../film/heart/journey/REOPEN.md).
 
-Follow the [Journey recovery sequence](../../film/heart/journey/REOPEN.md) for the current movie. The [Heart handoff](../../film/heart/HANDOFF.md) covers inherited layers and the original film clock.
+Follow the [Light recipe](../../film/heart/lettering/README.md) for the current film or the [Journey recovery sequence](../../film/heart/journey/REOPEN.md) to restore the parent. The [Heart handoff](../../film/heart/HANDOFF.md) covers inherited layers and the original film clock.

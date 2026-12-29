@@ -1,8 +1,17 @@
 # Pick up here
 
+## Light
+
+**Play Light from the top of the private project folder.** The current print runs 2:42 at 1080p and 24 fps. Production holds the seven chapters, ten stills, recovery files and studio register. Earlier work remains accessible from Archive. The single Video Editing Field Guide has a One Petal project tab with the storyboard, lettering, tutorial applications, scene recipes, production and history. Update it in place.
+
+1. Watch with sound. At 0:12 a branch passes in front of the words. Look at the leaf edges at 0:28 and the glints under the waterline at 0:52. At 1:07 the spire divides EAST. Follow the glass through WEST and let the Strip open up. In the spiral at 2:05, follow the light through O.
+2. Compare the [cue plan](studio/TYPE.md#light-cue-sheet) with three actual frames per shot and a moving chapter in the same tab. Verify both restored areas and the three frames of glass without lettering. The verse and invitation keep their own timing.
+3. For changes, start at [the restoration instructions](../film/heart/lettering/README.md) with the untouched Journey master. Keep its ALAC, WAV and caption file. Check all three editable packages. The third contains the current instructions. The earlier timing belongs to a study.
+4. Read [the film checks](STATUS.md#light) and [private delivery rules](studio/WORKFLOW.md#private-delivery). Record viewer feedback by time and intended effect. Keep screening, sign-off and public release as separate decisions.
+
 ## Journey
 
-**Open Journey on Current in the private studio register.** The viewing sheet links to the 162-second movie, seven chapters and the source shelf. Download the film to judge detail. For editing, preserve the 10-bit master and open a separate work folder.
+**Open Journey from History in the private studio register.** Its source records link to the 162-second parent movie, seven chapters and the source shelf. Download the film to judge detail. For editing, preserve the 10-bit master and open a separate work folder.
 
 1. Watch chapter 03 from open water through the reflection. Listen to the strings as the torch clears the coast. On the words “from the east” the camera faces Manhattan. At “to the west” the lake appears through the glass. Watch the first part of chapter 04 for tower clearance, water and the bank.
 2. Check the ten seconds of moving church exteriors inside chapter 05. Review the first spiral and the heart in 06. At 2:27 in the full film, follow one greeting at a time. The petal settles onto the ledge at 2:35.44. The background stays soft.

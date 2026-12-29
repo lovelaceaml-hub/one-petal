@@ -2,6 +2,10 @@
 
 Studio home is [README.md](README.md). This page is a short working map. The detailed commands and checks live in [the Heart sound handoff](../../film/heart/sound/HANDOFF.md).
 
+## Light soundtrack
+
+Light preserves every Journey master audio packet, all 19 caption events and the same voice timing. Render with [the original mix](../../film/heart/lettering/delivery/README.md) and check [both prints](../STATUS.md#light). Let the words pass through the glass on the two directional cues. The separate chapters have short audio tapers at excerpt cuts. Keep the unbroken master for assembly.
+
 ## Journey soundtrack
 
 Journey carries the entire West mix on the same 24 fps clock. Preserve 2,000 samples per picture per channel. The two directional cues begin at 67.805 and 70.893 seconds. The church screen adds pictures only. [Assemble](../../film/heart/journey/release.py) with the approved WAV. For screenings, use the 19 original caption events, disabled by default. Check the [playback comparisons](../../film/heart/journey/playback.py) and [delivery results](../STATUS.md#journey).

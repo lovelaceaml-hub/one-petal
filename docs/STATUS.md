@@ -1,8 +1,25 @@
 # Where the film stands
 
+## Light
+
+**29 December 2026. Private review print.** The film runs 2:42 at 1920 by 1080 and 24 fps. [Start here](HANDOVER.md#light) for the review order. Use the [cue sheet](studio/TYPE.md#light-cue-sheet) for placement and the [build record](../film/heart/lettering/README.md) for restoration.
+
+| Element | Measured result |
+| --- | --- |
+| Master | 3,888 decoded pictures. The 22 rebuilt HEVC Main 10 groups contain 1,004 frames. The remaining 2,884 picture packets match Journey exactly. |
+| Composition | Two clean intervals and six title windows. Of 633 requested frames, 623 had a visible pixel change at the compositor. This count differs from the group size. |
+| Sound | All 1,899 ALAC packets are retained. The 48 kHz stereo master matches the original 7,776,000 samples per channel. |
+| Full screening | Mean SSIM 0.992247, minimum 0.972742 at frame 2794. |
+| Compact screening | Mean SSIM 0.979446, minimum 0.932965 at frame 48. |
+| Both screenings | No measured offset across 322 audio windows per print. Integrated loudness -16.1 LUFS and peak -1.2 dBTP. The 19 English caption events are optional and default to off. |
+| Chapters | The seven parts cover 0 through 3887 once each. No measured audio lag. Minimum picture SSIM 0.954598. Chapter 07 reuses its verified parent file. |
+| Stills | Ten separate 16-bit PNGs. The title studies use frames 298, 663, 1253, 1636, 1717 and 3019. The four other views show the temple, Strip, church and final blossom. |
+
+Watch the moving edges and the quiet gaps in context. The closing church scene and the television footage retain their parent frames. The departure restoration uses neighbouring exposures to estimate the previously hidden texture. Retain the first edition's source study for comparison. Viewer approval and permission for distribution remain separate from these technical checks.
+
 ## Journey
 
-**29 December 2026. Complete for private review.** The current film runs 162 seconds at 1920 by 1080 and 24 frames per second. The [handover](HANDOVER.md#journey), [source recipe](studio/journey/PROFILE.md) and [rebuild procedure](../film/heart/journey/REOPEN.md) refer to one timeline. Use the viewing sheet or Current in the private register.
+**29 December 2026. Parent of Light.** This film runs 162 seconds at 1920 by 1080 and 24 frames per second. The [handover](HANDOVER.md#journey), [source recipe](studio/journey/PROFILE.md) and [rebuild procedure](../film/heart/journey/REOPEN.md) refer to one timeline. Use the viewing sheet or Current in the private register.
 
 | Element | Check on the finished film |
 | --- | --- |

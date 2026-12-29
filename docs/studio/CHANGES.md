@@ -2,13 +2,17 @@
 
 [Studio](README.md) · [Prior editions and decisions](archive/README.md) · [Delivery evidence](../STATUS.md)
 
-## 2026-12-29 | Environment lettering in development
+## 2026-12-29 | Light
 
-Journey is the verified parent. A separate pass is exploring text on different depth planes, deliberate coverage and reflected light. The [visual production standard](WORKFLOW.md#visual-production-standard) now applies to every layout, outline, breakdown, storyboard and effects entry. The new version will have its own picture and sound checks.
+**The edit.** The first study put a second line and frequent lettering in the path of the eye. The print now has five pauses. A petal, the forest and moving water give the first three their texture. A shared phrase crosses the two skylines. The galaxy lights the last word. The rest of the journey can carry the narration on its own.
+
+**What stayed.** The master uses the same soundtrack, invitation, program on the television, heart and daylight return. The opening and departure have two [restored areas](../../film/heart/lettering/clean/README.md). See the [verified results](../STATUS.md#light), [cue map](TYPE.md#light-cue-sheet) and [editable inputs](../../film/heart/lettering/README.md).
+
+**How to reuse it.** Match the camera first. Use a real surface inside the letters. Preserve close edges and allow time for a clean read. Keep all [illustrated material together](WORKFLOW.md#visual-production-standard), including the tutorial introductions, settings and moving examples. OP24, OP26, OP29, OP30, OP31 and OP36 are in the print. Other entries from the 14-cue study stay in History.
 
 ## 2026-12-29 | Journey
 
-**Current cut.** Follow the light on a single petal. The harbor and Strip use new 3D backgrounds, through-glass lighting and a slower bank over the water. The foreground sheds small grains on nine occasions. The heart lettering uses a quiet traveling light. Two greetings break up the walk into church. The lens always favors the flower.
+**Parent cut.** Follow the light on a single petal. The harbor and Strip use new 3D backgrounds, through-glass lighting and a slower bank over the water. The foreground sheds small grains on nine occasions. The heart lettering uses a quiet traveling light. Two greetings break up the walk into church. The lens always favors the flower.
 
 **What stayed.** The 162-second soundtrack, caption times, original frame clock and 2,196 picture packets carry over from the preceding edition. The church program is still the supplied silent montage. See the [completed checks](../STATUS.md#journey), [earlier edition](archive/README.md) and [rebuild instructions](../../film/heart/journey/REOPEN.md).
 
