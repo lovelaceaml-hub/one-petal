@@ -1,4 +1,4 @@
-"""Run a complete or partial Light export from a private working directory."""
+"""Run a complete or partial Clear or Light export from a private working directory."""
 from argparse import ArgumentParser
 import json
 from pathlib import Path
@@ -33,7 +33,8 @@ def parser():
                         help='Whole scheduled groups overlapping this frame interval')
     choice.add_argument('--starts', nargs='+', type=int, help='Selected starts from scan')
     command('join', 'master', 'plan', 'cache', 'mix', 'output', receipt=True)
-    command('verify', 'master', 'mix', 'output', receipt=True)
+    check = command('verify', 'master', 'mix', 'output', receipt=True)
+    check.add_argument('--plan', type=Path, help='Require the receipt to match this edit plan')
     parts = command('chapters', 'master', 'mix', 'folder', threads=True)
     parts.add_argument('--keys', nargs='+', choices=list(CHAPTERS))
     parts.add_argument('--verify', action='store_true')
@@ -47,7 +48,7 @@ def main():
     args = vars(parser().parse_args())
     fn = {'scan': scan, 'render': render, 'join': join, 'verify': verify,
           'chapters': chapters, 'movie': movie}[args.pop('action')]
-    if 'plan' in args:
+    if args.get('plan') is not None:
         args['plan'] = read_plan(json.loads(args['plan'].read_text()))
     fn(**args)
 

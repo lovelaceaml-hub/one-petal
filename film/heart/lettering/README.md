@@ -6,17 +6,39 @@ Clear is the current private print. Use the [Journey master](../journey/REOPEN.m
 
 Use [the delivery environment](delivery/README.md) and unpack the private Clear recovery ZIP into a fresh folder called DATA. The key `light-02` identifies the original five clean picture groups. Keep it to verify their receipts. The selected ranges alone define this edit. Frames 6 through 85 and 482 through 562 use the clean pass. Of the 3,888 frames, 236 are in those groups and the other 3,652 retain their original Journey picture packets.
 
+For an exact delivery, use the five master volumes or the six screening volumes in Recovery. Keep each set in its own directory, follow its restoration note, then compare the extracted file and size with the private register. Play the single compact film at the project root for review. A fresh screening encode may differ in bytes.
+
+To rebuild the master, start in the repository root. Set absolute paths for the variables below and use a fresh private workspace.
+
+| Variable | Contents |
+| --- | --- |
+| DATA | Extracted Clear recovery folder with `clear.json` and `groups/` |
+| SOURCE | Journey master with HEVC Main 10 picture and lossless ALAC |
+| MIX and SRT | Unchanged Journey WAV and English SRT |
+| WORK and PRINTS | Empty folders for checks and finished copies, outside the checkout |
+| CHAPTERS | Folder of the seven existing Clear clips, for the optional chapter check |
+
 ```sh
 set -eu
 umask 077
+REPO=$(git rev-parse --show-toplevel)
 export PYTHONPATH="$REPO/film/heart/lettering:$REPO/film:$REPO${PYTHONPATH:+:$PYTHONPATH}"
 export ONE_PETAL_WORK="$WORK" OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 mkdir -p "$WORK" "$PRINTS"
 PLAN="$REPO/film/heart/clear.json"
 MASTER="$PRINTS/One Petal - Clear Master.mp4"
 cmp "$PLAN" "$DATA/clear.json"
+python -m delivery scan "$SOURCE" "$PLAN" > "$WORK/scan.json"
 python -m delivery join "$SOURCE" "$PLAN" "$DATA/groups" "$MIX" "$MASTER" --receipt "$WORK/clear-master.json"
-python -m delivery verify "$SOURCE" "$MIX" "$MASTER" --receipt "$WORK/clear-master.json"
+python -m delivery verify "$SOURCE" "$MIX" "$MASTER" --receipt "$WORK/clear-master.json" --plan "$PLAN"
+```
+
+Check the master against the register before making another print. The scan selects groups starting at frames 0, 48, 442, 490 and 538. Compare the requested 161 frames with the 236 frames covered by those groups. Save the receipt with the working records.
+
+For a new viewing copy and a check of the existing chapters, run
+
+```sh
+python -m delivery chapters "$MASTER" "$MIX" "$CHAPTERS" --verify --records "$WORK/chapters"
 python -m delivery movie "$MASTER" "$MIX" "$SRT" "$PRINTS/One Petal.mp4" --compact --threads 3 --receipt "$WORK/compact.json"
 ```
 
@@ -25,6 +47,8 @@ For new clean plates, use a fresh cache with `ONE_PETAL_CLEAN="$DATA/clean.zip"`
 Review frames 298, 663, 1253, 1636, 1717 and 3019 along with their moving surroundings. The old lettering is available only for historical comparisons. Keep it out of the active storyboard and production notes.
 
 ## Light
+
+This section documents the retired print. For the archived checks, use the [matching source snapshot](../../../docs/studio/SETUP.md#restore-light). Current tools have changed since that package was signed off. Follow the current [private delivery workflow](../../../docs/studio/WORKFLOW.md#private-delivery) when an older package mentions a previous storage location.
 
 Five moments belong to the petal. In the first, a flower opens a space between two branches. In the last, the light of the galaxy completes a word. Let the eye find those details while the film keeps moving.
 

@@ -61,7 +61,7 @@ def expected(master, groups, plan, notes):
             original[note['first']] = note['packet_digest']
             count += note['stop'] - note['first']
             changed += sum(any(row['changed']) for row in note['pictures'])
-    require(changed > 0, 'No lettering altered the picture')
+    require(changed > 0, 'No edit altered the picture')
     return original, count, changed
 
 
@@ -135,8 +135,10 @@ def join(master, plan, cache, mix, output, receipt=None):
     return info
 
 
-def verify(master, mix, output, receipt=None):
+def verify(master, mix, output, receipt=None, plan=None):
     original = json.loads(receipt_for(output, receipt).read_text())
+    if plan is not None:
+        require(original['plan'] == read_plan(plan), 'Receipt differs from the requested edit plan')
     groups, _ = timeline(master)
     note = validate(master, mix, output, groups, read_plan(original['plan']), original['edits'])
     require(note == original, 'Saved master does not match its release receipt')

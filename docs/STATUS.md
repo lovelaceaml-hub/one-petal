@@ -20,6 +20,8 @@ The 236 frames include neighbors needed for video compression. The two repairs a
 | Both | Each contains 3,888 frames and 19 caption events. All 322 audio windows per print had zero measured offset. Integrated loudness was -16.1 LUFS and peak was -1.2 dBTP. |
 | Chapters | Seven parts cover the 3,888 pictures once each. Across 302 audio checks the measured offset was zero. Minimum picture SSIM was 0.953716. |
 
+**Recovery check, 29 December 2026.** A fresh assembly from Journey and the five clean groups matched the complete 438,678,819-byte master by SHA-256. The second verification checked the saved receipt against the Clear plan. A fresh comparison of the 103,928,736-byte viewing copy reproduced the compact picture and audio results above. The private register lists full digests. Keep the supplied SRT with its 19 optional cues and keep the two sets of recovery volumes separate.
+
 Public release is a separate decision.
 
 ## Light
@@ -65,7 +67,7 @@ Keep the source notices with the film. Check third-party media and attribution s
 
 ## East to West
 
-**28 December 2026. Previous edition.** Use History in the private studio register or the owner-only archive. This is the exact parent of Journey. See the [West handoff](HANDOVER.md#east-to-west) and [West recipe](../film/heart/west/README.md). Preserve the Morning master for comparison and restoration.
+**28 December 2026. Previous edition.** Use History in the private studio register or the private project archive. This is the exact parent of Journey. See the [West handoff](HANDOVER.md#east-to-west) and [West recipe](../film/heart/west/README.md). Preserve the Morning master for comparison and restoration.
 
 | Scope | Checked result |
 | --- | --- |

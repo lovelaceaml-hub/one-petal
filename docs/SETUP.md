@@ -1,5 +1,7 @@
 # Setting up a machine
 
+For the current 1080p film, start with [Restore Clear](studio/SETUP.md#restore-clear). The saved Journey master, mix, captions and five picture groups are sufficient to recover it. The setup below is for building earlier scenes from source.
+
 Made for Linux x86-64 with Python 3.13, 4 cores and 16 GB memory. No graphics card is needed.
 
 For Heart, keep the private Daylight master. Follow the [rebuild and checks](../film/heart/HANDOFF.md) after setting up Daylight. The new build also uses the Embree tools, OpenEXR and Shapely with the versions in the scene notes.

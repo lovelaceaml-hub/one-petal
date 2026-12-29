@@ -1,5 +1,7 @@
 # Rendering the film on GitHub's free machines
 
+**Current cut.** [Restore Clear](../film/heart/lettering/README.md#clear) from Journey with [two repair ranges](../film/heart/clear.json). This uses the [3,888-frame clock](../film/heart/edit.py) and requires no render request. Its seven chapter files are viewing excerpts. The original six-part join and the render tests below use earlier timelines.
+
 New clips, contact sheets and credit files in draft releases include a run and attempt number such as `.r1234-1`. Files with the same name are refused in a clips release. Every upload checks that the release is still a draft. The kit also preserves frames and data on a filename clash, accepting a retry only when all bytes match. A change of camera motion invalidates the scene and petal frames, while the keys for reusable source data stay separate.
 
 
@@ -91,7 +93,7 @@ Actions, Render, Run workflow. The settings already there render a few small fra
 
 ## Full-size planning for older tests
 
-For the current film use the approved 1080p edit and the chapter join below. The older 4K path has these separate limits.
+These limits apply to the earlier 4K path. See the [current delivery instructions](../docs/studio/WORKFLOW.md#private-delivery) for the 1080p film.
 
 1. Check the displayed estimate, including setup, before any request. A simulated full-size sample every 48 frames with fresh data now exceeds six machine hours with the new Cycles pass. The automatic test checks both sides of this boundary. The church camera renders directly today. Earlier versions also need four clean views of the building.
 2. When GitHub Support has said yes: choose `all`, step `1`, size `3840x2160`, quality `final`, tick "GitHub Support has agreed to this load", and tick "full size film" if the 4K film should be joined too. The join at full size stops while a license in `film/assets/SOURCES.csv` still holds a remark with the word "confirm", except for the voices, which are not in it. Frames that were already made by the same code are not made again. 37 of the 2993 pictures lie outside the fades and are never shown. They cost about 2 machine hours and are kept as a reserve in case a fade is moved.
@@ -113,6 +115,8 @@ At final quality the join makes each clip twice. `film.SIZE.10bit.mp4` (HEVC) ha
 `add_sound.py` copies the picture as it is, without encoding it again. It counts the pictures and the sound that really arrive, and stops if the clip did not come down complete or if both are not equally long. It writes `one-petal.CREDITS.txt`, where the voices are named: this one belongs to the film with voices. It also names every question that is still open in `film/assets/SOURCES.csv`, for example whether the plan for the voices covers public use. Settle it before the film is shown in public. `.gitignore` hides the mix and every film, and `public_check.py` calls them a problem if they get into Git anyway.
 
 ## Finishing a 1080p film from checked chapters
+
+**Original 78.75-second edition only.** The following join ends at frame 1889. For Clear, restore the private 10-bit master or use the [current recovery steps](../film/heart/lettering/README.md#clear).
 
 Run this step only on the private computer after approval. Keep every media path outside the repository. Give the chapters in order. Each must have closed groups of pictures, 24 frames per second, a 24000 Hz video clock, 10 bit HEVC tagged hvc1 with BT.709 colour and its exact share of the 48 kHz stereo mix in 24 bit ALAC.
 

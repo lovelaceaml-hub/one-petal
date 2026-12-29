@@ -20,5 +20,5 @@ Close to the work:
 - Each scene has its own `HANDOFF.md` in its folder, for example `film/world/pc/HANDOFF.md`: how it is made, how to run it, what was measured, what is not real enough yet.
 - Guides on how a scene was made and how to make another one like it: [atoms and cells](../film/micro/METHOD.md).
 - [tools/README.md](../tools/README.md): rendering on GitHub, the checks, the voices, the credits.
-- `film/spec.py`: clock, camera, words. The code there wins over any document.
+- For Clear, use the [Heart clock](../film/heart/edit.py), the [two repairs](../film/heart/clear.json) and the [scene map](studio/SCENES.md). The original 1,890-frame clock in `film/spec.py` applies to the early scene renders.
 - `film/assets/SOURCES.csv`: every outside source with address, license and credit.

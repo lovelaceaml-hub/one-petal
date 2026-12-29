@@ -1,8 +1,12 @@
 # The plan
 
+## Clear
+
+Open the illustrated storyboard in the project Directory. Follow the blossom through the ridge, water and city lights and into the spiral without the six added titles. Let the spoken crossing carry the change of place. Keep the two opening repairs, the church footage, the heart, the verse and the final invitation. The [scene map](studio/SCENES.md) and [recovery plan](../film/heart/clear.json) use frames 0 through 3887 at 24 fps. Review the private 1080p film before changing a shot.
+
 ## East to West
 
-The current picture uses the 162-second Heart clock. Watch the existing film before making a change. In the private register, follow the shot code to its example and the corresponding field lesson. The [studio setup](studio/SETUP.md), [frame map](studio/SCENES.md), [sound cues](studio/SOUND.md) and [type settings](studio/TYPE.md) are the working directions. The plans below preserve earlier decisions.
+This earlier edit introduced the city plates and narration carried forward into Journey and Clear. In the private register, follow the shot code to its example and the corresponding field lesson. The [studio setup](studio/SETUP.md), [frame map](studio/SCENES.md), [sound cues](studio/SOUND.md) and [type settings](studio/TYPE.md) are the working directions. The plans below preserve earlier decisions.
 
 Use the 3D harbor and lake to identify each city. Leave a full pause between the two parts of the spoken crossing. Carry the same pink petal through the window, across the fountains and toward the church. Use real landmark shapes without commercial labels. The television plays the supplied exterior montage silently in the scene. Return through the blossom to the full daytime lot. Keep the foreground sharp and hold one depth setting behind it. See [the approved destination](studio/WORKFLOW.md#private-delivery) before handing off the private files.
 

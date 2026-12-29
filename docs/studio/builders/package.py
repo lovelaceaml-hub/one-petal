@@ -100,7 +100,7 @@ for source in (
 for source in ('10b - On the way in.png', '11 - Morning arrivals.png'):
     item('review/Stills/' + source, K / 'Stills' / source)
 intro = f"""One Petal | Studio inputs
-Morning, 28 December 2026. Private. Keep the owner-only access setting.
+Morning, 28 December 2026. Keep with the private project in Media Production.
 
 For viewing open the film. For reference use Current in the Studio register.
 For a new design open Visual recipes, choose an OP example and follow its

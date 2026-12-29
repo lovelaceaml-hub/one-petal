@@ -1,5 +1,6 @@
 # Rebuilding the Heart edit
-For the current Morning ending, use [the studio setup](../../docs/studio/SETUP.md) and [sunrise](sunrise/HANDOFF.md). The Invitation tools work with the existing Heart and Daylight masters and preserve the 24 fps timeline.
+
+Start with the [Clear rebuild](lettering/README.md#clear) for the current film. This page covers the underlying Heart and Invitation edits. For the earlier Morning ending, use [the studio setup](../../docs/studio/SETUP.md) and [sunrise](sunrise/HANDOFF.md). The Invitation tools work with the existing Heart and Daylight masters and preserve the 24 fps timeline.
 
 Heart runs for 162 seconds at 24 pictures per second, from frame 0 through 3887. Use the private Daylight 1080p master and its matching recording. Keep the earlier editions intact. Times below are on the Heart clock unless the column says Daylight.
 

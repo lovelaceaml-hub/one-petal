@@ -8,6 +8,22 @@
 
 ## Restore Light
 
+For the saved Light 02 edition, check the original source manifest against its own snapshot. The current verifier has additional plan checks. Old archive notes describe the former storage location. Use [the current project](WORKFLOW.md#private-delivery) for any restored work.
+
+From the repository root, point WORK at a new private folder, SOURCE at the Journey master and PRODUCTION at the three archived Light ZIPs. The following read-only comparison checks the code, source film and packages without extracting the production assets.
+
+```sh
+set -eu
+umask 077
+SNAPSHOT=731782bca5463118f30abddc0df86950dbceb75c
+mkdir "$WORK/historical"
+git archive "$SNAPSHOT" film/heart/lettering | tar -x -C "$WORK/historical"
+CODE="$WORK/historical/film/heart/lettering"
+python -I -S "$CODE/supplement.py" --verify-only --code "$CODE" --source "$SOURCE" --output "$PRODUCTION"
+```
+
+To edit Light, use a separate checkout of the same snapshot for the steps below. Verify the extracted inputs and evidence separately.
+
 1. Use [the Light recipe](../../film/heart/lettering/README.md#light) for software, package checks, source revision, environment and controls. Use the lossless-sound Journey master. A different source invalidates the masks.
 2. The editable packages contain the alphabet and masks, the city layers, then the Light 02 materials, plan, build evidence and earlier study. Follow the third package first. The master and high-rate screening have separate sets of recovery parts. Use the restoration note in the corresponding folder.
 3. Restore outside the checkout. Use the [delivery steps](../../film/heart/lettering/delivery/README.md). Compare the frame count, original packets, colour, sample clock and [measured results](../STATUS.md#light). Inspect a foreground edge and three motion samples per cue. Use the [Light illustrations](../../film/heart/lettering/board/README.md) for historical recovery only. Preserve the active Clear storyboard and its chapter links.

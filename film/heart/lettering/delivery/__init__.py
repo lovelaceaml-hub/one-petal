@@ -1,1 +1,1 @@
-"""The Light edit keeps the Journey clock and lossless soundtrack."""
+"""Clear and Light keep the Journey clock and lossless soundtrack."""

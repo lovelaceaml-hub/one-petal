@@ -37,6 +37,7 @@ Newest first within each part. One row each: what happened, why, what helps.
 ## Programs
 | What happened | Why | What helps |
 | --- | --- | --- |
+| An earlier title study and the current film use the same receipt revision | Clear reuses five clean picture groups from Light. Each edition selects different frame ranges | Compare the receipt with the intended plan using `verify --plan`. Keep the original source revision for checking historical archive manifests |
 | The renderer crashed with some data files | Embree reads a few bytes past the end of a buffer, and the file ended at a page border | Map one page more behind it, as `npy()` in `film/world/pc/pc.cpp` does |
 | A program built on one machine crashed on another | It used instructions the other processor does not have | Build for AVX2 and pick AVX-512 only while running. Never commit compiled programs |
 | Memory reached 10.9 GB for a 4K frame of the city | The whole picture was kept in one piece | Render the picture in smaller parts |

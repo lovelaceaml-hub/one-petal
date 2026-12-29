@@ -203,6 +203,11 @@ class Pipeline(unittest.TestCase):
                              (12, 6, 7, 4))
             self.assertEqual(info['audio']['samples'], 36000)
             self.assertEqual(info, publish.verify(master, mix, out))
+            self.assertEqual(info, publish.verify(master, mix, out, plan=plan))
+            with self.assertRaisesRegex(ValueError, 'requested edit plan'):
+                publish.verify(master, mix, out, plan=dict(plan, ranges=[[0, 1]]))
+            with self.assertRaisesRegex(ValueError, 'requested edit plan'):
+                publish.verify(master, mix, out, plan=dict(plan, revision='another-edit'))
             with self.assertRaises(ValueError):
                 publish.join(master, plan, cache, mix, out)
             edited = cache / '0006-0012' / 'picture.mp4'

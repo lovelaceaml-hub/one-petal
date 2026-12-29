@@ -108,7 +108,7 @@ RESTORE IN A PRIVATE FOLDER
    Use EGL with OpenGL 3.3 and FFmpeg for delivery. The repository
    holds the eastern masks, choreography, effects and code for these volumes.
 
-Keep this material owner-only. Retain both original ZIPs, the matching
+Keep this in the private project. Retain both original ZIPs, the matching
 repository revision, original Journey media, sound, captions, source
 notices and delivery receipts. Work on copies. Store any modified assets
 under a fresh revision. No voice tracks or tutorial videos are bundled.

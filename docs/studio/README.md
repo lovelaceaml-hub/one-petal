@@ -18,4 +18,4 @@ Read one row below, then only the corresponding source. The older 4K and paused 
 | Refresh the register or illustrated tabs | [Builders and recovery](builders/README.md) |
 | Recover a prior decision | [Archive](archive/README.md) |
 
-Run `python docs/studio/audit.py` from the project root before handing off. The six cues in its Light report check the archived study. Only the two repair ranges in the [Clear plan](../../film/heart/clear.json) apply to the current film. Screen media and voice material stay private. A checked export is ready for review. Release approval is a separate decision.
+Run `python docs/studio/audit.py` from the project root before handing off. The six cues in its Light report check the archived study. The Clear report requires exactly two repairs and zero environmental titles. Verify the master receipt with the [Clear plan](../../film/heart/clear.json) before handing off. Screen media and voice material stay private. A checked export is ready for review. Release approval is a separate decision.

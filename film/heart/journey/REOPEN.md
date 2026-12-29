@@ -207,7 +207,7 @@ Excerpts cut the PCM at exact sample numbers. A 160 ms fade enters and a 230 ms 
 
 Read both clip logs. Each of the seven chapter and seven study rows must have `basis` equal to `joined master`, `source` equal to the SHA-256 of DEST and `sha256` equal to its own delivered excerpt digest. Verify using DEST without `--reels` even for an early print. The silent acting comparison has a separate inventory entry. Both screening receipts must name the same master digest and carry the same `srt_sha256` as the delivered SRT. Check the text and timing of the 19 cues on readback. The [archive check](evidence.py) in step 9 enforces the file matches. Preserve the first line of the compact log, `Compact analysis passed`, before its JSON receipt.
 
-Finish through the owner-only delivery workflow. Preserve the checks, archive reconstruction commands, source version, research decisions and completed film links in the private register. Leave the last finished edition in its history.
+Finish in the private One Petal project under Media Production. Preserve the checks, archive reconstruction commands, source version, research decisions and completed film links in the private register. Leave the last finished edition in its history.
 
 ### Recover the full-size files through a limited transfer
 

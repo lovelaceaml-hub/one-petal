@@ -36,7 +36,7 @@ The coordinator owns the plan, money, privacy, release decision and final review
 | Sound recorder | Timed edit code and approved delivery check | [Sound map](SOUND.md). Check channel count, sample bounds, loudness, cues, captions and unchanged ranges |
 | Coordinator | The four findings, film, list of sources and private verification | [Visual direction](STYLE.md), [change log](CHANGES.md), private links, rights checks, rollback and the final signed-off state |
 
-Give each recorder an allowed file list, a read-only source list, one evidence requirement and a stop condition. Keep sensitive media with its authorized editor. Ask for a compact reply with the paths, exact change, proof and uncertainty. The coordinator checks the result against source and picture, resolves any overlap, then commits related material together. No recorder may approve or publish an edit.
+Give each recorder an allowed file list, a read-only source list, one evidence requirement and a stop condition. Work from the project in Media Production. Ask for a compact reply with the paths, exact change, proof and uncertainty. The coordinator checks the result against source and picture, resolves any overlap, then commits related material together. No recorder may approve or publish an edit.
 
 ## Checkpoints
 
@@ -50,9 +50,9 @@ Give each recorder an allowed file list, a read-only source list, one evidence r
 
 ## Private delivery
 
-The project owner approved an owner-only destination for One Petal deliveries and editing backups. Verify current permissions before relying on that approval. A shared project folder does not qualify as owner-only. This includes films, clips, sound, raw takes, isolated voice, clean music bed, picture sources and working records. Reuse an approved destination while its audience and purpose still match. Keep restricted sources in their approved location. Store the actual link in the private shot plan. Before each transfer verify the account, project root, destination and audience. Keep the sharing settings unchanged. Publishing or adding recipients is a separate decision.
+Use the existing One Petal project in Media Production for the film, clips, sound, voice takes, music bed, picture sources, working records and editing backups. File the material itself in the project. Keep the folder private to the media team. Check the destination against the project root before transferring files. Keep the actual links in the private Directory and guide. Adding recipients and publishing are separate decisions.
 
-Verify the uploaded file by byte count and SHA-256, then check its parent and owner-only access. If a connection fails, check the intended folder for the same file and digest before retrying. Use the existing file ID to preserve a shared reference when correcting a delivery. Check the previous digest first. Keep old editions accessible from History. For a transfer size limit, include a play-ready screening plus a recovery copy of the original master. Restore the latter and compare its digest before cleanup. Record service or approval failures truthfully. A project decision cannot change service enforcement.
+Verify each upload by byte count and SHA-256, then check its parent and team access. If the connection fails, check the intended folder for the same file and digest before retrying. Preserve the existing file ID when correcting a delivery. Check the previous digest first. Keep old editions accessible from History. Where a transfer limit applies, supply a playable screening and a recovery copy of the original master. Restore the latter and compare its digest before cleanup.
 
 ## Keep the front page short
 
@@ -61,11 +61,13 @@ The One Petal root holds the current viewing film, Directory, Production and Arc
 | When | What to do |
 | --- | --- |
 | Starting work | Open the existing Directory. Confirm the current film, production folder, guide tab and archive by file ID. Create a directory only for a project that has none. |
-| Changing a file, version or location | Update the affected row and any guide links in the same handoff. Keep the five columns Status, Item, Link, Notes and Checked. Distinguish the viewing copy from the master and the archive. |
+| Changing a file, version or location | Update the affected row and any guide links in the same handoff. Keep Status, Item, Link, Notes, Checked and the preview column. Distinguish the viewing copy from the master and the archive. |
 | Replacing an edition | Keep the original file and its history. Move superseded reviews and alternate exports to Archive or Historical. Record the date, reason and successor in History. Preserve source paths needed by active edits. |
 | Finishing | Reopen the saved links. Match each target to its ID, parent, audience and intended version or tab. Date verified rows. Confirm the root contains one Directory and only current material. |
 
-Before reorganizing files, record their original locations. Move superseded items into the project's archive only when ownership and access stay the same. Preserve file identities and version history. Reopen the links and check access afterward. Restore the original location if a check fails. Leave items in place and link to them when a move would change access. A new style starts with the blank template. Promote it only after its own review.
+In Previews, keep a private Drive file chip for each of the seven chapters and ten stills. Hover to preview or open the original. Check those 17 targets after a move. Never publish a picture to make the preview work.
+
+Record original locations before moving files. Keep live edit paths working, preserve file IDs and version history, then verify the new parent and project access. If a move breaks a reference, repair the link or restore the original location. Start a new style from the blank template and review it before use.
 
 ## Check the records
 

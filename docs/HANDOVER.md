@@ -7,6 +7,8 @@
 1. Watch the blossom lift at 0:12, the ridge at 0:28 and the water at 0:52. Follow the spoken line across the glass from Manhattan to Las Vegas at 1:06 to 1:13. Watch the spiral at 2:05. All [six former titles](studio/TYPE.md#clear) should be absent.
 2. Check the opening and departure against Light. Keep the scale marks, temple location, television picture, heart message, verse and invitation. Listen for the same narration through each transition.
 3. Start any rebuild with the [Clear instructions](../film/heart/lettering/README.md#clear), original Journey master and [two repair intervals](../film/heart/clear.json). Compare the [master checks](STATUS.md#clear) before [private delivery](studio/WORKFLOW.md#private-delivery). Release still requires a separate decision.
+4. For an exact copy, restore the master or high-rate screening from its own volumes and compare the SHA-256 with the register. For an edit, verify the receipt against the Clear plan before changing a frame. Keep the original receipt with the original cut.
+5. The film is ready for private review. Resolve location and likeness, voice use, the television excerpt and source credits before any public release. Nothing is scheduled.
 
 ## Light
 

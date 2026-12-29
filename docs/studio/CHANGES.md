@@ -4,6 +4,8 @@
 
 ## Clear
 
+**29 December 2026. Recovery check.** Reassembled the master from Journey and the five saved picture groups. The file matched the delivered master byte for byte. Repeated the checks on the compact screening, sound and captions. The [audit](audit.py) now checks the Clear window boundaries and the [delivery verifier](../../film/heart/lettering/delivery/README.md) can compare a saved receipt with the intended plan. The film itself is unchanged.
+
 **Project organization.** Use the existing [Directory and illustrated guide](WORKFLOW.md#keep-the-front-page-short). The directory distinguishes the viewing file from the master and links to the current chapters, stills, recovery files and previous cuts. The guide now links back to it. Lettering archive preserves the older study under its original tab ID.
 
 **The edit.** The six Light titles competed with the petal for attention. Clear restores the Journey images at the blossom, ridge, sea, Manhattan, Strip and spiral. The narration continues through each shot. The heart message, verse, invitation and optional captions retain their timing.

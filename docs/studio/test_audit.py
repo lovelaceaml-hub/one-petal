@@ -200,9 +200,25 @@ class Integrity(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'recipe name'):
             audit.light_check(spec)
 
+    def test_clear_excludes_retired_titles_and_preserves_both_repairs(self):
+        spec = self.light_spec()
+        plan = audit.doc(audit.CLEAR)
+        for changed in [
+                audit.doc(audit.LETTERING/'editorial/render.json'),
+                dict(plan, ranges=[[6,86]]),
+                dict(plan, ranges=[[6,86],[482,564]]),
+                dict(plan, ranges=[[6.0,86],[482,563]]),
+                dict(plan, revision='light-01'),
+                dict(plan, cues=['retired'])]:
+            with self.subTest(plan=changed), patch.object(audit, 'doc', return_value=changed):
+                with self.assertRaisesRegex(ValueError, 'Clear must use'):
+                    audit.clear_check(spec)
+
     def test_real_index(self):
         d = audit.check()
         self.assertEqual(d['frames'], 3888)
+        self.assertEqual(d['clear'], dict(revision='light-02', ranges=2, clean_frames=161, cues=0))
+        self.assertEqual(d['records']['film/heart/clear.json'], audit.sha(audit.CLEAR.read_bytes()))
         self.assertEqual(d['light'], dict(revision='light-02', cues=6, pauses=5, ranges=8,
                                           clean_frames=161, cue_frames=472, unique_frames=633,
                                           study_links=6))

@@ -1,4 +1,6 @@
-# Light picture finishing
+# Clear and Light picture finishing
+
+For the current film use [the Clear plan and five groups](../README.md#clear). The Light commands below describe the earlier study and its eight ranges.
 
 Use the approved [Journey master](../../journey/REOPEN.md) as the source. This pass keeps its 3,888-picture clock, 19 editing sections, 48 kHz stereo mix and optional subtitles. The replacement unit is an independently decodable group of HEVC pictures. Journey has 91 of them.
 
@@ -54,10 +56,10 @@ MASTER="$PRINTS/One Petal - Light Master.mp4"
 python -m "$D" join "$SOURCE" "$PLAN" "$CACHE" "$MIX" "$MASTER" \
   --receipt "$NOTES/master.json"
 python -m "$D" verify "$SOURCE" "$MIX" "$MASTER" \
-  --receipt "$NOTES/master.json"
+  --receipt "$NOTES/master.json" --plan "$PLAN"
 ```
 
-Join checks all replacement group receipts against the requested schedule. It uses [the shared splicer](../../welcome/replace.py), validates all packet groups, checks every decoded picture and compares every lossless sound packet and 7,776,000 samples per channel. Save the JSON with the master. The verification command can repeat those checks after removing the group cache. It uses the saved packet digests for the changed groups. Its raw exposure hashes document encoder input and cannot be regenerated from the compressed master alone.
+Join checks all replacement group receipts against the requested schedule. It uses [the shared splicer](../../welcome/replace.py), validates all packet groups, checks every decoded picture and compares every lossless sound packet and 7,776,000 samples per channel. Save the JSON with the master. The verification command can repeat those checks without the group cache. Pass `--plan` to check both the revision key and the exact ranges. Clear and Light 02 share a key and use different ranges. Without that option the verifier checks only the plan saved in the receipt. It uses the saved packet digests for the changed groups. Its raw exposure hashes document encoder input and cannot be regenerated from the compressed master alone.
 
 ## Make the two screenings and chapters
 

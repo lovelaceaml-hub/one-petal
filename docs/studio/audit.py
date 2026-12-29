@@ -14,6 +14,7 @@ FILM = ROOT / 'film'
 SUN = FILM / 'heart/sunrise'
 JOURNEY = FILM / 'heart/journey'
 LETTERING = FILM / 'heart/lettering'
+CLEAR = FILM / 'heart/clear.json'
 ASSETS = FILM / 'assets/SOURCES.csv'
 PACKS = ROOT / 'tools/sources.csv'
 COLUMNS = ['file', 'source page', 'license', 'credit line', 'download', 'sha256']
@@ -614,6 +615,17 @@ def light_check(spec):
                 clean_frames=clean_count, cue_frames=total-clean_count, unique_frames=total, study_links=len(used))
 
 
+def clear_check(spec):
+    """Clear reuses Light's clean plates, never its six lettering cues."""
+    plan = doc(CLEAR)
+    repairs = [item['frames'] for item in spec['clean_only']]
+    require(plan == {'revision': spec['revision'], 'ranges': repairs}
+            and all(type(i) is int for pair in plan['ranges'] for i in pair),
+            'Clear must use exactly the two clean ranges and their receipt revision')
+    return dict(revision=plan['revision'], ranges=len(repairs),
+                clean_frames=sum(b-a for a,b in repairs), cues=0)
+
+
 def production(style):
     camera = tree(SUN/'set.py')
     guests = tree(SUN/'arrivals.py')
@@ -677,14 +689,18 @@ def check():
     profile, decisions = map(doc, ['journey/profile.json','journey/decisions.json'])
     journey_type(tokens, profile)
     journey = journey_edit(style, tokens, profile, decisions)
-    light = light_check(tokens['edition_specific_additions']['light_lettering'])
+    lettering = tokens['edition_specific_additions']['light_lettering']
+    light = light_check(lettering)
+    clear = clear_check(lettering)
     spp = production(style)
     return dict(profile=style['id'], sources=sources, packages=packages,
-                frames=frames, samples=spp, groups=len(scenes['scenes']), journey=journey, light=light,
+                frames=frames, samples=spp, groups=len(scenes['scenes']), journey=journey,
+                light=light, clear=clear,
                 records={p.relative_to(ROOT).as_posix():sha(p.read_bytes())
                          for p in [ASSETS,PACKS,HERE/'scenes.json',HERE/'type.json',HERE/'style.json',
                                    HERE/'journey/profile.json',HERE/'journey/decisions.json',
-                                   LETTERING/'editorial/shots.json',LETTERING/'editorial/render.json']})
+                                   LETTERING/'editorial/shots.json',LETTERING/'editorial/render.json',
+                                   CLEAR]})
 
 
 def main():
@@ -703,9 +719,12 @@ def main():
           journey['retained'], 'West packets retained,', journey['heart_exposures'],
           'heart exposures in', journey['heart_group'], 'reel frames')
     light = state['light']
-    print(light['revision'], 'source checks,', light['cues'], 'cues,', light['pauses'], 'pauses,',
+    print('Archived Light', light['revision'], 'source checks,', light['cues'], 'cues,', light['pauses'], 'pauses,',
           light['ranges'], 'ranges,', light['cue_frames'], 'lettered +', light['clean_frames'],
           'clean =', light['unique_frames'], 'frames,', light['study_links'], 'linked techniques')
+    clear = state['clear']
+    print('Current Clear plan,', clear['ranges'], 'repairs,', clear['clean_frames'],
+          'clean frames,', clear['cues'], 'environmental titles')
     if args.export:
         require(not args.export.resolve().is_relative_to(ROOT), 'Export outside the checkout')
         with args.export.open('x', encoding='utf-8') as f:
