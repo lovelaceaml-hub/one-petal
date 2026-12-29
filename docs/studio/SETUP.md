@@ -6,6 +6,17 @@
 2. The editable packages contain the alphabet and masks, the city layers, then the current materials, plan, build evidence and earlier study. Follow the third package first. The master and high-rate screening have separate sets of recovery parts. Use the restoration note in the corresponding folder.
 3. Restore outside the checkout. Use the [delivery steps](../../film/heart/lettering/delivery/README.md). Compare the frame count, original packets, colour, sample clock and [measured results](../STATUS.md#light). Inspect a foreground edge and three motion samples per cue. Refresh the [illustrated tabs](../../film/heart/lettering/board/README.md) in the existing guide.
 
+### Rebuild the optional review clip
+
+Use the restored Light master, the same Journey WAV and the matching join receipt. Keep the main guide and its tabs intact. Link the optional clip from the existing Lettering page. Use the full film for the uninterrupted travel and the separate chapters for longer comparisons.
+
+```sh
+python -m heart.review_light "$MASTER" "$MIX" "$PRINTS/Five moments.mp4" "$DATA/checks/records/Join2.json"
+python -m heart.review_light "$MASTER" "$MIX" "$PRINTS/Five moments.mp4" "$DATA/checks/records/Join2.json" --verify
+```
+
+The [review edit](../../film/heart/review_light.py) starts at frame zero. Its five windows begin at 0, 5.5, 10, 15 and 24.5 seconds. The reference ranges in the code are half-open film frames. Three frames of handle on either side make the sound transition. The final shot includes the complete spoken sentence. The story master and the seven chapter prints stay independent of this file.
+
 ## Restore Journey
 
 1. Start with the original East to West master, the unchanged WAV and the approved captions. Check the file hashes before restoring anything else. For viewing, use the existing film or the private master archive.

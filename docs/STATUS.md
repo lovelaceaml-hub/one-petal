@@ -15,6 +15,8 @@
 | Chapters | The seven parts cover 0 through 3887 once each. No measured audio lag. Minimum picture SSIM 0.954598. Chapter 07 reuses its verified parent file. |
 | Stills | Ten separate 16-bit PNGs. The title studies use frames 298, 663, 1253, 1636, 1717 and 3019. The four other views show the temple, Strip, church and final blossom. |
 
+The optional [five-moment review clip](../film/heart/review_light.py) is 48 seconds and 1,152 pictures. It presents excerpts at speed and keeps the last sentence intact. All 92 stereo alignment comparisons had zero measured offset. Mean picture SSIM was 0.986122. Use the full print to judge transitions between chapters.
+
 Watch the moving edges and the quiet gaps in context. The closing church scene and the television footage retain their parent frames. The departure restoration uses neighbouring exposures to estimate the previously hidden texture. Retain the first edition's source study for comparison. Viewer approval and permission for distribution remain separate from these technical checks.
 
 ## Journey
