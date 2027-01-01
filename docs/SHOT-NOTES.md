@@ -67,6 +67,6 @@ python "$SRC/reveal.py" "$PREVIOUS" reels
 python -m heart.revision join "$PREVIOUS" "$WORK" "$WORK/finished.mp4"
 ```
 
-The join checks all six replacements, time stamps, compressed picture identity within the protected ranges, decoded audio identity and a full decode. To check an existing result while the reels are available, run `python -m heart.revision verify "$PREVIOUS" "$WORK" "$WORK/finished.mp4"`. Use the [playback checks](STATUS.md#invitation-checks) on every export.
+The join checks all six replacements, time stamps, compressed picture identity within the protected ranges, decoded audio identity and a full decode. To check an existing result while the reels are available, run `python -m heart.revision verify "$PREVIOUS" "$WORK" "$WORK/finished.mp4"`. Use the [playback checks](studio/archive/STATUS-HISTORY.md#invitation-checks) on every export.
 
 For a later change to the TV alone, start from the newest master and use the background TV replacement command. Never reapply the harbor light to that master.

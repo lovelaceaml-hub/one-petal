@@ -2,6 +2,10 @@
 
 [Studio](README.md) · [Prior editions and decisions](archive/README.md) · [Delivery evidence](../STATUS.md)
 
+## Project pages
+
+**1 January 2027.** `main` and the working branch told two different stories: one said the film was paused, the other that Clear is finished. They are joined now and `main` is the place to start. The pick-up guide, checks and plan show only Clear. Everything about earlier editions moved, unchanged, to [the archive](archive/README.md). The scene handoffs say that their open lists date from the pause. No film file, scene code or setting changed.
+
 ## Clear
 
 **29 December 2026. Recovery check.** Reassembled the master from Journey and the five saved picture groups. The file matched the delivered master byte for byte. Repeated the checks on the compact screening, sound and captions. The [audit](audit.py) now checks the Clear window boundaries and the [delivery verifier](../../film/heart/lettering/delivery/README.md) can compare a saved receipt with the intended plan. The film itself is unchanged.

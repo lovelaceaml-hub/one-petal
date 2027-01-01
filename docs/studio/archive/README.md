@@ -6,19 +6,21 @@ Use a previous version for its evidence and reusable method. Its old “next ste
 
 [Clear](../../STATUS.md#clear) keeps the two repairs from Light 02 and the original Journey pictures across all six former titles. The 14-cue Light 01 test remains an earlier study. Its control files are under archive in editable package 03.
 
-The 29 December 2026 edition of Journey supersedes East to West. Preserve the original source recipe at [the West delivery revision](https://github.com/lovelaceaml-hub/one-petal/tree/8c0e05a09855fefebb0f2363be63afe20e78ab9b/docs/studio). Its [delivery results](../../STATUS.md#east-to-west) and [West settings](../style.json) remain available. The replacement keeps the soundtrack and cut clock and revises the travel, lettering and arrivals.
+The 29 December 2026 edition of Journey supersedes East to West. Preserve the original source recipe at [the West delivery revision](https://github.com/lovelaceaml-hub/one-petal/tree/8c0e05a09855fefebb0f2363be63afe20e78ab9b/docs/studio). Its [delivery results](STATUS-HISTORY.md#east-to-west) and [West settings](../style.json) remain available. The replacement keeps the soundtrack and cut clock and revises the travel, lettering and arrivals.
+
+The longer records are in three pages: [earlier pick-up guides](HANDOVER-HISTORY.md), [checks of earlier editions](STATUS-HISTORY.md) and [earlier plans](PLAN-HISTORY.md).
 
 | Edition or subject | Keep for | Current decision |
 | --- | --- | --- |
-| [Light 02](https://github.com/lovelaceaml-hub/one-petal/tree/fae0e625a64ace6cc23348a634a3b020f9438e2b/film/heart/lettering) | [Six lettering treatments](../TYPE.md#light-cue-sheet), [verified print](../../STATUS.md#light) and five-moment clip | Keep the demonstrations in History. Clear reuses the opening and departure repairs only. |
-| [Journey](https://github.com/lovelaceaml-hub/one-petal/tree/a717a86a48f2c92ea796d3fcc495d5927460daf4/docs/studio/journey) | [Original picture, soundtrack and study records](../../STATUS.md#journey) | Use this master as the starting point for [Clear](../../../film/heart/lettering/README.md#clear). |
+| [Light 02](https://github.com/lovelaceaml-hub/one-petal/tree/fae0e625a64ace6cc23348a634a3b020f9438e2b/film/heart/lettering) | [Six lettering treatments](../TYPE.md#light-cue-sheet), [verified print](STATUS-HISTORY.md#light) and five-moment clip | Keep the demonstrations in History. Clear reuses the opening and departure repairs only. |
+| [Journey](https://github.com/lovelaceaml-hub/one-petal/tree/a717a86a48f2c92ea796d3fcc495d5927460daf4/docs/studio/journey) | [Original picture, soundtrack and study records](STATUS-HISTORY.md#journey) | Use this master as the starting point for [Clear](../../../film/heart/lettering/README.md#clear). |
 | [East to West](../../../film/heart/west/README.md) | The original master, narration, city comparison, constant iris and earlier books | Restore these exact inputs before rebuilding Journey. Use History in the private register. |
 | [Morning optics and complete profile](style-morning.json) | Prior composition, gesture reveal, exposure and camera | Use [Journey](../../../film/heart/journey/README.md) for the current cities and closing shot. West supplies the soundtrack. |
-| [Original pause, 4K studies and flight](../../STATUS.md#previous-4k-review) | Source art, test methodology, camera development | Delivery is 1920 by 1080 at 24 fps. No pending 4K work |
-| [First 1080p cut](../../STATUS.md#earlier-verified-1080p-cut) | Original layer clocks, microscopy, blossom and temple | Reuse the approved opening |
-| [Daylight](../../STATUS.md#daylight-120-seconds-at-24-fps) | 120-second sources and the original star scenes | Convert the frame clock before reusing material |
-| [Heart close-up](../../STATUS.md#earlier-heart-close-up-162-seconds-at-24-fps) | Earlier camera, project-made TV option and staging | Use the wide view with the supplied church footage integrated in the display |
-| [Revised Invitation](../../STATUS.md#invitation-checks) | The sunset, plain window, first galaxy and final mix. The recoverable earlier master | Morning changes only the last 360 pictures |
+| [Original pause, 4K studies and flight](STATUS-HISTORY.md#previous-4k-review) | Source art, test methodology, camera development | Delivery is 1920 by 1080 at 24 fps. No pending 4K work |
+| [First 1080p cut](STATUS-HISTORY.md#earlier-verified-1080p-cut) | Original layer clocks, microscopy, blossom and temple | Reuse the approved opening |
+| [Daylight](STATUS-HISTORY.md#daylight-120-seconds-at-24-fps) | 120-second sources and the original star scenes | Convert the frame clock before reusing material |
+| [Heart close-up](STATUS-HISTORY.md#earlier-heart-close-up-162-seconds-at-24-fps) | Earlier camera, project-made TV option and staging | Use the wide view with the supplied church footage integrated in the display |
+| [Revised Invitation](STATUS-HISTORY.md#invitation-checks) | The sunset, plain window, first galaxy and final mix. The recoverable earlier master | Morning changes only the last 360 pictures |
 | [Previous arrivals](../../../film/heart/people/HANDOFF.md) and [fleet](../../../film/heart/cars/HANDOFF.md) | Route math, collision rules and wheel placement | New bodies, anatomy, gesture, lighting and framing use [sunrise](../../../film/heart/sunrise/HANDOFF.md) |
 | [Older verse positions](../../../film/heart/last.py) | Original overprint and still-current invitation | Use the current verse in [lens.py](../../../film/heart/sunrise/lens.py) |
 | [Earlier sky methods](../../../film/cosmos/HANDOFF.md) | Terrestrial geometry and history | For the galaxy use the procedural [space recipe](../../../film/heart/space/README.md) |
@@ -37,7 +39,7 @@ The instructions and references to Current below describe the named edition at t
 
 **The edit.** The first study put a second line and frequent lettering in the path of the eye. The print now has five pauses. A petal, the forest and moving water give the first three their texture. A shared phrase crosses the two skylines. The galaxy lights the last word. The rest of the journey can carry the narration on its own.
 
-**What stayed.** The master uses the same soundtrack, invitation, program on the television, heart and daylight return. The opening and departure have two [restored areas](../../../film/heart/lettering/clean/README.md). See the [verified results](../../STATUS.md#light), [cue map](../TYPE.md#light-cue-sheet) and [editable inputs](../../../film/heart/lettering/README.md#light).
+**What stayed.** The master uses the same soundtrack, invitation, program on the television, heart and daylight return. The opening and departure have two [restored areas](../../../film/heart/lettering/clean/README.md). See the [verified results](STATUS-HISTORY.md#light), [cue map](../TYPE.md#light-cue-sheet) and [editable inputs](../../../film/heart/lettering/README.md#light).
 
 **How to reuse it.** Match the camera first. Use a real surface inside the letters. Preserve close edges and allow time for a clean read. Keep all [illustrated material together](../WORKFLOW.md#visual-production-standard), including the tutorial introductions, settings and moving examples. OP24, OP26, OP29, OP30, OP31 and OP36 are in the print. Other entries from the 14-cue study stay in History.
 
@@ -45,7 +47,7 @@ The instructions and references to Current below describe the named edition at t
 
 **Parent cut.** Follow the light on a single petal. The harbor and Strip use new 3D backgrounds, through-glass lighting and a slower bank over the water. The foreground sheds small grains on nine occasions. The heart lettering uses a quiet traveling light. Two greetings break up the walk into church. The lens always favors the flower.
 
-**What stayed.** The 162-second soundtrack, caption times, original frame clock and 2,196 picture packets carry over from the preceding edition. The church program is still the supplied silent montage. See the [completed checks](../../STATUS.md#journey), [earlier edition](README.md) and [rebuild instructions](../../../film/heart/journey/REOPEN.md).
+**What stayed.** The 162-second soundtrack, caption times, original frame clock and 2,196 picture packets carry over from the preceding edition. The church program is still the supplied silent montage. See the [completed checks](STATUS-HISTORY.md#journey), [earlier edition](README.md) and [rebuild instructions](../../../film/heart/journey/REOPEN.md).
 
 **How to reuse it.** The private study book and the register include refreshed OP06, OP07, OP10, OP11 and OP14, and new OP15 through OP22. Use the [profile](../journey/PROFILE.md) and [type record](../TYPE.md) for settings. Keep original reference frames, measurements and coverage separate. The camera atlas, editing record and [builders](../builders/README.md#journey) let another editor repeat the comparisons.
 
@@ -55,7 +57,7 @@ The [West build](../../../film/heart/west/README.md) keeps the Morning edit cloc
 
 **Review changes.** The [window rails](../../../film/heart/west/README.md#focus-through-the-window) soften as the camera approaches the reflected Strip. The voice timing and foreground stay fixed. Use the [new input check](../../../film/heart/west/README.md#private-city-recovery) for the two city archives and the [new guide procedure](../builders/README.md#east-to-west) for the 14 visual examples. The studio graph keeps both lens settings available for comparison.
 
-**Finished checks.** The [delivery record](../../STATUS.md#east-to-west) covers both viewing copies, the restored voice insert, all picture groups, timed captions and seven consecutive chapters. Compare the old and new city, glass and iris settings in the private guide. The data-only reference package allows both guides to be regenerated.
+**Finished checks.** The [delivery record](STATUS-HISTORY.md#east-to-west) covers both viewing copies, the restored voice insert, all picture groups, timed captions and seven consecutive chapters. Compare the old and new city, glass and iris settings in the private guide. The data-only reference package allows both guides to be regenerated.
 
 ### West editing and setup records
 
@@ -87,4 +89,4 @@ The [moving display comparison](../../../film/heart/west/README.md#compare-the-m
 
 The prepared blossom inputs now have a [short restore](../SETUP.md#short-restore-with-the-baked-flower). Eight retraced foregrounds, including contact and the final frame, matched their original hashes. The type record now includes the inherited scale marks, temple and evening gates as well as the new ending.
 
-The [delivery checks](../../STATUS.md#morning-checks) cover both viewing copies, the closing chapter, lossless sound and layer restoration. Open Current in the private register for the working film and guides. The [archive](README.md) retains older approaches. Keep the 51 unresolved older source entries visible before reuse. Artistic review remains with the owner.
+The [delivery checks](STATUS-HISTORY.md#morning-checks) cover both viewing copies, the closing chapter, lossless sound and layer restoration. Open Current in the private register for the working film and guides. The [archive](README.md) retains older approaches. Keep the 51 unresolved older source entries visible before reuse. Artistic review remains with the owner.

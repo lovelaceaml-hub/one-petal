@@ -1,5 +1,9 @@
 # The temple and the departure (frames 312 to 549)
-State: paused on 2026-12-26 at the owner's wish, not finished. The scene renders from start to end. Every fault the second review named has been worked on, except one remark on the tower height that the photographs contradict, but nobody except the builder has looked at the newest stills. No build work is half done. See "To go on".
+State: in the finished 1080p film. See [the checks](../../../docs/studio/archive/STATUS-HISTORY.md#earlier-verified-1080p-cut).
+
+**This is how the scene stood when work paused on 26 December 2026.** The 1080p film was finished and checked after that. Use the lists below only if the scene is rebuilt.
+
+The scene renders from start to end. Every fault the second review named has been worked on, except one remark on the tower height that the photographs contradict, but nobody except the builder has looked at the newest stills. No build work is half done. See "Open at the pause".
 
 ## What is here
 | File | What it makes |
@@ -17,7 +21,7 @@ State: paused on 2026-12-26 at the owner's wish, not finished. The scene renders
 
 Changed outside this folder: two lines in `film/bloom/render.py` (the connection), new lines in `tools/sources.csv` and `film/assets/SOURCES.csv`, the new file `film/bloom/temple_scale.json`.
 
-Commands are under "To go on".
+Commands are under "Open at the pause".
 `data.py` asks GitHub first. Where that is not allowed, set `ONE_PETAL_STORE` to a folder.
 
 ## How the house was measured
@@ -31,7 +35,7 @@ Two photographs from opposite corners were solved together: both camera places a
 - The garden bed plants, shrubs and lamps follow the photographs in kind, not one by one. The parked cars are invented. There are no numbers on houses.
 - No sea. With the real elevation it is hidden behind ridges 6 to 8 km away until the cloud has closed, and in the morning the sun stands behind a lens that looks west, so there would be no glitter.
 
-## To go on
+## Open at the pause
 1. **Independent look at the five stills.** 456 and 492 failed in the second review and were changed a lot since. Give one reviewer who did not build the scene only the pictures and real photographs of the place. The scene passes when a viewer would believe it was filmed.
 2. **Stills 348, 372 and 408** come from commit `a82b6cd`, before the last repair in `scene.py` (pale specks along far woods). They should look the same, but that was not checked. About 37 minutes to render again.
 3. **Frames 505 to 514** with the new woods were not rendered. Render them at 960x540 (command below), run `python film/bloom/temple/flick.py DIR` and look at them. Numbers of the older code are under "Looked at". Frames 400 to 409 were also rendered before the last change of woods and walls.

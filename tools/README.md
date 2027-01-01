@@ -7,7 +7,7 @@ New clips, contact sheets and credit files in draft releases include a run and a
 
 ## Owner review on 26 December 2026
 
-The owner requested a 40-machine test of the renderer at full quality. The separate manual input `native_review` only accepts an owner dispatch from a working branch, on the public project, for all scenes at 1920x1080 with final settings, every frame, using matching code. It stops if the plan exceeds 90 machine hours. It stores only layers in draft releases. It cannot invoke the join or attest to a Support decision. No voices enter the workflow. An ordinary push cannot select this mode. Keep the review private. The finished film needs a separate yes after the review.
+**History.** This test was used for the first 1080p cut and is finished. The owner requested a 40-machine test of the renderer at full quality. The separate manual input `native_review` only accepts an owner dispatch from a working branch, on the public project, for all scenes at 1920x1080 with final settings, every frame, using matching code. It stops if the plan exceeds 90 machine hours. It stores only layers in draft releases. It cannot invoke the join or attest to a Support decision. No voices enter the workflow. An ordinary push cannot select this mode. Keep the review private. The finished film needs a separate yes after the review.
 
 The planner checks the request before it can add a file to a draft. For the opening and city it looks for matching final images already saved at twice the width and height. It verifies their archive digests, reduces them once with Lanczos and checks the 1080p images. Existing 1080p images are kept. The planner then assigns only missing frames to the workers. Earlier movies and the original files stay in place.
 
@@ -29,7 +29,7 @@ After inspecting 672 to 817 and then the entire flight, an owner can use the sep
 
 ## Default for all other large runs
 
-**Ask GitHub Support before a large run under the ordinary policy.** One final 4K render takes between about 180 and 500 machine hours, not measured on GitHub yet. Whether that is allowed is a gray area. The [terms](https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features#actions) allow the free machines only for work on the software project in the repository, forbid a burden out of proportion to its benefit, and name no number. They also say that Actions may only be used to develop and test your applications, and that excessive use in a public repository can take the free machines away from your whole account. The penalty can fall on the whole account, not only on this repository: GitHub may stop jobs, take the machines away, disable the repository, and in some cases suspend or close the account.
+**No large run is planned.** The film is finished at 1080p and the 4K render was stopped on 26 December 2026. If one is ever wanted again, ask the owner first, and then GitHub Support. One final 4K render takes between about 180 and 500 machine hours, not measured on GitHub yet. Whether that is allowed is a gray area. The [terms](https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features#actions) allow the free machines only for work on the software project in the repository, forbid a burden out of proportion to its benefit, and name no number. They also say that Actions may only be used to develop and test your applications, and that excessive use in a public repository can take the free machines away from your whole account. The penalty can fall on the whole account, not only on this repository: GitHub may stop jobs, take the machines away, disable the repository, and in some cases suspend or close the account.
 
 On 25 December 2026 the owner asked for up to 40 machines at a time. That makes a run faster. It does not make the total work smaller, so the line for the total work below stays. How many machines GitHub really gives at a time depends on the plan of the account; the others wait in line.
 
@@ -42,25 +42,21 @@ Who can see what: the code, the names in the commits, the plan and the logs of e
 The voices never go into Git or onto GitHub: not the recordings, not a mix that holds them, and not a film made with one. To make sure of that, no film and no sound at all goes in, except the score and the sound of the hall. The clips made here have the music alone. The voices come in at home, see "The voices" below.
 
 ## What to ask GitHub Support
-Send this, and wait for the answer before any run of more than 6 planned machine hours. A draft of the whole film at 1920x1080 already takes about 17.
+Not needed now, and never sent as far as these notes show. Before a 4K render, send this and wait for the answer before any run of more than 6 planned machine hours. A draft of the whole film at 1920x1080 already takes about 17.
 
 > We make a film of 78.75 seconds entirely with the code in one public repository. We would like to render it with GitHub Actions on standard Linux runners of the free kind. Your terms say that Actions is for developing and testing applications, and that excessive use can be restricted, so we ask first. One final render would take between about 180 and 500 machine hours, not measured on GitHub yet, on up to 40 machines at a time, spread over about a day. We expect to need it once, and at most a few times. The workflow starts only by hand. Frames go into draft releases of the same repository, an estimated 20 to 30 GB, and are deleted when the film is approved. Do your terms allow this use, and is there a limit we should stay under?
 
 The first look at full size (about 5 machine hours) gives real times. If they lie far from this estimate, tell Support the new number.
 
 ## Before every push
-The public repository exists and has its first commit. The project folder is not a Git folder, and it holds much that must stay at home. So never start a new history there with `git init`. Work in a clone, and let Git bring over what `.gitignore` lets through:
+Work in a clone, on a branch made from `main`. Film, sound and private files stay outside the clone.
 
 ```
-git clone https://github.com/OWNER/REPOSITORY one-petal-public && cd one-petal-public     # once
+git clone https://github.com/OWNER/REPOSITORY one-petal && cd one-petal     # once
 git config user.name "One Petal"            # once. Every commit shows this name to everyone
 git config user.email NOREPLY-ADDRESS       # once. The one that GitHub shows under Settings, Emails. It ends in users.noreply.github.com
-
-git pull                                    # from here on, every time
-git rm -rfq .                               # empties the clone, so that nothing old stays behind
-git --work-tree=PROJECT-FOLDER add -A       # takes the files from the project folder
-git restore .                               # and puts them here
 bash tools/setup_cloud.sh plan              # once, with Python 3.13: installs numpy and three more packages, best in a Python environment of its own
+
 git status                                  # read what is new, changed and gone
 git commit -m "What changed, in one line"
 PRIVATE_WORDS='a name|another name' python tools/public_check.py
@@ -68,7 +64,7 @@ python tools/data.py check bloom world vegas
 git push                                    # only after both checks. After a push it is too late
 ```
 
-Push only when the first check says 0 problems **and** someone has read its lists "FOR A PERSON TO LOOK AT". If something is wrong, `git reset --soft origin/main` takes back the commit that is not pushed yet. Put it right in the project folder and go on at `git rm`.
+Push only when the first check says 0 problems **and** someone has read its lists "FOR A PERSON TO LOOK AT". If something is wrong, `git reset --soft HEAD~1` takes back the last commit, as long as it is not pushed yet. Put it right and commit again.
 
 What the first check does:
 - It reads the files, also those inside zip, npz, gz, bz2, xz and tar, what is staged, every earlier commit, the commit texts, and the names in them. A packed file that it cannot open is marked in its list.
@@ -82,11 +78,11 @@ GitHub repeats these checks on one machine at every push, which takes a few minu
 
 ## Before the first render
 1. In the repository settings, under Actions: require approval for all outside contributors, and allow only actions pinned to a full commit id. Turning pull requests off, or limiting them to collaborators, is the stricter choice.
-2. The free machines cannot make the data of the part "cosmos": it needs more disk than GitHub promises. So this is done once in the project folder, where `film/cosmos/data` lies. Sign in with `gh auth login`, then run this there. CLONE is the folder of the clone from above: the kit asks Git which files belong to the film.
+2. Done on 26 December 2026, kept for a fresh start. The free machines cannot make the data of the part "cosmos": it needs more disk than GitHub promises. So this is done once in the project folder, where `film/cosmos/data` lies. Sign in with `gh auth login`, then run this there. CLONE is the folder of the clone from above: the kit asks Git which files belong to the film.
    ```
    GIT_DIR=CLONE/.git GIT_WORK_TREE=. GH_REPO=OWNER/REPOSITORY PRIVATE_WORDS='a name|another name' python tools/data.py prepare cosmos
    ```
-   It writes `tools/cosmos.pack.json`, which has to go into the next push, and it uploads about 5 GB. It renders 18 tiny pictures first and stores nothing if one is wrong, if a file is not on the list in `data.py`, has no line in `film/assets/SOURCES.csv`, or holds something private. Until this is done, leave out "cosmos" and "all". Every other part gets its data by itself, from public addresses. Each file has a checksum, except the snow ridge height map, which a public survey server cuts out anew each time.
+   It writes `tools/cosmos.pack.json`, which goes into the next push, and it uploads about 5 GB. It renders 18 tiny pictures first and stores nothing if one is wrong, if a file is not on the list in `data.py`, has no line in `film/assets/SOURCES.csv`, or holds something private. Every other part gets its data by itself, from public addresses. Each file has a checksum, except the snow ridge height map, which a public survey server cuts out anew each time.
 
 ## A test render
 Actions, Render, Run workflow. The settings already there render a few small frames of one part. For a look at the whole film choose section `all`, step `48`, size `960x540`, quality `draft`. The page of the run shows the plan and the time it should take. The very first run also makes the scene data, and the page names that time separately. The clip and small contact sheets are in the draft release `clips-960x540-draft`. In a clip of one part, plain purple means that the neighbouring part has no frame there yet, which is normal where two parts melt together.

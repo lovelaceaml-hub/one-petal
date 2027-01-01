@@ -1,5 +1,5 @@
 # The walk to the doors
-In review. The movement checks passed with both the initial and refined vehicle bounds. The coordinator reviews the finished church composite.
+Earlier version. Clear uses the [independent arrivals of Journey](../journey/arrivals/HANDOFF.md). The movement checks here passed with both the initial and refined vehicle bounds.
 
 The last fifteen seconds use thirteen adults in the existing church frame. Their positions, clothes and motions are procedural. No photographs, names or scanned people are in the model. The old Daylight cut remains intact. Its church survey, dimensions, garment patterns and mesh primitives are reused by these modules.
 

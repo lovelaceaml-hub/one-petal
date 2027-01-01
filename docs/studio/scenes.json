@@ -519,6 +519,6 @@
       "Review both joins in motion and check any shared source group consumers",
       "Rebuild only the affected reel or reels, join against the current master and verify packet order, audio identity and full decode as documented in the Heart handoff"
     ],
-    "verification_references": ["../../film/heart/edit.py", "../../film/heart/HANDOFF.md#finish-and-check", "../../docs/STATUS.md#invitation-checks", "../../docs/STANDARD.md"]
+    "verification_references": ["../../film/heart/edit.py", "../../film/heart/HANDOFF.md#finish-and-check", "archive/STATUS-HISTORY.md#invitation-checks", "../../docs/STANDARD.md"]
   }
 }

@@ -9,9 +9,9 @@ The [scene guide](docs/studio/SCENES.md) follows the petal across the cuts. Use 
 Earlier films and their reusable elements are indexed in [History](docs/studio/archive/README.md). Keep Journey as the picture and sound source for Clear. Light preserves the earlier lettering study.
 
 ## Before anyone starts a large render on GitHub
-The owner requested a private review on up to 40 machines. [The review plan](tools/README.md) records the limits and the separate decision on the finished film. Ordinary runs still use the six hour project limit.
+No render is planned. Clear is finished at 1920 by 1080 and is restored from saved files, and the 4K render was stopped on 26 December 2026. If a large render is ever wanted again, the project limit of six machine hours applies, and the owner decides first.
 
-Whether that is allowed is a gray area. The [terms for GitHub Actions](https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features#actions) allow the machines only for work on the software project in the repository, forbid a burden out of proportion to the benefit, and name no number. They also say that Actions may only be used to develop and test your applications, and that excessive use in a public repository can take the free machines away from your whole account. The penalty can fall on the whole account, not only on this repository: GitHub may stop jobs, restrict or disable, and in some cases suspend or close the account. The steps, and what to ask, are in [tools/README.md](tools/README.md).
+Whether a larger run is allowed is a gray area. The [terms for GitHub Actions](https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features#actions) allow the machines only for work on the software project in the repository, forbid a burden out of proportion to the benefit, and name no number. They also say that Actions may only be used to develop and test your applications, and that excessive use in a public repository can take the free machines away from your whole account. The penalty can fall on the whole account, not only on this repository: GitHub may stop jobs, restrict or disable, and in some cases suspend or close the account. The steps, and what to ask, are in [tools/README.md](tools/README.md).
 
 ## What is where
 

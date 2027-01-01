@@ -4,7 +4,7 @@ This is a short working index for the Journey edition. It points to current comp
 
 ## Production status
 
-The 1920 by 1080 Journey film is assembled and checked. See [the results](../../STATUS.md#journey) for the full 3,888 pictures, sound, captions and delivery. The early trial replaced 48 frames. The final assembly replaces 1,692, with 2,196 packets retained from the original master.
+The 1920 by 1080 Journey film is assembled and checked. See [the results](../archive/STATUS-HISTORY.md#journey) for the full 3,888 pictures, sound, captions and delivery. The early trial replaced 48 frames. The final assembly replaces 1,692, with 2,196 packets retained from the original master.
 
 | Component | Actual production evidence | Source record |
 | --- | --- | --- |

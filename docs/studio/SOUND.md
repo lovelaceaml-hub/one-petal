@@ -8,15 +8,15 @@ The [master comparison](../STATUS.md#clear) confirms the same sound as Journey a
 
 ## Light soundtrack
 
-Light preserves every Journey master audio packet, all 19 caption events and the same voice timing. Render with [the original mix](../../film/heart/lettering/delivery/README.md) and check [both prints](../STATUS.md#light). Let the words pass through the glass on the two directional cues. The separate chapters have short audio tapers at excerpt cuts. Keep the unbroken master for assembly.
+Light preserves every Journey master audio packet, all 19 caption events and the same voice timing. Render with [the original mix](../../film/heart/lettering/delivery/README.md) and check [both prints](archive/STATUS-HISTORY.md#light). Let the words pass through the glass on the two directional cues. The separate chapters have short audio tapers at excerpt cuts. Keep the unbroken master for assembly.
 
 ## Journey soundtrack
 
-Journey carries the entire West mix on the same 24 fps clock. Preserve 2,000 samples per picture per channel. The two directional cues begin at 67.805 and 70.893 seconds. The church screen adds pictures only. [Assemble](../../film/heart/journey/release.py) with the approved WAV. For screenings, use the 19 original caption events, disabled by default. Check the [playback comparisons](../../film/heart/journey/playback.py) and [delivery results](../STATUS.md#journey).
+Journey carries the entire West mix on the same 24 fps clock. Preserve 2,000 samples per picture per channel. The two directional cues begin at 67.805 and 70.893 seconds. The church screen adds pictures only. [Assemble](../../film/heart/journey/release.py) with the approved WAV. For screenings, use the 19 original caption events, disabled by default. Check the [playback comparisons](../../film/heart/journey/playback.py) and [delivery results](archive/STATUS-HISTORY.md#journey).
 
 ## West baseline
 
-East to West runs 162 seconds at 1920 by 1080 and 24 fps. Its master, two playback copies and 19 caption cues passed the [film checks](../STATUS.md#east-to-west). Preserve the underlying Morning WAV and its edit package. Use the private audio archive for voices, score and recovery data.
+East to West runs 162 seconds at 1920 by 1080 and 24 fps. Its master, two playback copies and 19 caption cues passed the [film checks](archive/STATUS-HISTORY.md#east-to-west). Preserve the underlying Morning WAV and its edit package. Use the private audio archive for voices, score and recovery data.
 
 The sound clock is 48,000 samples per second. Each 24 fps frame spans exactly 2,000 samples. Count sample ranges as start inclusive and end exclusive. The expected WAV is stereo, 24 bit PCM, 7,776,000 samples per channel. Use one continuous clock for score, dialogue, captions, spoken landmarks, picture and final mux.
 

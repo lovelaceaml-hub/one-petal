@@ -1,6 +1,6 @@
 # East to West
 
-A new private edition on the Morning clock, 3,888 frames at 24 fps. Keep Morning and the earlier builds. Save private media outside the checkout. Follow the [studio restore](../../../docs/studio/SETUP.md) before editing. See the [completed film checks](../../../docs/STATUS.md#east-to-west) and [delivery record](../../../docs/studio/WORKFLOW.md#private-delivery).
+A new private edition on the Morning clock, 3,888 frames at 24 fps. Keep Morning and the earlier builds. Save private media outside the checkout. Follow the [studio restore](../../../docs/studio/SETUP.md) before editing. See the [completed film checks](../../../docs/studio/archive/STATUS-HISTORY.md#east-to-west) and [delivery record](../../../docs/studio/WORKFLOW.md#private-delivery).
 
 ## Focus
 

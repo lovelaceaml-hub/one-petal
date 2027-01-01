@@ -4,7 +4,7 @@
   "integrated_film": "1920 x 1080 at 24 fps, 162 seconds",
   "verified_on": "29 December 2026",
   "source_revision": "335c238931e03920d62a105cf6204c13206987f2",
-  "delivery": {"record": "docs/STATUS.md#journey", "decoded_frames": 3888, "preserved_video_packets": 2196, "replaced_frames": 1692, "samples_per_channel": 7776000, "screening_cues": 19, "chapters": 7, "motion_excerpts_with_sound": 7, "silent_acting_comparisons": 1, "stills": 17, "television_checks": 4},
+  "delivery": {"record": "docs/studio/archive/STATUS-HISTORY.md#journey", "decoded_frames": 3888, "preserved_video_packets": 2196, "replaced_frames": 1692, "samples_per_channel": 7776000, "screening_cues": 19, "chapters": 7, "motion_excerpts_with_sound": 7, "silent_acting_comparisons": 1, "stills": 17, "television_checks": 4},
   "edit": {
     "clock_fps": 24,
     "range_convention": "Half-open, zero-based",

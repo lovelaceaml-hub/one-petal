@@ -2,7 +2,7 @@
 
 [Editable recipe](profile.json) · [Direction and judgment](../STYLE.md) · [West baseline](../style.json) · [Journey production notes](PLAYBOOK.md)
 
-The [Journey film](../../STATUS.md#journey) uses this realistic 3D profile over the preserved East to West baseline. The 22 private design records use the same settings. Match the book’s `profile` field to `design_profile_id` in the production recipe. Its own `id` identifies the production settings. Keep the earlier profile intact when changing the style.
+The [Journey film](../archive/STATUS-HISTORY.md#journey) uses this realistic 3D profile over the preserved East to West baseline. The 22 private design records use the same settings. Match the book’s `profile` field to `design_profile_id` in the production recipe. Its own `id` identifies the production settings. Keep the earlier profile intact when changing the style.
 
 ## Carry into another series
 
@@ -33,4 +33,4 @@ For a distinct visual language, start with [the blank style template](../templat
 
 ## Verification and reuse
 
-Start with [the component playbook](PLAYBOOK.md) and [the Journey handoffs](../../../film/heart/journey/README.md). Review the [finished results](../../STATUS.md#journey). For a revision, run the same checks on its actual master and exported viewing files. Retain the old results with their matching edition.
+Start with [the component playbook](PLAYBOOK.md) and [the Journey handoffs](../../../film/heart/journey/README.md). Review the [finished results](../archive/STATUS-HISTORY.md#journey). For a revision, run the same checks on its actual master and exported viewing files. Retain the old results with their matching edition.

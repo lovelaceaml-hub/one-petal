@@ -1,12 +1,14 @@
 # Great Wall and Giza, 22.1 to 28 s (frames 530 to 671)
 
-**Review update, 26 December 2026.** The cloud veil eases the Great Wall entrance and the last part of Giza before the Paris reveal. The largest mean brightness steps in the small background check were 11.1 and 14.8 levels. The shared flight, light table and render kit are described in docs/STATUS.md. The notes below give the earlier state.
+**Review update, 26 December 2026.** The cloud veil eases the Great Wall entrance and the last part of Giza before the Paris reveal. The largest mean brightness steps in the small background check were 11.1 and 14.8 levels. The shared flight, light table and render kit are described in ../../../docs/studio/archive/STATUS-HISTORY.md. The notes below give the earlier state.
 
-The 1080p motion check is complete. See [the full review](../../../docs/STATUS.md).
+The 1080p motion check is complete. See [the full review](../../../docs/studio/archive/STATUS-HISTORY.md).
 
 ## Earlier scene notes
 
-State: in repair, paused on 26 December 2026. The code here is the repair. It was stopped before its own report, while the ledges of the Giza plateau were being rebuilt.
+**This is how the scene stood when work paused on 26 December 2026.** The 1080p film was finished and checked after that. Use the lists below only if the scene is rebuilt.
+
+The code here is the repair. It was stopped before its own report, while the ledges of the Giza plateau were being rebuilt.
 
 A path tracer of its own in C++ (`wg.cpp`, Embree and Open Image Denoise). The scenes are built by Python.
 
@@ -46,7 +48,7 @@ THINGS TO KNOW
 - The way out of the cloud before Giza brightens evenly now, without a gray slab and without a flash.
 - **Half done:** `giza_build.py` of the last minutes breaks up the pale curved ledges of frames 627 to 645, which looked like contour lines on a map, and smooths the small lumps of the sand drifts. It parses, but it was never rendered. If the plateau looks wrong, this is the place.
 
-## Go on here
+## Open at the pause
 1. Render 610, 627, 632, 642 and 658 at 1920x1080 and look at the plateau first.
 2. Go through the list of the review below, one by one.
 3. Clip 526 to 672 at 960x540, final quality. This part has never been seen as a moving clip.

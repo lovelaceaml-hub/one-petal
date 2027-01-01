@@ -2,20 +2,22 @@
 
 **Review update, 26 December 2026.** The first eighteen frames of the Paris reveal now share a smooth curve with the cloud at the end of Giza. Flight 1 turns the lens in the shared world path. The mean brightness step in the 960x540 reveal fell from 56.4 to 8.7 levels. A joined HD review follows. The notes below give the earlier state.
 
-The 1080p motion check is complete. See [the full review](../../../docs/STATUS.md).
+The 1080p motion check is complete. See [the full review](../../../docs/studio/archive/STATUS-HISTORY.md).
 
 ## Earlier scene notes
 
-State: **paused on 26 December 2026, in good order.** Every frame renders. The near walls are merged. The calm cloud passage (724 to 759) and the slower evening (773 to 801) are new, looked at small by the builder only, and wait for a render in HD.
+**This is how the scene stood when work paused on 26 December 2026.** The 1080p film was finished and checked after that. Use the lists below only if the scene is rebuilt.
 
-## Start here when you go on
+The Grand Canyon is only in the early cuts. Clear goes from Paris over the sea to Liberty Island. Every frame renders. The near walls are merged. The calm cloud passage (724 to 759) and the slower evening (773 to 801) are new, looked at small by the builder only, and wait for a render in HD.
+
+## How to render it, and what was open at the pause
 1. One picture: `python film/world/render.py --start 744 --end 745 --size 1920x1080 --out DIR --quality final` (`--end` is not included). The clip of the new parts: the same with `--start 720 --end 802`. Small and quick: `--size 480x270 --quality draft`, about 1.6 s a frame on 4 cores.
 2. The first run on a new machine fetches about 1 GB and builds the scene files (3 GB in `cache/`, minutes). Later runs load the canyon in about 16 s. Memory at 4K: 4.4 GB for the tracer (measured at 790).
 3. Everything that changes over time stands in `look.py`. A change there needs no new build. Changes in `pc.cpp`, `canyon.py` and `clouds.py`: see `film.py`, which builds tracer and canyon again by itself, but not the clouds: delete `cache/clouds` after a change of the cover in `clouds.py`.
 
 **Open, in this order:**
 1. Render 720 to 801 in HD, final, and watch it as a clip. The final code of the two passing clouds was seen as stills and in small only (480x270 every frame, 960x540 ten frames), never at 1920x1080 or 4K and never in motion. Memory and time of `bank()` at 4K are not measured.
-2. The shutter over the canyon (`shut` in `look.py`, 4.5 degrees from 32.25 to 33.25 s): the owner decides between sharp and about 24 degrees, the coordinator tells the result.
+2. The shutter over the canyon (`shut` in `look.py`, 4.5 degrees from 32.25 to 33.25 s): never decided, and no longer needed unless the canyon returns to the film.
 3. The sky at the top of the picture falls by 8, 9 and 8 levels at 791, 792 and 793, a little over the wanted 7, because the camera turns up there. Curve: `belfast_sunset` in `SK`, keys 32.88 to 33.04.
 
 **Stills in the owner's folder:** nine at 3840x2160, final: 690, 706, 722, 738 from before `7d61e9b`, and 770, 782, 790, 797, 802 from `1fcc748`. The light of 738, 782, 790 and 797 has changed since then, so these four are out of date. No newer 4K stills exist.

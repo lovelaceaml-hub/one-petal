@@ -20,7 +20,7 @@ Use the same Python environment as Daylight, with `film` on the import path. The
 
 The Paris job has completed on 40 workers. All 144 full-size backgrounds passed the checks on retrieval. The [wall, desert and river](reproject.md) use the actual depth of each new view to carry the camera between exposures. [The harbor](harbor/README.md) turns from open sea towards the torch, crosses the water at night and passes through a reflection into [the Strip](boulevard/README.md). The 13-second Strip reel begins during the reflection and joins the previous aerial camera with another six seconds to reach the evening church.
 
-The daytime entrance now combines the separate members, door motion and parked fleet in `entrance.py`. The focus and lettering in `last.py` allow the audience to see the full rows of cars, then follow the foreground flower as it comes to rest. The last 34 frames have no lettering. The [final checks](../../docs/STATUS.md) cover both complete movies, nine clips with sound and twelve 16-bit stills. Use the landmarks version of the city footage.
+The daytime entrance now combines the separate members, door motion and parked fleet in `entrance.py`. The focus and lettering in `last.py` allow the audience to see the full rows of cars, then follow the foreground flower as it comes to rest. The last 34 frames have no lettering. The [final checks](../../docs/studio/archive/STATUS-HISTORY.md) cover both complete movies, nine clips with sound and twelve 16-bit stills. Use the landmarks version of the city footage.
 
 ## Watching the joins
 

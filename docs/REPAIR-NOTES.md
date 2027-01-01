@@ -1,6 +1,6 @@
 # Notes the coordinator gave the repair builders
 
-Kept as they were written on 25 and 26 December 2026, with the paths of a private machine taken out. They hold the reasons behind many small decisions. Where they differ from a newer `HANDOFF.md`, the newer one counts.
+**History.** Kept as they were written on 25 and 26 December 2026, with the paths of a private machine taken out. They hold the reasons behind many small decisions. Where they differ from a newer `HANDOFF.md`, the newer one counts.
 
 ## What stays fixed
 - `spec.py`: timing, zoom, lens, join colors, petal path, words. Do not edit it. The camera paths and joins already built are approved foundations. Improve a path only to fix a visible fault, and report it.

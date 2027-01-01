@@ -1,10 +1,12 @@
 # The church, 41.5 to 54.9 s (frames 996 to 1317)
 
-The 1080p review covers all 516 frames from 802 through 1317. The light increases smoothly through 996 to 1004. Clipping the concrete at the wall restored the missing strip at the left door. Checks at 1058, 1186 and 1266 show the repair over the approach, hold and departure. Both porch lamps light in sequence. The jump in movement around 1305 follows the camera as it turns above the neighborhood. See [the finished review](../../docs/STATUS.md).
+The 1080p review covers all 516 frames from 802 through 1317. The light increases smoothly through 996 to 1004. Clipping the concrete at the wall restored the missing strip at the left door. Checks at 1058, 1186 and 1266 show the repair over the approach, hold and departure. Both porch lamps light in sequence. The jump in movement around 1305 follows the camera as it turns above the neighborhood. See [the finished review](../../docs/studio/archive/STATUS-HISTORY.md).
 
 ## Earlier church review
 
-State: in repair, paused on 26 December 2026. The code here is the repair, far along by the look of its stills. It was stopped before its own report.
+**This is how the scene stood when work paused on 26 December 2026.** The 1080p film was finished and checked after that. Use the lists below only if the scene is rebuilt.
+
+The code here is the repair. It was stopped before its own report.
 
 The flight over the city before it (33.4 to 41.8 s) has its own notes in [strip/HANDOFF.md](strip/HANDOFF.md).
 
@@ -48,7 +50,7 @@ Things to know:
 - Finished 4K stills of this state: 1186 and 1250. They were looked at by the coordinator at reduced size and are the best so far. 1034 and 1082 were not made again.
 - Added at the pause by the coordinator, **not rendered yet**: `amb()` in `hd/shot.py` starts at .42 at 41.6 s and reaches 1 at 44.4 s, to meet the city, which holds .42 up to the join. Look at every fifth frame from 990 to 1045, and at the street lamps and warm light there.
 
-## Go on here
+## Open at the pause
 1. Render 1034, 1082, 1290, 1303 at 3840x2160 and go through the list of the review below, one by one.
 2. Clip 990 to 1317 at 960x540, final quality: the two joins (41.5 to 41.8 s and 54.3 to 54.7 s), the lamps coming on, no flicker on the roof tiles and the vents.
 3. The petal lands by the entrance at about 45 s and lifts off at 52.5 s, see `film/bloom/HANDOFF.md`.

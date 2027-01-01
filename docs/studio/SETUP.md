@@ -26,7 +26,7 @@ To edit Light, use a separate checkout of the same snapshot for the steps below.
 
 1. Use [the Light recipe](../../film/heart/lettering/README.md#light) for software, package checks, source revision, environment and controls. Use the lossless-sound Journey master. A different source invalidates the masks.
 2. The editable packages contain the alphabet and masks, the city layers, then the Light 02 materials, plan, build evidence and earlier study. Follow the third package first. The master and high-rate screening have separate sets of recovery parts. Use the restoration note in the corresponding folder.
-3. Restore outside the checkout. Use the [delivery steps](../../film/heart/lettering/delivery/README.md). Compare the frame count, original packets, colour, sample clock and [measured results](../STATUS.md#light). Inspect a foreground edge and three motion samples per cue. Use the [Light illustrations](../../film/heart/lettering/board/README.md) for historical recovery only. Preserve the active Clear storyboard and its chapter links.
+3. Restore outside the checkout. Use the [delivery steps](../../film/heart/lettering/delivery/README.md). Compare the frame count, original packets, colour, sample clock and [measured results](archive/STATUS-HISTORY.md#light). Inspect a foreground edge and three motion samples per cue. Use the [Light illustrations](../../film/heart/lettering/board/README.md) for historical recovery only. Preserve the active Clear storyboard and its chapter links.
 
 ### Rebuild the optional review clip
 
@@ -44,7 +44,7 @@ The [review edit](../../film/heart/review_light.py) starts at frame zero. Its fi
 1. Start with the original East to West master, the unchanged WAV and the approved captions. Check the file hashes before restoring anything else. For viewing, use the existing film or the private master archive.
 2. Use the [recovery map](journey/RECOVERY.md) to select the relevant scene or source pack and the [reopen procedure](../../film/heart/journey/REOPEN.md) for executable steps. The arrival set uses its own work root. Keep the six motion archives together.
 3. Check an endpoint and a middle frame at 1920 by 1080. Restore only the changed picture group and the necessary handles. The [edit decisions](journey/decisions.json) give all 13 ranges. Retain the camera file and the 38 near-window plates through the master and compact checks.
-4. Read the review archive and [finished results](../STATUS.md#journey). For a new export, compare every picture, all 19 caption events, the full audio clock and the moving TV in all four prints. Take fresh guide images from the joined master. [Rebuild the books](builders/README.md#journey) before clearing your work folder.
+4. Read the review archive and [finished results](archive/STATUS-HISTORY.md#journey). For a new export, compare every picture, all 19 caption events, the full audio clock and the moving TV in all four prints. Take fresh guide images from the joined master. [Rebuild the books](builders/README.md#journey) before clearing your work folder.
 
 ## Restore the West parent
 

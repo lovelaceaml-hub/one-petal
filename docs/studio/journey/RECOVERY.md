@@ -15,7 +15,7 @@ See [the tested source and screening commands](../../../film/heart/journey/REOPE
 
 ## Readiness and version checks
 
-Journey is complete for private viewing. Use [the verified delivery record](../../STATUS.md#journey), [the setup checklist](../../../film/heart/journey/REOPEN.md) and [the scene handoffs](../../../film/heart/journey/README.md). The preceding East to West master remains the source required for assembly.
+Journey is complete for private viewing. Use [the verified delivery record](../archive/STATUS-HISTORY.md#journey), [the setup checklist](../../../film/heart/journey/REOPEN.md) and [the scene handoffs](../../../film/heart/journey/README.md). The preceding East to West master remains the source required for assembly.
 
 Liberty and Harbor use the staged Embree 4.4.0 runtime. The host has a separate Embree 4.3.3 package. The local Blender authoring Python uses `bpy` 5.3.1 and Python 3.13.5. Python 3.12 and Blender command line 4.3.2 are separate tools for compatible workflows. Do not exchange their libraries or resave a Blender 5.3.1 source in Blender 4.3.2. Check the exact component handoff for the active interpreter, package versions, compiler and native libraries before building.
 

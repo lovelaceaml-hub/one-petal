@@ -1,13 +1,15 @@
 # Las Vegas from the air, 33.4 to 41.8 s
 
-The 1080p flight from the canyon through the Strip and up to the church has been checked in motion. The lower left glass at 826 and 850 shows broken reflections moving with the camera. The transition at 996 to 1004 keeps the moving traffic and the increasing light. See [the measurements](../../../docs/STATUS.md).
+The 1080p flight from the canyon through the Strip and up to the church has been checked in motion. The lower left glass at 826 and 850 shows broken reflections moving with the camera. The transition at 996 to 1004 keeps the moving traffic and the increasing light. See [the measurements](../../../docs/studio/archive/STATUS-HISTORY.md).
 
 ## Earlier aerial review
 
-State: PAUSED on 26 December 2026 at the owner's wish, not finished. The code is complete and every frame can be rendered. What is missing are checks, listed under "Open".
+**This is how the scene stood when work paused on 26 December 2026.** The 1080p film was finished and checked after that. Use the lists below only if the scene is rebuilt.
+
+The code is complete and every frame can be rendered.
 How it was set up, how it works and how to do it again: [HOWTO.md](HOWTO.md).
 
-## Open, in this order
+## Open at the pause
 1. **An outside look at 850 and 826 with the crooked glass** (commit 496792e). Give it to someone who has not seen the work. The fifth review passed 826, 906, 962 and 1002 and failed 850, only for its lower left quarter (x 0 to 1200, y 1600 to 2160 of 3840x2160): pale columns, the mirror images of lit hotels in flat glass. They are now broken up, but a faint column is left at about x 60, y 1950 and x 320, y 1770. If it still fails: `m_glass` in `scene_strip.py`, the size of `tilt` (.20), `Roughness` (.16) and the mirror strength (.30 to .46).
 2. **The clip.** Frames 802 to 1011 at 960x540, final quality, do not exist yet for this light and glass. Render, then `python film/vegas/strip/check_motion.py FOLDER`, look at each place it names, and play it at normal speed. Look above all at: the join to the world scene 802 to 823, the glow at the horizon 826 to 845 (if it flares up, stretch it over twice as many frames, table `SKY_K` in `strip.py`. If it reads as the camera tilting to the light, leave it), the crossing at 858, the join to the church 990 to 1010.
 3. **The join to the church** needs one line in the church's own code, which its builder makes: in `film/vegas/hd/shot.py` the light becomes `mix(.42, 1., smooth(t, 41.6, 44.4))`. See "The light" below. On 26 December main still has the old line `mix(.075, 1., smooth(t, 41.2, 43.9))`. Until it changes, the ground jumps in brightness at the join.

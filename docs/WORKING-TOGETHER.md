@@ -1,21 +1,25 @@
 # Working together
 
-One session coordinates, brings the parts together and merges. Each builder has one scene, one branch and one pull request.
+One session coordinates, brings the parts together and merges. Each piece of work has one branch, made from `main`, and one pull request.
 
-Use [Clear](HANDOVER.md#clear) and the [current scene map](studio/SCENES.md) for the 162-second edit. The assignments below describe the original camera timeline.
+Use [Clear](HANDOVER.md#clear) and the [current scene map](studio/SCENES.md) for the 162-second edit. This table shows which folder holds what. If two people work at once, each takes a different folder.
 
-| Part | Folder | Branch and pull request |
-| --- | --- | --- |
-| Coordination, render kit, joining, sound, documents | `tools/`, `film/assemble/`, `film/music/`, `docs/` | `world-flight`, [4](https://github.com/lovelaceaml-hub/one-petal/pull/4), and `project-docs` |
-| Atoms to petal skin, 0 to 9.5 s | `film/micro/` | `scene-atoms`, [8](https://github.com/lovelaceaml-hub/one-petal/pull/8) |
-| Pangyo Temple, frames 312 to 549 | `film/bloom/temple/` | `scene-temple`, [6](https://github.com/lovelaceaml-hub/one-petal/pull/6) |
-| Paris to the Grand Canyon, frames 672 to 818 | `film/world/pc/` | `scene-paris-canyon`, inside [4](https://github.com/lovelaceaml-hub/one-petal/pull/4) |
-| Las Vegas from the air, 33.4 to 41.8 s | `film/vegas/strip/` | `scene-strip`, [7](https://github.com/lovelaceaml-hub/one-petal/pull/7) |
-| Blossom and ending, church, Great Wall and Giza | `film/bloom/`, `film/vegas/`, `film/world/wg/` | built beside the coordinator, pushed by the coordinator |
+| Part | Folder |
+| --- | --- |
+| The current cut: edit, lettering, sound, city and church scenes of the 162-second film | `film/heart/` |
+| Records, settings and checks of the current cut | `docs/studio/` |
+| The two-minute cut and its finishing tools | `film/recut/` |
+| Render kit, joining, score, general documents | `tools/`, `film/assemble/`, `film/music/`, `docs/` |
+| Atoms to petal skin | `film/micro/` |
+| Blossom, ending and Pangyo Temple | `film/bloom/`, `film/bloom/temple/` |
+| Great Wall and Giza | `film/world/wg/` |
+| Paris, ocean and Grand Canyon (the canyon is only in the early cuts) | `film/world/pc/` |
+| The church, and Las Vegas from the air | `film/vegas/`, `film/vegas/strip/` |
+| Earth to the edge of the universe | `film/cosmos/` |
 
 ## Messages
-- **To the coordinator:** write a comment in the pull request of your branch, or a new line in its text. Begin with `QUESTION:`, `BLOCKED:`, `DONE:` or `NOTE:`. While the coordinator is at work, a watcher looks at all pull requests once a minute.
-- **From the coordinator:** a comment in your pull request, beginning with `NOTE from the coordinator`. The owner chose this way on 25 December 2026: look there once a minute while you work, and again before you finish. Direct messages reach only a session that never had the owner's computer attached.
+- **To the coordinator:** write a comment in the pull request of your branch, or a new line in its text. Begin with `QUESTION:`, `BLOCKED:`, `DONE:` or `NOTE:`.
+- **From the coordinator:** a comment in your pull request, beginning with `NOTE from the coordinator`. Look there before you start and again before you finish.
 - Between two pieces of work a session does not run and sees no new comments. Then the owner has to wake it with a short message. So finish by saying in the pull request what is open.
 - **To another builder:** a comment in the pull request of that builder. Say which branch you are from, because all comments come from the same account.
 - Do not wait for an answer if other work is left. Say what you assume and go on.
@@ -28,7 +32,7 @@ Use [Clear](HANDOVER.md#clear) and the [current scene map](studio/SCENES.md) for
 4. Never force a push to `main`, and do not push to the branch of someone else.
 
 ## Merging
-The owner gave the coordinator the merging on 25 December 2026. Builders do not merge.
+Builders do not merge their own scene. The coordinator does.
 
 The coordinator merges when all of this is true:
 - the check on GitHub has passed for the newest commit,

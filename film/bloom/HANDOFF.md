@@ -1,10 +1,12 @@
 # The cherry blossom, the tree and the ending (frames 214 to 311 and 1700 to 1889), and the traveling petal
 
-At 1080p the fine veins fade across 245 and 246 as the flower comes into view. The release still leads into the approved turns and bending. The complete flight and the 170-frame ending have passed the picture and sound checks. See [the current status](../../docs/STATUS.md).
+At 1080p the fine veins fade across 245 and 246 as the flower comes into view. The release still leads into the approved turns and bending. The complete flight and the 170-frame ending have passed the picture and sound checks. See [the current status](../../docs/studio/archive/STATUS-HISTORY.md).
 
 ## Earlier blossom review
 
-State: in review. Repair round 1 is done and looked at by the builder. The second independent review has not happened yet.
+**This is how the scene stood when work paused on 26 December 2026.** The 1080p film was finished and checked after that. Use the lists below only if the scene is rebuilt.
+
+Repair round 1 was done and looked at by the builder. No second independent review of the 4K stills was made.
 
 ### Shadow at release
 

@@ -1,5 +1,5 @@
 # The church television
-In review. Background mode projects ten seconds of silent local video on the TV through the existing entrance lens.
+Finished, used in Clear. Background mode projects ten seconds of silent local video on the TV through the existing entrance lens.
 
 ## Background television
 

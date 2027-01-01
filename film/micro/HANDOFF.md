@@ -1,5 +1,5 @@
 # The opening, 0 to 9.5 s: atom to petal skin
-**In review at 1920x1080.** Keep the fine folds, the grain on steep sides and the existing join to the blossom. The first contact with the surface now uses a smaller cache.
+**In the finished 1080p film.** Keep the fine folds, the grain on steep sides and the existing join to the blossom. The first contact with the surface now uses a smaller cache.
 
 ### First contact at frame 135
 

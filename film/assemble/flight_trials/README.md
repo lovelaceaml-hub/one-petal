@@ -1,6 +1,6 @@
 # Trial flights of the petal, near and far
 
-The film uses Flight 1. The first 146-frame review, the full 789-frame flight and the score-only check are complete. See [the final measurements](../../../docs/STATUS.md).
+The film uses Flight 1. The first 146-frame review, the full 789-frame flight and the score-only check are complete. See [the final measurements](../../../docs/studio/archive/STATUS-HISTORY.md).
 
 ## Original trials
 
@@ -25,8 +25,8 @@ To see a trial with the real petal: `PETAL_FLIGHT=film/assemble/flight_trials/fl
 
 ## The chosen flight
 
-On the review branch, `../petal_flight.py` uses flight 1 by default. The camera turns before rendering the scene. There is no trial crop or enlargement in the film. The two ends keep the original takeoff and landing.
+`../petal_flight.py` uses flight 1 by default. The camera turns before rendering the scene. There is no trial crop or enlargement in the film. The two ends keep the original takeoff and landing.
 
 The table `../petal_light.npy` covers frames 530 to 817. Each row stores 48 by 27 samples of light, the sun, the light that gets past foreground beams and a cloud estimate. The ocean uses its own sunset clock. The shadow turns gradually when entering and leaving cloud. Use `--tracked` when rebuilding the table from pictures that already include the camera response.
 
-The owner asked for native 4K throughout. `../journey.py` keeps this trial unchanged. Before and after the trial it reads the other three camera paths, follows acceleration and turning with the same spring and meets the original motion at the release and landing. `tools/native_light.py` meters the actual native pictures, and keeps the table separate from the trial. Inspect every frame of the resulting 4K clips.
+`../journey.py` keeps this trial unchanged. Before and after the trial it reads the other three camera paths, follows acceleration and turning with the same spring and meets the original motion at the release and landing. `tools/native_light.py` meters the actual native pictures, and keeps the table separate from the trial. The film was finished at 1080p.
