@@ -20,8 +20,6 @@ def materials(MT):
     t = mats.T(bpy, 'grit'); a, b, c = t.rgb(t.n('Attribute', dict(attribute_name='tint')).outputs['Color']); col = t.mix(a, (.13, .115, .10), (.42, .33, .245)); MT['grit'] = t.out(t.bsdf(t.scale(col, t.add(.6, t.mul(b, .7))), .9, spec=.3))
     t = mats.T(bpy, 'leaf'); a, b, c = t.rgb(t.n('Attribute', dict(attribute_name='tint')).outputs['Color']); col = t.mix(a, (.16, .085, .038), (.36, .235, .105)); MT['leaf'] = t.out(t.n('MixShader', None, i0=.2, i1=t.bsdf(t.scale(col, t.add(.6, t.mul(b, .7))), .7, spec=.3), i2=t.n('BsdfTranslucent', None, Color=col).outputs[0]).outputs[0])
     t = mats.T(bpy, 'weed'); a, b, c = t.rgb(t.n('Attribute', dict(attribute_name='tint')).outputs['Color']); col = t.mix(a, (.10, .115, .035), (.40, .31, .14)); MT['weed'] = t.out(t.bsdf(col, .7, spec=.3))
-    t = mats.T(bpy, 'shade'); z = t.sep(t.P)[2]; MT['shade'] = t.out(t.n('AddShader', None, i0=t.bsdf((.70, .60, .45), .9), i1=t.n('Emission', None, Color=(1., .60, .30), Strength=t.mul(MT['_par']['lamp'](t), t.mr(z, 1.60, 1.95, .115, .055))).outputs[0]).outputs[0])
-    t = mats.T(bpy, 'petal'); a, b, c = t.rgb(t.n('Attribute', dict(attribute_name='tint')).outputs['Color']); col = t.mix(a, (.86, .74, .78), (.80, .46, .56)); MT['petal'] = t.out(t.n('MixShader', None, i0=.4, i1=t.bsdf(col, .5, spec=.3), i2=t.n('BsdfTranslucent', None, Color=col).outputs[0]).outputs[0])
 def lot_litter(MT, col, rng):
     """Grit thick against the curb, the wheel stops and in the drains of the surface, thin in the open. Leaves gather behind the stops."""
     Vs, Ts, Cs, n0 = [], [], [], 0; shapes = [pebble(rng) for _ in range(9)]
@@ -54,32 +52,14 @@ def lot_litter(MT, col, rng):
     put_(w, MT['weed'], col, 'weeds')
 def put_(m, mat, col, name): V, F, bad, C = m.arrays(); return mesh(bpy, name, V, F, mat, m.smooth, tri_of(bad), C, col=col)
 def furnish(MT, col, desk, rng):
-    """A reception desk lamp, a floor lamp, a vase with a cherry branch, a plant by the window."""
-    w, me, sh = M('vase', 'white', True), M('stand', 'imetal', True), M('shade', 'shade', True); x, y, z = desk; vx, vy = x-.62, y-.05
-    w.lathe([(0, 0), (.052, 0), (.064, .02), (.082, .09), (.078, .16), (.050, .225), (.034, .262), (.038, .285), (.034, .285), (.030, .262)], (vx, vy, z), 2, 40)
-    for cx, cy, z0, h, r0, r1 in ((x+.72, y+.02, z, .30, .15, .105), (-2.30, 7.62, .16, 1.42, .22, .16)):
-        me.lathe([(0, .02), (.10, .02), (.10, .0)], (cx, cy, z0), 2, 28); me.rod([(cx, cy, z0+.01), (cx, cy, z0+h+.05)], .010, 12); sh.lathe([(r0, h-.02), (r1, h+.25)], (cx, cy, z0), 2, 40); sh.lathe([(r1-.003, h+.25), (r0-.003, h-.02)], (cx, cy, z0), 2, 40); S.lamp(col, 'POINT', (cx, cy, z0+h+.11), 9., .05, (1., .60, .30))
-    bk, pe = M('branch', 'iwood', True), M('petal', 'petal', True)
-    def flower(c, n, r):
-        n = n/np.linalg.norm(n); a = np.cross(n, (0, 0, 1.)); a /= max(np.linalg.norm(a), 1e-6); b = np.cross(n, a); f0 = rng.uniform(0, 6.28); t = (rng.random()*.6, 0, 0, 1)
-        for k in range(5): th = f0+k*1.2566; d = a*math.cos(th)+b*math.sin(th); s = np.cross(n, d); u = np.array([0, .3, .65, .9, 1.]); wd = np.array([.12, .62, 1., .72, .16])*r*.48; pt = c+(u*r)[:, None]*d+(.42*r*u**1.5)[:, None]*n; pe.grid(np.stack([pt-wd[:, None]*s+.10*wd[:, None]*n, pt, pt+wd[:, None]*s+.10*wd[:, None]*n]), a=t)
-    def twig(p, d, L, r, lev):
-        n = 9; P_ = [np.array(p, float)]; d = np.array(d, float)
-        for i in range(n-1): d = d+rng.normal(0, .13, 3)+np.array([0, 0, .03]); d /= np.linalg.norm(d); P_.append(P_[-1]+d*L/(n-1))
-        P_ = np.array(P_); bk.rod(P_, r, 7, taper=np.linspace(1, .45, n))
-        for i in range(2, n):
-            if lev < 2 and rng.random() < .5: q = P_[i]-P_[i-1]; q = q/np.linalg.norm(q)+rng.normal(0, .55, 3); twig(P_[i], q/np.linalg.norm(q), L*rng.uniform(.3, .5), r*.55, lev+1)
-            if lev > 0 or i > 4:
-                for _ in range(rng.integers(1, 4)): f = rng.normal(0, 1, 3); f /= np.linalg.norm(f); flower(P_[i]+f*.018, f, rng.uniform(.013, .017))
-    for k in range(4): a = rng.uniform(0, 6.28); twig((vx, vy, z+.27), (math.cos(a)*.45, math.sin(a)*.35, 1.), rng.uniform(.42, .72), .0055, 0)
-    for m, k in ((w, 'white'), (me, 'imetal'), (sh, 'shade'), (bk, 'iwood'), (pe, 'petal')): put_(m, MT[k], col, 'room_'+m.name)
+    """Three potted plants in the foyer. The other furniture stands in front.interior()."""
     pl = site_.ph('potted_plant_02', ['potted_plant_02_pot', 'potted_plant_02_leaves', 'potted_plant_02_dirt'])
     for m in pl['potted_plant_02_leaves'].data.materials:                # an indoor plant in lamp light: deeper, less yellow green
         nt = m.node_tree
         for n in [n for n in nt.nodes if n.type in ('BSDF_PRINCIPLED', 'BSDF_TRANSLUCENT')]:
             thru = n.type == 'BSDF_TRANSLUCENT'; i = n.inputs['Color' if thru else 'Base Color']
             if i.links: h = nt.nodes.new('ShaderNodeHueSaturation'); h.inputs['Saturation'].default_value = .62; h.inputs['Value'].default_value = .22 if thru else .50; h.inputs['Hue'].default_value = .515; f = i.links[0].from_socket; nt.links.new(f, h.inputs['Color']); nt.links.new(h.outputs['Color'], i)
-    for x_, y_, s_ in ((1.62, -1.72, 1.55), (-4.6, 7.4, 1.8), (5.9, 1.1, 1.6)):
+    for x_, y_, s_ in ((1.52, -.75, 1.25), (-6.3, 6.6, 1.8), (6.6, 1.6, 1.6)):
         for o in pl.values(): site_.inst(o, np.array(ORG)+[x_, y_, .16], x_*2, s_, col)
 from maps import STOPS as STOPS_
 def build(MT, PAR, inf, lot=True):

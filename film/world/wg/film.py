@@ -20,26 +20,35 @@ def ready():
     if not ok: subprocess.run(['bash', os.path.join(HERE, 'build.sh')], check=True)                                   # missing, or compiled for another processor
     return s
 def save(o, out, f): q = '%s/.%05d.tmp.png' % (out, f); Image.fromarray(o).save(q, compress_level=3); os.replace(q, '%s/%05d.png' % (out, f))
-def flat(c, W, H): return np.broadcast_to(np.array(c, np.uint8), (H, W, 3)).copy()
-def render(frames, W, H, out, quality='final', threads=2, spp=0, verbose=False):
-    t0 = time.time(); q = dict(Q[quality]); q['spp'] = spp or q['spp']; todo = []
-    for f in frames:
-        t = f/spec.FPS
-        if t <= look.CLOUD_IN[0]: save(flat(spec.C['cloud'], W, H), out, f)
-        elif t >= look.CLOUD_OUT[1]: save(flat(look.WHITE, W, H), out, f)
-        else: todo.append(f)
+def bands(H, n, o=64):
+    """Cuts a picture of H lines into n strips that overlap by o lines, so that a long frame can be made in shorter runs."""
+    e = np.linspace(0, H, n+1).astype(int); return [(max(0, a-(o//2 if k else 0)), min(H, b+(o//2 if k < n-1 else 0))) for k, (a, b) in enumerate(zip(e[:-1], e[1:]))]
+def join(P, B, H, W):
+    """Puts the strips together with a soft change over the lines they share"""
+    I = np.zeros((H, W, 3), np.float32); S = np.zeros((H, 1, 1), np.float32)
+    for p, (a, b) in zip(P, B):
+        y = np.arange(a, b); w = np.ones(b-a, np.float32)
+        if a > 0: w = np.minimum(w, (y-a+1)/65.)
+        if b < H: w = np.minimum(w, (b-y)/65.)
+        w = w[:, None, None]; I[a:b] += p*w; S[a:b] += w
+    return I/S
+def render(frames, W, H, out, quality='final', threads=2, spp=0, verbose=False, shutter=0, nb=1, only=None, keep=None):
+    """nb: number of strips a frame is made in. only: make just this strip and leave it in the folder keep; when all strips are there the picture is put together."""
+    if shutter: os.environ['WG_SHUTTER'] = str(shutter)
+    t0 = time.time(); q = dict(Q[quality]); q['spp'] = spp or q['spp']; todo = list(frames)
     if not todo: return
-    s = ready(); tmp = tempfile.mkdtemp(prefix='wg_', dir=os.environ.get('WG_TMP') or None); F = []
+    s = ready(); tmp = tempfile.mkdtemp(prefix='wg_', dir=os.environ.get('WG_TMP') or None); F = []; B = bands(H, nb); J = [(f, k) for f in todo for k in range(nb) if only is None or k == only]
     try:
-        for f in todo: d = '%s/%d' % (tmp, f); os.makedirs(d); F.append(look.frame_file(f, W, H, q['spp'], d+'/o.npy', d, denoise=q['denoise'], adapt=q['adapt'], extra=look.extras(f/spec.FPS, d)))
-        p = subprocess.Popen([look.BIN, s]+F, env=dict(os.environ, WG_THREADS=str(threads or 2)), stdout=None if verbose else subprocess.DEVNULL)
-        for f in todo:
-            o = '%s/%d/o.npy' % (tmp, f)
+        for f, k in J: d = '%s/%d_%d' % (tmp, f, k); os.makedirs(d); F.append(look.frame_file(f, W, H, q['spp'], d+'/o.npy', d, crop=(0, B[k][0], W, B[k][1]) if nb > 1 else None, denoise=q['denoise'], adapt=q['adapt'], extra=look.extras(f/spec.FPS, d)))
+        p = subprocess.Popen([look.BIN, s]+F, env=dict(os.environ, WG_THREADS=str(threads or 2)), stdout=None if verbose else subprocess.DEVNULL); S = {}
+        for f, k in J:
+            o = '%s/%d_%d/o.npy' % (tmp, f, k)
             while not os.path.exists(o):
                 if p.poll() is not None and not os.path.exists(o): raise RuntimeError('tracer stopped with code %s at frame %d' % (p.returncode, f))
                 time.sleep(.1)
-            if os.environ.get('WG_KEEP'): np.save('%s/%05d_%d.npy' % (os.environ['WG_KEEP'], f, W), np.load(o).astype(np.float16))          # scene light, for tests of the film response
-            t = f/spec.FPS; save(look.veil(look.finish(np.load(o), t, W, H), t), out, f); shutil.rmtree('%s/%d' % (tmp, f))
+            S[k] = np.load(o); shutil.rmtree('%s/%d_%d' % (tmp, f, k))
+            if keep: np.save('%s/%05d_%d_%d_%d.npy' % (keep, f, W, nb, k), S[k]); n_ = ['%s/%05d_%d_%d_%d.npy' % (keep, f, W, nb, i) for i in range(nb)]; S = {i: np.load(q_) for i, q_ in enumerate(n_)} if all(map(os.path.exists, n_)) else S
+            if len(S) == nb: t = f/spec.FPS; save(look.finish(join([S[i] for i in range(nb)], B, H, W) if nb > 1 else S[0], t, W, H), out, f); S = {}
         p.wait()
     finally: shutil.rmtree(tmp, ignore_errors=True)
     print('done %d frames %.1f s' % (len(frames), time.time()-t0), flush=True)

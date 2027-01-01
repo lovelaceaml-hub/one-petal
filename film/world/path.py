@@ -81,13 +81,19 @@ def rot(axis, a):
     a = np.radians(a); x, y, z = axis/np.linalg.norm(axis); c, s = np.cos(a), np.sin(a)
     return np.array([[c+x*x*(1-c), x*y*(1-c)-z*s, x*z*(1-c)+y*s],[y*x*(1-c)+z*s, c+y*y*(1-c), y*z*(1-c)-x*s],[z*x*(1-c)-y*s, z*y*(1-c)+x*s, c+z*z*(1-c)]])
 VF = 2*np.tan(np.radians(float(spec.hfov(27)))/2)*9/16
-def camera(t):
+def camera(t, follow=True):
     """Position in world metres and rows right, up, back (Blender camera axes), plus altitude."""
     M = frame(t); r, f, u = M; h = float(height(t))
     y = np.radians(float(yaw(t))); f2 = f*np.cos(y)+r*np.sin(y); r2 = np.cross(f2, u)
-    dip = np.arccos(R/(R+h)); pit = -dip-np.arctan((.5-float(hory(t)))*VF)
+    # The crest on the Las Vegas side hides more of the horizon than the
+    # plateau. Bring the two visible ridges together before crossing them.
+    crest = .068*float(spec.smooth(t, 32.71, 33.35))
+    dip = np.arccos(R/(R+h)); pit = -dip-np.arctan((.5-float(hory(t))+crest)*VF)
     d = f2*np.cos(pit)+u*np.sin(pit); up = np.cross(r2, d)
     b = -float(bank(t)); Q = rot(d, b); r3 = Q@r2; up = Q@up
+    if follow:
+        from assemble.petal_flight import axes
+        r3, up, d = axes(t, r3, up, d)
     return u*(R+h)-ORG, np.array([r3, up, -d]), h
 def sundir(t, el=None, az=None):
     M = frame(t); a = np.radians(float(sun_az(t))-float(HD(t)) if az is None else az); h = float(height(t))

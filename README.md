@@ -1,37 +1,41 @@
 # One Petal
 
-**Going on with this film? Start here: [pick-up guide](https://github.com/lovelaceaml-hub/one-petal/blob/work-2026-12-26/docs/HANDOVER.md).**
+**Clear** is the current private edition of One Petal. A blossom petal travels from South Korea to Las Vegas. The Great Wall paving becomes sand. The edge of a pyramid reveals Paris. The Seine opens onto the ocean. The sun sets by Liberty Island and Manhattan gives way to the Strip in the glass of an office. The petal passes the church, then the camera pulls back to a heart of light. In daylight, a flower lands in front of the same church.
 
-A 78.75 second film made with code: one unbroken move from an atom in a cherry blossom, to the New Jerusalem Pangyo Temple in South Korea, around the world to Las Vegas, to the World Mission Society Church of God there, out past the observable universe, and back into the blossom.
+The 1920 by 1080 film runs 2 minutes 42 seconds at 24 fps. Start with [the film checks](docs/STATUS.md#clear), [pick-up guide](docs/HANDOVER.md#clear) or [rebuild procedure](film/heart/lettering/README.md#clear). The [studio](docs/studio/README.md) records shots, sources, type and sound. The media, annotated studies and living register stay in the private project folder. Follow the [delivery steps](docs/studio/WORKFLOW.md#private-delivery).
 
-3840 x 2160, 24 frames per second, 1890 frames. Work in progress: the scenes are added here as each one passes its review.
+The [scene guide](docs/studio/SCENES.md) follows the petal across the cuts. Use the [production profile](docs/studio/journey/PROFILE.md) for lighting, camera, type and gestures. Clear [removes six environmental titles](docs/studio/TYPE.md#clear). The narration follows the petal from the blossoms to the spiral. The words at the heart and the closing invitation remain.
+
+Earlier films and their reusable elements are indexed in [History](docs/studio/archive/README.md). Keep Journey as the picture and sound source for Clear. Light preserves the earlier lettering study.
 
 ## Before anyone starts a large render on GitHub
-**No large render starts before GitHub Support has said yes.** One final 4K render takes between about 180 and 500 machine hours, not measured on GitHub yet.
+No render is planned. Clear is finished at 1920 by 1080 and is restored from saved files, and the 4K render was stopped on 26 December 2026. If a large render is ever wanted again, the project limit of six machine hours applies, and the owner decides first.
 
-Whether that is allowed is a gray area. The [terms for GitHub Actions](https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features#actions) allow the machines only for work on the software project in the repository, forbid a burden out of proportion to the benefit, and name no number. They also say that Actions may only be used to develop and test your applications, and that excessive use in a public repository can take the free machines away from your whole account. The penalty can fall on the whole account, not only on this repository: GitHub may stop jobs, restrict or disable, and in some cases suspend or close the account. The steps, and what to ask, are in [tools/README.md](tools/README.md).
+Whether a larger run is allowed is a gray area. The [terms for GitHub Actions](https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features#actions) allow the machines only for work on the software project in the repository, forbid a burden out of proportion to the benefit, and name no number. They also say that Actions may only be used to develop and test your applications, and that excessive use in a public repository can take the free machines away from your whole account. The penalty can fall on the whole account, not only on this repository: GitHub may stop jobs, restrict or disable, and in some cases suspend or close the account. The steps, and what to ask, are in [tools/README.md](tools/README.md).
 
 ## What is where
 
 | Folder | What it holds |
 | --- | --- |
 | [`docs/`](docs/README.md) | **start here to work on the film:** status, how we work together, the standard, the plan, setup, lessons |
-| `film/spec.py` | the clock, the camera, the words on screen. Every part reads it |
+| [film/heart/](film/heart/README.md) | current cut, including the route, lens, light, sound, arrivals, screen and delivery checks |
+| [film/recut/](film/recut/HANDOFF.md) | the two-minute Daylight cut and shared finishing tools |
+| `film/spec.py` | camera and timing definitions for the original cut |
 | `film/assemble/` | joins the parts, adds the petal, words and scale bars, checks every frame |
 | `film/music/` | the score, played by recorded instruments, and the voiceover script. The voice recordings and every mix that holds them are not in this repository |
 | `film/assets/SOURCES.csv` | every outside source with its address, license and credit |
 | `tools/` | the check that runs before anything is published, and the programs that render the film |
 
 ## Credits
-Every outside source is in [film/assets/SOURCES.csv](film/assets/SOURCES.csv), each with its address, its license and its full credit line. These are the ones whose license asks for credit. All of them were changed for this film. ESO and ESA/Hubble also ask that viewers can read the full credit in the film itself; how that is done is still open, see [tools/README.md](tools/README.md#the-credits).
+The [source register](film/assets/SOURCES.csv) records the licenses and credits for the project, including early studies. Keep the matching source notices with each private film. The galaxy sequence in Heart uses [stars, dust and light created using Blender](film/heart/space/README.md). Earlier telescope studies are documented separately. None of those images appears in Heart.
 
-| What | Who made it | License |
+| Source | Credit | License |
 | --- | --- | --- |
 | Piano | Salamander Grand Piano V3, recorded by Alexander Holm | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | Sound of the concert hall | Detmold Konzerthaus room responses by Amengual Gari, Sahin, Eddy and Kob | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Car models | Daniel Zhabotinsky (five cars) and Andrew Duong (the taxicab). Textures, badges, text and plates were removed | CC BY 4.0 |
 | Cloud map of the Earth outside the Americas, maps of the other planets | Solar System Scope, INOVE | CC BY 4.0 |
-| Photographs of galaxies | ESA/Hubble, NASA, ESO, and CTIO/NOIRLab/NSF/AURA/SMASH, with the teams and people named for each picture in `SOURCES.csv` | CC BY 4.0 |
+| Photographs of galaxies in early studies only | ESA/Hubble, NASA, ESO, and CTIO/NOIRLab/NSF/AURA/SMASH, with the teams and people named for each picture in `SOURCES.csv` | CC BY 4.0 |
 | Map data: roads, buildings, land use, the line of the Great Wall | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), Microsoft ML Buildings, Overture Maps Foundation | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
 | Buildings, heights and woods of Paris | IGN BD TOPO and LiDAR HD, December 2026 | [Licence Ouverte 2.0](https://spdx.org/licenses/etalab-2.0.html) |
 | Elevation data | see the notice below | [Copernicus DEM licence](https://docs.sentinel-hub.com/api/latest/static/files/data/dem/resources/license/License-COPDEM-30.pdf) |

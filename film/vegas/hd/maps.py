@@ -10,15 +10,19 @@ def fbm(h, w, px, seed, n=5, g=.55, py=None): return sum(g**i*noise(h, w, max(px
 def ss(x, a, b): x = np.clip((x-a)/(b-a), 0, 1); return x*x*(3-2*x)
 def save(n, a, bits=8): cv2.imwrite(CACHE+n+'.png', (np.clip(a, 0, 1)*(255 if bits == 8 else 65535)+.5).astype('u1' if bits == 8 else 'u2')[..., ::-1] if a.ndim == 3 else (np.clip(a, 0, 1)*(255 if bits == 8 else 65535)+.5).astype('u1' if bits == 8 else 'u2')); print(n, a.shape, flush=True)
 # ---------------------------------------------------------------- plaster relief, tileable
-def laby(n, wl, seed, it=1, gain=1.25, brk=.7):
-    """Trowelled worm pattern: noise sharpened into ridges of one typical width, broken up where the trowel pressed harder."""
-    f = np.hypot(*np.meshgrid(np.fft.fftfreq(n), np.fft.fftfreq(n))); f0 = 1/wl; band = np.exp(-(np.log(np.maximum(f, 1e-9)/f0)/.80)**2); x = rs(seed).normal(size=(n, n)); ff = lambda a, k: np.real(np.fft.ifft2(np.fft.fft2(a)*k)); x = ff(x, band); x /= x.std()
-    for _ in range(it): x = np.tanh(gain*x*.8); x = ff(x, band); x /= x.std()
-    low = ff(rs(seed+1).normal(size=(n, n)), np.exp(-(f*wl*3.2)**2)); low /= low.std(); fine = ff(rs(seed+2).normal(size=(n, n)), np.exp(-((f-f0*2.4)/(f0*1.2))**2)); fine /= fine.std()
-    h = x*(1-brk*np.clip(.5+.5*low, 0, 1))+.38*fine; h = h/h.std(); h = np.where(h > .55, .55+(h-.55)*.34, h); return h      # the high spots are knocked flat
+def drag(n, seed, N=46000):
+    """Skip trowelled plaster: a lace of short raised dabs, 1 to 6 cm long, laid closely along the sweep of the arm, thicker in some patches, over a sandy ground."""
+    f = np.hypot(*np.meshgrid(np.fft.fftfreq(n), np.fft.fftfreq(n))); r = rs(seed)
+    def low(s_): q = np.real(np.fft.ifft2(np.fft.fft2(r.normal(size=(n, n)))*np.exp(-(f*s_)**2))); return (q/q.std()).astype('f4')
+    th = .42*low(420)+.45*low(120)+.35*low(40)-.30; dens = .5+.5*np.tanh(low(150)*.7+.55*low(50)); nz = low(8); fine = low(3.2); gr = low(1.9); o = np.zeros((n, n), 'f4'); R = 30; V, U = np.mgrid[-R:R+1, -R:R+1].astype('f4'); k = 0
+    while k < N:
+        x, y = r.integers(0, n, 2)
+        if r.random() > .30+.70*dens[y, x]: continue
+        k += 1; L = min(2.6+r.gamma(1.7, 2.6), 22.); W = r.uniform(1.6, 3.4)*(1+.30*min(L/12, 1.4)); a = th[y, x]+r.normal(0, .60)+(1.4 if r.random() < .10 else 0); c, s_ = math.cos(a), math.sin(a); q = min(int(L+8), R); sl = slice(R-q, R+q+1); u, v = U[sl, sl], V[sl, sl]; iy, ix = np.arange(y-q, y+q+1) % n, np.arange(x-q, x+q+1) % n; ij = np.ix_(iy, ix)
+        p = c*u+s_*v+1.8*nz[ij]; t = -s_*u+c*v+r.normal(0, .010)*(c*u+s_*v)**2+1.5*nz[ij]; w = W*np.sqrt(np.clip(1-(p/L)**2, 0, 1)); d = np.clip((t+w)/np.maximum(2*w, .5), 0, 1); h = np.clip(d/.38, 0, 1)**.8*np.clip((1-d)/.62, 0, 1)**.7*(w > .4)*np.minimum(w/2.2, 1); o[ij] = np.maximum(o[ij], h*r.uniform(.40, 1.)*(1+.16*fine[ij]))
+    o = cv2.GaussianBlur(np.pad(o, 8, mode='wrap'), (0, 0), .7)[8:-8, 8:-8]; return o+.050*fine+.030*gr+.045*low(14)+.05*dens
 def relief():
-    for nm, wl, sd in (('plaster_coarse', 26, 5), ('plaster_fine', 13, 9)):
-        h = laby(2048, wl, sd); g = rs(sd+7).normal(size=h.shape); g = cv2.GaussianBlur(g, (0, 0), 1.0, borderType=cv2.BORDER_WRAP) if False else np.real(np.fft.ifft2(np.fft.fft2(g)*np.exp(-(np.hypot(*np.meshgrid(np.fft.fftfreq(2048), np.fft.fftfreq(2048)))*7.)**2))); h = h+.22*g/g.std(); h = (h-np.percentile(h, .2))/(np.percentile(h, 99.8)-np.percentile(h, .2)); save(nm, h, 16)
+    h = drag(2048, 5); h = (h-np.percentile(h, .1))/(np.percentile(h, 99.9)-np.percentile(h, .1)); save('plaster_drag', h, 16)
 def crack(im, x0, y0, ang, L, w, rng, jit=.35, branch=.10, step=14, fade=True, depth=0, stop=False):
     """A wandering crack drawn with varying width, in pixels. stop: it ends where it meets an older crack."""
     x, y, a = x0, y0, ang; n = int(L/step); al = 0.; H_, W_ = im.shape[:2]
@@ -30,6 +34,7 @@ def crack(im, x0, y0, ang, L, w, rng, jit=.35, branch=.10, step=14, fade=True, d
         if hit or not (-50 < x < W_+50 and -50 < y < H_+50): return
         if depth < 3 and rng.random() < branch: crack(im, x, y, a2+rng.choice([-1, 1])*rng.uniform(.5, 1.5), L*rng.uniform(.12, .5), w*.7, rng, jit, branch*.6, step, True, depth+1, stop)
 # ---------------------------------------------------------------- the long wall
+TONE = .42       # the wall is one even coat: measured on the photograph its slow changes of tone stay near one percent
 def wall_map():
     m = .005; x0, x1, z1 = XW-.05, XE+.05, 6.66; w, h = int((x1-x0)/m), int((z1+.3)/m); X = (x0+(np.arange(w)+.5)*m)[None].astype('f4'); Z = (z1-(np.arange(h)+.5)*m)[:, None].astype('f4'); rng = rs(21)
     P = lambda x, z: ((x-x0)/m, (z1-z)/m)
@@ -51,7 +56,7 @@ def wall_map():
     for _ in range(26): crack(c, rng.uniform(0, w), rng.uniform(0, h), rng.uniform(0, 6.3), rng.uniform(.2, .8)/m, .5, rng, .5, .10, 7)
     # patched and repainted areas
     for x, z, a, b_, t in ((-15.79, 5.75, .95, .30, .02), (-8.4, 3.4, .8, .5, -.02), (5.4, 5.6, 1.2, .5, .025), (-12.0, 5.0, .7, .9, .018), (13.2, 2.4, 1.0, .7, -.02), (-5.2, 1.3, .6, .5, .02)): e = np.maximum(np.abs(X-x)/a, np.abs(Z-z)/b_)+.04*fbm(h, w, 40, int(abs(x)*7)); d += t*(1-ss(e, .93, 1.04))
-    d -= .16*np.clip(c, 0, 1); save('wall_map', np.stack([d*.5, np.clip(cr+c*.9, 0, 1), np.clip(st, 0, 1)], -1).astype('f4')); np.save(CACHE+'wall_ext.npy', np.array([x0, x1, -.3, z1]))
+    d -= .16*np.clip(c, 0, 1); d = 1+(d-1)*TONE; save('wall_map', np.stack([d*.5, np.clip(cr+c*.9, 0, 1), np.clip(st*.5, 0, 1)], -1).astype('f4')); np.save(CACHE+'wall_ext.npy', np.array([x0, x1, -.3, z1]))
 def tower_map():
     m = .0025; x0, x1, z0, z1 = -8.4, 8.4, 0., 5.4; w, h = int((x1-x0)/m), int((z1-z0)/m); X = (x0+(np.arange(w)+.5)*m)[None].astype('f4'); Z = (z1-(np.arange(h)+.5)*m)[:, None].astype('f4'); rng = rs(33); P = lambda x, z: ((x-x0)/m, (z1-z)/m)
     d = 1+.03*fbm(h, w, 340, 1)+.020*fbm(h, w, 50, 2)+.012*noise(h, w, 9, 3); st = np.zeros((h, w), 'f4'); c = np.zeros((h, w), 'f4'); inT = (np.abs(X) < 3.72)
@@ -68,7 +73,7 @@ def tower_map():
     e = np.maximum(np.abs(X)/1.95, np.abs(Z-3.80)/.46)+.03*fbm(h, w, 50, 71); d += .010*(1-ss(e, .96, 1.02))
     for x, z, a, L in ((WIN[0], WIN[3], -2.3, .75), (WIN[1], WIN[3], -.85, .6), (WIN[1], .45, .8, .4), (-3.6, 2.29, -.5, .5), (3.6, 2.29, -2.6, .5), (0.6, 3.25, 1.4, .7), (-1.1, 4.54, 1.6, .55), (2.2, 5.18, 1.5, .5), (-2.7, 5.18, 1.7, .6)): u, v = P(x, z); crack(c, u, v, a, L/m, .75, rng, .3, .05, 9)
     for _ in range(22): crack(c, rng.uniform(0, w), rng.uniform(0, h), rng.uniform(0, 6.3), rng.uniform(.12, .5)/m, .5, rng, .5, .10, 7)
-    d -= .13*np.clip(c, 0, 1); save('tower_map', np.stack([d*.5, np.clip(c*.8+.0*sm, 0, 1), np.clip(st, 0, 1)], -1).astype('f4')); save('tower_smooth', cv2.resize(sm.astype('f4'), (w//4, h//4), interpolation=cv2.INTER_AREA)); np.save(CACHE+'tower_ext.npy', np.array([x0, x1, z0, z1]))
+    d -= .13*np.clip(c, 0, 1); d = 1+(d-1)*TONE; save('tower_map', np.stack([d*.5, np.clip(c*.8+.0*sm, 0, 1), np.clip(st*.6, 0, 1)], -1).astype('f4')); save('tower_smooth', cv2.resize(sm.astype('f4'), (w//4, h//4), interpolation=cv2.INTER_AREA)); np.save(CACHE+'tower_ext.npy', np.array([x0, x1, z0, z1]))
 # ---------------------------------------------------------------- the lot in front
 LX0, LX1, LD0, LD1, LM = -22., 22., 2.4, 30.4, .005
 STOPS = [(-11.05, 0), (-8.10, 0), (-2.42, 0), (.03, 0), (2.48, 0), (7.45, 0), (11.55, 1), (16.0, 1)]        # centre x, 1 = blue
@@ -85,7 +90,7 @@ def lot_map():
     for a, b in ((8.75, 10.2), (12.9, 14.6)):
         for k in range(5): d0 = 2.8+k*1.1; bar(bl, (a, d0), (b, d0+1.0))
     # second row across the drive aisle
-    for k in range(-7, 8): x = 1.3+2.72*k; bar(pt, (x, 17.4), (x, 22.6)); bar(pt, (x, 22.6), (x, 27.8))
+    for k in range(10): x = -9.3+2.72*k; bar(pt, (x, 17.515), (x, 23.115)); bar(pt, (x, 23.115), (x, 28.715))      # the same places as in site_.stall_rows()
     ck = np.zeros((h, w), 'f4')
     # seams of the paving pulls: long, nearly straight, opened by years of heat
     for x, a, W_ in ((-13.4, .010, 2.4), (-9.8, -.006, 2.0), (-5.9, .012, 2.6), (-1.05, -.012, 2.4), (2.75, .009, 2.0), (6.7, -.010, 2.6), (10.6, .004, 2.2), (15.1, -.01, 2.2)): u, v = P(x, LD0); crack(ck, u, v, math.pi/2+a, (LD1-LD0)/m*1.02, W_, rng, .16, .035, 16, False)
@@ -96,8 +101,8 @@ def lot_map():
     for x, d, r in ((-1.0, 6.5, 1.1), (3.4, 10.5, 1.4), (-6.5, 11.0, 1.2), (8.5, 7.5, 1.0), (.8, 17.0, 1.3), (-3.6, 20.4, .9)):                                                              # alligator cracking
         for _ in range(26): a = rng.uniform(0, 6.3); q = r*math.sqrt(rng.random()); u, v = P(x+q*math.cos(a), d+q*math.sin(a)); crack(ck, u, v, rng.uniform(0, 6.3), rng.uniform(.15, .5)/m, 1.1, rng, .6, .10, 9, True, 0, True)
     big = cv2.GaussianBlur(ck, (0, 0), 2.6); ck2 = np.clip(ck, 0, 1)
-    # tone: patchy oxidised binder, wheel paths, oil, tar, gum, drag marks
-    t = 1+.085*fbm(h, w, 420, 1)+.05*fbm(h, w, 70, 2)+.045*noise(h, w, 1300, 3); br = np.zeros((h, w), 'f4')
+    # tone: patchy oxidised binder, wheel paths, oil, tar, gum, drag marks. In the aerial photograph the open aisle varies by 6.6 percent from metre to metre
+    t = 1+.060*fbm(h, w, 420, 1)+.042*fbm(h, w, 70, 2)+.032*noise(h, w, 1300, 3); br = np.zeros((h, w), 'f4')
     for x in STALLS[:-1]:
         for sx in (-.78, .78): cx = x+1.3+sx; t -= .05*np.exp(-((X-cx-.06*noise(h, 1, 300, int(abs(x*9))))/.16)**2)*ss(D, 3., 4.)*(1-ss(D, 8, 11))
     t -= .06*np.exp(-((D-12.6)/1.1)**2)+.06*np.exp(-((D-14.6)/1.0)**2)
@@ -118,7 +123,11 @@ def lot_map():
     dust = np.exp(-(D-2.4)/.55)*(.6+.4*fbm(h, w, 60, 310)); t += .16*np.clip(dust, 0, 1.3)*(1-.6*br)
     # paint wears off the high stones, along cracks and under the wheels
     wear = .46+.30*fbm(h, w, 110, 320)+.42*fbm(h, w, 7, 321, 3)+.30*noise(h, w, 2.4, 322); wear += .55*big; paint = pt*(1-ss(wear, .62, 1.10)); paintb = bl*(1-ss(wear, .55, 1.0)); ghost = cv2.GaussianBlur(np.roll(pt, (3, int(.07/m)), (0, 1)), (0, 0), 1.5)*(1-ss(wear, .15, .6))*.28; paint = np.maximum(paint, ghost*(1-ck2))*(1-.9*np.clip(ck2*1.3, 0, 1))
-    t -= .30*np.clip(big*1.2, 0, 1)*.6; save('lot_tone', np.stack([t*.5, np.clip(paint, 0, 1), np.clip(br, 0, 1)], -1).astype('f4')); save('lot_crack', np.stack([ck2, np.clip(big*1.6, 0, 1), np.clip(paintb, 0, 1)], -1).astype('f4'))
+    t -= .30*np.clip(big*1.2, 0, 1)*.6; blue = np.clip(paintb, 0, 1); a = np.stack([ck2, np.clip(paint, 0, 1), t*.5, np.where(blue > .12, .5+.5*blue, .49*np.clip(big*1.6, 0, 1))], -1)      # tone, white paint, cracks, and in the fourth channel stains up to a half, blue paint above it
+    cv2.imwrite(CACHE+'lot_all.png', (np.clip(a, 0, 1)*255+.5).astype('u1')); print('lot_all', a.shape, flush=True)
+def lot_tex(t, uv):
+    """Tone, white paint, cracks, stains, blue paint of the lot at uv."""
+    q = t.tex(CACHE+'lot_all.png', uv, ext='EXTEND'); q.node.image.alpha_mode = 'CHANNEL_PACKED'; r, g, b = t.rgb(q); a = q.node.outputs[1]; return r, g, b, t.m('MULTIPLY', t.m('MINIMUM', a, .5), t.m('MULTIPLY', t.m('LESS_THAN', a, .56), 2.)), t.m('MULTIPLY_ADD', a, 2., -1., clamp=True)
 def grey():
     """One channel copy of a height scan that ships as colour, to save memory."""
     a = cv2.imread(A+'polyhaven/asphalt_floor/Displacement.png', cv2.IMREAD_UNCHANGED); cv2.imwrite(CACHE+'asphalt_floor_height.png', a if a.ndim == 2 else a[..., 1]); print('asphalt height', a.shape, a.dtype)

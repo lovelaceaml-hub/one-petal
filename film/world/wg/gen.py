@@ -75,3 +75,23 @@ class Field:
     def __call__(s, x, y): x, y = np.broadcast_arrays(np.asarray(x, float), np.asarray(y, float)); return bilin(s.H, ((x-s.x0)/s.d).ravel(), ((y-s.y0)/s.d).ravel()).reshape(x.shape)
     def inside(s, x, y, m=0): h, w = s.H.shape; return (x >= s.x0+m) & (y >= s.y0+m) & (x <= s.x0+(w-1)*s.d-m) & (y <= s.y0+(h-1)*s.d-m)
     def axes(s): h, w = s.H.shape; return s.x0+np.arange(w)*s.d, s.y0+np.arange(h)*s.d
+@nj(parallel=True)
+def _jblocks(X, Y, lx, ly, s):
+    n = X.size; o = np.empty((n, 4), np.float32)
+    for q in nb.prange(n):
+        v = Y[q]/ly; j = int(np.floor(v))
+        if v < j+.5*(r2(j, 0, s)-.5): j -= 1
+        elif v >= j+1+.5*(r2(j+1, 0, s)-.5): j += 1
+        a0 = j+.5*(r2(j, 0, s)-.5); a1 = j+1+.5*(r2(j+1, 0, s)-.5); u = X[q]/lx+r2(j, 7, s)*3; i = int(np.floor(u))
+        if u < i+.6*(r2(i, j, s+1)-.5): i -= 1
+        elif u >= i+1+.6*(r2(i+1, j, s+1)-.5): i += 1
+        b0 = i+.6*(r2(i, j, s+1)-.5); b1 = i+1+.6*(r2(i+1, j, s+1)-.5); o[q, 0] = r2(i, j, s+3); o[q, 1] = min(min(v-a0, a1-v)*ly, min(u-b0, b1-u)*lx); o[q, 2] = (u-(b0+b1)/2)*lx; o[q, 3] = (v-(a0+a1)/2)*ly
+    return o
+def jblocks(x, y, lx, ly, s):
+    """Ground cut by two sets of joints into uneven blocks: number 0..1 of the block, distance to the nearest joint, place inside the block (metres)"""
+    o = _jblocks(np.asarray(x, np.float64).ravel(), np.asarray(y, np.float64).ravel(), lx, ly, s).reshape(np.shape(x)+(4,)); return [o[..., i] for i in range(4)]
+@nj(parallel=True)
+def _beds(q, C, w):
+    o = np.empty(q.size, np.float32)
+    for i in nb.prange(q.size): k = min(max(np.searchsorted(C, q[i], side='right')-1, 0), C.size-2); t = C[k+1]-C[k]; f = (q[i]-C[k])/t; g = min(max((f-.5+w)/(2*w), 0.), 1.); o[i] = C[k]+t*(.10*f+.90*g*g*(3-2*g))
+    return o

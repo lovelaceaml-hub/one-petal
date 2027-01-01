@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "new-film.new-style.draft.1",
+  "status": "draft",
+  "inherits": [],
+  "explicit_overrides": [],
+  "audience_and_intended_feeling": "",
+  "subject_and_recurring_motif": "",
+  "references_and_rights_codes": [],
+  "delivery": {"width_px": null, "height_px": null, "fps": null, "sound_hz": null, "color_space": "", "aspect_and_crop": ""},
+  "direction": {
+    "format_and_medium": "", "units_and_scale": "", "shape_and_silhouette": "",
+    "palette_with_color_space": [], "lighting_and_shadows": "", "texture_and_materials": "",
+    "camera_or_layout": "", "motion_and_holds": "", "composite_order": [], "type_profile": "",
+    "spoken_pace_and_captions": "", "music_and_room_tone": "", "exclusions": []
+  },
+  "evidence": {"source_version": "", "opening_frame": null, "readable_middle": null, "closing_frame": null, "motion_range": [], "review_record": ""},
+  "setup_recipe": "", "verification": [], "known_limits": [], "replaces": null
+}
