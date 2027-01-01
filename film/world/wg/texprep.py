@@ -2,12 +2,12 @@
 from wgio import *
 from PIL import Image
 import glob
-def tex(n, res='2k', size=None):
+def tex(n, res='4k', size=None):
     """returns (colour path, height path) as uint8 npy"""
     o = []
     for m in ('diff', 'disp'):
-        f = glob.glob(ASSETS+'/wall_giza/tex/%s_%s_%s.*' % (n, m, res)); c = CACHE+'/tex_%s_%s.npy' % (n, m)
-        if not f: o.append(None); continue
+        f = glob.glob(ASSETS+'/wall_giza/tex/%s_%s_%s.*' % (n, m, res)); c = CACHE+'/tex_%s_%s_%s.npy' % (n, m, res)
+        if not f: raise SystemExit('The surface photo %s_%s_%s is missing in film/assets/wall_giza/tex. Its address belongs in tools/sources.csv; then run: python tools/data.py get world' % (n, m, res))
         if not os.path.exists(c):
             i = Image.open(f[0]); i = i.convert('RGB') if m == 'diff' else i.convert('L')
             if size: i = i.resize((size, size), Image.LANCZOS)

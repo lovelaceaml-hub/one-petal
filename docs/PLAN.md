@@ -1,8 +1,36 @@
 # The plan
 
-Approved by the owner on 25 December 2026. The numbers live in `film/spec.py`. If this page and the code differ, the code is right.
+## Clear
 
-## Fixed by the owner
+Open the illustrated storyboard in the project Directory. Follow the blossom through the ridge, water and city lights and into the spiral without the six added titles. Let the spoken crossing carry the change of place. Keep the two opening repairs, the church footage, the heart, the verse and the final invitation. The [scene map](studio/SCENES.md) and [recovery plan](../film/heart/clear.json) use frames 0 through 3887 at 24 fps. Review the private 1080p film before changing a shot.
+
+## East to West
+
+This earlier edit introduced the city plates and narration carried forward into Journey and Clear. In the private register, follow the shot code to its example and the corresponding field lesson. The [studio setup](studio/SETUP.md), [frame map](studio/SCENES.md), [sound cues](studio/SOUND.md) and [type settings](studio/TYPE.md) are the working directions. The plans below preserve earlier decisions.
+
+Use the 3D harbor and lake to identify each city. Leave a full pause between the two parts of the spoken crossing. Carry the same pink petal through the window, across the fountains and toward the church. Use real landmark shapes without commercial labels. The television plays the supplied exterior montage silently in the scene. Return through the blossom to the full daytime lot. Keep the foreground sharp and hold one depth setting behind it. See [the approved destination](studio/WORKFLOW.md#private-delivery) before handing off the private files.
+
+## Heart revision
+
+Use the [shot notes](SHOT-NOTES.md) alongside the illustrated plan in the private review folder. For each revision, identify what should hold the eye, the word or beat it belongs to, and the motion to preserve on each side. Save the reference timestamp and a frame from the resulting film in the private guide.
+
+Keep Flight 1 and the existing 1080p film. Follow the Great Wall paving to sand, round a pyramid to reveal Paris, then look down at the Seine and up over the ocean. Reach Liberty Island at twilight and Manhattan at night. Follow the reflection in an office window onto the Strip. Stay over the traffic long enough to see the tower, balloon and fountains before turning for the church. Use the real landmarks without hotel names or logos.
+
+Make the first galaxy appear smoothly. Use the original Blender galaxies. Form a heart at the declaration of love. Return to a daylight church through the gently falling blossom. Fill the lot with modern vehicles. Give the arrivals independent timing and keep them gently out of focus. Finish on the landed flower. Keep the petal, the entrance and the invitation in view. The television plays quietly behind the glass in the same MP4. Use the church exteriors from the supplied introduction. Keep the city cue over Paris. Time the single ocean cue to visible open water. Carry the invitation from the petal to the lit windows and the entrance, then complete the spoken thought over the spiral.
+
+The 162-second length, the precise scene timings and the choice of landing place are editorial decisions. See [the revised clock](../film/heart/HANDOFF.md).
+
+## Daylight revision
+
+The owner requested 1920x1080, a slower journey with speech timed to the visible terrain, a smoother pullback through the galaxies to the whole sphere, and a daylight return to the church with parked cars and people entering. Retain the blossom and bring the daylight entrance into focus through it. This last shot is the exception to the earlier people restriction. Keep the figures anonymous.
+
+The revised edit runs 120 seconds at 24 fps. The length, shot timings and number of walkers are editorial choices. Use [the current timing](../film/recut/timing.py), [the space camera](../film/recut/space/flight_curve.py) and [the revision notes](../film/recut/HANDOFF.md). The alignment of the original 78.75 second scenes in `film/spec.py` still controls source sampling. Use the original voice choices for the private review.
+
+## Source plan
+
+The owner chose the original plan on 25 December 2026 and changed the target to 1920x1080 on 26 December. The shot times and camera table below describe the source edit.
+
+### Original direction
 - One unbroken zoom without a cut: an atom in a cherry blossom, the New Jerusalem Pangyo Temple in South Korea, a low flight past landmarks, the Las Vegas Strip, the World Mission Society Church of God in Las Vegas, out past the observable universe, back into the blossom, the name of the church.
 - A warm public invitation with few words. The church in Las Vegas is the center of it: "this is where the true invitation is".
 - The petal lands by the entrance of the church.
@@ -10,12 +38,13 @@ Approved by the owner on 25 December 2026. The numbers live in `film/spec.py`. I
 - The end card has three lines: the name of the church, 6720 W Sahara Ave, Las Vegas, and "We love because he first loved us." 1 Jn 4:19. No time and no website.
 - The highest possible level of detail, in every scene. See [STANDARD.md](STANDARD.md).
 - Voices: Nora and Alexander only. One of them alone says "Come and see". The lines and the cast are in `film/music/VOICEOVER.md`.
-- The owner sees four finished 4K stills first (temple, Strip, church, final blossom), then moving clips with sound. The final film is rendered only after a yes.
+- Prepare four finished 1080p stills (temple, Strip, church, final blossom) and moving chapters with sound. The owner approved finishing the private 1080p film on 26 December.
+- Build the galaxies directly in Blender. Keep the camera path and the timing of the return to the blossom. Do not use telescope photographs or extend the ending.
 - Rendering uses cloud machines, up to 40 at GitHub at a time. The own computer of the owner is not used.
 - The coordinator merges (25 December 2026). Everything that is learned is written down here.
 
-## Format
-3840x2160, 24 frames per second, 1890 frames, 78.75 s. 64 beats per minute, 21 bars of 3.75 s, D major. The finished film is 10 bit HEVC, with a H.264 copy for places that need it.
+## Source format
+1920x1080, 24 frames per second, 1890 frames, 78.75 s. 64 beats per minute, 21 bars of 3.75 s, D major. The finished film is 10 bit HEVC, with a H.264 copy for places that need it.
 
 ## Shot boundaries (seconds)
 0, 3.75, 7.5, 11.25, 15, 20.25, 22.5, 25.25, 28, 31, 33.75, 37.5, 45, 52.5, 57, 60, 62.5, 66.25, 69.75, 74, 78.75
@@ -50,6 +79,4 @@ Computed peak: 1.32 times per frame. Whole Earth 1.17 s, whole galaxy 1.04 s.
 ## Still open for the owner
 - Nora or Alexander for "Come and see". Nora is in the mix now.
 - Whether the front of the church looks right.
-- Readable credits for ESO and ESA/Hubble: the plan is about 3 quiet seconds after the last picture.
 - Whether the plan at ElevenLabs allows public use of the voices.
-- The question to GitHub Support, before the final render. See [tools/README.md](../tools/README.md).

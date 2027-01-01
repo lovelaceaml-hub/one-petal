@@ -1,6 +1,16 @@
 # Setting up a machine
 
+For the current 1080p film, start with [Restore Clear](studio/SETUP.md#restore-clear). The saved Journey master, mix, captions and five picture groups are sufficient to recover it. The setup below is for building earlier scenes from source.
+
 Made for Linux x86-64 with Python 3.13, 4 cores and 16 GB memory. No graphics card is needed.
+
+For Heart, keep the private Daylight master. Follow the [rebuild and checks](../film/heart/HANDOFF.md) after setting up Daylight. The new build also uses the Embree tools, OpenEXR and Shapely with the versions in the scene notes.
+
+For the wide entrance keep the [two masters and local movie](../film/heart/welcome/HANDOFF.md). Use the background option for a TV change. The three close-up layers are only needed for the earlier camera. To recreate the color pass from the earlier edit, also restore the flight alpha images described in the [Invitation build](../film/heart/HANDOFF.md#invitation).
+
+For the Daylight edit, first follow the original setup and then use [the extra dependencies and rebuild order](../film/recut/HANDOFF.md). Keep the work directory and all inputs and outputs outside the checkout. The C++ passes need a C++17 compiler. Check the original 1080p master and its WAV before starting.
+
+For the Morning ending, [prepare the checked motion and shape data](../film/heart/sunrise/HANDOFF.md#rebuild-the-set) in private storage before the Blender pass. The [finishing instructions](../film/heart/sunrise/HANDOFF.md#performance) cover the last reel.
 
 ## Once
 ```
@@ -12,7 +22,8 @@ python tools/data.py get SECTION        # SECTION: micro bloom world vegas cosmo
 ```
 - `setup_cloud.sh` installs fixed versions with checksums: Blender 5.3.1 as a Python module, numpy, scipy, numba and more. `--list` shows them and installs nothing.
 - `data.py get` takes the prepared data from a draft release at GitHub. Only signed in people with write access can read it. Where that is refused, set `ONE_PETAL_STORE` to an empty folder: then the data is made on the machine itself. For the scans of the church and the Strip, `python film/vegas/fetch.py` is enough.
-- `cosmos` cannot be made on GitHub's machines (it needs too much disk). It is prepared once at home, see [tools/README.md](../tools/README.md).
+- Building the complete Earth, planet and simulation data set for `cosmos` needs more disk space than the hosted jobs provide. Fetch the existing `scene-data` pack with `python tools/data.py get cosmos`. The unpacker checks the archive and skips the historical galaxy images.
+- For the [new space shot](../film/cosmos/HANDOFF.md), `bash tools/setup_cloud.sh cosmos` installs the pinned Blender Python module, OpenEXR, C++ compiler and libraries for rendering without a display. The renderer builds the star fields, discs and clusters in a temporary folder and removes the intermediate layers after use.
 
 ## Rendering a few frames
 ```

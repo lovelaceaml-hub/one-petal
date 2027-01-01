@@ -14,9 +14,11 @@ f=10**(-.2*(H-10))                                  # size, softened so the smal
 rng=np.random.default_rng(1); np.save(DATA+'minor.npy',np.c_[P/AU,f].astype(np.float32)); print(len(P),'minor planets, a pct',np.percentile(a,[1,50,99,99.8]),'H',H.min(),H.max(),'beyond Neptune',(a>30).sum())
 S=DL+'planets/'
 def raw(n,im,w,h):
-    a=np.asarray(im.convert('RGB').resize((w,h),Image.LANCZOS)); 
+    a=np.asarray(im.convert('RGB').resize((w,h),Image.LANCZOS))
+    if n=='neptune': l=a.mean(-1,keepdims=True); l=l.mean()+(l-l.mean())*.7; a=np.clip(l/l.mean()*np.array([146,186,204]),0,255).astype(np.uint8)      # Neptune is a pale blue green, close to Uranus. The deep blue of old prints was stretched (Irwin and others, 2024)
+    if n=='uranus': l=a.mean(-1,keepdims=True); a=np.clip(l/l.mean()*np.array([168,206,208]),0,255).astype(np.uint8)
     with open(DATA+n+'.bin','wb') as f:
         while a.shape[1]>=64: f.write(np.ascontiguousarray(a).tobytes()); a=(a[::2,::2].astype(int)+a[1::2,::2]+a[::2,1::2]+a[1::2,1::2]).astype(int)//4; a=a.astype(np.uint8)
-for n,f in(('mercury','2k_mercury.jpg'),('venus','2k_venus_atmosphere.jpg'),('mars','2k_mars.jpg'),('jupiter','8k_jupiter.jpg'),('saturn','8k_saturn.jpg'),('uranus','2k_uranus.jpg'),('neptune','2k_neptune.jpg')): raw(n,Image.open(S+f),1024,512)
+for n,f in(('mercury','2k_mercury.jpg'),('venus','2k_venus_atmosphere.jpg'),('mars','2k_mars.jpg'),('jupiter','8k_jupiter.jpg'),('saturn','8k_saturn.jpg'),('uranus','2k_uranus.jpg'),('neptune','2k_neptune.jpg')): raw(n,Image.open(S+f),*((4096,2048) if n in('jupiter','saturn') else (1024,512)))
 raw('moon',Image.open(DL+'moon_color_8k.tif'),2048,1024)
-a=np.asarray(Image.open(S+'8k_saturn_ring_alpha.png').convert('RGBA'))[250].astype(np.float32)/255; a=a.reshape(1024,8,4).mean(1); a.astype(np.float32).tofile(DATA+'ring.bin'); print('ring',a[::128])
+a=np.asarray(Image.open(S+'8k_saturn_ring_alpha.png').convert('RGBA'))[250].astype(np.float32)/255; a=a.reshape(4096,2,4).mean(1); a.astype(np.float32).tofile(DATA+'ring.bin'); print('ring',a[::512])

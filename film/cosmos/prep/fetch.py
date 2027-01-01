@@ -1,7 +1,7 @@
 """Loads what the scene is built from into the work folder (ONE_PETAL_WORK, by default film/cosmos/build), 1.8 GB plus about 0.3 GB of map queries. Can be repeated: what is there is not loaded again.
 Fixed files: downloads.csv next to this script, each with its address and sha256.
 Queries: roads, buildings and land use from Overture Maps (one named release; Overture keeps a release online for a limited time only) and the bright minor planets from the JPL small body database (a living list, so a later copy can differ by a few bodies).
-Air photographs and map tiles are loaded by fetch_ground.py."""
+Air photographs and map tiles are loaded by fetch_ground.py, the laser survey by lidar.py, land height by relief.py and globe_height.py."""
 import csv,hashlib,os,sys,time,urllib.request; from concurrent.futures import ThreadPoolExecutor
 from geo import DL
 UA={'User-Agent':'asset-fetch/1.0'}; REL='2026-12-16.0'
@@ -36,6 +36,9 @@ def maps():
         c.execute(f"COPY (SELECT {cols} FROM read_parquet('{R}theme={theme}/type={kind}/*',hive_partitioning=1) WHERE bbox.xmin<{e} AND bbox.xmax>{w} AND bbox.ymin<{n} AND bbox.ymax>{s} {more}) TO '{p}.part' (FORMAT PARQUET)"); os.replace(p+'.part',p); print(out,c.execute(f"select count(*) from '{p}'").fetchall()[0][0],'rows',flush=True)
 if __name__=='__main__':
     rows=list(csv.DictReader(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'downloads.csv'))))
+    # Keep the addresses for the earlier studies. The current galaxy models
+    # and dust shaders need no external pictures.
+    rows = [r for r in rows if not r['file'].startswith('gal/')]
     with ThreadPoolExecutor(4) as ex: n=sum(ex.map(lambda r:load(r['download'],DL+r['file'],r['sha256']),rows))
     print(len(rows),'files ready, %.0f MB loaded'%(n/1e6),flush=True)
     load('https://ssd-api.jpl.nasa.gov/sbdb_query.api?fields=a,e,i,om,w,ma,epoch,H,class&sb-kind=a&sb-cdata=%7B%22AND%22%3A%5B%22H%7CLT%7C16.2%22%5D%7D',DL+'ast.json'); maps()

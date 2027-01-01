@@ -3,6 +3,10 @@
 The owner said: "I only want the highest possible level of detail."
 
 ## The test
+
+Review [Clear](STATUS.md#clear) at its native 1920 by 1080 and 24 fps. Inspect consecutive frames at the joins and play the complete film with sound. The following 4K checks describe source detail and earlier scene studies.
+
+### Source studies
 Open a still at 3840x2160 and look at parts of it at 100 percent, next to real photographs of the same thing. It passes only if a viewer would believe it was filmed. For atoms and space: that it came from the best science film. "Good for computer graphics" fails.
 
 ## What detail means here
@@ -15,7 +19,7 @@ Open a still at 3840x2160 and look at parts of it at 100 percent, next to real p
 Each scene gets a review by someone who did not build it, a repair, and a second look.
 
 ## What a scene must keep
-- `film/spec.py`: time, zoom, lens, join colors, path of the petal, words. Change it only after asking the coordinator.
+- Use the [Heart edit clock](../film/heart/edit.py) for Clear. The early source renders use `film/spec.py` for time, zoom, lens, join colors, petal path and words. Coordinate changes to either clock.
 - The command: `render.py --start F0 --end F1 --step K --size WxH --out DIR --quality draft|final`. Frame numbers count through the whole film, F1 is not included, files are `DIR/%05d.png`, without petal and words.
 - The joins at both ends must match the neighbor.
 - Every frame must render alone on a fresh machine from the checkout and the fetched data.
@@ -36,5 +40,6 @@ Good places: Poly Haven and ambientCG (materials, CC0), USGS 3DEP (height and li
 - No doves, halos, or rings of light around a head or a building. No steeples. No single bright star over a building.
 - No idols or statues of worship. The Sphinx is left out.
 - Nothing of Christmas. The Sabbath is Saturday.
-- No people, no readable license plates, no brands, no names or logos of hotels, no Sphere, no half size Eiffel Tower, no Statue of Liberty in Las Vegas.
+- Leave out readable license plates, brands, hotel names and logos. Keep the Statue of Liberty in New York.
+- The original edit excludes people, the Sphere and the half-size tower. Daylight and Heart may show anonymous visitors arriving at the church in the final scene. For the Heart boulevard shot the owner approved real landmarks, including the replica tower. Use their shapes and lighting without commercial graphics or invented location signs.
 - No long dashes in any text.

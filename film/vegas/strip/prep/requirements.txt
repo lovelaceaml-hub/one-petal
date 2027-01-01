@@ -1,0 +1,13 @@
+duckdb
+rasterio
+laspy
+lazrs
+numpy
+scipy
+pillow
+shapely
+numba
+pandas
+opencv-python-headless
+scikit-image
+mapbox_earcut

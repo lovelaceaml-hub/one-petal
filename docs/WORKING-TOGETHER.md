@@ -2,6 +2,8 @@
 
 One session coordinates, brings the parts together and merges. Each builder has one scene, one branch and one pull request.
 
+Use [Clear](HANDOVER.md#clear) and the [current scene map](studio/SCENES.md) for the 162-second edit. The assignments below describe the original camera timeline.
+
 | Part | Folder | Branch and pull request |
 | --- | --- | --- |
 | Coordination, render kit, joining, sound, documents | `tools/`, `film/assemble/`, `film/music/`, `docs/` | `world-flight`, [4](https://github.com/lovelaceaml-hub/one-petal/pull/4), and `project-docs` |

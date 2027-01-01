@@ -28,8 +28,8 @@ int main(int c,char**v){DIR=v[1];W=atoi(v[2]);H=atoi(v[3]);NT=atoi(v[4]);PX=W/38
  locks();M.set(W,H);S.set(W,H);OCC.assign((size_t)W*H,0);vector<uint8_t>out((size_t)W*H*3);C.f=W/(2*tanh_);
  int fr;double t,w,w0,w1,sf;while(scanf("%d%lf%lf%lf%lf%lf",&fr,&t,&w,&w0,&w1,&sf)==6){double T0=now();C.t=t;C.W=w;C.h=w/(2*tanh_);C.lw=log10(w);C.fr=fr;C.sf=sf;LNR=log(w1/w0);float lw=C.lw;CEN={0,0,0};RPX=0;
   M.zero();S.zero();par(H,[&](int y,int){memset(&OCC[(size_t)y*W],0,4*W);});
-  float R=hypotf(1920,1080),cap=curve(lw,{{3.0f,34.f},{3.8f,24.f},{4.6f,10.f},{5.5f,8.f},{6.5f,7.f},{7.5f,7.f},{13.f,7.f},{16.f,5.f},{18.f,4.f},{20.f,5.f},{21.f,6.f},{21.6f,6.f},{24.f,9.f},{26.f,7.f}});SHUT=min(.5,(double)cap/max(1e-6f,R*LNR));
-  float ex=powf(10,curve(lw,{{2.4f,1.40f},{2.9f,1.37f},{3.3f,1.42f},{3.9f,1.58f},{4.2f,1.65f},{4.8f,1.70f},{5.7f,2.10f},{6.3f,2.56f},{6.9f,2.80f},{7.4f,2.86f},{8.f,2.86f}}))*1e-2f; // exposure of the night side
+  float R=hypotf(1920,1080),cap=curve(lw,{{3.0f,8.f},{4.6f,7.5f},{5.5f,7.5f},{6.5f,7.f},{7.5f,7.f},{13.f,7.f},{16.f,5.f},{18.f,4.f},{21.6f,4.f},{26.f,3.5f}});SHUT=min(.5,(double)cap/max(1e-6f,R*LNR));
+  float ex=powf(10,curve(lw,{{2.4f,1.47f},{2.9f,1.44f},{3.3f,1.48f},{3.9f,1.66f},{4.2f,1.78f},{4.75f,1.92f},{5.2f,1.98f},{5.7f,2.14f},{6.3f,2.56f},{6.9f,2.80f},{7.4f,2.86f},{8.f,2.86f}}))*1e-2f; // exposure of the night side
   static float exs=getenv("EXP")?atof(getenv("EXP")):1;ex*=exs;
   if(lw<9.9f){globe(ex);if(!LP.p&&lw<6.2f)LP=npy<Lamp>("lamps.npy");double q=C.W/W;float lg=1-cl(log2(q/.25)-9);if(lg>0)lamps(ex*lg);}
   double T1=now();
@@ -46,8 +46,9 @@ int main(int c,char**v){DIR=v[1];W=atoi(v[2]);H=atoi(v[3]);NT=atoi(v[4]);PX=W/38
   if(lw<4.1f){float k=1-sm(lw,2.7f,4.1f),r=1+.05f*k,g=1-.02f*k,b=1-.12f*k;par(H,[&](int y,int){float*o=M.at(0,y);for(int x=0;x<W;x++,o+=3){o[0]*=r;o[1]*=g;o[2]*=b;}});}   /* the shot before is balanced warmer, so this one starts at its white and settles within a second */
   float calm=sm(t,67.45f,67.95f)*(1-sm(log10(sf),-.12f,-.75f));if(calm>0)par(H,[&](int y,int){for(int x=0;x<W;x++){float X=x+.5f-W*.5f,Y=y+.5f-H*.5f;float dk=1-.50f*calm*fexp(-(powf(fabsf(X)/(W*.30f),2.2f)+powf(fabsf(Y)/(H*.26f),2.2f)));float*o=M.at(x,y);o[0]*=dk;o[1]*=dk;o[2]*=dk;}});
   lens(M,curve(lw,{{3.f,.055f},{4.5f,.075f},{6.f,.09f},{8.f,.09f},{12.f,.13f},{21.f,.12f},{26.f,.14f}}),14);
-  float da=1-sm(log10(sf),-2.12f,-1.80f);float dr=max((float)sf*.60f,dotf)*W*.5f; // the last point: glow colour, gaussian edge, half strength at its radius
+  float fl=mix(.12f,1.f,sm(lw,3.2f,4.6f));      // the film's own darkest blue comes in as the ground becomes a map of lights; close to the streets the shadows are as dark as in the shot before
+  float da=1-sm(log10(sf),-1.95f,-1.05f);da=powf(da,1.5f);float dr=max((float)sf*.60f,dotf)*W*.5f; // the last point: glow colour, gaussian edge, half strength at its radius
   par(H,[&](int y,int){Rng g(y*7919ull+fr*104729ull+13);for(int x=0;x<W;x++){float*a=M.at(x,y);float q=0;if(da>0){float X=x+.5f-W*.5f,Y=y+.5f-H*.5f,z=(X*X+Y*Y)/(dr*dr);q=z<16?da*expf(-.693147f*z):0;}const float*N=&NIGHT.x,*Q=&GLOW.x;float gr=(g.f()+g.f()+g.f()-1.5f)*1.15f;float mx=max(a[0],max(a[1],a[2]));float ds=.55f*sm(mx,.9f,7.f),lu=(a[0]*.3f+a[1]*.55f+a[2]*.15f)*1.05f; // very bright light burns out to white, as film and sensors do
-    for(int k=0;k<3;k++){float z=mix(a[k],lu,ds);z=1-expf(-z);z=N[k]+(1-N[k])*z;z=z*(1-q)+Q[k]*q;z=z<=.0031308f?z*12.92f:1.055f*powf(z,1/2.4f)-.055f;float vv=z*255+gr*(1+1.5f*z*(1-z))+(g.f()-.5f)*.6f;out[((size_t)y*W+x)*3+k]=(uint8_t)cl(vv+.5f,0,255);}}});
+    for(int k=0;k<3;k++){float z=mix(a[k],lu,ds);z=1-expf(-z);float n0=N[k]*fl;z=n0+(1-n0)*z;z=z*(1-q)+Q[k]*q;z=z<=.0031308f?z*12.92f:1.055f*powf(z,1/2.4f)-.055f;float vv=z*255+gr*(1+1.5f*z*(1-z))+(g.f()-.5f)*.6f;out[((size_t)y*W+x)*3+k]=(uint8_t)cl(vv+.5f,0,255);}}});
   if(fwrite(out.data(),1,out.size(),stdout)!=out.size())return 5;fflush(stdout);if(VERB)fprintf(stderr,"f %d t %.3f lw %.2f shut %.3f ground %.2f sky %.2f all %.2f s\n",fr,t,lw,SHUT,T1-T0,T2-T1,now()-T0);(void)draft;}
 }
